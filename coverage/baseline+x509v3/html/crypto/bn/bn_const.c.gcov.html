@@ -1,0 +1,223 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+x509v3) - crypto/bn/bn_const.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory crypto">crypto</a>/<a href="index.html" title="Click to go to directory bn">bn</a> - bn_const.c<span style="font-size: 80%;"> (source / <a href="bn_const.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+x509v3)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">0.0&nbsp;%</td>
+            <td class="headerCovTableEntry">16</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:24:59</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">0.0&nbsp;%</td>
+            <td class="headerCovTableEntry">8</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2005-2026 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &lt;openssl/bn.h&gt;</span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &quot;crypto/bn_dh.h&quot;</span>
+<span id="L12"><span class="lineNum">      12</span>              : </span>
+<span id="L13"><span class="lineNum">      13</span>              : #define COPY_BN(dst, src) (dst != NULL) ? BN_copy(dst, &amp;src) : BN_dup(&amp;src)</span>
+<span id="L14"><span class="lineNum">      14</span>              : </span>
+<span id="L15"><span class="lineNum">      15</span>              : /*-</span>
+<span id="L16"><span class="lineNum">      16</span>              :  * &quot;First Oakley Default Group&quot; from RFC2409, section 6.1.</span>
+<span id="L17"><span class="lineNum">      17</span>              :  *</span>
+<span id="L18"><span class="lineNum">      18</span>              :  * The prime is: 2^768 - 2 ^704 - 1 + 2^64 * { [2^638 pi] + 149686 }</span>
+<span id="L19"><span class="lineNum">      19</span>              :  *</span>
+<span id="L20"><span class="lineNum">      20</span>              :  * RFC2409 specifies a generator of 2.</span>
+<span id="L21"><span class="lineNum">      21</span>              :  * RFC2412 specifies a generator of 22.</span>
+<span id="L22"><span class="lineNum">      22</span>              :  */</span>
+<span id="L23"><span class="lineNum">      23</span>              : </span>
+<span id="L24"><span class="lineNum">      24</span> <span class="tlaUNC">           0 : BIGNUM *BN_get_rfc2409_prime_768(BIGNUM *bn)</span></span>
+<span id="L25"><span class="lineNum">      25</span>              : {</span>
+<span id="L26"><span class="lineNum">      26</span>              :     static const unsigned char RFC2409_PRIME_768[] = {</span>
+<span id="L27"><span class="lineNum">      27</span>              :         0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xC9, 0x0F,</span>
+<span id="L28"><span class="lineNum">      28</span>              :         0xDA, 0xA2, 0x21, 0x68, 0xC2, 0x34, 0xC4, 0xC6, 0x62, 0x8B,</span>
+<span id="L29"><span class="lineNum">      29</span>              :         0x80, 0xDC, 0x1C, 0xD1, 0x29, 0x02, 0x4E, 0x08, 0x8A, 0x67,</span>
+<span id="L30"><span class="lineNum">      30</span>              :         0xCC, 0x74, 0x02, 0x0B, 0xBE, 0xA6, 0x3B, 0x13, 0x9B, 0x22,</span>
+<span id="L31"><span class="lineNum">      31</span>              :         0x51, 0x4A, 0x08, 0x79, 0x8E, 0x34, 0x04, 0xDD, 0xEF, 0x95,</span>
+<span id="L32"><span class="lineNum">      32</span>              :         0x19, 0xB3, 0xCD, 0x3A, 0x43, 0x1B, 0x30, 0x2B, 0x0A, 0x6D,</span>
+<span id="L33"><span class="lineNum">      33</span>              :         0xF2, 0x5F, 0x14, 0x37, 0x4F, 0xE1, 0x35, 0x6D, 0x6D, 0x51,</span>
+<span id="L34"><span class="lineNum">      34</span>              :         0xC2, 0x45, 0xE4, 0x85, 0xB5, 0x76, 0x62, 0x5E, 0x7E, 0xC6,</span>
+<span id="L35"><span class="lineNum">      35</span>              :         0xF4, 0x4C, 0x42, 0xE9, 0xA6, 0x3A, 0x36, 0x20, 0xFF, 0xFF,</span>
+<span id="L36"><span class="lineNum">      36</span>              :         0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF</span>
+<span id="L37"><span class="lineNum">      37</span>              :     };</span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaUNC">           0 :     return BN_bin2bn(RFC2409_PRIME_768, sizeof(RFC2409_PRIME_768), bn);</span></span>
+<span id="L39"><span class="lineNum">      39</span>              : }</span>
+<span id="L40"><span class="lineNum">      40</span>              : </span>
+<span id="L41"><span class="lineNum">      41</span>              : /*-</span>
+<span id="L42"><span class="lineNum">      42</span>              :  * &quot;Second Oakley Default Group&quot; from RFC2409, section 6.2.</span>
+<span id="L43"><span class="lineNum">      43</span>              :  *</span>
+<span id="L44"><span class="lineNum">      44</span>              :  * The prime is: 2^1024 - 2^960 - 1 + 2^64 * { [2^894 pi] + 129093 }.</span>
+<span id="L45"><span class="lineNum">      45</span>              :  *</span>
+<span id="L46"><span class="lineNum">      46</span>              :  * RFC2409 specifies a generator of 2.</span>
+<span id="L47"><span class="lineNum">      47</span>              :  * RFC2412 specifies a generator of 22.</span>
+<span id="L48"><span class="lineNum">      48</span>              :  */</span>
+<span id="L49"><span class="lineNum">      49</span>              : </span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaUNC">           0 : BIGNUM *BN_get_rfc2409_prime_1024(BIGNUM *bn)</span></span>
+<span id="L51"><span class="lineNum">      51</span>              : {</span>
+<span id="L52"><span class="lineNum">      52</span>              :     static const unsigned char RFC2409_PRIME_1024[] = {</span>
+<span id="L53"><span class="lineNum">      53</span>              :         0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xC9, 0x0F,</span>
+<span id="L54"><span class="lineNum">      54</span>              :         0xDA, 0xA2, 0x21, 0x68, 0xC2, 0x34, 0xC4, 0xC6, 0x62, 0x8B,</span>
+<span id="L55"><span class="lineNum">      55</span>              :         0x80, 0xDC, 0x1C, 0xD1, 0x29, 0x02, 0x4E, 0x08, 0x8A, 0x67,</span>
+<span id="L56"><span class="lineNum">      56</span>              :         0xCC, 0x74, 0x02, 0x0B, 0xBE, 0xA6, 0x3B, 0x13, 0x9B, 0x22,</span>
+<span id="L57"><span class="lineNum">      57</span>              :         0x51, 0x4A, 0x08, 0x79, 0x8E, 0x34, 0x04, 0xDD, 0xEF, 0x95,</span>
+<span id="L58"><span class="lineNum">      58</span>              :         0x19, 0xB3, 0xCD, 0x3A, 0x43, 0x1B, 0x30, 0x2B, 0x0A, 0x6D,</span>
+<span id="L59"><span class="lineNum">      59</span>              :         0xF2, 0x5F, 0x14, 0x37, 0x4F, 0xE1, 0x35, 0x6D, 0x6D, 0x51,</span>
+<span id="L60"><span class="lineNum">      60</span>              :         0xC2, 0x45, 0xE4, 0x85, 0xB5, 0x76, 0x62, 0x5E, 0x7E, 0xC6,</span>
+<span id="L61"><span class="lineNum">      61</span>              :         0xF4, 0x4C, 0x42, 0xE9, 0xA6, 0x37, 0xED, 0x6B, 0x0B, 0xFF,</span>
+<span id="L62"><span class="lineNum">      62</span>              :         0x5C, 0xB6, 0xF4, 0x06, 0xB7, 0xED, 0xEE, 0x38, 0x6B, 0xFB,</span>
+<span id="L63"><span class="lineNum">      63</span>              :         0x5A, 0x89, 0x9F, 0xA5, 0xAE, 0x9F, 0x24, 0x11, 0x7C, 0x4B,</span>
+<span id="L64"><span class="lineNum">      64</span>              :         0x1F, 0xE6, 0x49, 0x28, 0x66, 0x51, 0xEC, 0xE6, 0x53, 0x81,</span>
+<span id="L65"><span class="lineNum">      65</span>              :         0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF</span>
+<span id="L66"><span class="lineNum">      66</span>              :     };</span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaUNC">           0 :     return BN_bin2bn(RFC2409_PRIME_1024, sizeof(RFC2409_PRIME_1024), bn);</span></span>
+<span id="L68"><span class="lineNum">      68</span>              : }</span>
+<span id="L69"><span class="lineNum">      69</span>              : </span>
+<span id="L70"><span class="lineNum">      70</span>              : /*-</span>
+<span id="L71"><span class="lineNum">      71</span>              :  * &quot;1536-bit MODP Group&quot; from RFC3526, Section 2.</span>
+<span id="L72"><span class="lineNum">      72</span>              :  *</span>
+<span id="L73"><span class="lineNum">      73</span>              :  * The prime is: 2^1536 - 2^1472 - 1 + 2^64 * { [2^1406 pi] + 741804 }</span>
+<span id="L74"><span class="lineNum">      74</span>              :  *</span>
+<span id="L75"><span class="lineNum">      75</span>              :  * RFC3526 specifies a generator of 2.</span>
+<span id="L76"><span class="lineNum">      76</span>              :  * RFC2312 specifies a generator of 22.</span>
+<span id="L77"><span class="lineNum">      77</span>              :  */</span>
+<span id="L78"><span class="lineNum">      78</span>              : </span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaUNC">           0 : BIGNUM *BN_get_rfc3526_prime_1536(BIGNUM *bn)</span></span>
+<span id="L80"><span class="lineNum">      80</span>              : {</span>
+<span id="L81"><span class="lineNum">      81</span> <span class="tlaUNC">           0 :     return COPY_BN(bn, ossl_bignum_modp_1536_p);</span></span>
+<span id="L82"><span class="lineNum">      82</span>              : }</span>
+<span id="L83"><span class="lineNum">      83</span>              : </span>
+<span id="L84"><span class="lineNum">      84</span>              : /*-</span>
+<span id="L85"><span class="lineNum">      85</span>              :  * &quot;2048-bit MODP Group&quot; from RFC3526, Section 3.</span>
+<span id="L86"><span class="lineNum">      86</span>              :  *</span>
+<span id="L87"><span class="lineNum">      87</span>              :  * The prime is: 2^2048 - 2^1984 - 1 + 2^64 * { [2^1918 pi] + 124476 }</span>
+<span id="L88"><span class="lineNum">      88</span>              :  *</span>
+<span id="L89"><span class="lineNum">      89</span>              :  * RFC3526 specifies a generator of 2.</span>
+<span id="L90"><span class="lineNum">      90</span>              :  */</span>
+<span id="L91"><span class="lineNum">      91</span>              : </span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaUNC">           0 : BIGNUM *BN_get_rfc3526_prime_2048(BIGNUM *bn)</span></span>
+<span id="L93"><span class="lineNum">      93</span>              : {</span>
+<span id="L94"><span class="lineNum">      94</span> <span class="tlaUNC">           0 :     return COPY_BN(bn, ossl_bignum_modp_2048_p);</span></span>
+<span id="L95"><span class="lineNum">      95</span>              : }</span>
+<span id="L96"><span class="lineNum">      96</span>              : </span>
+<span id="L97"><span class="lineNum">      97</span>              : /*-</span>
+<span id="L98"><span class="lineNum">      98</span>              :  * &quot;3072-bit MODP Group&quot; from RFC3526, Section 4.</span>
+<span id="L99"><span class="lineNum">      99</span>              :  *</span>
+<span id="L100"><span class="lineNum">     100</span>              :  * The prime is: 2^3072 - 2^3008 - 1 + 2^64 * { [2^2942 pi] + 1690314 }</span>
+<span id="L101"><span class="lineNum">     101</span>              :  *</span>
+<span id="L102"><span class="lineNum">     102</span>              :  * RFC3526 specifies a generator of 2.</span>
+<span id="L103"><span class="lineNum">     103</span>              :  */</span>
+<span id="L104"><span class="lineNum">     104</span>              : </span>
+<span id="L105"><span class="lineNum">     105</span> <span class="tlaUNC">           0 : BIGNUM *BN_get_rfc3526_prime_3072(BIGNUM *bn)</span></span>
+<span id="L106"><span class="lineNum">     106</span>              : {</span>
+<span id="L107"><span class="lineNum">     107</span> <span class="tlaUNC">           0 :     return COPY_BN(bn, ossl_bignum_modp_3072_p);</span></span>
+<span id="L108"><span class="lineNum">     108</span>              : }</span>
+<span id="L109"><span class="lineNum">     109</span>              : </span>
+<span id="L110"><span class="lineNum">     110</span>              : /*-</span>
+<span id="L111"><span class="lineNum">     111</span>              :  * &quot;4096-bit MODP Group&quot; from RFC3526, Section 5.</span>
+<span id="L112"><span class="lineNum">     112</span>              :  *</span>
+<span id="L113"><span class="lineNum">     113</span>              :  * The prime is: 2^4096 - 2^4032 - 1 + 2^64 * { [2^3966 pi] + 240904 }</span>
+<span id="L114"><span class="lineNum">     114</span>              :  *</span>
+<span id="L115"><span class="lineNum">     115</span>              :  * RFC3526 specifies a generator of 2.</span>
+<span id="L116"><span class="lineNum">     116</span>              :  */</span>
+<span id="L117"><span class="lineNum">     117</span>              : </span>
+<span id="L118"><span class="lineNum">     118</span> <span class="tlaUNC">           0 : BIGNUM *BN_get_rfc3526_prime_4096(BIGNUM *bn)</span></span>
+<span id="L119"><span class="lineNum">     119</span>              : {</span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaUNC">           0 :     return COPY_BN(bn, ossl_bignum_modp_4096_p);</span></span>
+<span id="L121"><span class="lineNum">     121</span>              : }</span>
+<span id="L122"><span class="lineNum">     122</span>              : </span>
+<span id="L123"><span class="lineNum">     123</span>              : /*-</span>
+<span id="L124"><span class="lineNum">     124</span>              :  * &quot;6144-bit MODP Group&quot; from RFC3526, Section 6.</span>
+<span id="L125"><span class="lineNum">     125</span>              :  *</span>
+<span id="L126"><span class="lineNum">     126</span>              :  * The prime is: 2^6144 - 2^6080 - 1 + 2^64 * { [2^6014 pi] + 929484 }</span>
+<span id="L127"><span class="lineNum">     127</span>              :  *</span>
+<span id="L128"><span class="lineNum">     128</span>              :  * RFC3526 specifies a generator of 2.</span>
+<span id="L129"><span class="lineNum">     129</span>              :  */</span>
+<span id="L130"><span class="lineNum">     130</span>              : </span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaUNC">           0 : BIGNUM *BN_get_rfc3526_prime_6144(BIGNUM *bn)</span></span>
+<span id="L132"><span class="lineNum">     132</span>              : {</span>
+<span id="L133"><span class="lineNum">     133</span> <span class="tlaUNC">           0 :     return COPY_BN(bn, ossl_bignum_modp_6144_p);</span></span>
+<span id="L134"><span class="lineNum">     134</span>              : }</span>
+<span id="L135"><span class="lineNum">     135</span>              : </span>
+<span id="L136"><span class="lineNum">     136</span>              : /*-</span>
+<span id="L137"><span class="lineNum">     137</span>              :  * &quot;8192-bit MODP Group&quot; from RFC3526, Section 7.</span>
+<span id="L138"><span class="lineNum">     138</span>              :  *</span>
+<span id="L139"><span class="lineNum">     139</span>              :  * The prime is: 2^8192 - 2^8128 - 1 + 2^64 * { [2^8062 pi] + 4743158 }</span>
+<span id="L140"><span class="lineNum">     140</span>              :  *</span>
+<span id="L141"><span class="lineNum">     141</span>              :  * RFC3526 specifies a generator of 2.</span>
+<span id="L142"><span class="lineNum">     142</span>              :  */</span>
+<span id="L143"><span class="lineNum">     143</span>              : </span>
+<span id="L144"><span class="lineNum">     144</span> <span class="tlaUNC">           0 : BIGNUM *BN_get_rfc3526_prime_8192(BIGNUM *bn)</span></span>
+<span id="L145"><span class="lineNum">     145</span>              : {</span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaUNC">           0 :     return COPY_BN(bn, ossl_bignum_modp_8192_p);</span></span>
+<span id="L147"><span class="lineNum">     147</span>              : }</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

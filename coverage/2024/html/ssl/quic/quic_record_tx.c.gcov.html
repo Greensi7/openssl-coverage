@@ -1,0 +1,1177 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2024) - ssl/quic/quic_record_tx.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory ssl">ssl</a>/<a href="index.html" title="Click to go to directory quic">quic</a> - quic_record_tx.c<span style="font-size: 80%;"> (source / <a href="quic_record_tx.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2024)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">69.9&nbsp;%</td>
+            <td class="headerCovTableEntry">511</td>
+            <td class="headerCovTableEntry">357</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:50:22</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryMed">77.4&nbsp;%</td>
+            <td class="headerCovTableEntry">53</td>
+            <td class="headerCovTableEntry">41</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2022-2024 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &quot;internal/quic_record_tx.h&quot;</span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &quot;internal/qlog_event_helpers.h&quot;</span>
+<span id="L12"><span class="lineNum">      12</span>              : #include &quot;internal/bio_addr.h&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>              : #include &quot;internal/common.h&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>              : #include &quot;quic_record_shared.h&quot;</span>
+<span id="L15"><span class="lineNum">      15</span>              : #include &quot;internal/list.h&quot;</span>
+<span id="L16"><span class="lineNum">      16</span>              : #include &quot;../ssl_local.h&quot;</span>
+<span id="L17"><span class="lineNum">      17</span>              : </span>
+<span id="L18"><span class="lineNum">      18</span>              : /*</span>
+<span id="L19"><span class="lineNum">      19</span>              :  * TXE</span>
+<span id="L20"><span class="lineNum">      20</span>              :  * ===</span>
+<span id="L21"><span class="lineNum">      21</span>              :  * Encrypted packets awaiting transmission are kept in TX Entries (TXEs), which</span>
+<span id="L22"><span class="lineNum">      22</span>              :  * are queued in linked lists just like TXEs.</span>
+<span id="L23"><span class="lineNum">      23</span>              :  */</span>
+<span id="L24"><span class="lineNum">      24</span>              : typedef struct txe_st TXE;</span>
+<span id="L25"><span class="lineNum">      25</span>              : </span>
+<span id="L26"><span class="lineNum">      26</span>              : struct txe_st {</span>
+<span id="L27"><span class="lineNum">      27</span>              :     OSSL_LIST_MEMBER(txe, TXE);</span>
+<span id="L28"><span class="lineNum">      28</span>              :     size_t              data_len, alloc_len;</span>
+<span id="L29"><span class="lineNum">      29</span>              : </span>
+<span id="L30"><span class="lineNum">      30</span>              :     /*</span>
+<span id="L31"><span class="lineNum">      31</span>              :      * Destination and local addresses, as applicable. Both of these are only</span>
+<span id="L32"><span class="lineNum">      32</span>              :      * used if the family is not AF_UNSPEC.</span>
+<span id="L33"><span class="lineNum">      33</span>              :      */</span>
+<span id="L34"><span class="lineNum">      34</span>              :     BIO_ADDR            peer, local;</span>
+<span id="L35"><span class="lineNum">      35</span>              : </span>
+<span id="L36"><span class="lineNum">      36</span>              :     /*</span>
+<span id="L37"><span class="lineNum">      37</span>              :      * alloc_len allocated bytes (of which data_len bytes are valid) follow this</span>
+<span id="L38"><span class="lineNum">      38</span>              :      * structure.</span>
+<span id="L39"><span class="lineNum">      39</span>              :      */</span>
+<span id="L40"><span class="lineNum">      40</span>              : };</span>
+<span id="L41"><span class="lineNum">      41</span>              : </span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">       34292 : DEFINE_LIST_OF(txe, TXE);</span></span>
+<span id="L43"><span class="lineNum">      43</span>              : typedef OSSL_LIST(txe) TXE_LIST;</span>
+<span id="L44"><span class="lineNum">      44</span>              : </span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">       34053 : static ossl_inline unsigned char *txe_data(const TXE *e)</span></span>
+<span id="L46"><span class="lineNum">      46</span>              : {</span>
+<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">       34053 :     return (unsigned char *)(e + 1);</span></span>
+<span id="L48"><span class="lineNum">      48</span>              : }</span>
+<span id="L49"><span class="lineNum">      49</span>              : </span>
+<span id="L50"><span class="lineNum">      50</span>              : /*</span>
+<span id="L51"><span class="lineNum">      51</span>              :  * QTX</span>
+<span id="L52"><span class="lineNum">      52</span>              :  * ===</span>
+<span id="L53"><span class="lineNum">      53</span>              :  */</span>
+<span id="L54"><span class="lineNum">      54</span>              : struct ossl_qtx_st {</span>
+<span id="L55"><span class="lineNum">      55</span>              :     OSSL_LIB_CTX               *libctx;</span>
+<span id="L56"><span class="lineNum">      56</span>              :     const char                 *propq;</span>
+<span id="L57"><span class="lineNum">      57</span>              : </span>
+<span id="L58"><span class="lineNum">      58</span>              :     /* Per encryption-level state. */</span>
+<span id="L59"><span class="lineNum">      59</span>              :     OSSL_QRL_ENC_LEVEL_SET      el_set;</span>
+<span id="L60"><span class="lineNum">      60</span>              : </span>
+<span id="L61"><span class="lineNum">      61</span>              :     /* TX BIO. */</span>
+<span id="L62"><span class="lineNum">      62</span>              :     BIO                        *bio;</span>
+<span id="L63"><span class="lineNum">      63</span>              : </span>
+<span id="L64"><span class="lineNum">      64</span>              :     /* QLOG instance retrieval callback if in use, or NULL. */</span>
+<span id="L65"><span class="lineNum">      65</span>              :     QLOG                     *(*get_qlog_cb)(void *arg);</span>
+<span id="L66"><span class="lineNum">      66</span>              :     void                       *get_qlog_cb_arg;</span>
+<span id="L67"><span class="lineNum">      67</span>              : </span>
+<span id="L68"><span class="lineNum">      68</span>              :     /* TX maximum datagram payload length. */</span>
+<span id="L69"><span class="lineNum">      69</span>              :     size_t                      mdpl;</span>
+<span id="L70"><span class="lineNum">      70</span>              : </span>
+<span id="L71"><span class="lineNum">      71</span>              :     /*</span>
+<span id="L72"><span class="lineNum">      72</span>              :      * List of TXEs which are not currently in use. These are moved to the</span>
+<span id="L73"><span class="lineNum">      73</span>              :      * pending list (possibly via tx_cons first) as they are filled.</span>
+<span id="L74"><span class="lineNum">      74</span>              :      */</span>
+<span id="L75"><span class="lineNum">      75</span>              :     TXE_LIST                    free;</span>
+<span id="L76"><span class="lineNum">      76</span>              : </span>
+<span id="L77"><span class="lineNum">      77</span>              :     /*</span>
+<span id="L78"><span class="lineNum">      78</span>              :      * List of TXEs which are filled with completed datagrams ready to be</span>
+<span id="L79"><span class="lineNum">      79</span>              :      * transmitted.</span>
+<span id="L80"><span class="lineNum">      80</span>              :      */</span>
+<span id="L81"><span class="lineNum">      81</span>              :     TXE_LIST                    pending;</span>
+<span id="L82"><span class="lineNum">      82</span>              :     size_t                      pending_count; /* items in list */</span>
+<span id="L83"><span class="lineNum">      83</span>              :     size_t                      pending_bytes; /* sum(txe-&gt;data_len) in pending */</span>
+<span id="L84"><span class="lineNum">      84</span>              : </span>
+<span id="L85"><span class="lineNum">      85</span>              :     /*</span>
+<span id="L86"><span class="lineNum">      86</span>              :      * TXE which is under construction for coalescing purposes, if any.</span>
+<span id="L87"><span class="lineNum">      87</span>              :      * This TXE is neither on the free nor pending list. Once the datagram</span>
+<span id="L88"><span class="lineNum">      88</span>              :      * is completed, it is moved to the pending list.</span>
+<span id="L89"><span class="lineNum">      89</span>              :      */</span>
+<span id="L90"><span class="lineNum">      90</span>              :     TXE                        *cons;</span>
+<span id="L91"><span class="lineNum">      91</span>              :     size_t                      cons_count; /* num packets */</span>
+<span id="L92"><span class="lineNum">      92</span>              : </span>
+<span id="L93"><span class="lineNum">      93</span>              :     /*</span>
+<span id="L94"><span class="lineNum">      94</span>              :      * Number of packets transmitted in this key epoch. Used to enforce AEAD</span>
+<span id="L95"><span class="lineNum">      95</span>              :      * confidentiality limit.</span>
+<span id="L96"><span class="lineNum">      96</span>              :      */</span>
+<span id="L97"><span class="lineNum">      97</span>              :     uint64_t                    epoch_pkt_count;</span>
+<span id="L98"><span class="lineNum">      98</span>              : </span>
+<span id="L99"><span class="lineNum">      99</span>              :     /* Datagram counter. Increases monotonically per datagram (not per packet). */</span>
+<span id="L100"><span class="lineNum">     100</span>              :     uint64_t                    datagram_count;</span>
+<span id="L101"><span class="lineNum">     101</span>              : </span>
+<span id="L102"><span class="lineNum">     102</span>              :     ossl_mutate_packet_cb mutatecb;</span>
+<span id="L103"><span class="lineNum">     103</span>              :     ossl_finish_mutate_cb finishmutatecb;</span>
+<span id="L104"><span class="lineNum">     104</span>              :     void *mutatearg;</span>
+<span id="L105"><span class="lineNum">     105</span>              : </span>
+<span id="L106"><span class="lineNum">     106</span>              :     /* Message callback related arguments */</span>
+<span id="L107"><span class="lineNum">     107</span>              :     ossl_msg_cb msg_callback;</span>
+<span id="L108"><span class="lineNum">     108</span>              :     void *msg_callback_arg;</span>
+<span id="L109"><span class="lineNum">     109</span>              :     SSL *msg_callback_ssl;</span>
+<span id="L110"><span class="lineNum">     110</span>              : };</span>
+<span id="L111"><span class="lineNum">     111</span>              : </span>
+<span id="L112"><span class="lineNum">     112</span>              : /* Instantiates a new QTX. */</span>
+<span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">         633 : OSSL_QTX *ossl_qtx_new(const OSSL_QTX_ARGS *args)</span></span>
+<span id="L114"><span class="lineNum">     114</span>              : {</span>
+<span id="L115"><span class="lineNum">     115</span>              :     OSSL_QTX *qtx;</span>
+<span id="L116"><span class="lineNum">     116</span>              : </span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">         633 :     if (args-&gt;mdpl &lt; QUIC_MIN_INITIAL_DGRAM_LEN)</span></span>
+<span id="L118"><span class="lineNum">     118</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L119"><span class="lineNum">     119</span>              : </span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">         633 :     qtx = OPENSSL_zalloc(sizeof(OSSL_QTX));</span></span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">         633 :     if (qtx == NULL)</span></span>
+<span id="L122"><span class="lineNum">     122</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L123"><span class="lineNum">     123</span>              : </span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">         633 :     qtx-&gt;libctx             = args-&gt;libctx;</span></span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">         633 :     qtx-&gt;propq              = args-&gt;propq;</span></span>
+<span id="L126"><span class="lineNum">     126</span> <span class="tlaGNC">         633 :     qtx-&gt;bio                = args-&gt;bio;</span></span>
+<span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">         633 :     qtx-&gt;mdpl               = args-&gt;mdpl;</span></span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaGNC">         633 :     qtx-&gt;get_qlog_cb        = args-&gt;get_qlog_cb;</span></span>
+<span id="L129"><span class="lineNum">     129</span> <span class="tlaGNC">         633 :     qtx-&gt;get_qlog_cb_arg    = args-&gt;get_qlog_cb_arg;</span></span>
+<span id="L130"><span class="lineNum">     130</span>              : </span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">         633 :     return qtx;</span></span>
+<span id="L132"><span class="lineNum">     132</span> <span class="tlaGNC">         633 : }</span></span>
+<span id="L133"><span class="lineNum">     133</span>              : </span>
+<span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">        1266 : static void qtx_cleanup_txl(TXE_LIST *l)</span></span>
+<span id="L135"><span class="lineNum">     135</span>              : {</span>
+<span id="L136"><span class="lineNum">     136</span>              :     TXE *e, *enext;</span>
+<span id="L137"><span class="lineNum">     137</span>              : </span>
+<span id="L138"><span class="lineNum">     138</span> <span class="tlaGNC">        1927 :     for (e = ossl_list_txe_head(l); e != NULL; e = enext) {</span></span>
+<span id="L139"><span class="lineNum">     139</span> <span class="tlaGNC">         661 :         enext = ossl_list_txe_next(e);</span></span>
+<span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">         661 :         OPENSSL_free(e);</span></span>
+<span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">         661 :     }</span></span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">        1266 : }</span></span>
+<span id="L143"><span class="lineNum">     143</span>              : </span>
+<span id="L144"><span class="lineNum">     144</span>              : /* Frees the QTX. */</span>
+<span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">         633 : void ossl_qtx_free(OSSL_QTX *qtx)</span></span>
+<span id="L146"><span class="lineNum">     146</span>              : {</span>
+<span id="L147"><span class="lineNum">     147</span>              :     uint32_t i;</span>
+<span id="L148"><span class="lineNum">     148</span>              : </span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">         633 :     if (qtx == NULL)</span></span>
+<span id="L150"><span class="lineNum">     150</span> <span class="tlaUNC">           0 :         return;</span></span>
+<span id="L151"><span class="lineNum">     151</span>              : </span>
+<span id="L152"><span class="lineNum">     152</span>              :     /* Free TXE queue data. */</span>
+<span id="L153"><span class="lineNum">     153</span> <span class="tlaGNC">         633 :     qtx_cleanup_txl(&amp;qtx-&gt;pending);</span></span>
+<span id="L154"><span class="lineNum">     154</span> <span class="tlaGNC">         633 :     qtx_cleanup_txl(&amp;qtx-&gt;free);</span></span>
+<span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">         633 :     OPENSSL_free(qtx-&gt;cons);</span></span>
+<span id="L156"><span class="lineNum">     156</span>              : </span>
+<span id="L157"><span class="lineNum">     157</span>              :     /* Drop keying material and crypto resources. */</span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">        3165 :     for (i = 0; i &lt; QUIC_ENC_LEVEL_NUM; ++i)</span></span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">        2532 :         ossl_qrl_enc_level_set_discard(&amp;qtx-&gt;el_set, i);</span></span>
+<span id="L160"><span class="lineNum">     160</span>              : </span>
+<span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">         633 :     OPENSSL_free(qtx);</span></span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">         633 : }</span></span>
+<span id="L163"><span class="lineNum">     163</span>              : </span>
+<span id="L164"><span class="lineNum">     164</span>              : /* Set mutator callbacks for test framework support */</span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaUNC">           0 : void ossl_qtx_set_mutator(OSSL_QTX *qtx, ossl_mutate_packet_cb mutatecb,</span></span>
+<span id="L166"><span class="lineNum">     166</span>              :                           ossl_finish_mutate_cb finishmutatecb, void *mutatearg)</span>
+<span id="L167"><span class="lineNum">     167</span>              : {</span>
+<span id="L168"><span class="lineNum">     168</span> <span class="tlaUNC">           0 :     qtx-&gt;mutatecb       = mutatecb;</span></span>
+<span id="L169"><span class="lineNum">     169</span> <span class="tlaUNC">           0 :     qtx-&gt;finishmutatecb = finishmutatecb;</span></span>
+<span id="L170"><span class="lineNum">     170</span> <span class="tlaUNC">           0 :     qtx-&gt;mutatearg      = mutatearg;</span></span>
+<span id="L171"><span class="lineNum">     171</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L172"><span class="lineNum">     172</span>              : </span>
+<span id="L173"><span class="lineNum">     173</span> <span class="tlaUNC">           0 : void ossl_qtx_set_qlog_cb(OSSL_QTX *qtx, QLOG *(*get_qlog_cb)(void *arg),</span></span>
+<span id="L174"><span class="lineNum">     174</span>              :                           void *get_qlog_cb_arg)</span>
+<span id="L175"><span class="lineNum">     175</span>              : {</span>
+<span id="L176"><span class="lineNum">     176</span> <span class="tlaUNC">           0 :     qtx-&gt;get_qlog_cb        = get_qlog_cb;</span></span>
+<span id="L177"><span class="lineNum">     177</span> <span class="tlaUNC">           0 :     qtx-&gt;get_qlog_cb_arg    = get_qlog_cb_arg;</span></span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L179"><span class="lineNum">     179</span>              : </span>
+<span id="L180"><span class="lineNum">     180</span> <span class="tlaGNC">        1233 : int ossl_qtx_provide_secret(OSSL_QTX              *qtx,</span></span>
+<span id="L181"><span class="lineNum">     181</span>              :                             uint32_t               enc_level,</span>
+<span id="L182"><span class="lineNum">     182</span>              :                             uint32_t               suite_id,</span>
+<span id="L183"><span class="lineNum">     183</span>              :                             EVP_MD                *md,</span>
+<span id="L184"><span class="lineNum">     184</span>              :                             const unsigned char   *secret,</span>
+<span id="L185"><span class="lineNum">     185</span>              :                             size_t                 secret_len)</span>
+<span id="L186"><span class="lineNum">     186</span>              : {</span>
+<span id="L187"><span class="lineNum">     187</span> <span class="tlaGNC">        1233 :     if (enc_level &gt;= QUIC_ENC_LEVEL_NUM)</span></span>
+<span id="L188"><span class="lineNum">     188</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L189"><span class="lineNum">     189</span>              : </span>
+<span id="L190"><span class="lineNum">     190</span> <span class="tlaGNC">        2466 :     return ossl_qrl_enc_level_set_provide_secret(&amp;qtx-&gt;el_set,</span></span>
+<span id="L191"><span class="lineNum">     191</span> <span class="tlaGNC">        1233 :                                                  qtx-&gt;libctx,</span></span>
+<span id="L192"><span class="lineNum">     192</span> <span class="tlaGNC">        1233 :                                                  qtx-&gt;propq,</span></span>
+<span id="L193"><span class="lineNum">     193</span> <span class="tlaGNC">        1233 :                                                  enc_level,</span></span>
+<span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">        1233 :                                                  suite_id,</span></span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaGNC">        1233 :                                                  md,</span></span>
+<span id="L196"><span class="lineNum">     196</span> <span class="tlaGNC">        1233 :                                                  secret,</span></span>
+<span id="L197"><span class="lineNum">     197</span> <span class="tlaGNC">        1233 :                                                  secret_len,</span></span>
+<span id="L198"><span class="lineNum">     198</span>              :                                                  0,</span>
+<span id="L199"><span class="lineNum">     199</span>              :                                                  /*is_tx=*/1);</span>
+<span id="L200"><span class="lineNum">     200</span> <span class="tlaGNC">        1233 : }</span></span>
+<span id="L201"><span class="lineNum">     201</span>              : </span>
+<span id="L202"><span class="lineNum">     202</span> <span class="tlaGNC">         504 : int ossl_qtx_discard_enc_level(OSSL_QTX *qtx, uint32_t enc_level)</span></span>
+<span id="L203"><span class="lineNum">     203</span>              : {</span>
+<span id="L204"><span class="lineNum">     204</span> <span class="tlaGNC">         504 :     if (enc_level &gt;= QUIC_ENC_LEVEL_NUM)</span></span>
+<span id="L205"><span class="lineNum">     205</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L206"><span class="lineNum">     206</span>              : </span>
+<span id="L207"><span class="lineNum">     207</span> <span class="tlaGNC">         504 :     ossl_qrl_enc_level_set_discard(&amp;qtx-&gt;el_set, enc_level);</span></span>
+<span id="L208"><span class="lineNum">     208</span> <span class="tlaGNC">         504 :     return 1;</span></span>
+<span id="L209"><span class="lineNum">     209</span> <span class="tlaGNC">         504 : }</span></span>
+<span id="L210"><span class="lineNum">     210</span>              : </span>
+<span id="L211"><span class="lineNum">     211</span> <span class="tlaGNC">       67110 : int ossl_qtx_is_enc_level_provisioned(OSSL_QTX *qtx, uint32_t enc_level)</span></span>
+<span id="L212"><span class="lineNum">     212</span>              : {</span>
+<span id="L213"><span class="lineNum">     213</span> <span class="tlaGNC">       67110 :     return ossl_qrl_enc_level_set_get(&amp;qtx-&gt;el_set, enc_level, 1) != NULL;</span></span>
+<span id="L214"><span class="lineNum">     214</span>              : }</span>
+<span id="L215"><span class="lineNum">     215</span>              : </span>
+<span id="L216"><span class="lineNum">     216</span>              : /* Allocate a new TXE. */</span>
+<span id="L217"><span class="lineNum">     217</span> <span class="tlaGNC">         661 : static TXE *qtx_alloc_txe(size_t alloc_len)</span></span>
+<span id="L218"><span class="lineNum">     218</span>              : {</span>
+<span id="L219"><span class="lineNum">     219</span>              :     TXE *txe;</span>
+<span id="L220"><span class="lineNum">     220</span>              : </span>
+<span id="L221"><span class="lineNum">     221</span> <span class="tlaGNC">         661 :     if (alloc_len &gt;= SIZE_MAX - sizeof(TXE))</span></span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L223"><span class="lineNum">     223</span>              : </span>
+<span id="L224"><span class="lineNum">     224</span> <span class="tlaGNC">         661 :     txe = OPENSSL_malloc(sizeof(TXE) + alloc_len);</span></span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaGNC">         661 :     if (txe == NULL)</span></span>
+<span id="L226"><span class="lineNum">     226</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L227"><span class="lineNum">     227</span>              : </span>
+<span id="L228"><span class="lineNum">     228</span> <span class="tlaGNC">         661 :     ossl_list_txe_init_elem(txe);</span></span>
+<span id="L229"><span class="lineNum">     229</span> <span class="tlaGNC">         661 :     txe-&gt;alloc_len = alloc_len;</span></span>
+<span id="L230"><span class="lineNum">     230</span> <span class="tlaGNC">         661 :     txe-&gt;data_len = 0;</span></span>
+<span id="L231"><span class="lineNum">     231</span> <span class="tlaGNC">         661 :     return txe;</span></span>
+<span id="L232"><span class="lineNum">     232</span> <span class="tlaGNC">         661 : }</span></span>
+<span id="L233"><span class="lineNum">     233</span>              : </span>
+<span id="L234"><span class="lineNum">     234</span>              : /*</span>
+<span id="L235"><span class="lineNum">     235</span>              :  * Ensures there is at least one TXE in the free list, allocating a new entry</span>
+<span id="L236"><span class="lineNum">     236</span>              :  * if necessary. The returned TXE is in the free list; it is not popped.</span>
+<span id="L237"><span class="lineNum">     237</span>              :  *</span>
+<span id="L238"><span class="lineNum">     238</span>              :  * alloc_len is a hint which may be used to determine the TXE size if allocation</span>
+<span id="L239"><span class="lineNum">     239</span>              :  * is necessary. Returns NULL on allocation failure.</span>
+<span id="L240"><span class="lineNum">     240</span>              :  */</span>
+<span id="L241"><span class="lineNum">     241</span> <span class="tlaGNC">        2947 : static TXE *qtx_ensure_free_txe(OSSL_QTX *qtx, size_t alloc_len)</span></span>
+<span id="L242"><span class="lineNum">     242</span>              : {</span>
+<span id="L243"><span class="lineNum">     243</span>              :     TXE *txe;</span>
+<span id="L244"><span class="lineNum">     244</span>              : </span>
+<span id="L245"><span class="lineNum">     245</span> <span class="tlaGNC">        2947 :     txe = ossl_list_txe_head(&amp;qtx-&gt;free);</span></span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaGNC">        2947 :     if (txe != NULL)</span></span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaGNC">        2286 :         return txe;</span></span>
+<span id="L248"><span class="lineNum">     248</span>              : </span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">         661 :     txe = qtx_alloc_txe(alloc_len);</span></span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">         661 :     if (txe == NULL)</span></span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L252"><span class="lineNum">     252</span>              : </span>
+<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">         661 :     ossl_list_txe_insert_tail(&amp;qtx-&gt;free, txe);</span></span>
+<span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">         661 :     return txe;</span></span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaGNC">        2947 : }</span></span>
+<span id="L256"><span class="lineNum">     256</span>              : </span>
+<span id="L257"><span class="lineNum">     257</span>              : /*</span>
+<span id="L258"><span class="lineNum">     258</span>              :  * Resize the data buffer attached to an TXE to be n bytes in size. The address</span>
+<span id="L259"><span class="lineNum">     259</span>              :  * of the TXE might change; the new address is returned, or NULL on failure, in</span>
+<span id="L260"><span class="lineNum">     260</span>              :  * which case the original TXE remains valid.</span>
+<span id="L261"><span class="lineNum">     261</span>              :  */</span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaUNC">           0 : static TXE *qtx_resize_txe(OSSL_QTX *qtx, TXE_LIST *txl, TXE *txe, size_t n)</span></span>
+<span id="L263"><span class="lineNum">     263</span>              : {</span>
+<span id="L264"><span class="lineNum">     264</span>              :     TXE *txe2, *p;</span>
+<span id="L265"><span class="lineNum">     265</span>              : </span>
+<span id="L266"><span class="lineNum">     266</span>              :     /* Should never happen. */</span>
+<span id="L267"><span class="lineNum">     267</span> <span class="tlaUNC">           0 :     if (txe == NULL)</span></span>
+<span id="L268"><span class="lineNum">     268</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L269"><span class="lineNum">     269</span>              : </span>
+<span id="L270"><span class="lineNum">     270</span> <span class="tlaUNC">           0 :     if (n &gt;= SIZE_MAX - sizeof(TXE))</span></span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L272"><span class="lineNum">     272</span>              : </span>
+<span id="L273"><span class="lineNum">     273</span>              :     /* Remove the item from the list to avoid accessing freed memory */</span>
+<span id="L274"><span class="lineNum">     274</span> <span class="tlaUNC">           0 :     p = ossl_list_txe_prev(txe);</span></span>
+<span id="L275"><span class="lineNum">     275</span> <span class="tlaUNC">           0 :     ossl_list_txe_remove(txl, txe);</span></span>
+<span id="L276"><span class="lineNum">     276</span>              : </span>
+<span id="L277"><span class="lineNum">     277</span>              :     /*</span>
+<span id="L278"><span class="lineNum">     278</span>              :      * NOTE: We do not clear old memory, although it does contain decrypted</span>
+<span id="L279"><span class="lineNum">     279</span>              :      * data.</span>
+<span id="L280"><span class="lineNum">     280</span>              :      */</span>
+<span id="L281"><span class="lineNum">     281</span> <span class="tlaUNC">           0 :     txe2 = OPENSSL_realloc(txe, sizeof(TXE) + n);</span></span>
+<span id="L282"><span class="lineNum">     282</span> <span class="tlaUNC">           0 :     if (txe2 == NULL || txe == txe2) {</span></span>
+<span id="L283"><span class="lineNum">     283</span> <span class="tlaUNC">           0 :         if (p == NULL)</span></span>
+<span id="L284"><span class="lineNum">     284</span> <span class="tlaUNC">           0 :             ossl_list_txe_insert_head(txl, txe);</span></span>
+<span id="L285"><span class="lineNum">     285</span>              :         else</span>
+<span id="L286"><span class="lineNum">     286</span> <span class="tlaUNC">           0 :             ossl_list_txe_insert_after(txl, p, txe);</span></span>
+<span id="L287"><span class="lineNum">     287</span> <span class="tlaUNC">           0 :         return txe2;</span></span>
+<span id="L288"><span class="lineNum">     288</span>              :     }</span>
+<span id="L289"><span class="lineNum">     289</span>              : </span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaUNC">           0 :     if (p == NULL)</span></span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaUNC">           0 :         ossl_list_txe_insert_head(txl, txe2);</span></span>
+<span id="L292"><span class="lineNum">     292</span>              :     else</span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaUNC">           0 :         ossl_list_txe_insert_after(txl, p, txe2);</span></span>
+<span id="L294"><span class="lineNum">     294</span>              : </span>
+<span id="L295"><span class="lineNum">     295</span> <span class="tlaUNC">           0 :     if (qtx-&gt;cons == txe)</span></span>
+<span id="L296"><span class="lineNum">     296</span> <span class="tlaUNC">           0 :         qtx-&gt;cons = txe2;</span></span>
+<span id="L297"><span class="lineNum">     297</span>              : </span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaUNC">           0 :     txe2-&gt;alloc_len = n;</span></span>
+<span id="L299"><span class="lineNum">     299</span> <span class="tlaUNC">           0 :     return txe2;</span></span>
+<span id="L300"><span class="lineNum">     300</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L301"><span class="lineNum">     301</span>              : </span>
+<span id="L302"><span class="lineNum">     302</span>              : /*</span>
+<span id="L303"><span class="lineNum">     303</span>              :  * Ensure the data buffer attached to an TXE is at least n bytes in size.</span>
+<span id="L304"><span class="lineNum">     304</span>              :  * Returns NULL on failure.</span>
+<span id="L305"><span class="lineNum">     305</span>              :  */</span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">        3454 : static TXE *qtx_reserve_txe(OSSL_QTX *qtx, TXE_LIST *txl,</span></span>
+<span id="L307"><span class="lineNum">     307</span>              :                             TXE *txe, size_t n)</span>
+<span id="L308"><span class="lineNum">     308</span>              : {</span>
+<span id="L309"><span class="lineNum">     309</span> <span class="tlaGNC">        3454 :     if (txe-&gt;alloc_len &gt;= n)</span></span>
+<span id="L310"><span class="lineNum">     310</span> <span class="tlaGNC">        3454 :         return txe;</span></span>
+<span id="L311"><span class="lineNum">     311</span>              : </span>
+<span id="L312"><span class="lineNum">     312</span> <span class="tlaUNC">           0 :     return qtx_resize_txe(qtx, txl, txe, n);</span></span>
+<span id="L313"><span class="lineNum">     313</span> <span class="tlaGNC">        3454 : }</span></span>
+<span id="L314"><span class="lineNum">     314</span>              : </span>
+<span id="L315"><span class="lineNum">     315</span>              : /* Move a TXE from pending to free. */</span>
+<span id="L316"><span class="lineNum">     316</span> <span class="tlaGNC">        2947 : static void qtx_pending_to_free(OSSL_QTX *qtx)</span></span>
+<span id="L317"><span class="lineNum">     317</span>              : {</span>
+<span id="L318"><span class="lineNum">     318</span> <span class="tlaGNC">        2947 :     TXE *txe = ossl_list_txe_head(&amp;qtx-&gt;pending);</span></span>
+<span id="L319"><span class="lineNum">     319</span>              : </span>
+<span id="L320"><span class="lineNum">     320</span> <span class="tlaGNC">        2947 :     assert(txe != NULL);</span></span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaGNC">        2947 :     ossl_list_txe_remove(&amp;qtx-&gt;pending, txe);</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaGNC">        2947 :     --qtx-&gt;pending_count;</span></span>
+<span id="L323"><span class="lineNum">     323</span> <span class="tlaGNC">        2947 :     qtx-&gt;pending_bytes -= txe-&gt;data_len;</span></span>
+<span id="L324"><span class="lineNum">     324</span> <span class="tlaGNC">        2947 :     ossl_list_txe_insert_tail(&amp;qtx-&gt;free, txe);</span></span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">        2947 : }</span></span>
+<span id="L326"><span class="lineNum">     326</span>              : </span>
+<span id="L327"><span class="lineNum">     327</span>              : /* Add a TXE not currently in any list to the pending list. */</span>
+<span id="L328"><span class="lineNum">     328</span> <span class="tlaGNC">        2947 : static void qtx_add_to_pending(OSSL_QTX *qtx, TXE *txe)</span></span>
+<span id="L329"><span class="lineNum">     329</span>              : {</span>
+<span id="L330"><span class="lineNum">     330</span> <span class="tlaGNC">        2947 :     ossl_list_txe_insert_tail(&amp;qtx-&gt;pending, txe);</span></span>
+<span id="L331"><span class="lineNum">     331</span> <span class="tlaGNC">        2947 :     ++qtx-&gt;pending_count;</span></span>
+<span id="L332"><span class="lineNum">     332</span> <span class="tlaGNC">        2947 :     qtx-&gt;pending_bytes += txe-&gt;data_len;</span></span>
+<span id="L333"><span class="lineNum">     333</span> <span class="tlaGNC">        2947 : }</span></span>
+<span id="L334"><span class="lineNum">     334</span>              : </span>
+<span id="L335"><span class="lineNum">     335</span>              : struct iovec_cur {</span>
+<span id="L336"><span class="lineNum">     336</span>              :     const OSSL_QTX_IOVEC *iovec;</span>
+<span id="L337"><span class="lineNum">     337</span>              :     size_t                num_iovec, idx, byte_off, bytes_remaining;</span>
+<span id="L338"><span class="lineNum">     338</span>              : };</span>
+<span id="L339"><span class="lineNum">     339</span>              : </span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">        3454 : static size_t iovec_total_bytes(const OSSL_QTX_IOVEC *iovec,</span></span>
+<span id="L341"><span class="lineNum">     341</span>              :                                 size_t num_iovec)</span>
+<span id="L342"><span class="lineNum">     342</span>              : {</span>
+<span id="L343"><span class="lineNum">     343</span> <span class="tlaGNC">        3454 :     size_t i, l = 0;</span></span>
+<span id="L344"><span class="lineNum">     344</span>              : </span>
+<span id="L345"><span class="lineNum">     345</span> <span class="tlaGNC">       12137 :     for (i = 0; i &lt; num_iovec; ++i)</span></span>
+<span id="L346"><span class="lineNum">     346</span> <span class="tlaGNC">        8683 :         l += iovec[i].buf_len;</span></span>
+<span id="L347"><span class="lineNum">     347</span>              : </span>
+<span id="L348"><span class="lineNum">     348</span> <span class="tlaGNC">        3454 :     return l;</span></span>
+<span id="L349"><span class="lineNum">     349</span>              : }</span>
+<span id="L350"><span class="lineNum">     350</span>              : </span>
+<span id="L351"><span class="lineNum">     351</span> <span class="tlaGNC">        3454 : static void iovec_cur_init(struct iovec_cur *cur,</span></span>
+<span id="L352"><span class="lineNum">     352</span>              :                            const OSSL_QTX_IOVEC *iovec,</span>
+<span id="L353"><span class="lineNum">     353</span>              :                            size_t num_iovec)</span>
+<span id="L354"><span class="lineNum">     354</span>              : {</span>
+<span id="L355"><span class="lineNum">     355</span> <span class="tlaGNC">        3454 :     cur-&gt;iovec              = iovec;</span></span>
+<span id="L356"><span class="lineNum">     356</span> <span class="tlaGNC">        3454 :     cur-&gt;num_iovec          = num_iovec;</span></span>
+<span id="L357"><span class="lineNum">     357</span> <span class="tlaGNC">        3454 :     cur-&gt;idx                = 0;</span></span>
+<span id="L358"><span class="lineNum">     358</span> <span class="tlaGNC">        3454 :     cur-&gt;byte_off           = 0;</span></span>
+<span id="L359"><span class="lineNum">     359</span> <span class="tlaGNC">        3454 :     cur-&gt;bytes_remaining    = iovec_total_bytes(iovec, num_iovec);</span></span>
+<span id="L360"><span class="lineNum">     360</span> <span class="tlaGNC">        3454 : }</span></span>
+<span id="L361"><span class="lineNum">     361</span>              : </span>
+<span id="L362"><span class="lineNum">     362</span>              : /*</span>
+<span id="L363"><span class="lineNum">     363</span>              :  * Get an extent of bytes from the iovec cursor. *buf is set to point to the</span>
+<span id="L364"><span class="lineNum">     364</span>              :  * buffer and the number of bytes in length of the buffer is returned. This</span>
+<span id="L365"><span class="lineNum">     365</span>              :  * value may be less than the max_buf_len argument. If no more data is</span>
+<span id="L366"><span class="lineNum">     366</span>              :  * available, returns 0.</span>
+<span id="L367"><span class="lineNum">     367</span>              :  */</span>
+<span id="L368"><span class="lineNum">     368</span> <span class="tlaGNC">       12105 : static size_t iovec_cur_get_buffer(struct iovec_cur *cur,</span></span>
+<span id="L369"><span class="lineNum">     369</span>              :                                    const unsigned char **buf,</span>
+<span id="L370"><span class="lineNum">     370</span>              :                                    size_t max_buf_len)</span>
+<span id="L371"><span class="lineNum">     371</span>              : {</span>
+<span id="L372"><span class="lineNum">     372</span>              :     size_t l;</span>
+<span id="L373"><span class="lineNum">     373</span>              : </span>
+<span id="L374"><span class="lineNum">     374</span> <span class="tlaGNC">       12105 :     if (max_buf_len == 0) {</span></span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaUNC">           0 :         *buf = NULL;</span></span>
+<span id="L376"><span class="lineNum">     376</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L377"><span class="lineNum">     377</span>              :     }</span>
+<span id="L378"><span class="lineNum">     378</span>              : </span>
+<span id="L379"><span class="lineNum">     379</span> <span class="tlaGNC">       20762 :     for (;;) {</span></span>
+<span id="L380"><span class="lineNum">     380</span> <span class="tlaGNC">       20762 :         if (cur-&gt;idx &gt;= cur-&gt;num_iovec)</span></span>
+<span id="L381"><span class="lineNum">     381</span> <span class="tlaGNC">        3448 :             return 0;</span></span>
+<span id="L382"><span class="lineNum">     382</span>              : </span>
+<span id="L383"><span class="lineNum">     383</span> <span class="tlaGNC">       17314 :         l = cur-&gt;iovec[cur-&gt;idx].buf_len - cur-&gt;byte_off;</span></span>
+<span id="L384"><span class="lineNum">     384</span> <span class="tlaGNC">       17314 :         if (l &gt; max_buf_len)</span></span>
+<span id="L385"><span class="lineNum">     385</span> <span class="tlaUNC">           0 :             l = max_buf_len;</span></span>
+<span id="L386"><span class="lineNum">     386</span>              : </span>
+<span id="L387"><span class="lineNum">     387</span> <span class="tlaGNC">       17314 :         if (l &gt; 0) {</span></span>
+<span id="L388"><span class="lineNum">     388</span> <span class="tlaGNC">        8657 :             *buf = cur-&gt;iovec[cur-&gt;idx].buf + cur-&gt;byte_off;</span></span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaGNC">        8657 :             cur-&gt;byte_off += l;</span></span>
+<span id="L390"><span class="lineNum">     390</span> <span class="tlaGNC">        8657 :             cur-&gt;bytes_remaining -= l;</span></span>
+<span id="L391"><span class="lineNum">     391</span> <span class="tlaGNC">        8657 :             return l;</span></span>
+<span id="L392"><span class="lineNum">     392</span>              :         }</span>
+<span id="L393"><span class="lineNum">     393</span>              : </span>
+<span id="L394"><span class="lineNum">     394</span>              :         /*</span>
+<span id="L395"><span class="lineNum">     395</span>              :          * Zero-length iovec entry or we already consumed all of it, try the</span>
+<span id="L396"><span class="lineNum">     396</span>              :          * next iovec.</span>
+<span id="L397"><span class="lineNum">     397</span>              :          */</span>
+<span id="L398"><span class="lineNum">     398</span> <span class="tlaGNC">        8657 :         ++cur-&gt;idx;</span></span>
+<span id="L399"><span class="lineNum">     399</span> <span class="tlaGNC">        8657 :         cur-&gt;byte_off = 0;</span></span>
+<span id="L400"><span class="lineNum">     400</span>              :     }</span>
+<span id="L401"><span class="lineNum">     401</span> <span class="tlaGNC">       12105 : }</span></span>
+<span id="L402"><span class="lineNum">     402</span>              : </span>
+<span id="L403"><span class="lineNum">     403</span>              : /* Determines the size of the AEAD output given the input size. */</span>
+<span id="L404"><span class="lineNum">     404</span> <span class="tlaGNC">        4006 : int ossl_qtx_calculate_ciphertext_payload_len(OSSL_QTX *qtx, uint32_t enc_level,</span></span>
+<span id="L405"><span class="lineNum">     405</span>              :                                               size_t plaintext_len,</span>
+<span id="L406"><span class="lineNum">     406</span>              :                                               size_t *ciphertext_len)</span>
+<span id="L407"><span class="lineNum">     407</span>              : {</span>
+<span id="L408"><span class="lineNum">     408</span> <span class="tlaGNC">        4006 :     OSSL_QRL_ENC_LEVEL *el</span></span>
+<span id="L409"><span class="lineNum">     409</span> <span class="tlaGNC">        4006 :         = ossl_qrl_enc_level_set_get(&amp;qtx-&gt;el_set, enc_level, 1);</span></span>
+<span id="L410"><span class="lineNum">     410</span>              :     size_t tag_len;</span>
+<span id="L411"><span class="lineNum">     411</span>              : </span>
+<span id="L412"><span class="lineNum">     412</span> <span class="tlaGNC">        4006 :     if (el == NULL) {</span></span>
+<span id="L413"><span class="lineNum">     413</span> <span class="tlaUNC">           0 :         *ciphertext_len = 0;</span></span>
+<span id="L414"><span class="lineNum">     414</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L415"><span class="lineNum">     415</span>              :     }</span>
+<span id="L416"><span class="lineNum">     416</span>              : </span>
+<span id="L417"><span class="lineNum">     417</span>              :     /*</span>
+<span id="L418"><span class="lineNum">     418</span>              :      * We currently only support ciphers with a 1:1 mapping between plaintext</span>
+<span id="L419"><span class="lineNum">     419</span>              :      * and ciphertext size, save for authentication tag.</span>
+<span id="L420"><span class="lineNum">     420</span>              :      */</span>
+<span id="L421"><span class="lineNum">     421</span> <span class="tlaGNC">        4006 :     tag_len = ossl_qrl_get_suite_cipher_tag_len(el-&gt;suite_id);</span></span>
+<span id="L422"><span class="lineNum">     422</span>              : </span>
+<span id="L423"><span class="lineNum">     423</span> <span class="tlaGNC">        4006 :     *ciphertext_len = plaintext_len + tag_len;</span></span>
+<span id="L424"><span class="lineNum">     424</span> <span class="tlaGNC">        4006 :     return 1;</span></span>
+<span id="L425"><span class="lineNum">     425</span> <span class="tlaGNC">        4006 : }</span></span>
+<span id="L426"><span class="lineNum">     426</span>              : </span>
+<span id="L427"><span class="lineNum">     427</span>              : /* Determines the size of the AEAD input given the output size. */</span>
+<span id="L428"><span class="lineNum">     428</span> <span class="tlaGNC">        3636 : int ossl_qtx_calculate_plaintext_payload_len(OSSL_QTX *qtx, uint32_t enc_level,</span></span>
+<span id="L429"><span class="lineNum">     429</span>              :                                              size_t ciphertext_len,</span>
+<span id="L430"><span class="lineNum">     430</span>              :                                              size_t *plaintext_len)</span>
+<span id="L431"><span class="lineNum">     431</span>              : {</span>
+<span id="L432"><span class="lineNum">     432</span> <span class="tlaGNC">        3636 :     OSSL_QRL_ENC_LEVEL *el</span></span>
+<span id="L433"><span class="lineNum">     433</span> <span class="tlaGNC">        3636 :         = ossl_qrl_enc_level_set_get(&amp;qtx-&gt;el_set, enc_level, 1);</span></span>
+<span id="L434"><span class="lineNum">     434</span>              :     size_t tag_len;</span>
+<span id="L435"><span class="lineNum">     435</span>              : </span>
+<span id="L436"><span class="lineNum">     436</span> <span class="tlaGNC">        3636 :     if (el == NULL) {</span></span>
+<span id="L437"><span class="lineNum">     437</span> <span class="tlaUNC">           0 :         *plaintext_len = 0;</span></span>
+<span id="L438"><span class="lineNum">     438</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L439"><span class="lineNum">     439</span>              :     }</span>
+<span id="L440"><span class="lineNum">     440</span>              : </span>
+<span id="L441"><span class="lineNum">     441</span> <span class="tlaGNC">        3636 :     tag_len = ossl_qrl_get_suite_cipher_tag_len(el-&gt;suite_id);</span></span>
+<span id="L442"><span class="lineNum">     442</span>              : </span>
+<span id="L443"><span class="lineNum">     443</span> <span class="tlaGNC">        3636 :     if (ciphertext_len &lt;= tag_len) {</span></span>
+<span id="L444"><span class="lineNum">     444</span> <span class="tlaGNC">           2 :         *plaintext_len = 0;</span></span>
+<span id="L445"><span class="lineNum">     445</span> <span class="tlaGNC">           2 :         return 0;</span></span>
+<span id="L446"><span class="lineNum">     446</span>              :     }</span>
+<span id="L447"><span class="lineNum">     447</span>              : </span>
+<span id="L448"><span class="lineNum">     448</span> <span class="tlaGNC">        3634 :     *plaintext_len = ciphertext_len - tag_len;</span></span>
+<span id="L449"><span class="lineNum">     449</span> <span class="tlaGNC">        3634 :     return 1;</span></span>
+<span id="L450"><span class="lineNum">     450</span> <span class="tlaGNC">        3636 : }</span></span>
+<span id="L451"><span class="lineNum">     451</span>              : </span>
+<span id="L452"><span class="lineNum">     452</span>              : /* Any other error (including packet being too big for MDPL). */</span>
+<span id="L453"><span class="lineNum">     453</span>              : #define QTX_FAIL_GENERIC            (-1)</span>
+<span id="L454"><span class="lineNum">     454</span>              : </span>
+<span id="L455"><span class="lineNum">     455</span>              : /*</span>
+<span id="L456"><span class="lineNum">     456</span>              :  * Returned where there is insufficient room in the datagram to write the</span>
+<span id="L457"><span class="lineNum">     457</span>              :  * packet.</span>
+<span id="L458"><span class="lineNum">     458</span>              :  */</span>
+<span id="L459"><span class="lineNum">     459</span>              : #define QTX_FAIL_INSUFFICIENT_LEN   (-2)</span>
+<span id="L460"><span class="lineNum">     460</span>              : </span>
+<span id="L461"><span class="lineNum">     461</span> <span class="tlaGNC">        3448 : static int qtx_write_hdr(OSSL_QTX *qtx, const QUIC_PKT_HDR *hdr, TXE *txe,</span></span>
+<span id="L462"><span class="lineNum">     462</span>              :                          QUIC_PKT_HDR_PTRS *ptrs)</span>
+<span id="L463"><span class="lineNum">     463</span>              : {</span>
+<span id="L464"><span class="lineNum">     464</span>              :     WPACKET wpkt;</span>
+<span id="L465"><span class="lineNum">     465</span> <span class="tlaGNC">        3448 :     size_t l = 0;</span></span>
+<span id="L466"><span class="lineNum">     466</span> <span class="tlaGNC">        3448 :     unsigned char *data = txe_data(txe) + txe-&gt;data_len;</span></span>
+<span id="L467"><span class="lineNum">     467</span>              : </span>
+<span id="L468"><span class="lineNum">     468</span> <span class="tlaGNC">        3448 :     if (!WPACKET_init_static_len(&amp;wpkt, data, txe-&gt;alloc_len - txe-&gt;data_len, 0))</span></span>
+<span id="L469"><span class="lineNum">     469</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L470"><span class="lineNum">     470</span>              : </span>
+<span id="L471"><span class="lineNum">     471</span> <span class="tlaGNC">        6896 :     if (!ossl_quic_wire_encode_pkt_hdr(&amp;wpkt, hdr-&gt;dst_conn_id.id_len,</span></span>
+<span id="L472"><span class="lineNum">     472</span> <span class="tlaGNC">        3448 :                                        hdr, ptrs)</span></span>
+<span id="L473"><span class="lineNum">     473</span> <span class="tlaGNC">        3448 :         || !WPACKET_get_total_written(&amp;wpkt, &amp;l)) {</span></span>
+<span id="L474"><span class="lineNum">     474</span> <span class="tlaUNC">           0 :         WPACKET_finish(&amp;wpkt);</span></span>
+<span id="L475"><span class="lineNum">     475</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L476"><span class="lineNum">     476</span>              :     }</span>
+<span id="L477"><span class="lineNum">     477</span> <span class="tlaGNC">        3448 :     WPACKET_finish(&amp;wpkt);</span></span>
+<span id="L478"><span class="lineNum">     478</span>              : </span>
+<span id="L479"><span class="lineNum">     479</span> <span class="tlaGNC">        3448 :     if (qtx-&gt;msg_callback != NULL)</span></span>
+<span id="L480"><span class="lineNum">     480</span> <span class="tlaUNC">           0 :         qtx-&gt;msg_callback(1, OSSL_QUIC1_VERSION, SSL3_RT_QUIC_PACKET, data, l,</span></span>
+<span id="L481"><span class="lineNum">     481</span> <span class="tlaUNC">           0 :                           qtx-&gt;msg_callback_ssl, qtx-&gt;msg_callback_arg);</span></span>
+<span id="L482"><span class="lineNum">     482</span>              : </span>
+<span id="L483"><span class="lineNum">     483</span> <span class="tlaGNC">        3448 :     txe-&gt;data_len += l;</span></span>
+<span id="L484"><span class="lineNum">     484</span>              : </span>
+<span id="L485"><span class="lineNum">     485</span> <span class="tlaGNC">        3448 :     return 1;</span></span>
+<span id="L486"><span class="lineNum">     486</span> <span class="tlaGNC">        3448 : }</span></span>
+<span id="L487"><span class="lineNum">     487</span>              : </span>
+<span id="L488"><span class="lineNum">     488</span> <span class="tlaGNC">        3448 : static int qtx_encrypt_into_txe(OSSL_QTX *qtx, struct iovec_cur *cur, TXE *txe,</span></span>
+<span id="L489"><span class="lineNum">     489</span>              :                                 uint32_t enc_level, QUIC_PN pn,</span>
+<span id="L490"><span class="lineNum">     490</span>              :                                 const unsigned char *hdr, size_t hdr_len,</span>
+<span id="L491"><span class="lineNum">     491</span>              :                                 QUIC_PKT_HDR_PTRS *ptrs)</span>
+<span id="L492"><span class="lineNum">     492</span>              : {</span>
+<span id="L493"><span class="lineNum">     493</span> <span class="tlaGNC">        3448 :     int l = 0, l2 = 0, nonce_len;</span></span>
+<span id="L494"><span class="lineNum">     494</span> <span class="tlaGNC">        3448 :     OSSL_QRL_ENC_LEVEL *el</span></span>
+<span id="L495"><span class="lineNum">     495</span> <span class="tlaGNC">        3448 :         = ossl_qrl_enc_level_set_get(&amp;qtx-&gt;el_set, enc_level, 1);</span></span>
+<span id="L496"><span class="lineNum">     496</span>              :     unsigned char nonce[EVP_MAX_IV_LENGTH];</span>
+<span id="L497"><span class="lineNum">     497</span>              :     size_t i;</span>
+<span id="L498"><span class="lineNum">     498</span> <span class="tlaGNC">        3448 :     EVP_CIPHER_CTX *cctx = NULL;</span></span>
+<span id="L499"><span class="lineNum">     499</span>              : </span>
+<span id="L500"><span class="lineNum">     500</span>              :     /* We should not have been called if we do not have key material. */</span>
+<span id="L501"><span class="lineNum">     501</span> <span class="tlaGNC">        3448 :     if (!ossl_assert(el != NULL)) {</span></span>
+<span id="L502"><span class="lineNum">     502</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L503"><span class="lineNum">     503</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L504"><span class="lineNum">     504</span>              :     }</span>
+<span id="L505"><span class="lineNum">     505</span>              : </span>
+<span id="L506"><span class="lineNum">     506</span>              :     /*</span>
+<span id="L507"><span class="lineNum">     507</span>              :      * Have we already encrypted the maximum number of packets using the current</span>
+<span id="L508"><span class="lineNum">     508</span>              :      * key?</span>
+<span id="L509"><span class="lineNum">     509</span>              :      */</span>
+<span id="L510"><span class="lineNum">     510</span> <span class="tlaGNC">        3448 :     if (el-&gt;op_count &gt;= ossl_qrl_get_suite_max_pkt(el-&gt;suite_id)) {</span></span>
+<span id="L511"><span class="lineNum">     511</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, SSL_R_MAXIMUM_ENCRYPTED_PKTS_REACHED);</span></span>
+<span id="L512"><span class="lineNum">     512</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L513"><span class="lineNum">     513</span>              :     }</span>
+<span id="L514"><span class="lineNum">     514</span>              : </span>
+<span id="L515"><span class="lineNum">     515</span>              :     /*</span>
+<span id="L516"><span class="lineNum">     516</span>              :      * TX key update is simpler than for RX; once we initiate a key update, we</span>
+<span id="L517"><span class="lineNum">     517</span>              :      * never need the old keys, as we never deliberately send a packet with old</span>
+<span id="L518"><span class="lineNum">     518</span>              :      * keys. Thus the EL always uses keyslot 0 for the TX side.</span>
+<span id="L519"><span class="lineNum">     519</span>              :      */</span>
+<span id="L520"><span class="lineNum">     520</span> <span class="tlaGNC">        3448 :     cctx = el-&gt;cctx[0];</span></span>
+<span id="L521"><span class="lineNum">     521</span> <span class="tlaGNC">        3448 :     if (!ossl_assert(cctx != NULL)) {</span></span>
+<span id="L522"><span class="lineNum">     522</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L523"><span class="lineNum">     523</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L524"><span class="lineNum">     524</span>              :     }</span>
+<span id="L525"><span class="lineNum">     525</span>              : </span>
+<span id="L526"><span class="lineNum">     526</span>              :     /* Construct nonce (nonce=IV ^ PN). */</span>
+<span id="L527"><span class="lineNum">     527</span> <span class="tlaGNC">        3448 :     nonce_len = EVP_CIPHER_CTX_get_iv_length(cctx);</span></span>
+<span id="L528"><span class="lineNum">     528</span> <span class="tlaGNC">        3448 :     if (!ossl_assert(nonce_len &gt;= (int)sizeof(QUIC_PN))) {</span></span>
+<span id="L529"><span class="lineNum">     529</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L530"><span class="lineNum">     530</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L531"><span class="lineNum">     531</span>              :     }</span>
+<span id="L532"><span class="lineNum">     532</span>              : </span>
+<span id="L533"><span class="lineNum">     533</span> <span class="tlaGNC">        3448 :     memcpy(nonce, el-&gt;iv[0], (size_t)nonce_len);</span></span>
+<span id="L534"><span class="lineNum">     534</span> <span class="tlaGNC">       31032 :     for (i = 0; i &lt; sizeof(QUIC_PN); ++i)</span></span>
+<span id="L535"><span class="lineNum">     535</span> <span class="tlaGNC">       27584 :         nonce[nonce_len - i - 1] ^= (unsigned char)(pn &gt;&gt; (i * 8));</span></span>
+<span id="L536"><span class="lineNum">     536</span>              : </span>
+<span id="L537"><span class="lineNum">     537</span>              :     /* type and key will already have been setup; feed the IV. */</span>
+<span id="L538"><span class="lineNum">     538</span> <span class="tlaGNC">        3448 :     if (EVP_CipherInit_ex(cctx, NULL, NULL, NULL, nonce, /*enc=*/1) != 1) {</span></span>
+<span id="L539"><span class="lineNum">     539</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_EVP_LIB);</span></span>
+<span id="L540"><span class="lineNum">     540</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L541"><span class="lineNum">     541</span>              :     }</span>
+<span id="L542"><span class="lineNum">     542</span>              : </span>
+<span id="L543"><span class="lineNum">     543</span>              :     /* Feed AAD data. */</span>
+<span id="L544"><span class="lineNum">     544</span> <span class="tlaGNC">        3448 :     if (EVP_CipherUpdate(cctx, NULL, &amp;l, hdr, hdr_len) != 1) {</span></span>
+<span id="L545"><span class="lineNum">     545</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_EVP_LIB);</span></span>
+<span id="L546"><span class="lineNum">     546</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L547"><span class="lineNum">     547</span>              :     }</span>
+<span id="L548"><span class="lineNum">     548</span>              : </span>
+<span id="L549"><span class="lineNum">     549</span>              :     /* Encrypt plaintext directly into TXE. */</span>
+<span id="L550"><span class="lineNum">     550</span> <span class="tlaGNC">       12105 :     for (;;) {</span></span>
+<span id="L551"><span class="lineNum">     551</span>              :         const unsigned char *src;</span>
+<span id="L552"><span class="lineNum">     552</span>              :         size_t src_len;</span>
+<span id="L553"><span class="lineNum">     553</span>              : </span>
+<span id="L554"><span class="lineNum">     554</span> <span class="tlaGNC">       12105 :         src_len = iovec_cur_get_buffer(cur, &amp;src, SIZE_MAX);</span></span>
+<span id="L555"><span class="lineNum">     555</span> <span class="tlaGNC">       12105 :         if (src_len == 0)</span></span>
+<span id="L556"><span class="lineNum">     556</span> <span class="tlaGNC">        3448 :             break;</span></span>
+<span id="L557"><span class="lineNum">     557</span>              : </span>
+<span id="L558"><span class="lineNum">     558</span> <span class="tlaGNC">       17314 :         if (EVP_CipherUpdate(cctx, txe_data(txe) + txe-&gt;data_len,</span></span>
+<span id="L559"><span class="lineNum">     559</span> <span class="tlaGNC">       17314 :                              &amp;l, src, src_len) != 1) {</span></span>
+<span id="L560"><span class="lineNum">     560</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_EVP_LIB);</span></span>
+<span id="L561"><span class="lineNum">     561</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L562"><span class="lineNum">     562</span>              :         }</span>
+<span id="L563"><span class="lineNum">     563</span>              : </span>
+<span id="L564"><span class="lineNum">     564</span>              : #ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION</span>
+<span id="L565"><span class="lineNum">     565</span>              :         /* Ignore what we just encrypted and overwrite it with the plaintext */</span>
+<span id="L566"><span class="lineNum">     566</span> <span class="tlaGNC">        8657 :         memcpy(txe_data(txe) + txe-&gt;data_len, src, l);</span></span>
+<span id="L567"><span class="lineNum">     567</span>              : #endif</span>
+<span id="L568"><span class="lineNum">     568</span>              : </span>
+<span id="L569"><span class="lineNum">     569</span> <span class="tlaGNC">        8657 :         assert(l &gt; 0 &amp;&amp; src_len == (size_t)l);</span></span>
+<span id="L570"><span class="lineNum">     570</span> <span class="tlaGNC">        8657 :         txe-&gt;data_len += src_len;</span></span>
+<span id="L571"><span class="lineNum">     571</span>              :     }</span>
+<span id="L572"><span class="lineNum">     572</span>              : </span>
+<span id="L573"><span class="lineNum">     573</span>              :     /* Finalise and get tag. */</span>
+<span id="L574"><span class="lineNum">     574</span> <span class="tlaGNC">        3448 :     if (EVP_CipherFinal_ex(cctx, NULL, &amp;l2) != 1) {</span></span>
+<span id="L575"><span class="lineNum">     575</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_EVP_LIB);</span></span>
+<span id="L576"><span class="lineNum">     576</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L577"><span class="lineNum">     577</span>              :     }</span>
+<span id="L578"><span class="lineNum">     578</span>              : </span>
+<span id="L579"><span class="lineNum">     579</span> <span class="tlaGNC">        6896 :     if (EVP_CIPHER_CTX_ctrl(cctx, EVP_CTRL_AEAD_GET_TAG,</span></span>
+<span id="L580"><span class="lineNum">     580</span> <span class="tlaGNC">        6896 :                             el-&gt;tag_len, txe_data(txe) + txe-&gt;data_len) != 1) {</span></span>
+<span id="L581"><span class="lineNum">     581</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_EVP_LIB);</span></span>
+<span id="L582"><span class="lineNum">     582</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L583"><span class="lineNum">     583</span>              :     }</span>
+<span id="L584"><span class="lineNum">     584</span>              : </span>
+<span id="L585"><span class="lineNum">     585</span> <span class="tlaGNC">        3448 :     txe-&gt;data_len += el-&gt;tag_len;</span></span>
+<span id="L586"><span class="lineNum">     586</span>              : </span>
+<span id="L587"><span class="lineNum">     587</span>              :     /* Apply header protection. */</span>
+<span id="L588"><span class="lineNum">     588</span> <span class="tlaGNC">        3448 :     if (!ossl_quic_hdr_protector_encrypt(&amp;el-&gt;hpr, ptrs))</span></span>
+<span id="L589"><span class="lineNum">     589</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L590"><span class="lineNum">     590</span>              : </span>
+<span id="L591"><span class="lineNum">     591</span> <span class="tlaGNC">        3448 :     ++el-&gt;op_count;</span></span>
+<span id="L592"><span class="lineNum">     592</span> <span class="tlaGNC">        3448 :     return 1;</span></span>
+<span id="L593"><span class="lineNum">     593</span> <span class="tlaGNC">        3448 : }</span></span>
+<span id="L594"><span class="lineNum">     594</span>              : </span>
+<span id="L595"><span class="lineNum">     595</span>              : /*</span>
+<span id="L596"><span class="lineNum">     596</span>              :  * Append a packet to the TXE buffer, serializing and encrypting it in the</span>
+<span id="L597"><span class="lineNum">     597</span>              :  * process.</span>
+<span id="L598"><span class="lineNum">     598</span>              :  */</span>
+<span id="L599"><span class="lineNum">     599</span> <span class="tlaGNC">        3454 : static int qtx_write(OSSL_QTX *qtx, const OSSL_QTX_PKT *pkt, TXE *txe,</span></span>
+<span id="L600"><span class="lineNum">     600</span>              :                      uint32_t enc_level, QUIC_PKT_HDR *hdr,</span>
+<span id="L601"><span class="lineNum">     601</span>              :                      const OSSL_QTX_IOVEC *iovec, size_t num_iovec)</span>
+<span id="L602"><span class="lineNum">     602</span>              : {</span>
+<span id="L603"><span class="lineNum">     603</span>              :     int ret, needs_encrypt;</span>
+<span id="L604"><span class="lineNum">     604</span>              :     size_t hdr_len, pred_hdr_len, payload_len, pkt_len, space_left;</span>
+<span id="L605"><span class="lineNum">     605</span>              :     size_t min_len, orig_data_len;</span>
+<span id="L606"><span class="lineNum">     606</span>              :     struct iovec_cur cur;</span>
+<span id="L607"><span class="lineNum">     607</span>              :     QUIC_PKT_HDR_PTRS ptrs;</span>
+<span id="L608"><span class="lineNum">     608</span>              :     unsigned char *hdr_start;</span>
+<span id="L609"><span class="lineNum">     609</span> <span class="tlaGNC">        3454 :     OSSL_QRL_ENC_LEVEL *el = NULL;</span></span>
+<span id="L610"><span class="lineNum">     610</span>              : </span>
+<span id="L611"><span class="lineNum">     611</span>              :     /*</span>
+<span id="L612"><span class="lineNum">     612</span>              :      * Determine if the packet needs encryption and the minimum conceivable</span>
+<span id="L613"><span class="lineNum">     613</span>              :      * serialization length.</span>
+<span id="L614"><span class="lineNum">     614</span>              :      */</span>
+<span id="L615"><span class="lineNum">     615</span> <span class="tlaGNC">        3454 :     if (!ossl_quic_pkt_type_is_encrypted(hdr-&gt;type)) {</span></span>
+<span id="L616"><span class="lineNum">     616</span> <span class="tlaUNC">           0 :         needs_encrypt = 0;</span></span>
+<span id="L617"><span class="lineNum">     617</span> <span class="tlaUNC">           0 :         min_len = QUIC_MIN_VALID_PKT_LEN;</span></span>
+<span id="L618"><span class="lineNum">     618</span> <span class="tlaUNC">           0 :     } else {</span></span>
+<span id="L619"><span class="lineNum">     619</span> <span class="tlaGNC">        3454 :         needs_encrypt = 1;</span></span>
+<span id="L620"><span class="lineNum">     620</span> <span class="tlaGNC">        3454 :         min_len = QUIC_MIN_VALID_PKT_LEN_CRYPTO;</span></span>
+<span id="L621"><span class="lineNum">     621</span> <span class="tlaGNC">        3454 :         el = ossl_qrl_enc_level_set_get(&amp;qtx-&gt;el_set, enc_level, 1);</span></span>
+<span id="L622"><span class="lineNum">     622</span> <span class="tlaGNC">        3454 :         if (!ossl_assert(el != NULL)) /* should already have been checked */</span></span>
+<span id="L623"><span class="lineNum">     623</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L624"><span class="lineNum">     624</span>              :     }</span>
+<span id="L625"><span class="lineNum">     625</span>              : </span>
+<span id="L626"><span class="lineNum">     626</span> <span class="tlaGNC">        3454 :     orig_data_len = txe-&gt;data_len;</span></span>
+<span id="L627"><span class="lineNum">     627</span> <span class="tlaGNC">        3454 :     space_left = txe-&gt;alloc_len - txe-&gt;data_len;</span></span>
+<span id="L628"><span class="lineNum">     628</span> <span class="tlaGNC">        3454 :     if (space_left &lt; min_len) {</span></span>
+<span id="L629"><span class="lineNum">     629</span>              :         /* Not even a possibility of it fitting. */</span>
+<span id="L630"><span class="lineNum">     630</span> <span class="tlaUNC">           0 :         ret = QTX_FAIL_INSUFFICIENT_LEN;</span></span>
+<span id="L631"><span class="lineNum">     631</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L632"><span class="lineNum">     632</span>              :     }</span>
+<span id="L633"><span class="lineNum">     633</span>              : </span>
+<span id="L634"><span class="lineNum">     634</span>              :     /* Set some fields in the header we are responsible for. */</span>
+<span id="L635"><span class="lineNum">     635</span> <span class="tlaGNC">        3454 :     if (hdr-&gt;type == QUIC_PKT_TYPE_1RTT)</span></span>
+<span id="L636"><span class="lineNum">     636</span> <span class="tlaGNC">         239 :         hdr-&gt;key_phase = (unsigned char)(el-&gt;key_epoch &amp; 1);</span></span>
+<span id="L637"><span class="lineNum">     637</span>              : </span>
+<span id="L638"><span class="lineNum">     638</span>              :     /* Walk the iovecs to determine actual input payload length. */</span>
+<span id="L639"><span class="lineNum">     639</span> <span class="tlaGNC">        3454 :     iovec_cur_init(&amp;cur, iovec, num_iovec);</span></span>
+<span id="L640"><span class="lineNum">     640</span>              : </span>
+<span id="L641"><span class="lineNum">     641</span> <span class="tlaGNC">        3454 :     if (cur.bytes_remaining == 0) {</span></span>
+<span id="L642"><span class="lineNum">     642</span>              :         /* No zero-length payloads allowed. */</span>
+<span id="L643"><span class="lineNum">     643</span> <span class="tlaUNC">           0 :         ret = QTX_FAIL_GENERIC;</span></span>
+<span id="L644"><span class="lineNum">     644</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L645"><span class="lineNum">     645</span>              :     }</span>
+<span id="L646"><span class="lineNum">     646</span>              : </span>
+<span id="L647"><span class="lineNum">     647</span>              :     /* Determine encrypted payload length. */</span>
+<span id="L648"><span class="lineNum">     648</span> <span class="tlaGNC">        3454 :     if (needs_encrypt)</span></span>
+<span id="L649"><span class="lineNum">     649</span> <span class="tlaGNC">        6908 :         ossl_qtx_calculate_ciphertext_payload_len(qtx, enc_level,</span></span>
+<span id="L650"><span class="lineNum">     650</span> <span class="tlaGNC">        3454 :                                                   cur.bytes_remaining,</span></span>
+<span id="L651"><span class="lineNum">     651</span>              :                                                   &amp;payload_len);</span>
+<span id="L652"><span class="lineNum">     652</span>              :     else</span>
+<span id="L653"><span class="lineNum">     653</span> <span class="tlaUNC">           0 :         payload_len = cur.bytes_remaining;</span></span>
+<span id="L654"><span class="lineNum">     654</span>              : </span>
+<span id="L655"><span class="lineNum">     655</span>              :     /* Determine header length. */</span>
+<span id="L656"><span class="lineNum">     656</span> <span class="tlaGNC">        3454 :     hdr-&gt;data  = NULL;</span></span>
+<span id="L657"><span class="lineNum">     657</span> <span class="tlaGNC">        3454 :     hdr-&gt;len   = payload_len;</span></span>
+<span id="L658"><span class="lineNum">     658</span> <span class="tlaGNC">        6908 :     pred_hdr_len = ossl_quic_wire_get_encoded_pkt_hdr_len(hdr-&gt;dst_conn_id.id_len,</span></span>
+<span id="L659"><span class="lineNum">     659</span> <span class="tlaGNC">        3454 :                                                           hdr);</span></span>
+<span id="L660"><span class="lineNum">     660</span> <span class="tlaGNC">        3454 :     if (pred_hdr_len == 0) {</span></span>
+<span id="L661"><span class="lineNum">     661</span> <span class="tlaUNC">           0 :         ret = QTX_FAIL_GENERIC;</span></span>
+<span id="L662"><span class="lineNum">     662</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L663"><span class="lineNum">     663</span>              :     }</span>
+<span id="L664"><span class="lineNum">     664</span>              : </span>
+<span id="L665"><span class="lineNum">     665</span>              :     /* We now definitively know our packet length. */</span>
+<span id="L666"><span class="lineNum">     666</span> <span class="tlaGNC">        3454 :     pkt_len = pred_hdr_len + payload_len;</span></span>
+<span id="L667"><span class="lineNum">     667</span>              : </span>
+<span id="L668"><span class="lineNum">     668</span> <span class="tlaGNC">        3454 :     if (pkt_len &gt; space_left) {</span></span>
+<span id="L669"><span class="lineNum">     669</span> <span class="tlaGNC">           6 :         ret = QTX_FAIL_INSUFFICIENT_LEN;</span></span>
+<span id="L670"><span class="lineNum">     670</span> <span class="tlaGNC">           6 :         goto err;</span></span>
+<span id="L671"><span class="lineNum">     671</span>              :     }</span>
+<span id="L672"><span class="lineNum">     672</span>              : </span>
+<span id="L673"><span class="lineNum">     673</span> <span class="tlaGNC">        3448 :     if (ossl_quic_pkt_type_has_pn(hdr-&gt;type)) {</span></span>
+<span id="L674"><span class="lineNum">     674</span> <span class="tlaGNC">        6896 :         if (!ossl_quic_wire_encode_pkt_hdr_pn(pkt-&gt;pn,</span></span>
+<span id="L675"><span class="lineNum">     675</span> <span class="tlaGNC">        3448 :                                               hdr-&gt;pn,</span></span>
+<span id="L676"><span class="lineNum">     676</span> <span class="tlaGNC">        3448 :                                               hdr-&gt;pn_len)) {</span></span>
+<span id="L677"><span class="lineNum">     677</span> <span class="tlaUNC">           0 :             ret = QTX_FAIL_GENERIC;</span></span>
+<span id="L678"><span class="lineNum">     678</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L679"><span class="lineNum">     679</span>              :         }</span>
+<span id="L680"><span class="lineNum">     680</span> <span class="tlaGNC">        3448 :     }</span></span>
+<span id="L681"><span class="lineNum">     681</span>              : </span>
+<span id="L682"><span class="lineNum">     682</span>              :     /* Append the header to the TXE. */</span>
+<span id="L683"><span class="lineNum">     683</span> <span class="tlaGNC">        3448 :     hdr_start = txe_data(txe) + txe-&gt;data_len;</span></span>
+<span id="L684"><span class="lineNum">     684</span> <span class="tlaGNC">        3448 :     if (!qtx_write_hdr(qtx, hdr, txe, &amp;ptrs)) {</span></span>
+<span id="L685"><span class="lineNum">     685</span> <span class="tlaUNC">           0 :         ret = QTX_FAIL_GENERIC;</span></span>
+<span id="L686"><span class="lineNum">     686</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L687"><span class="lineNum">     687</span>              :     }</span>
+<span id="L688"><span class="lineNum">     688</span>              : </span>
+<span id="L689"><span class="lineNum">     689</span> <span class="tlaGNC">        3448 :     hdr_len = (txe_data(txe) + txe-&gt;data_len) - hdr_start;</span></span>
+<span id="L690"><span class="lineNum">     690</span> <span class="tlaGNC">        3448 :     assert(hdr_len == pred_hdr_len);</span></span>
+<span id="L691"><span class="lineNum">     691</span>              : </span>
+<span id="L692"><span class="lineNum">     692</span> <span class="tlaGNC">        3448 :     if (!needs_encrypt) {</span></span>
+<span id="L693"><span class="lineNum">     693</span>              :         /* Just copy the payload across. */</span>
+<span id="L694"><span class="lineNum">     694</span>              :         const unsigned char *src;</span>
+<span id="L695"><span class="lineNum">     695</span>              :         size_t src_len;</span>
+<span id="L696"><span class="lineNum">     696</span>              : </span>
+<span id="L697"><span class="lineNum">     697</span> <span class="tlaUNC">           0 :         for (;;) {</span></span>
+<span id="L698"><span class="lineNum">     698</span>              :             /* Buffer length has already been checked above. */</span>
+<span id="L699"><span class="lineNum">     699</span> <span class="tlaUNC">           0 :             src_len = iovec_cur_get_buffer(&amp;cur, &amp;src, SIZE_MAX);</span></span>
+<span id="L700"><span class="lineNum">     700</span> <span class="tlaUNC">           0 :             if (src_len == 0)</span></span>
+<span id="L701"><span class="lineNum">     701</span> <span class="tlaUNC">           0 :                 break;</span></span>
+<span id="L702"><span class="lineNum">     702</span>              : </span>
+<span id="L703"><span class="lineNum">     703</span> <span class="tlaUNC">           0 :             memcpy(txe_data(txe) + txe-&gt;data_len, src, src_len);</span></span>
+<span id="L704"><span class="lineNum">     704</span> <span class="tlaUNC">           0 :             txe-&gt;data_len += src_len;</span></span>
+<span id="L705"><span class="lineNum">     705</span>              :         }</span>
+<span id="L706"><span class="lineNum">     706</span> <span class="tlaUNC">           0 :     } else {</span></span>
+<span id="L707"><span class="lineNum">     707</span>              :         /* Encrypt into TXE. */</span>
+<span id="L708"><span class="lineNum">     708</span> <span class="tlaGNC">        6896 :         if (!qtx_encrypt_into_txe(qtx, &amp;cur, txe, enc_level, pkt-&gt;pn,</span></span>
+<span id="L709"><span class="lineNum">     709</span> <span class="tlaGNC">        3448 :                                   hdr_start, hdr_len, &amp;ptrs)) {</span></span>
+<span id="L710"><span class="lineNum">     710</span> <span class="tlaUNC">           0 :             ret = QTX_FAIL_GENERIC;</span></span>
+<span id="L711"><span class="lineNum">     711</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L712"><span class="lineNum">     712</span>              :         }</span>
+<span id="L713"><span class="lineNum">     713</span>              : </span>
+<span id="L714"><span class="lineNum">     714</span> <span class="tlaGNC">        3448 :         assert(txe-&gt;data_len - orig_data_len == pkt_len);</span></span>
+<span id="L715"><span class="lineNum">     715</span>              :     }</span>
+<span id="L716"><span class="lineNum">     716</span>              : </span>
+<span id="L717"><span class="lineNum">     717</span> <span class="tlaGNC">        3448 :     return 1;</span></span>
+<span id="L718"><span class="lineNum">     718</span>              : </span>
+<span id="L719"><span class="lineNum">     719</span>              : err:</span>
+<span id="L720"><span class="lineNum">     720</span>              :     /*</span>
+<span id="L721"><span class="lineNum">     721</span>              :      * Restore original length so we don't leave a half-written packet in the</span>
+<span id="L722"><span class="lineNum">     722</span>              :      * TXE.</span>
+<span id="L723"><span class="lineNum">     723</span>              :      */</span>
+<span id="L724"><span class="lineNum">     724</span> <span class="tlaGNC">           6 :     txe-&gt;data_len = orig_data_len;</span></span>
+<span id="L725"><span class="lineNum">     725</span> <span class="tlaGNC">           6 :     return ret;</span></span>
+<span id="L726"><span class="lineNum">     726</span> <span class="tlaGNC">        3454 : }</span></span>
+<span id="L727"><span class="lineNum">     727</span>              : </span>
+<span id="L728"><span class="lineNum">     728</span> <span class="tlaGNC">        3454 : static TXE *qtx_ensure_cons(OSSL_QTX *qtx)</span></span>
+<span id="L729"><span class="lineNum">     729</span>              : {</span>
+<span id="L730"><span class="lineNum">     730</span> <span class="tlaGNC">        3454 :     TXE *txe = qtx-&gt;cons;</span></span>
+<span id="L731"><span class="lineNum">     731</span>              : </span>
+<span id="L732"><span class="lineNum">     732</span> <span class="tlaGNC">        3454 :     if (txe != NULL)</span></span>
+<span id="L733"><span class="lineNum">     733</span> <span class="tlaGNC">         507 :         return txe;</span></span>
+<span id="L734"><span class="lineNum">     734</span>              : </span>
+<span id="L735"><span class="lineNum">     735</span> <span class="tlaGNC">        2947 :     txe = qtx_ensure_free_txe(qtx, qtx-&gt;mdpl);</span></span>
+<span id="L736"><span class="lineNum">     736</span> <span class="tlaGNC">        2947 :     if (txe == NULL)</span></span>
+<span id="L737"><span class="lineNum">     737</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L738"><span class="lineNum">     738</span>              : </span>
+<span id="L739"><span class="lineNum">     739</span> <span class="tlaGNC">        2947 :     ossl_list_txe_remove(&amp;qtx-&gt;free, txe);</span></span>
+<span id="L740"><span class="lineNum">     740</span> <span class="tlaGNC">        2947 :     qtx-&gt;cons = txe;</span></span>
+<span id="L741"><span class="lineNum">     741</span> <span class="tlaGNC">        2947 :     qtx-&gt;cons_count = 0;</span></span>
+<span id="L742"><span class="lineNum">     742</span> <span class="tlaGNC">        2947 :     txe-&gt;data_len = 0;</span></span>
+<span id="L743"><span class="lineNum">     743</span> <span class="tlaGNC">        2947 :     return txe;</span></span>
+<span id="L744"><span class="lineNum">     744</span> <span class="tlaGNC">        3454 : }</span></span>
+<span id="L745"><span class="lineNum">     745</span>              : </span>
+<span id="L746"><span class="lineNum">     746</span> <span class="tlaGNC">        3448 : static QLOG *qtx_get_qlog(OSSL_QTX *qtx)</span></span>
+<span id="L747"><span class="lineNum">     747</span>              : {</span>
+<span id="L748"><span class="lineNum">     748</span> <span class="tlaGNC">        3448 :     if (qtx-&gt;get_qlog_cb == NULL)</span></span>
+<span id="L749"><span class="lineNum">     749</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L750"><span class="lineNum">     750</span>              : </span>
+<span id="L751"><span class="lineNum">     751</span> <span class="tlaGNC">        3448 :     return qtx-&gt;get_qlog_cb(qtx-&gt;get_qlog_cb_arg);</span></span>
+<span id="L752"><span class="lineNum">     752</span> <span class="tlaGNC">        3448 : }</span></span>
+<span id="L753"><span class="lineNum">     753</span>              : </span>
+<span id="L754"><span class="lineNum">     754</span> <span class="tlaGNC">        3454 : static int qtx_mutate_write(OSSL_QTX *qtx, const OSSL_QTX_PKT *pkt, TXE *txe,</span></span>
+<span id="L755"><span class="lineNum">     755</span>              :                             uint32_t enc_level)</span>
+<span id="L756"><span class="lineNum">     756</span>              : {</span>
+<span id="L757"><span class="lineNum">     757</span>              :     int ret;</span>
+<span id="L758"><span class="lineNum">     758</span>              :     QUIC_PKT_HDR *hdr;</span>
+<span id="L759"><span class="lineNum">     759</span>              :     const OSSL_QTX_IOVEC *iovec;</span>
+<span id="L760"><span class="lineNum">     760</span>              :     size_t num_iovec;</span>
+<span id="L761"><span class="lineNum">     761</span>              : </span>
+<span id="L762"><span class="lineNum">     762</span>              :     /* If we are running tests then mutate_packet may be non NULL */</span>
+<span id="L763"><span class="lineNum">     763</span> <span class="tlaGNC">        3454 :     if (qtx-&gt;mutatecb != NULL) {</span></span>
+<span id="L764"><span class="lineNum">     764</span> <span class="tlaUNC">           0 :         if (!qtx-&gt;mutatecb(pkt-&gt;hdr, pkt-&gt;iovec, pkt-&gt;num_iovec, &amp;hdr,</span></span>
+<span id="L765"><span class="lineNum">     765</span> <span class="tlaUNC">           0 :                            &amp;iovec, &amp;num_iovec, qtx-&gt;mutatearg))</span></span>
+<span id="L766"><span class="lineNum">     766</span> <span class="tlaUNC">           0 :             return QTX_FAIL_GENERIC;</span></span>
+<span id="L767"><span class="lineNum">     767</span> <span class="tlaUNC">           0 :     } else {</span></span>
+<span id="L768"><span class="lineNum">     768</span> <span class="tlaGNC">        3454 :         hdr         = pkt-&gt;hdr;</span></span>
+<span id="L769"><span class="lineNum">     769</span> <span class="tlaGNC">        3454 :         iovec       = pkt-&gt;iovec;</span></span>
+<span id="L770"><span class="lineNum">     770</span> <span class="tlaGNC">        3454 :         num_iovec   = pkt-&gt;num_iovec;</span></span>
+<span id="L771"><span class="lineNum">     771</span>              :     }</span>
+<span id="L772"><span class="lineNum">     772</span>              : </span>
+<span id="L773"><span class="lineNum">     773</span> <span class="tlaGNC">        6908 :     ret = qtx_write(qtx, pkt, txe, enc_level,</span></span>
+<span id="L774"><span class="lineNum">     774</span> <span class="tlaGNC">        3454 :                     hdr, iovec, num_iovec);</span></span>
+<span id="L775"><span class="lineNum">     775</span> <span class="tlaGNC">        3454 :     if (ret == 1)</span></span>
+<span id="L776"><span class="lineNum">     776</span> <span class="tlaGNC">        6896 :         ossl_qlog_event_transport_packet_sent(qtx_get_qlog(qtx), hdr, pkt-&gt;pn,</span></span>
+<span id="L777"><span class="lineNum">     777</span> <span class="tlaGNC">        3448 :                                               iovec, num_iovec,</span></span>
+<span id="L778"><span class="lineNum">     778</span> <span class="tlaGNC">        3448 :                                               qtx-&gt;datagram_count);</span></span>
+<span id="L779"><span class="lineNum">     779</span>              : </span>
+<span id="L780"><span class="lineNum">     780</span> <span class="tlaGNC">        3454 :     if (qtx-&gt;finishmutatecb != NULL)</span></span>
+<span id="L781"><span class="lineNum">     781</span> <span class="tlaUNC">           0 :         qtx-&gt;finishmutatecb(qtx-&gt;mutatearg);</span></span>
+<span id="L782"><span class="lineNum">     782</span>              : </span>
+<span id="L783"><span class="lineNum">     783</span> <span class="tlaGNC">        3454 :     return ret;</span></span>
+<span id="L784"><span class="lineNum">     784</span> <span class="tlaGNC">        3454 : }</span></span>
+<span id="L785"><span class="lineNum">     785</span>              : </span>
+<span id="L786"><span class="lineNum">     786</span> <span class="tlaGNC">        1014 : static int addr_eq(const BIO_ADDR *a, const BIO_ADDR *b)</span></span>
+<span id="L787"><span class="lineNum">     787</span>              : {</span>
+<span id="L788"><span class="lineNum">     788</span> <span class="tlaGNC">        2028 :     return ((a == NULL || BIO_ADDR_family(a) == AF_UNSPEC)</span></span>
+<span id="L789"><span class="lineNum">     789</span> <span class="tlaGNC">        1014 :             &amp;&amp; (b == NULL || BIO_ADDR_family(b) == AF_UNSPEC))</span></span>
+<span id="L790"><span class="lineNum">     790</span> <span class="tlaGNC">        1014 :         || (a != NULL &amp;&amp; b != NULL &amp;&amp; memcmp(a, b, sizeof(*a)) == 0);</span></span>
+<span id="L791"><span class="lineNum">     791</span>              : }</span>
+<span id="L792"><span class="lineNum">     792</span>              : </span>
+<span id="L793"><span class="lineNum">     793</span> <span class="tlaGNC">        3448 : int ossl_qtx_write_pkt(OSSL_QTX *qtx, const OSSL_QTX_PKT *pkt)</span></span>
+<span id="L794"><span class="lineNum">     794</span>              : {</span>
+<span id="L795"><span class="lineNum">     795</span>              :     int ret;</span>
+<span id="L796"><span class="lineNum">     796</span> <span class="tlaGNC">        3448 :     int coalescing = (pkt-&gt;flags &amp; OSSL_QTX_PKT_FLAG_COALESCE) != 0;</span></span>
+<span id="L797"><span class="lineNum">     797</span>              :     int was_coalescing;</span>
+<span id="L798"><span class="lineNum">     798</span>              :     TXE *txe;</span>
+<span id="L799"><span class="lineNum">     799</span>              :     uint32_t enc_level;</span>
+<span id="L800"><span class="lineNum">     800</span>              : </span>
+<span id="L801"><span class="lineNum">     801</span>              :     /* Must have EL configured, must have header. */</span>
+<span id="L802"><span class="lineNum">     802</span> <span class="tlaGNC">        3448 :     if (pkt-&gt;hdr == NULL)</span></span>
+<span id="L803"><span class="lineNum">     803</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L804"><span class="lineNum">     804</span>              : </span>
+<span id="L805"><span class="lineNum">     805</span> <span class="tlaGNC">        3448 :     enc_level = ossl_quic_pkt_type_to_enc_level(pkt-&gt;hdr-&gt;type);</span></span>
+<span id="L806"><span class="lineNum">     806</span>              : </span>
+<span id="L807"><span class="lineNum">     807</span>              :     /* Some packet types must be in a packet all by themselves. */</span>
+<span id="L808"><span class="lineNum">     808</span> <span class="tlaGNC">        3448 :     if (!ossl_quic_pkt_type_can_share_dgram(pkt-&gt;hdr-&gt;type))</span></span>
+<span id="L809"><span class="lineNum">     809</span> <span class="tlaUNC">           0 :         ossl_qtx_finish_dgram(qtx);</span></span>
+<span id="L810"><span class="lineNum">     810</span> <span class="tlaGNC">        3448 :     else if (enc_level &gt;= QUIC_ENC_LEVEL_NUM</span></span>
+<span id="L811"><span class="lineNum">     811</span> <span class="tlaGNC">        3448 :                || ossl_qrl_enc_level_set_have_el(&amp;qtx-&gt;el_set, enc_level) != 1) {</span></span>
+<span id="L812"><span class="lineNum">     812</span>              :         /* All other packet types are encrypted. */</span>
+<span id="L813"><span class="lineNum">     813</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L814"><span class="lineNum">     814</span>              :     }</span>
+<span id="L815"><span class="lineNum">     815</span>              : </span>
+<span id="L816"><span class="lineNum">     816</span> <span class="tlaGNC">        3448 :     was_coalescing = (qtx-&gt;cons != NULL &amp;&amp; qtx-&gt;cons-&gt;data_len &gt; 0);</span></span>
+<span id="L817"><span class="lineNum">     817</span> <span class="tlaGNC">        3448 :     if (was_coalescing)</span></span>
+<span id="L818"><span class="lineNum">     818</span> <span class="tlaGNC">         507 :         if (!addr_eq(&amp;qtx-&gt;cons-&gt;peer, pkt-&gt;peer)</span></span>
+<span id="L819"><span class="lineNum">     819</span> <span class="tlaGNC">         507 :             || !addr_eq(&amp;qtx-&gt;cons-&gt;local, pkt-&gt;local)) {</span></span>
+<span id="L820"><span class="lineNum">     820</span>              :             /* Must stop coalescing if addresses have changed */</span>
+<span id="L821"><span class="lineNum">     821</span> <span class="tlaUNC">           0 :             ossl_qtx_finish_dgram(qtx);</span></span>
+<span id="L822"><span class="lineNum">     822</span> <span class="tlaUNC">           0 :             was_coalescing = 0;</span></span>
+<span id="L823"><span class="lineNum">     823</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L824"><span class="lineNum">     824</span>              : </span>
+<span id="L825"><span class="lineNum">     825</span> <span class="tlaGNC">        3454 :     for (;;) {</span></span>
+<span id="L826"><span class="lineNum">     826</span>              :         /*</span>
+<span id="L827"><span class="lineNum">     827</span>              :          * Start a new coalescing session or continue using the existing one and</span>
+<span id="L828"><span class="lineNum">     828</span>              :          * serialize/encrypt the packet. We always encrypt packets as soon as</span>
+<span id="L829"><span class="lineNum">     829</span>              :          * our caller gives them to us, which relieves the caller of any need to</span>
+<span id="L830"><span class="lineNum">     830</span>              :          * keep the plaintext around.</span>
+<span id="L831"><span class="lineNum">     831</span>              :          */</span>
+<span id="L832"><span class="lineNum">     832</span> <span class="tlaGNC">        3454 :         txe = qtx_ensure_cons(qtx);</span></span>
+<span id="L833"><span class="lineNum">     833</span> <span class="tlaGNC">        3454 :         if (txe == NULL)</span></span>
+<span id="L834"><span class="lineNum">     834</span> <span class="tlaUNC">           0 :             return 0; /* allocation failure */</span></span>
+<span id="L835"><span class="lineNum">     835</span>              : </span>
+<span id="L836"><span class="lineNum">     836</span>              :         /*</span>
+<span id="L837"><span class="lineNum">     837</span>              :          * Ensure TXE has at least MDPL bytes allocated. This should only be</span>
+<span id="L838"><span class="lineNum">     838</span>              :          * possible if the MDPL has increased.</span>
+<span id="L839"><span class="lineNum">     839</span>              :          */</span>
+<span id="L840"><span class="lineNum">     840</span> <span class="tlaGNC">        3454 :         if (!qtx_reserve_txe(qtx, NULL, txe, qtx-&gt;mdpl))</span></span>
+<span id="L841"><span class="lineNum">     841</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L842"><span class="lineNum">     842</span>              : </span>
+<span id="L843"><span class="lineNum">     843</span> <span class="tlaGNC">        3454 :         if (!was_coalescing) {</span></span>
+<span id="L844"><span class="lineNum">     844</span>              :             /* Set addresses in TXE. */</span>
+<span id="L845"><span class="lineNum">     845</span> <span class="tlaGNC">        2947 :             if (pkt-&gt;peer != NULL)</span></span>
+<span id="L846"><span class="lineNum">     846</span> <span class="tlaGNC">        2947 :                 txe-&gt;peer = *pkt-&gt;peer;</span></span>
+<span id="L847"><span class="lineNum">     847</span>              :             else</span>
+<span id="L848"><span class="lineNum">     848</span> <span class="tlaUNC">           0 :                 BIO_ADDR_clear(&amp;txe-&gt;peer);</span></span>
+<span id="L849"><span class="lineNum">     849</span>              : </span>
+<span id="L850"><span class="lineNum">     850</span> <span class="tlaGNC">        2947 :             if (pkt-&gt;local != NULL)</span></span>
+<span id="L851"><span class="lineNum">     851</span> <span class="tlaUNC">           0 :                 txe-&gt;local = *pkt-&gt;local;</span></span>
+<span id="L852"><span class="lineNum">     852</span>              :             else</span>
+<span id="L853"><span class="lineNum">     853</span> <span class="tlaGNC">        2947 :                 BIO_ADDR_clear(&amp;txe-&gt;local);</span></span>
+<span id="L854"><span class="lineNum">     854</span> <span class="tlaGNC">        2947 :         }</span></span>
+<span id="L855"><span class="lineNum">     855</span>              : </span>
+<span id="L856"><span class="lineNum">     856</span> <span class="tlaGNC">        3454 :         ret = qtx_mutate_write(qtx, pkt, txe, enc_level);</span></span>
+<span id="L857"><span class="lineNum">     857</span> <span class="tlaGNC">        3454 :         if (ret == 1) {</span></span>
+<span id="L858"><span class="lineNum">     858</span> <span class="tlaGNC">        3448 :             break;</span></span>
+<span id="L859"><span class="lineNum">     859</span> <span class="tlaGNC">           6 :         } else if (ret == QTX_FAIL_INSUFFICIENT_LEN) {</span></span>
+<span id="L860"><span class="lineNum">     860</span> <span class="tlaGNC">           6 :             if (was_coalescing) {</span></span>
+<span id="L861"><span class="lineNum">     861</span>              :                 /*</span>
+<span id="L862"><span class="lineNum">     862</span>              :                  * We failed due to insufficient length, so end the current</span>
+<span id="L863"><span class="lineNum">     863</span>              :                  * datagram and try again.</span>
+<span id="L864"><span class="lineNum">     864</span>              :                  */</span>
+<span id="L865"><span class="lineNum">     865</span> <span class="tlaGNC">           6 :                 ossl_qtx_finish_dgram(qtx);</span></span>
+<span id="L866"><span class="lineNum">     866</span> <span class="tlaGNC">           6 :                 was_coalescing = 0;</span></span>
+<span id="L867"><span class="lineNum">     867</span> <span class="tlaGNC">           6 :             } else {</span></span>
+<span id="L868"><span class="lineNum">     868</span>              :                 /*</span>
+<span id="L869"><span class="lineNum">     869</span>              :                  * We failed due to insufficient length, but we were not</span>
+<span id="L870"><span class="lineNum">     870</span>              :                  * coalescing/started with an empty datagram, so any future</span>
+<span id="L871"><span class="lineNum">     871</span>              :                  * attempt to write this packet must also fail.</span>
+<span id="L872"><span class="lineNum">     872</span>              :                  */</span>
+<span id="L873"><span class="lineNum">     873</span> <span class="tlaUNC">           0 :                 return 0;</span></span>
+<span id="L874"><span class="lineNum">     874</span>              :             }</span>
+<span id="L875"><span class="lineNum">     875</span> <span class="tlaGNC">           6 :         } else {</span></span>
+<span id="L876"><span class="lineNum">     876</span> <span class="tlaUNC">           0 :             return 0; /* other error */</span></span>
+<span id="L877"><span class="lineNum">     877</span>              :         }</span>
+<span id="L878"><span class="lineNum">     878</span>              :     }</span>
+<span id="L879"><span class="lineNum">     879</span>              : </span>
+<span id="L880"><span class="lineNum">     880</span> <span class="tlaGNC">        3448 :     ++qtx-&gt;cons_count;</span></span>
+<span id="L881"><span class="lineNum">     881</span>              : </span>
+<span id="L882"><span class="lineNum">     882</span>              :     /*</span>
+<span id="L883"><span class="lineNum">     883</span>              :      * Some packet types cannot have another packet come after them.</span>
+<span id="L884"><span class="lineNum">     884</span>              :      */</span>
+<span id="L885"><span class="lineNum">     885</span> <span class="tlaGNC">        3448 :     if (ossl_quic_pkt_type_must_be_last(pkt-&gt;hdr-&gt;type))</span></span>
+<span id="L886"><span class="lineNum">     886</span> <span class="tlaGNC">         233 :         coalescing = 0;</span></span>
+<span id="L887"><span class="lineNum">     887</span>              : </span>
+<span id="L888"><span class="lineNum">     888</span> <span class="tlaGNC">        3448 :     if (!coalescing)</span></span>
+<span id="L889"><span class="lineNum">     889</span> <span class="tlaGNC">         233 :         ossl_qtx_finish_dgram(qtx);</span></span>
+<span id="L890"><span class="lineNum">     890</span>              : </span>
+<span id="L891"><span class="lineNum">     891</span> <span class="tlaGNC">        3448 :     return 1;</span></span>
+<span id="L892"><span class="lineNum">     892</span> <span class="tlaGNC">        3448 : }</span></span>
+<span id="L893"><span class="lineNum">     893</span>              : </span>
+<span id="L894"><span class="lineNum">     894</span>              : /*</span>
+<span id="L895"><span class="lineNum">     895</span>              :  * Finish any incomplete datagrams for transmission which were flagged for</span>
+<span id="L896"><span class="lineNum">     896</span>              :  * coalescing. If there is no current coalescing datagram, this is a no-op.</span>
+<span id="L897"><span class="lineNum">     897</span>              :  */</span>
+<span id="L898"><span class="lineNum">     898</span> <span class="tlaGNC">       15285 : void ossl_qtx_finish_dgram(OSSL_QTX *qtx)</span></span>
+<span id="L899"><span class="lineNum">     899</span>              : {</span>
+<span id="L900"><span class="lineNum">     900</span> <span class="tlaGNC">       15285 :     TXE *txe = qtx-&gt;cons;</span></span>
+<span id="L901"><span class="lineNum">     901</span>              : </span>
+<span id="L902"><span class="lineNum">     902</span> <span class="tlaGNC">       15285 :     if (txe == NULL)</span></span>
+<span id="L903"><span class="lineNum">     903</span> <span class="tlaGNC">       12338 :         return;</span></span>
+<span id="L904"><span class="lineNum">     904</span>              : </span>
+<span id="L905"><span class="lineNum">     905</span> <span class="tlaGNC">        2947 :     if (txe-&gt;data_len == 0)</span></span>
+<span id="L906"><span class="lineNum">     906</span>              :         /*</span>
+<span id="L907"><span class="lineNum">     907</span>              :          * If we did not put anything in the datagram, just move it back to the</span>
+<span id="L908"><span class="lineNum">     908</span>              :          * free list.</span>
+<span id="L909"><span class="lineNum">     909</span>              :          */</span>
+<span id="L910"><span class="lineNum">     910</span> <span class="tlaUNC">           0 :         ossl_list_txe_insert_tail(&amp;qtx-&gt;free, txe);</span></span>
+<span id="L911"><span class="lineNum">     911</span>              :     else</span>
+<span id="L912"><span class="lineNum">     912</span> <span class="tlaGNC">        2947 :         qtx_add_to_pending(qtx, txe);</span></span>
+<span id="L913"><span class="lineNum">     913</span>              : </span>
+<span id="L914"><span class="lineNum">     914</span> <span class="tlaGNC">        2947 :     qtx-&gt;cons       = NULL;</span></span>
+<span id="L915"><span class="lineNum">     915</span> <span class="tlaGNC">        2947 :     qtx-&gt;cons_count = 0;</span></span>
+<span id="L916"><span class="lineNum">     916</span> <span class="tlaGNC">        2947 :     ++qtx-&gt;datagram_count;</span></span>
+<span id="L917"><span class="lineNum">     917</span> <span class="tlaGNC">       15285 : }</span></span>
+<span id="L918"><span class="lineNum">     918</span>              : </span>
+<span id="L919"><span class="lineNum">     919</span> <span class="tlaGNC">        2947 : static void txe_to_msg(TXE *txe, BIO_MSG *msg)</span></span>
+<span id="L920"><span class="lineNum">     920</span>              : {</span>
+<span id="L921"><span class="lineNum">     921</span> <span class="tlaGNC">        2947 :     msg-&gt;data       = txe_data(txe);</span></span>
+<span id="L922"><span class="lineNum">     922</span> <span class="tlaGNC">        2947 :     msg-&gt;data_len   = txe-&gt;data_len;</span></span>
+<span id="L923"><span class="lineNum">     923</span> <span class="tlaGNC">        2947 :     msg-&gt;flags      = 0;</span></span>
+<span id="L924"><span class="lineNum">     924</span> <span class="tlaGNC">        2947 :     msg-&gt;peer</span></span>
+<span id="L925"><span class="lineNum">     925</span> <span class="tlaGNC">        2947 :         = BIO_ADDR_family(&amp;txe-&gt;peer) != AF_UNSPEC ? &amp;txe-&gt;peer : NULL;</span></span>
+<span id="L926"><span class="lineNum">     926</span> <span class="tlaGNC">        2947 :     msg-&gt;local</span></span>
+<span id="L927"><span class="lineNum">     927</span> <span class="tlaGNC">        2947 :         = BIO_ADDR_family(&amp;txe-&gt;local) != AF_UNSPEC ? &amp;txe-&gt;local : NULL;</span></span>
+<span id="L928"><span class="lineNum">     928</span> <span class="tlaGNC">        2947 : }</span></span>
+<span id="L929"><span class="lineNum">     929</span>              : </span>
+<span id="L930"><span class="lineNum">     930</span>              : #define MAX_MSGS_PER_SEND   32</span>
+<span id="L931"><span class="lineNum">     931</span>              : </span>
+<span id="L932"><span class="lineNum">     932</span> <span class="tlaGNC">        4582 : int ossl_qtx_flush_net(OSSL_QTX *qtx)</span></span>
+<span id="L933"><span class="lineNum">     933</span>              : {</span>
+<span id="L934"><span class="lineNum">     934</span>              :     BIO_MSG msg[MAX_MSGS_PER_SEND];</span>
+<span id="L935"><span class="lineNum">     935</span> <span class="tlaGNC">        4582 :     size_t wr, i, total_written = 0;</span></span>
+<span id="L936"><span class="lineNum">     936</span>              :     TXE *txe;</span>
+<span id="L937"><span class="lineNum">     937</span>              :     int res;</span>
+<span id="L938"><span class="lineNum">     938</span>              : </span>
+<span id="L939"><span class="lineNum">     939</span> <span class="tlaGNC">        4582 :     if (ossl_list_txe_head(&amp;qtx-&gt;pending) == NULL)</span></span>
+<span id="L940"><span class="lineNum">     940</span> <span class="tlaGNC">        1666 :         return QTX_FLUSH_NET_RES_OK; /* Nothing to send. */</span></span>
+<span id="L941"><span class="lineNum">     941</span>              : </span>
+<span id="L942"><span class="lineNum">     942</span> <span class="tlaGNC">        2916 :     if (qtx-&gt;bio == NULL)</span></span>
+<span id="L943"><span class="lineNum">     943</span> <span class="tlaUNC">           0 :         return QTX_FLUSH_NET_RES_PERMANENT_FAIL;</span></span>
+<span id="L944"><span class="lineNum">     944</span>              : </span>
+<span id="L945"><span class="lineNum">     945</span> <span class="tlaGNC">        5832 :     for (;;) {</span></span>
+<span id="L946"><span class="lineNum">     946</span> <span class="tlaGNC">       17558 :         for (txe = ossl_list_txe_head(&amp;qtx-&gt;pending), i = 0;</span></span>
+<span id="L947"><span class="lineNum">     947</span> <span class="tlaGNC">        8779 :              txe != NULL &amp;&amp; i &lt; OSSL_NELEM(msg);</span></span>
+<span id="L948"><span class="lineNum">     948</span> <span class="tlaGNC">        2947 :              txe = ossl_list_txe_next(txe), ++i)</span></span>
+<span id="L949"><span class="lineNum">     949</span> <span class="tlaGNC">        2947 :             txe_to_msg(txe, &amp;msg[i]);</span></span>
+<span id="L950"><span class="lineNum">     950</span>              : </span>
+<span id="L951"><span class="lineNum">     951</span> <span class="tlaGNC">        5832 :         if (!i)</span></span>
+<span id="L952"><span class="lineNum">     952</span>              :             /* Nothing to send. */</span>
+<span id="L953"><span class="lineNum">     953</span> <span class="tlaGNC">        2916 :             break;</span></span>
+<span id="L954"><span class="lineNum">     954</span>              : </span>
+<span id="L955"><span class="lineNum">     955</span> <span class="tlaGNC">        2916 :         ERR_set_mark();</span></span>
+<span id="L956"><span class="lineNum">     956</span> <span class="tlaGNC">        2916 :         res = BIO_sendmmsg(qtx-&gt;bio, msg, sizeof(BIO_MSG), i, 0, &amp;wr);</span></span>
+<span id="L957"><span class="lineNum">     957</span> <span class="tlaGNC">        2916 :         if (res &amp;&amp; wr == 0) {</span></span>
+<span id="L958"><span class="lineNum">     958</span>              :             /*</span>
+<span id="L959"><span class="lineNum">     959</span>              :              * Treat 0 messages sent as a transient error and just stop for now.</span>
+<span id="L960"><span class="lineNum">     960</span>              :              */</span>
+<span id="L961"><span class="lineNum">     961</span> <span class="tlaUNC">           0 :             ERR_clear_last_mark();</span></span>
+<span id="L962"><span class="lineNum">     962</span> <span class="tlaUNC">           0 :             break;</span></span>
+<span id="L963"><span class="lineNum">     963</span> <span class="tlaGNC">        2916 :         } else if (!res) {</span></span>
+<span id="L964"><span class="lineNum">     964</span>              :             /*</span>
+<span id="L965"><span class="lineNum">     965</span>              :              * We did not get anything, so further calls will probably not</span>
+<span id="L966"><span class="lineNum">     966</span>              :              * succeed either.</span>
+<span id="L967"><span class="lineNum">     967</span>              :              */</span>
+<span id="L968"><span class="lineNum">     968</span> <span class="tlaUNC">           0 :             if (BIO_err_is_non_fatal(ERR_peek_last_error())) {</span></span>
+<span id="L969"><span class="lineNum">     969</span>              :                 /* Transient error, just stop for now, clearing the error. */</span>
+<span id="L970"><span class="lineNum">     970</span> <span class="tlaUNC">           0 :                 ERR_pop_to_mark();</span></span>
+<span id="L971"><span class="lineNum">     971</span> <span class="tlaUNC">           0 :                 break;</span></span>
+<span id="L972"><span class="lineNum">     972</span>              :             } else {</span>
+<span id="L973"><span class="lineNum">     973</span>              :                 /* Non-transient error, fail and do not clear the error. */</span>
+<span id="L974"><span class="lineNum">     974</span> <span class="tlaUNC">           0 :                 ERR_clear_last_mark();</span></span>
+<span id="L975"><span class="lineNum">     975</span> <span class="tlaUNC">           0 :                 return QTX_FLUSH_NET_RES_PERMANENT_FAIL;</span></span>
+<span id="L976"><span class="lineNum">     976</span>              :             }</span>
+<span id="L977"><span class="lineNum">     977</span>              :         }</span>
+<span id="L978"><span class="lineNum">     978</span>              : </span>
+<span id="L979"><span class="lineNum">     979</span> <span class="tlaGNC">        2916 :         ERR_clear_last_mark();</span></span>
+<span id="L980"><span class="lineNum">     980</span>              : </span>
+<span id="L981"><span class="lineNum">     981</span>              :         /*</span>
+<span id="L982"><span class="lineNum">     982</span>              :          * Remove everything which was successfully sent from the pending queue.</span>
+<span id="L983"><span class="lineNum">     983</span>              :          */</span>
+<span id="L984"><span class="lineNum">     984</span> <span class="tlaGNC">        5863 :         for (i = 0; i &lt; wr; ++i) {</span></span>
+<span id="L985"><span class="lineNum">     985</span> <span class="tlaGNC">        2947 :             if (qtx-&gt;msg_callback != NULL)</span></span>
+<span id="L986"><span class="lineNum">     986</span> <span class="tlaUNC">           0 :                 qtx-&gt;msg_callback(1, OSSL_QUIC1_VERSION, SSL3_RT_QUIC_DATAGRAM,</span></span>
+<span id="L987"><span class="lineNum">     987</span> <span class="tlaUNC">           0 :                                 msg[i].data, msg[i].data_len,</span></span>
+<span id="L988"><span class="lineNum">     988</span> <span class="tlaUNC">           0 :                                 qtx-&gt;msg_callback_ssl,</span></span>
+<span id="L989"><span class="lineNum">     989</span> <span class="tlaUNC">           0 :                                 qtx-&gt;msg_callback_arg);</span></span>
+<span id="L990"><span class="lineNum">     990</span> <span class="tlaGNC">        2947 :             qtx_pending_to_free(qtx);</span></span>
+<span id="L991"><span class="lineNum">     991</span> <span class="tlaGNC">        2947 :         }</span></span>
+<span id="L992"><span class="lineNum">     992</span>              : </span>
+<span id="L993"><span class="lineNum">     993</span> <span class="tlaGNC">        2916 :         total_written += wr;</span></span>
+<span id="L994"><span class="lineNum">     994</span>              :     }</span>
+<span id="L995"><span class="lineNum">     995</span>              : </span>
+<span id="L996"><span class="lineNum">     996</span> <span class="tlaGNC">        2916 :     return total_written &gt; 0</span></span>
+<span id="L997"><span class="lineNum">     997</span>              :         ? QTX_FLUSH_NET_RES_OK</span>
+<span id="L998"><span class="lineNum">     998</span>              :         : QTX_FLUSH_NET_RES_TRANSIENT_FAIL;</span>
+<span id="L999"><span class="lineNum">     999</span> <span class="tlaGNC">        4582 : }</span></span>
+<span id="L1000"><span class="lineNum">    1000</span>              : </span>
+<span id="L1001"><span class="lineNum">    1001</span> <span class="tlaUNC">           0 : int ossl_qtx_pop_net(OSSL_QTX *qtx, BIO_MSG *msg)</span></span>
+<span id="L1002"><span class="lineNum">    1002</span>              : {</span>
+<span id="L1003"><span class="lineNum">    1003</span> <span class="tlaUNC">           0 :     TXE *txe = ossl_list_txe_head(&amp;qtx-&gt;pending);</span></span>
+<span id="L1004"><span class="lineNum">    1004</span>              : </span>
+<span id="L1005"><span class="lineNum">    1005</span> <span class="tlaUNC">           0 :     if (txe == NULL)</span></span>
+<span id="L1006"><span class="lineNum">    1006</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L1007"><span class="lineNum">    1007</span>              : </span>
+<span id="L1008"><span class="lineNum">    1008</span> <span class="tlaUNC">           0 :     txe_to_msg(txe, msg);</span></span>
+<span id="L1009"><span class="lineNum">    1009</span> <span class="tlaUNC">           0 :     qtx_pending_to_free(qtx);</span></span>
+<span id="L1010"><span class="lineNum">    1010</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L1011"><span class="lineNum">    1011</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L1012"><span class="lineNum">    1012</span>              : </span>
+<span id="L1013"><span class="lineNum">    1013</span> <span class="tlaGNC">         633 : void ossl_qtx_set_bio(OSSL_QTX *qtx, BIO *bio)</span></span>
+<span id="L1014"><span class="lineNum">    1014</span>              : {</span>
+<span id="L1015"><span class="lineNum">    1015</span> <span class="tlaGNC">         633 :     qtx-&gt;bio = bio;</span></span>
+<span id="L1016"><span class="lineNum">    1016</span> <span class="tlaGNC">         633 : }</span></span>
+<span id="L1017"><span class="lineNum">    1017</span>              : </span>
+<span id="L1018"><span class="lineNum">    1018</span> <span class="tlaUNC">           0 : int ossl_qtx_set_mdpl(OSSL_QTX *qtx, size_t mdpl)</span></span>
+<span id="L1019"><span class="lineNum">    1019</span>              : {</span>
+<span id="L1020"><span class="lineNum">    1020</span> <span class="tlaUNC">           0 :     if (mdpl &lt; QUIC_MIN_INITIAL_DGRAM_LEN)</span></span>
+<span id="L1021"><span class="lineNum">    1021</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L1022"><span class="lineNum">    1022</span>              : </span>
+<span id="L1023"><span class="lineNum">    1023</span> <span class="tlaUNC">           0 :     qtx-&gt;mdpl = mdpl;</span></span>
+<span id="L1024"><span class="lineNum">    1024</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L1025"><span class="lineNum">    1025</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L1026"><span class="lineNum">    1026</span>              : </span>
+<span id="L1027"><span class="lineNum">    1027</span> <span class="tlaGNC">        4816 : size_t ossl_qtx_get_mdpl(OSSL_QTX *qtx)</span></span>
+<span id="L1028"><span class="lineNum">    1028</span>              : {</span>
+<span id="L1029"><span class="lineNum">    1029</span> <span class="tlaGNC">        4816 :     return qtx-&gt;mdpl;</span></span>
+<span id="L1030"><span class="lineNum">    1030</span>              : }</span>
+<span id="L1031"><span class="lineNum">    1031</span>              : </span>
+<span id="L1032"><span class="lineNum">    1032</span> <span class="tlaGNC">        4628 : size_t ossl_qtx_get_queue_len_datagrams(OSSL_QTX *qtx)</span></span>
+<span id="L1033"><span class="lineNum">    1033</span>              : {</span>
+<span id="L1034"><span class="lineNum">    1034</span> <span class="tlaGNC">        4628 :     return qtx-&gt;pending_count;</span></span>
+<span id="L1035"><span class="lineNum">    1035</span>              : }</span>
+<span id="L1036"><span class="lineNum">    1036</span>              : </span>
+<span id="L1037"><span class="lineNum">    1037</span> <span class="tlaUNC">           0 : size_t ossl_qtx_get_queue_len_bytes(OSSL_QTX *qtx)</span></span>
+<span id="L1038"><span class="lineNum">    1038</span>              : {</span>
+<span id="L1039"><span class="lineNum">    1039</span> <span class="tlaUNC">           0 :     return qtx-&gt;pending_bytes;</span></span>
+<span id="L1040"><span class="lineNum">    1040</span>              : }</span>
+<span id="L1041"><span class="lineNum">    1041</span>              : </span>
+<span id="L1042"><span class="lineNum">    1042</span> <span class="tlaUNC">           0 : size_t ossl_qtx_get_cur_dgram_len_bytes(OSSL_QTX *qtx)</span></span>
+<span id="L1043"><span class="lineNum">    1043</span>              : {</span>
+<span id="L1044"><span class="lineNum">    1044</span> <span class="tlaUNC">           0 :     return qtx-&gt;cons != NULL ? qtx-&gt;cons-&gt;data_len : 0;</span></span>
+<span id="L1045"><span class="lineNum">    1045</span>              : }</span>
+<span id="L1046"><span class="lineNum">    1046</span>              : </span>
+<span id="L1047"><span class="lineNum">    1047</span> <span class="tlaUNC">           0 : size_t ossl_qtx_get_unflushed_pkt_count(OSSL_QTX *qtx)</span></span>
+<span id="L1048"><span class="lineNum">    1048</span>              : {</span>
+<span id="L1049"><span class="lineNum">    1049</span> <span class="tlaUNC">           0 :     return qtx-&gt;cons_count;</span></span>
+<span id="L1050"><span class="lineNum">    1050</span>              : }</span>
+<span id="L1051"><span class="lineNum">    1051</span>              : </span>
+<span id="L1052"><span class="lineNum">    1052</span> <span class="tlaGNC">          22 : int ossl_qtx_trigger_key_update(OSSL_QTX *qtx)</span></span>
+<span id="L1053"><span class="lineNum">    1053</span>              : {</span>
+<span id="L1054"><span class="lineNum">    1054</span> <span class="tlaGNC">          22 :     return ossl_qrl_enc_level_set_key_update(&amp;qtx-&gt;el_set,</span></span>
+<span id="L1055"><span class="lineNum">    1055</span>              :                                              QUIC_ENC_LEVEL_1RTT);</span>
+<span id="L1056"><span class="lineNum">    1056</span>              : }</span>
+<span id="L1057"><span class="lineNum">    1057</span>              : </span>
+<span id="L1058"><span class="lineNum">    1058</span> <span class="tlaGNC">         167 : uint64_t ossl_qtx_get_cur_epoch_pkt_count(OSSL_QTX *qtx, uint32_t enc_level)</span></span>
+<span id="L1059"><span class="lineNum">    1059</span>              : {</span>
+<span id="L1060"><span class="lineNum">    1060</span>              :     OSSL_QRL_ENC_LEVEL *el;</span>
+<span id="L1061"><span class="lineNum">    1061</span>              : </span>
+<span id="L1062"><span class="lineNum">    1062</span> <span class="tlaGNC">         167 :     el = ossl_qrl_enc_level_set_get(&amp;qtx-&gt;el_set, enc_level, 1);</span></span>
+<span id="L1063"><span class="lineNum">    1063</span> <span class="tlaGNC">         167 :     if (el == NULL)</span></span>
+<span id="L1064"><span class="lineNum">    1064</span> <span class="tlaUNC">           0 :         return UINT64_MAX;</span></span>
+<span id="L1065"><span class="lineNum">    1065</span>              : </span>
+<span id="L1066"><span class="lineNum">    1066</span> <span class="tlaGNC">         167 :     return el-&gt;op_count;</span></span>
+<span id="L1067"><span class="lineNum">    1067</span> <span class="tlaGNC">         167 : }</span></span>
+<span id="L1068"><span class="lineNum">    1068</span>              : </span>
+<span id="L1069"><span class="lineNum">    1069</span> <span class="tlaGNC">         167 : uint64_t ossl_qtx_get_max_epoch_pkt_count(OSSL_QTX *qtx, uint32_t enc_level)</span></span>
+<span id="L1070"><span class="lineNum">    1070</span>              : {</span>
+<span id="L1071"><span class="lineNum">    1071</span>              :     OSSL_QRL_ENC_LEVEL *el;</span>
+<span id="L1072"><span class="lineNum">    1072</span>              : </span>
+<span id="L1073"><span class="lineNum">    1073</span> <span class="tlaGNC">         167 :     el = ossl_qrl_enc_level_set_get(&amp;qtx-&gt;el_set, enc_level, 1);</span></span>
+<span id="L1074"><span class="lineNum">    1074</span> <span class="tlaGNC">         167 :     if (el == NULL)</span></span>
+<span id="L1075"><span class="lineNum">    1075</span> <span class="tlaUNC">           0 :         return UINT64_MAX;</span></span>
+<span id="L1076"><span class="lineNum">    1076</span>              : </span>
+<span id="L1077"><span class="lineNum">    1077</span> <span class="tlaGNC">         167 :     return ossl_qrl_get_suite_max_pkt(el-&gt;suite_id);</span></span>
+<span id="L1078"><span class="lineNum">    1078</span> <span class="tlaGNC">         167 : }</span></span>
+<span id="L1079"><span class="lineNum">    1079</span>              : </span>
+<span id="L1080"><span class="lineNum">    1080</span> <span class="tlaGNC">         633 : void ossl_qtx_set_msg_callback(OSSL_QTX *qtx, ossl_msg_cb msg_callback,</span></span>
+<span id="L1081"><span class="lineNum">    1081</span>              :                                SSL *msg_callback_ssl)</span>
+<span id="L1082"><span class="lineNum">    1082</span>              : {</span>
+<span id="L1083"><span class="lineNum">    1083</span> <span class="tlaGNC">         633 :     qtx-&gt;msg_callback = msg_callback;</span></span>
+<span id="L1084"><span class="lineNum">    1084</span> <span class="tlaGNC">         633 :     qtx-&gt;msg_callback_ssl = msg_callback_ssl;</span></span>
+<span id="L1085"><span class="lineNum">    1085</span> <span class="tlaGNC">         633 : }</span></span>
+<span id="L1086"><span class="lineNum">    1086</span>              : </span>
+<span id="L1087"><span class="lineNum">    1087</span> <span class="tlaGNC">         633 : void ossl_qtx_set_msg_callback_arg(OSSL_QTX *qtx, void *msg_callback_arg)</span></span>
+<span id="L1088"><span class="lineNum">    1088</span>              : {</span>
+<span id="L1089"><span class="lineNum">    1089</span> <span class="tlaGNC">         633 :     qtx-&gt;msg_callback_arg = msg_callback_arg;</span></span>
+<span id="L1090"><span class="lineNum">    1090</span> <span class="tlaGNC">         633 : }</span></span>
+<span id="L1091"><span class="lineNum">    1091</span>              : </span>
+<span id="L1092"><span class="lineNum">    1092</span> <span class="tlaUNC">           0 : uint64_t ossl_qtx_get_key_epoch(OSSL_QTX *qtx)</span></span>
+<span id="L1093"><span class="lineNum">    1093</span>              : {</span>
+<span id="L1094"><span class="lineNum">    1094</span>              :     OSSL_QRL_ENC_LEVEL *el;</span>
+<span id="L1095"><span class="lineNum">    1095</span>              : </span>
+<span id="L1096"><span class="lineNum">    1096</span> <span class="tlaUNC">           0 :     el = ossl_qrl_enc_level_set_get(&amp;qtx-&gt;el_set, QUIC_ENC_LEVEL_1RTT, 1);</span></span>
+<span id="L1097"><span class="lineNum">    1097</span> <span class="tlaUNC">           0 :     if (el == NULL)</span></span>
+<span id="L1098"><span class="lineNum">    1098</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L1099"><span class="lineNum">    1099</span>              : </span>
+<span id="L1100"><span class="lineNum">    1100</span> <span class="tlaUNC">           0 :     return el-&gt;key_epoch;</span></span>
+<span id="L1101"><span class="lineNum">    1101</span> <span class="tlaUNC">           0 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

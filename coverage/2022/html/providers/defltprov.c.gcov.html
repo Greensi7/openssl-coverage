@@ -1,0 +1,690 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2022) - providers/defltprov.c</title>
+  <link rel="stylesheet" type="text/css" href="../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory providers">providers</a> - defltprov.c<span style="font-size: 80%;"> (source / <a href="defltprov.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2022)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">63.8&nbsp;%</td>
+            <td class="headerCovTableEntry">69</td>
+            <td class="headerCovTableEntry">44</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:54:39</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">60.0&nbsp;%</td>
+            <td class="headerCovTableEntry">5</td>
+            <td class="headerCovTableEntry">3</td>
+          </tr>
+                  <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2019-2021 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &lt;string.h&gt;</span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &lt;stdio.h&gt;</span>
+<span id="L12"><span class="lineNum">      12</span>              : #include &lt;openssl/opensslconf.h&gt;</span>
+<span id="L13"><span class="lineNum">      13</span>              : #include &lt;openssl/core.h&gt;</span>
+<span id="L14"><span class="lineNum">      14</span>              : #include &lt;openssl/core_dispatch.h&gt;</span>
+<span id="L15"><span class="lineNum">      15</span>              : #include &lt;openssl/core_names.h&gt;</span>
+<span id="L16"><span class="lineNum">      16</span>              : #include &lt;openssl/params.h&gt;</span>
+<span id="L17"><span class="lineNum">      17</span>              : #include &quot;prov/bio.h&quot;</span>
+<span id="L18"><span class="lineNum">      18</span>              : #include &quot;prov/provider_ctx.h&quot;</span>
+<span id="L19"><span class="lineNum">      19</span>              : #include &quot;prov/providercommon.h&quot;</span>
+<span id="L20"><span class="lineNum">      20</span>              : #include &quot;prov/implementations.h&quot;</span>
+<span id="L21"><span class="lineNum">      21</span>              : #include &quot;prov/names.h&quot;</span>
+<span id="L22"><span class="lineNum">      22</span>              : #include &quot;prov/provider_util.h&quot;</span>
+<span id="L23"><span class="lineNum">      23</span>              : #include &quot;prov/seeding.h&quot;</span>
+<span id="L24"><span class="lineNum">      24</span>              : #include &quot;internal/nelem.h&quot;</span>
+<span id="L25"><span class="lineNum">      25</span>              : </span>
+<span id="L26"><span class="lineNum">      26</span>              : /*</span>
+<span id="L27"><span class="lineNum">      27</span>              :  * Forward declarations to ensure that interface functions are correctly</span>
+<span id="L28"><span class="lineNum">      28</span>              :  * defined.</span>
+<span id="L29"><span class="lineNum">      29</span>              :  */</span>
+<span id="L30"><span class="lineNum">      30</span>              : static OSSL_FUNC_provider_gettable_params_fn deflt_gettable_params;</span>
+<span id="L31"><span class="lineNum">      31</span>              : static OSSL_FUNC_provider_get_params_fn deflt_get_params;</span>
+<span id="L32"><span class="lineNum">      32</span>              : static OSSL_FUNC_provider_query_operation_fn deflt_query;</span>
+<span id="L33"><span class="lineNum">      33</span>              : </span>
+<span id="L34"><span class="lineNum">      34</span>              : #define ALGC(NAMES, FUNC, CHECK) { { NAMES, &quot;provider=default&quot;, FUNC }, CHECK }</span>
+<span id="L35"><span class="lineNum">      35</span>              : #define ALG(NAMES, FUNC) ALGC(NAMES, FUNC, NULL)</span>
+<span id="L36"><span class="lineNum">      36</span>              : </span>
+<span id="L37"><span class="lineNum">      37</span>              : /* Functions provided by the core */</span>
+<span id="L38"><span class="lineNum">      38</span>              : static OSSL_FUNC_core_gettable_params_fn *c_gettable_params = NULL;</span>
+<span id="L39"><span class="lineNum">      39</span>              : static OSSL_FUNC_core_get_params_fn *c_get_params = NULL;</span>
+<span id="L40"><span class="lineNum">      40</span>              : </span>
+<span id="L41"><span class="lineNum">      41</span>              : /* Parameters we provide to the core */</span>
+<span id="L42"><span class="lineNum">      42</span>              : static const OSSL_PARAM deflt_param_types[] = {</span>
+<span id="L43"><span class="lineNum">      43</span>              :     OSSL_PARAM_DEFN(OSSL_PROV_PARAM_NAME, OSSL_PARAM_UTF8_PTR, NULL, 0),</span>
+<span id="L44"><span class="lineNum">      44</span>              :     OSSL_PARAM_DEFN(OSSL_PROV_PARAM_VERSION, OSSL_PARAM_UTF8_PTR, NULL, 0),</span>
+<span id="L45"><span class="lineNum">      45</span>              :     OSSL_PARAM_DEFN(OSSL_PROV_PARAM_BUILDINFO, OSSL_PARAM_UTF8_PTR, NULL, 0),</span>
+<span id="L46"><span class="lineNum">      46</span>              :     OSSL_PARAM_DEFN(OSSL_PROV_PARAM_STATUS, OSSL_PARAM_INTEGER, NULL, 0),</span>
+<span id="L47"><span class="lineNum">      47</span>              :     OSSL_PARAM_END</span>
+<span id="L48"><span class="lineNum">      48</span>              : };</span>
+<span id="L49"><span class="lineNum">      49</span>              : </span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaUNC">           0 : static const OSSL_PARAM *deflt_gettable_params(void *provctx)</span></span>
+<span id="L51"><span class="lineNum">      51</span>              : {</span>
+<span id="L52"><span class="lineNum">      52</span> <span class="tlaUNC">           0 :     return deflt_param_types;</span></span>
+<span id="L53"><span class="lineNum">      53</span>              : }</span>
+<span id="L54"><span class="lineNum">      54</span>              : </span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaUNC">           0 : static int deflt_get_params(void *provctx, OSSL_PARAM params[])</span></span>
+<span id="L56"><span class="lineNum">      56</span>              : {</span>
+<span id="L57"><span class="lineNum">      57</span>              :     OSSL_PARAM *p;</span>
+<span id="L58"><span class="lineNum">      58</span>              : </span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaUNC">           0 :     p = OSSL_PARAM_locate(params, OSSL_PROV_PARAM_NAME);</span></span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaUNC">           0 :     if (p != NULL &amp;&amp; !OSSL_PARAM_set_utf8_ptr(p, &quot;OpenSSL Default Provider&quot;))</span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaUNC">           0 :     p = OSSL_PARAM_locate(params, OSSL_PROV_PARAM_VERSION);</span></span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaUNC">           0 :     if (p != NULL &amp;&amp; !OSSL_PARAM_set_utf8_ptr(p, OPENSSL_VERSION_STR))</span></span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaUNC">           0 :     p = OSSL_PARAM_locate(params, OSSL_PROV_PARAM_BUILDINFO);</span></span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaUNC">           0 :     if (p != NULL &amp;&amp; !OSSL_PARAM_set_utf8_ptr(p, OPENSSL_FULL_VERSION_STR))</span></span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaUNC">           0 :     p = OSSL_PARAM_locate(params, OSSL_PROV_PARAM_STATUS);</span></span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaUNC">           0 :     if (p != NULL &amp;&amp; !OSSL_PARAM_set_int(p, ossl_prov_is_running()))</span></span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L73"><span class="lineNum">      73</span>              : </span>
+<span id="L74"><span class="lineNum">      74</span>              : /*</span>
+<span id="L75"><span class="lineNum">      75</span>              :  * For the algorithm names, we use the following formula for our primary</span>
+<span id="L76"><span class="lineNum">      76</span>              :  * names:</span>
+<span id="L77"><span class="lineNum">      77</span>              :  *</span>
+<span id="L78"><span class="lineNum">      78</span>              :  *     ALGNAME[VERSION?][-SUBNAME[VERSION?]?][-SIZE?][-MODE?]</span>
+<span id="L79"><span class="lineNum">      79</span>              :  *</span>
+<span id="L80"><span class="lineNum">      80</span>              :  *     VERSION is only present if there are multiple versions of</span>
+<span id="L81"><span class="lineNum">      81</span>              :  *     an alg (MD2, MD4, MD5).  It may be omitted if there is only</span>
+<span id="L82"><span class="lineNum">      82</span>              :  *     one version (if a subsequent version is released in the future,</span>
+<span id="L83"><span class="lineNum">      83</span>              :  *     we can always change the canonical name, and add the old name</span>
+<span id="L84"><span class="lineNum">      84</span>              :  *     as an alias).</span>
+<span id="L85"><span class="lineNum">      85</span>              :  *</span>
+<span id="L86"><span class="lineNum">      86</span>              :  *     SUBNAME may be present where we are combining multiple</span>
+<span id="L87"><span class="lineNum">      87</span>              :  *     algorithms together, e.g. MD5-SHA1.</span>
+<span id="L88"><span class="lineNum">      88</span>              :  *</span>
+<span id="L89"><span class="lineNum">      89</span>              :  *     SIZE is only present if multiple versions of an algorithm exist</span>
+<span id="L90"><span class="lineNum">      90</span>              :  *     with different sizes (e.g. AES-128-CBC, AES-256-CBC)</span>
+<span id="L91"><span class="lineNum">      91</span>              :  *</span>
+<span id="L92"><span class="lineNum">      92</span>              :  *     MODE is only present where applicable.</span>
+<span id="L93"><span class="lineNum">      93</span>              :  *</span>
+<span id="L94"><span class="lineNum">      94</span>              :  * We add diverse other names where applicable, such as the names that</span>
+<span id="L95"><span class="lineNum">      95</span>              :  * NIST uses, or that are used for ASN.1 OBJECT IDENTIFIERs, or names</span>
+<span id="L96"><span class="lineNum">      96</span>              :  * we have used historically.</span>
+<span id="L97"><span class="lineNum">      97</span>              :  *</span>
+<span id="L98"><span class="lineNum">      98</span>              :  * Algorithm names are case insensitive, but we use all caps in our &quot;canonical&quot;</span>
+<span id="L99"><span class="lineNum">      99</span>              :  * names for consistency.</span>
+<span id="L100"><span class="lineNum">     100</span>              :  */</span>
+<span id="L101"><span class="lineNum">     101</span>              : static const OSSL_ALGORITHM deflt_digests[] = {</span>
+<span id="L102"><span class="lineNum">     102</span>              :     /* Our primary name:NIST name[:our older names] */</span>
+<span id="L103"><span class="lineNum">     103</span>              :     { PROV_NAMES_SHA1, &quot;provider=default&quot;, ossl_sha1_functions },</span>
+<span id="L104"><span class="lineNum">     104</span>              :     { PROV_NAMES_SHA2_224, &quot;provider=default&quot;, ossl_sha224_functions },</span>
+<span id="L105"><span class="lineNum">     105</span>              :     { PROV_NAMES_SHA2_256, &quot;provider=default&quot;, ossl_sha256_functions },</span>
+<span id="L106"><span class="lineNum">     106</span>              :     { PROV_NAMES_SHA2_384, &quot;provider=default&quot;, ossl_sha384_functions },</span>
+<span id="L107"><span class="lineNum">     107</span>              :     { PROV_NAMES_SHA2_512, &quot;provider=default&quot;, ossl_sha512_functions },</span>
+<span id="L108"><span class="lineNum">     108</span>              :     { PROV_NAMES_SHA2_512_224, &quot;provider=default&quot;, ossl_sha512_224_functions },</span>
+<span id="L109"><span class="lineNum">     109</span>              :     { PROV_NAMES_SHA2_512_256, &quot;provider=default&quot;, ossl_sha512_256_functions },</span>
+<span id="L110"><span class="lineNum">     110</span>              : </span>
+<span id="L111"><span class="lineNum">     111</span>              :     /* We agree with NIST here, so one name only */</span>
+<span id="L112"><span class="lineNum">     112</span>              :     { PROV_NAMES_SHA3_224, &quot;provider=default&quot;, ossl_sha3_224_functions },</span>
+<span id="L113"><span class="lineNum">     113</span>              :     { PROV_NAMES_SHA3_256, &quot;provider=default&quot;, ossl_sha3_256_functions },</span>
+<span id="L114"><span class="lineNum">     114</span>              :     { PROV_NAMES_SHA3_384, &quot;provider=default&quot;, ossl_sha3_384_functions },</span>
+<span id="L115"><span class="lineNum">     115</span>              :     { PROV_NAMES_SHA3_512, &quot;provider=default&quot;, ossl_sha3_512_functions },</span>
+<span id="L116"><span class="lineNum">     116</span>              : </span>
+<span id="L117"><span class="lineNum">     117</span>              :     { PROV_NAMES_KECCAK_224, &quot;provider=default&quot;, ossl_keccak_224_functions },</span>
+<span id="L118"><span class="lineNum">     118</span>              :     { PROV_NAMES_KECCAK_256, &quot;provider=default&quot;, ossl_keccak_256_functions },</span>
+<span id="L119"><span class="lineNum">     119</span>              :     { PROV_NAMES_KECCAK_384, &quot;provider=default&quot;, ossl_keccak_384_functions },</span>
+<span id="L120"><span class="lineNum">     120</span>              :     { PROV_NAMES_KECCAK_512, &quot;provider=default&quot;, ossl_keccak_512_functions },</span>
+<span id="L121"><span class="lineNum">     121</span>              : </span>
+<span id="L122"><span class="lineNum">     122</span>              :     /*</span>
+<span id="L123"><span class="lineNum">     123</span>              :      * KECCAK-KMAC-128 and KECCAK-KMAC-256 as hashes are mostly useful for</span>
+<span id="L124"><span class="lineNum">     124</span>              :      * the KMAC-128 and KMAC-256.</span>
+<span id="L125"><span class="lineNum">     125</span>              :      */</span>
+<span id="L126"><span class="lineNum">     126</span>              :     { PROV_NAMES_KECCAK_KMAC_128, &quot;provider=default&quot;,</span>
+<span id="L127"><span class="lineNum">     127</span>              :       ossl_keccak_kmac_128_functions },</span>
+<span id="L128"><span class="lineNum">     128</span>              :     { PROV_NAMES_KECCAK_KMAC_256, &quot;provider=default&quot;,</span>
+<span id="L129"><span class="lineNum">     129</span>              :       ossl_keccak_kmac_256_functions },</span>
+<span id="L130"><span class="lineNum">     130</span>              : </span>
+<span id="L131"><span class="lineNum">     131</span>              :     /* Our primary name:NIST name */</span>
+<span id="L132"><span class="lineNum">     132</span>              :     { PROV_NAMES_SHAKE_128, &quot;provider=default&quot;, ossl_shake_128_functions },</span>
+<span id="L133"><span class="lineNum">     133</span>              :     { PROV_NAMES_SHAKE_256, &quot;provider=default&quot;, ossl_shake_256_functions },</span>
+<span id="L134"><span class="lineNum">     134</span>              : </span>
+<span id="L135"><span class="lineNum">     135</span>              : #ifndef OPENSSL_NO_BLAKE2</span>
+<span id="L136"><span class="lineNum">     136</span>              :     /*</span>
+<span id="L137"><span class="lineNum">     137</span>              :      * https://blake2.net/ doesn't specify size variants,</span>
+<span id="L138"><span class="lineNum">     138</span>              :      * but mentions that Bouncy Castle uses the names</span>
+<span id="L139"><span class="lineNum">     139</span>              :      * BLAKE2b-160, BLAKE2b-256, BLAKE2b-384, and BLAKE2b-512</span>
+<span id="L140"><span class="lineNum">     140</span>              :      * If we assume that &quot;2b&quot; and &quot;2s&quot; are versions, that pattern</span>
+<span id="L141"><span class="lineNum">     141</span>              :      * fits with ours.  We also add our historical names.</span>
+<span id="L142"><span class="lineNum">     142</span>              :      */</span>
+<span id="L143"><span class="lineNum">     143</span>              :     { PROV_NAMES_BLAKE2S_256, &quot;provider=default&quot;, ossl_blake2s256_functions },</span>
+<span id="L144"><span class="lineNum">     144</span>              :     { PROV_NAMES_BLAKE2B_512, &quot;provider=default&quot;, ossl_blake2b512_functions },</span>
+<span id="L145"><span class="lineNum">     145</span>              : #endif /* OPENSSL_NO_BLAKE2 */</span>
+<span id="L146"><span class="lineNum">     146</span>              : </span>
+<span id="L147"><span class="lineNum">     147</span>              : #ifndef OPENSSL_NO_SM3</span>
+<span id="L148"><span class="lineNum">     148</span>              :     { PROV_NAMES_SM3, &quot;provider=default&quot;, ossl_sm3_functions },</span>
+<span id="L149"><span class="lineNum">     149</span>              : #endif /* OPENSSL_NO_SM3 */</span>
+<span id="L150"><span class="lineNum">     150</span>              : </span>
+<span id="L151"><span class="lineNum">     151</span>              : #ifndef OPENSSL_NO_MD5</span>
+<span id="L152"><span class="lineNum">     152</span>              :     { PROV_NAMES_MD5, &quot;provider=default&quot;, ossl_md5_functions },</span>
+<span id="L153"><span class="lineNum">     153</span>              :     { PROV_NAMES_MD5_SHA1, &quot;provider=default&quot;, ossl_md5_sha1_functions },</span>
+<span id="L154"><span class="lineNum">     154</span>              : #endif /* OPENSSL_NO_MD5 */</span>
+<span id="L155"><span class="lineNum">     155</span>              : </span>
+<span id="L156"><span class="lineNum">     156</span>              : #ifndef OPENSSL_NO_RMD160</span>
+<span id="L157"><span class="lineNum">     157</span>              :     { PROV_NAMES_RIPEMD_160, &quot;provider=default&quot;, ossl_ripemd160_functions },</span>
+<span id="L158"><span class="lineNum">     158</span>              : #endif /* OPENSSL_NO_RMD160 */</span>
+<span id="L159"><span class="lineNum">     159</span>              : </span>
+<span id="L160"><span class="lineNum">     160</span>              :     { PROV_NAMES_NULL, &quot;provider=default&quot;, ossl_nullmd_functions },</span>
+<span id="L161"><span class="lineNum">     161</span>              :     { NULL, NULL, NULL }</span>
+<span id="L162"><span class="lineNum">     162</span>              : };</span>
+<span id="L163"><span class="lineNum">     163</span>              : </span>
+<span id="L164"><span class="lineNum">     164</span>              : static const OSSL_ALGORITHM_CAPABLE deflt_ciphers[] = {</span>
+<span id="L165"><span class="lineNum">     165</span>              :     ALG(PROV_NAMES_NULL, ossl_null_functions),</span>
+<span id="L166"><span class="lineNum">     166</span>              :     ALG(PROV_NAMES_AES_256_ECB, ossl_aes256ecb_functions),</span>
+<span id="L167"><span class="lineNum">     167</span>              :     ALG(PROV_NAMES_AES_192_ECB, ossl_aes192ecb_functions),</span>
+<span id="L168"><span class="lineNum">     168</span>              :     ALG(PROV_NAMES_AES_128_ECB, ossl_aes128ecb_functions),</span>
+<span id="L169"><span class="lineNum">     169</span>              :     ALG(PROV_NAMES_AES_256_CBC, ossl_aes256cbc_functions),</span>
+<span id="L170"><span class="lineNum">     170</span>              :     ALG(PROV_NAMES_AES_192_CBC, ossl_aes192cbc_functions),</span>
+<span id="L171"><span class="lineNum">     171</span>              :     ALG(PROV_NAMES_AES_128_CBC, ossl_aes128cbc_functions),</span>
+<span id="L172"><span class="lineNum">     172</span>              :     ALG(PROV_NAMES_AES_128_CBC_CTS, ossl_aes128cbc_cts_functions),</span>
+<span id="L173"><span class="lineNum">     173</span>              :     ALG(PROV_NAMES_AES_192_CBC_CTS, ossl_aes192cbc_cts_functions),</span>
+<span id="L174"><span class="lineNum">     174</span>              :     ALG(PROV_NAMES_AES_256_CBC_CTS, ossl_aes256cbc_cts_functions),</span>
+<span id="L175"><span class="lineNum">     175</span>              :     ALG(PROV_NAMES_AES_256_OFB, ossl_aes256ofb_functions),</span>
+<span id="L176"><span class="lineNum">     176</span>              :     ALG(PROV_NAMES_AES_192_OFB, ossl_aes192ofb_functions),</span>
+<span id="L177"><span class="lineNum">     177</span>              :     ALG(PROV_NAMES_AES_128_OFB, ossl_aes128ofb_functions),</span>
+<span id="L178"><span class="lineNum">     178</span>              :     ALG(PROV_NAMES_AES_256_CFB, ossl_aes256cfb_functions),</span>
+<span id="L179"><span class="lineNum">     179</span>              :     ALG(PROV_NAMES_AES_192_CFB, ossl_aes192cfb_functions),</span>
+<span id="L180"><span class="lineNum">     180</span>              :     ALG(PROV_NAMES_AES_128_CFB, ossl_aes128cfb_functions),</span>
+<span id="L181"><span class="lineNum">     181</span>              :     ALG(PROV_NAMES_AES_256_CFB1, ossl_aes256cfb1_functions),</span>
+<span id="L182"><span class="lineNum">     182</span>              :     ALG(PROV_NAMES_AES_192_CFB1, ossl_aes192cfb1_functions),</span>
+<span id="L183"><span class="lineNum">     183</span>              :     ALG(PROV_NAMES_AES_128_CFB1, ossl_aes128cfb1_functions),</span>
+<span id="L184"><span class="lineNum">     184</span>              :     ALG(PROV_NAMES_AES_256_CFB8, ossl_aes256cfb8_functions),</span>
+<span id="L185"><span class="lineNum">     185</span>              :     ALG(PROV_NAMES_AES_192_CFB8, ossl_aes192cfb8_functions),</span>
+<span id="L186"><span class="lineNum">     186</span>              :     ALG(PROV_NAMES_AES_128_CFB8, ossl_aes128cfb8_functions),</span>
+<span id="L187"><span class="lineNum">     187</span>              :     ALG(PROV_NAMES_AES_256_CTR, ossl_aes256ctr_functions),</span>
+<span id="L188"><span class="lineNum">     188</span>              :     ALG(PROV_NAMES_AES_192_CTR, ossl_aes192ctr_functions),</span>
+<span id="L189"><span class="lineNum">     189</span>              :     ALG(PROV_NAMES_AES_128_CTR, ossl_aes128ctr_functions),</span>
+<span id="L190"><span class="lineNum">     190</span>              :     ALG(PROV_NAMES_AES_256_XTS, ossl_aes256xts_functions),</span>
+<span id="L191"><span class="lineNum">     191</span>              :     ALG(PROV_NAMES_AES_128_XTS, ossl_aes128xts_functions),</span>
+<span id="L192"><span class="lineNum">     192</span>              : #ifndef OPENSSL_NO_OCB</span>
+<span id="L193"><span class="lineNum">     193</span>              :     ALG(PROV_NAMES_AES_256_OCB, ossl_aes256ocb_functions),</span>
+<span id="L194"><span class="lineNum">     194</span>              :     ALG(PROV_NAMES_AES_192_OCB, ossl_aes192ocb_functions),</span>
+<span id="L195"><span class="lineNum">     195</span>              :     ALG(PROV_NAMES_AES_128_OCB, ossl_aes128ocb_functions),</span>
+<span id="L196"><span class="lineNum">     196</span>              : #endif /* OPENSSL_NO_OCB */</span>
+<span id="L197"><span class="lineNum">     197</span>              : #ifndef OPENSSL_NO_SIV</span>
+<span id="L198"><span class="lineNum">     198</span>              :     ALG(PROV_NAMES_AES_128_SIV, ossl_aes128siv_functions),</span>
+<span id="L199"><span class="lineNum">     199</span>              :     ALG(PROV_NAMES_AES_192_SIV, ossl_aes192siv_functions),</span>
+<span id="L200"><span class="lineNum">     200</span>              :     ALG(PROV_NAMES_AES_256_SIV, ossl_aes256siv_functions),</span>
+<span id="L201"><span class="lineNum">     201</span>              :     ALG(PROV_NAMES_AES_128_GCM_SIV, ossl_aes128gcm_siv_functions),</span>
+<span id="L202"><span class="lineNum">     202</span>              :     ALG(PROV_NAMES_AES_192_GCM_SIV, ossl_aes192gcm_siv_functions),</span>
+<span id="L203"><span class="lineNum">     203</span>              :     ALG(PROV_NAMES_AES_256_GCM_SIV, ossl_aes256gcm_siv_functions),</span>
+<span id="L204"><span class="lineNum">     204</span>              : #endif /* OPENSSL_NO_SIV */</span>
+<span id="L205"><span class="lineNum">     205</span>              :     ALG(PROV_NAMES_AES_256_GCM, ossl_aes256gcm_functions),</span>
+<span id="L206"><span class="lineNum">     206</span>              :     ALG(PROV_NAMES_AES_192_GCM, ossl_aes192gcm_functions),</span>
+<span id="L207"><span class="lineNum">     207</span>              :     ALG(PROV_NAMES_AES_128_GCM, ossl_aes128gcm_functions),</span>
+<span id="L208"><span class="lineNum">     208</span>              :     ALG(PROV_NAMES_AES_256_CCM, ossl_aes256ccm_functions),</span>
+<span id="L209"><span class="lineNum">     209</span>              :     ALG(PROV_NAMES_AES_192_CCM, ossl_aes192ccm_functions),</span>
+<span id="L210"><span class="lineNum">     210</span>              :     ALG(PROV_NAMES_AES_128_CCM, ossl_aes128ccm_functions),</span>
+<span id="L211"><span class="lineNum">     211</span>              :     ALG(PROV_NAMES_AES_256_WRAP, ossl_aes256wrap_functions),</span>
+<span id="L212"><span class="lineNum">     212</span>              :     ALG(PROV_NAMES_AES_192_WRAP, ossl_aes192wrap_functions),</span>
+<span id="L213"><span class="lineNum">     213</span>              :     ALG(PROV_NAMES_AES_128_WRAP, ossl_aes128wrap_functions),</span>
+<span id="L214"><span class="lineNum">     214</span>              :     ALG(PROV_NAMES_AES_256_WRAP_PAD, ossl_aes256wrappad_functions),</span>
+<span id="L215"><span class="lineNum">     215</span>              :     ALG(PROV_NAMES_AES_192_WRAP_PAD, ossl_aes192wrappad_functions),</span>
+<span id="L216"><span class="lineNum">     216</span>              :     ALG(PROV_NAMES_AES_128_WRAP_PAD, ossl_aes128wrappad_functions),</span>
+<span id="L217"><span class="lineNum">     217</span>              :     ALG(PROV_NAMES_AES_256_WRAP_INV, ossl_aes256wrapinv_functions),</span>
+<span id="L218"><span class="lineNum">     218</span>              :     ALG(PROV_NAMES_AES_192_WRAP_INV, ossl_aes192wrapinv_functions),</span>
+<span id="L219"><span class="lineNum">     219</span>              :     ALG(PROV_NAMES_AES_128_WRAP_INV, ossl_aes128wrapinv_functions),</span>
+<span id="L220"><span class="lineNum">     220</span>              :     ALG(PROV_NAMES_AES_256_WRAP_PAD_INV, ossl_aes256wrappadinv_functions),</span>
+<span id="L221"><span class="lineNum">     221</span>              :     ALG(PROV_NAMES_AES_192_WRAP_PAD_INV, ossl_aes192wrappadinv_functions),</span>
+<span id="L222"><span class="lineNum">     222</span>              :     ALG(PROV_NAMES_AES_128_WRAP_PAD_INV, ossl_aes128wrappadinv_functions),</span>
+<span id="L223"><span class="lineNum">     223</span>              :     ALGC(PROV_NAMES_AES_128_CBC_HMAC_SHA1, ossl_aes128cbc_hmac_sha1_functions,</span>
+<span id="L224"><span class="lineNum">     224</span>              :          ossl_cipher_capable_aes_cbc_hmac_sha1),</span>
+<span id="L225"><span class="lineNum">     225</span>              :     ALGC(PROV_NAMES_AES_256_CBC_HMAC_SHA1, ossl_aes256cbc_hmac_sha1_functions,</span>
+<span id="L226"><span class="lineNum">     226</span>              :          ossl_cipher_capable_aes_cbc_hmac_sha1),</span>
+<span id="L227"><span class="lineNum">     227</span>              :     ALGC(PROV_NAMES_AES_128_CBC_HMAC_SHA256, ossl_aes128cbc_hmac_sha256_functions,</span>
+<span id="L228"><span class="lineNum">     228</span>              :         ossl_cipher_capable_aes_cbc_hmac_sha256),</span>
+<span id="L229"><span class="lineNum">     229</span>              :     ALGC(PROV_NAMES_AES_256_CBC_HMAC_SHA256, ossl_aes256cbc_hmac_sha256_functions,</span>
+<span id="L230"><span class="lineNum">     230</span>              :          ossl_cipher_capable_aes_cbc_hmac_sha256),</span>
+<span id="L231"><span class="lineNum">     231</span>              : #ifndef OPENSSL_NO_ARIA</span>
+<span id="L232"><span class="lineNum">     232</span>              :     ALG(PROV_NAMES_ARIA_256_GCM, ossl_aria256gcm_functions),</span>
+<span id="L233"><span class="lineNum">     233</span>              :     ALG(PROV_NAMES_ARIA_192_GCM, ossl_aria192gcm_functions),</span>
+<span id="L234"><span class="lineNum">     234</span>              :     ALG(PROV_NAMES_ARIA_128_GCM, ossl_aria128gcm_functions),</span>
+<span id="L235"><span class="lineNum">     235</span>              :     ALG(PROV_NAMES_ARIA_256_CCM, ossl_aria256ccm_functions),</span>
+<span id="L236"><span class="lineNum">     236</span>              :     ALG(PROV_NAMES_ARIA_192_CCM, ossl_aria192ccm_functions),</span>
+<span id="L237"><span class="lineNum">     237</span>              :     ALG(PROV_NAMES_ARIA_128_CCM, ossl_aria128ccm_functions),</span>
+<span id="L238"><span class="lineNum">     238</span>              :     ALG(PROV_NAMES_ARIA_256_ECB, ossl_aria256ecb_functions),</span>
+<span id="L239"><span class="lineNum">     239</span>              :     ALG(PROV_NAMES_ARIA_192_ECB, ossl_aria192ecb_functions),</span>
+<span id="L240"><span class="lineNum">     240</span>              :     ALG(PROV_NAMES_ARIA_128_ECB, ossl_aria128ecb_functions),</span>
+<span id="L241"><span class="lineNum">     241</span>              :     ALG(PROV_NAMES_ARIA_256_CBC, ossl_aria256cbc_functions),</span>
+<span id="L242"><span class="lineNum">     242</span>              :     ALG(PROV_NAMES_ARIA_192_CBC, ossl_aria192cbc_functions),</span>
+<span id="L243"><span class="lineNum">     243</span>              :     ALG(PROV_NAMES_ARIA_128_CBC, ossl_aria128cbc_functions),</span>
+<span id="L244"><span class="lineNum">     244</span>              :     ALG(PROV_NAMES_ARIA_256_OFB, ossl_aria256ofb_functions),</span>
+<span id="L245"><span class="lineNum">     245</span>              :     ALG(PROV_NAMES_ARIA_192_OFB, ossl_aria192ofb_functions),</span>
+<span id="L246"><span class="lineNum">     246</span>              :     ALG(PROV_NAMES_ARIA_128_OFB, ossl_aria128ofb_functions),</span>
+<span id="L247"><span class="lineNum">     247</span>              :     ALG(PROV_NAMES_ARIA_256_CFB, ossl_aria256cfb_functions),</span>
+<span id="L248"><span class="lineNum">     248</span>              :     ALG(PROV_NAMES_ARIA_192_CFB, ossl_aria192cfb_functions),</span>
+<span id="L249"><span class="lineNum">     249</span>              :     ALG(PROV_NAMES_ARIA_128_CFB, ossl_aria128cfb_functions),</span>
+<span id="L250"><span class="lineNum">     250</span>              :     ALG(PROV_NAMES_ARIA_256_CFB1, ossl_aria256cfb1_functions),</span>
+<span id="L251"><span class="lineNum">     251</span>              :     ALG(PROV_NAMES_ARIA_192_CFB1, ossl_aria192cfb1_functions),</span>
+<span id="L252"><span class="lineNum">     252</span>              :     ALG(PROV_NAMES_ARIA_128_CFB1, ossl_aria128cfb1_functions),</span>
+<span id="L253"><span class="lineNum">     253</span>              :     ALG(PROV_NAMES_ARIA_256_CFB8, ossl_aria256cfb8_functions),</span>
+<span id="L254"><span class="lineNum">     254</span>              :     ALG(PROV_NAMES_ARIA_192_CFB8, ossl_aria192cfb8_functions),</span>
+<span id="L255"><span class="lineNum">     255</span>              :     ALG(PROV_NAMES_ARIA_128_CFB8, ossl_aria128cfb8_functions),</span>
+<span id="L256"><span class="lineNum">     256</span>              :     ALG(PROV_NAMES_ARIA_256_CTR, ossl_aria256ctr_functions),</span>
+<span id="L257"><span class="lineNum">     257</span>              :     ALG(PROV_NAMES_ARIA_192_CTR, ossl_aria192ctr_functions),</span>
+<span id="L258"><span class="lineNum">     258</span>              :     ALG(PROV_NAMES_ARIA_128_CTR, ossl_aria128ctr_functions),</span>
+<span id="L259"><span class="lineNum">     259</span>              : #endif /* OPENSSL_NO_ARIA */</span>
+<span id="L260"><span class="lineNum">     260</span>              : #ifndef OPENSSL_NO_CAMELLIA</span>
+<span id="L261"><span class="lineNum">     261</span>              :     ALG(PROV_NAMES_CAMELLIA_256_ECB, ossl_camellia256ecb_functions),</span>
+<span id="L262"><span class="lineNum">     262</span>              :     ALG(PROV_NAMES_CAMELLIA_192_ECB, ossl_camellia192ecb_functions),</span>
+<span id="L263"><span class="lineNum">     263</span>              :     ALG(PROV_NAMES_CAMELLIA_128_ECB, ossl_camellia128ecb_functions),</span>
+<span id="L264"><span class="lineNum">     264</span>              :     ALG(PROV_NAMES_CAMELLIA_256_CBC, ossl_camellia256cbc_functions),</span>
+<span id="L265"><span class="lineNum">     265</span>              :     ALG(PROV_NAMES_CAMELLIA_192_CBC, ossl_camellia192cbc_functions),</span>
+<span id="L266"><span class="lineNum">     266</span>              :     ALG(PROV_NAMES_CAMELLIA_128_CBC, ossl_camellia128cbc_functions),</span>
+<span id="L267"><span class="lineNum">     267</span>              :     ALG(PROV_NAMES_CAMELLIA_128_CBC_CTS, ossl_camellia128cbc_cts_functions),</span>
+<span id="L268"><span class="lineNum">     268</span>              :     ALG(PROV_NAMES_CAMELLIA_192_CBC_CTS, ossl_camellia192cbc_cts_functions),</span>
+<span id="L269"><span class="lineNum">     269</span>              :     ALG(PROV_NAMES_CAMELLIA_256_CBC_CTS, ossl_camellia256cbc_cts_functions),</span>
+<span id="L270"><span class="lineNum">     270</span>              :     ALG(PROV_NAMES_CAMELLIA_256_OFB, ossl_camellia256ofb_functions),</span>
+<span id="L271"><span class="lineNum">     271</span>              :     ALG(PROV_NAMES_CAMELLIA_192_OFB, ossl_camellia192ofb_functions),</span>
+<span id="L272"><span class="lineNum">     272</span>              :     ALG(PROV_NAMES_CAMELLIA_128_OFB, ossl_camellia128ofb_functions),</span>
+<span id="L273"><span class="lineNum">     273</span>              :     ALG(PROV_NAMES_CAMELLIA_256_CFB, ossl_camellia256cfb_functions),</span>
+<span id="L274"><span class="lineNum">     274</span>              :     ALG(PROV_NAMES_CAMELLIA_192_CFB, ossl_camellia192cfb_functions),</span>
+<span id="L275"><span class="lineNum">     275</span>              :     ALG(PROV_NAMES_CAMELLIA_128_CFB, ossl_camellia128cfb_functions),</span>
+<span id="L276"><span class="lineNum">     276</span>              :     ALG(PROV_NAMES_CAMELLIA_256_CFB1, ossl_camellia256cfb1_functions),</span>
+<span id="L277"><span class="lineNum">     277</span>              :     ALG(PROV_NAMES_CAMELLIA_192_CFB1, ossl_camellia192cfb1_functions),</span>
+<span id="L278"><span class="lineNum">     278</span>              :     ALG(PROV_NAMES_CAMELLIA_128_CFB1, ossl_camellia128cfb1_functions),</span>
+<span id="L279"><span class="lineNum">     279</span>              :     ALG(PROV_NAMES_CAMELLIA_256_CFB8, ossl_camellia256cfb8_functions),</span>
+<span id="L280"><span class="lineNum">     280</span>              :     ALG(PROV_NAMES_CAMELLIA_192_CFB8, ossl_camellia192cfb8_functions),</span>
+<span id="L281"><span class="lineNum">     281</span>              :     ALG(PROV_NAMES_CAMELLIA_128_CFB8, ossl_camellia128cfb8_functions),</span>
+<span id="L282"><span class="lineNum">     282</span>              :     ALG(PROV_NAMES_CAMELLIA_256_CTR, ossl_camellia256ctr_functions),</span>
+<span id="L283"><span class="lineNum">     283</span>              :     ALG(PROV_NAMES_CAMELLIA_192_CTR, ossl_camellia192ctr_functions),</span>
+<span id="L284"><span class="lineNum">     284</span>              :     ALG(PROV_NAMES_CAMELLIA_128_CTR, ossl_camellia128ctr_functions),</span>
+<span id="L285"><span class="lineNum">     285</span>              : #endif /* OPENSSL_NO_CAMELLIA */</span>
+<span id="L286"><span class="lineNum">     286</span>              : #ifndef OPENSSL_NO_DES</span>
+<span id="L287"><span class="lineNum">     287</span>              :     ALG(PROV_NAMES_DES_EDE3_ECB, ossl_tdes_ede3_ecb_functions),</span>
+<span id="L288"><span class="lineNum">     288</span>              :     ALG(PROV_NAMES_DES_EDE3_CBC, ossl_tdes_ede3_cbc_functions),</span>
+<span id="L289"><span class="lineNum">     289</span>              :     ALG(PROV_NAMES_DES_EDE3_OFB, ossl_tdes_ede3_ofb_functions),</span>
+<span id="L290"><span class="lineNum">     290</span>              :     ALG(PROV_NAMES_DES_EDE3_CFB, ossl_tdes_ede3_cfb_functions),</span>
+<span id="L291"><span class="lineNum">     291</span>              :     ALG(PROV_NAMES_DES_EDE3_CFB8, ossl_tdes_ede3_cfb8_functions),</span>
+<span id="L292"><span class="lineNum">     292</span>              :     ALG(PROV_NAMES_DES_EDE3_CFB1, ossl_tdes_ede3_cfb1_functions),</span>
+<span id="L293"><span class="lineNum">     293</span>              :     ALG(PROV_NAMES_DES3_WRAP, ossl_tdes_wrap_cbc_functions),</span>
+<span id="L294"><span class="lineNum">     294</span>              :     ALG(PROV_NAMES_DES_EDE_ECB, ossl_tdes_ede2_ecb_functions),</span>
+<span id="L295"><span class="lineNum">     295</span>              :     ALG(PROV_NAMES_DES_EDE_CBC, ossl_tdes_ede2_cbc_functions),</span>
+<span id="L296"><span class="lineNum">     296</span>              :     ALG(PROV_NAMES_DES_EDE_OFB, ossl_tdes_ede2_ofb_functions),</span>
+<span id="L297"><span class="lineNum">     297</span>              :     ALG(PROV_NAMES_DES_EDE_CFB, ossl_tdes_ede2_cfb_functions),</span>
+<span id="L298"><span class="lineNum">     298</span>              : #endif /* OPENSSL_NO_DES */</span>
+<span id="L299"><span class="lineNum">     299</span>              : #ifndef OPENSSL_NO_SM4</span>
+<span id="L300"><span class="lineNum">     300</span>              :     ALG(PROV_NAMES_SM4_GCM, ossl_sm4128gcm_functions),</span>
+<span id="L301"><span class="lineNum">     301</span>              :     ALG(PROV_NAMES_SM4_CCM, ossl_sm4128ccm_functions),</span>
+<span id="L302"><span class="lineNum">     302</span>              :     ALG(PROV_NAMES_SM4_ECB, ossl_sm4128ecb_functions),</span>
+<span id="L303"><span class="lineNum">     303</span>              :     ALG(PROV_NAMES_SM4_CBC, ossl_sm4128cbc_functions),</span>
+<span id="L304"><span class="lineNum">     304</span>              :     ALG(PROV_NAMES_SM4_CTR, ossl_sm4128ctr_functions),</span>
+<span id="L305"><span class="lineNum">     305</span>              :     ALG(PROV_NAMES_SM4_OFB, ossl_sm4128ofb128_functions),</span>
+<span id="L306"><span class="lineNum">     306</span>              :     ALG(PROV_NAMES_SM4_CFB, ossl_sm4128cfb128_functions),</span>
+<span id="L307"><span class="lineNum">     307</span>              :     ALG(PROV_NAMES_SM4_XTS, ossl_sm4128xts_functions),</span>
+<span id="L308"><span class="lineNum">     308</span>              : #endif /* OPENSSL_NO_SM4 */</span>
+<span id="L309"><span class="lineNum">     309</span>              : #ifndef OPENSSL_NO_CHACHA</span>
+<span id="L310"><span class="lineNum">     310</span>              :     ALG(PROV_NAMES_ChaCha20, ossl_chacha20_functions),</span>
+<span id="L311"><span class="lineNum">     311</span>              : # ifndef OPENSSL_NO_POLY1305</span>
+<span id="L312"><span class="lineNum">     312</span>              :     ALG(PROV_NAMES_ChaCha20_Poly1305, ossl_chacha20_ossl_poly1305_functions),</span>
+<span id="L313"><span class="lineNum">     313</span>              : # endif /* OPENSSL_NO_POLY1305 */</span>
+<span id="L314"><span class="lineNum">     314</span>              : #endif /* OPENSSL_NO_CHACHA */</span>
+<span id="L315"><span class="lineNum">     315</span>              :     { { NULL, NULL, NULL }, NULL }</span>
+<span id="L316"><span class="lineNum">     316</span>              : };</span>
+<span id="L317"><span class="lineNum">     317</span>              : static OSSL_ALGORITHM exported_ciphers[OSSL_NELEM(deflt_ciphers)];</span>
+<span id="L318"><span class="lineNum">     318</span>              : </span>
+<span id="L319"><span class="lineNum">     319</span>              : static const OSSL_ALGORITHM deflt_macs[] = {</span>
+<span id="L320"><span class="lineNum">     320</span>              : #ifndef OPENSSL_NO_BLAKE2</span>
+<span id="L321"><span class="lineNum">     321</span>              :     { PROV_NAMES_BLAKE2BMAC, &quot;provider=default&quot;, ossl_blake2bmac_functions },</span>
+<span id="L322"><span class="lineNum">     322</span>              :     { PROV_NAMES_BLAKE2SMAC, &quot;provider=default&quot;, ossl_blake2smac_functions },</span>
+<span id="L323"><span class="lineNum">     323</span>              : #endif</span>
+<span id="L324"><span class="lineNum">     324</span>              : #ifndef OPENSSL_NO_CMAC</span>
+<span id="L325"><span class="lineNum">     325</span>              :     { PROV_NAMES_CMAC, &quot;provider=default&quot;, ossl_cmac_functions },</span>
+<span id="L326"><span class="lineNum">     326</span>              : #endif</span>
+<span id="L327"><span class="lineNum">     327</span>              :     { PROV_NAMES_GMAC, &quot;provider=default&quot;, ossl_gmac_functions },</span>
+<span id="L328"><span class="lineNum">     328</span>              :     { PROV_NAMES_HMAC, &quot;provider=default&quot;, ossl_hmac_functions },</span>
+<span id="L329"><span class="lineNum">     329</span>              :     { PROV_NAMES_KMAC_128, &quot;provider=default&quot;, ossl_kmac128_functions },</span>
+<span id="L330"><span class="lineNum">     330</span>              :     { PROV_NAMES_KMAC_256, &quot;provider=default&quot;, ossl_kmac256_functions },</span>
+<span id="L331"><span class="lineNum">     331</span>              : #ifndef OPENSSL_NO_SIPHASH</span>
+<span id="L332"><span class="lineNum">     332</span>              :     { PROV_NAMES_SIPHASH, &quot;provider=default&quot;, ossl_siphash_functions },</span>
+<span id="L333"><span class="lineNum">     333</span>              : #endif</span>
+<span id="L334"><span class="lineNum">     334</span>              : #ifndef OPENSSL_NO_POLY1305</span>
+<span id="L335"><span class="lineNum">     335</span>              :     { PROV_NAMES_POLY1305, &quot;provider=default&quot;, ossl_poly1305_functions },</span>
+<span id="L336"><span class="lineNum">     336</span>              : #endif</span>
+<span id="L337"><span class="lineNum">     337</span>              :     { NULL, NULL, NULL }</span>
+<span id="L338"><span class="lineNum">     338</span>              : };</span>
+<span id="L339"><span class="lineNum">     339</span>              : </span>
+<span id="L340"><span class="lineNum">     340</span>              : static const OSSL_ALGORITHM deflt_kdfs[] = {</span>
+<span id="L341"><span class="lineNum">     341</span>              :     { PROV_NAMES_HKDF, &quot;provider=default&quot;, ossl_kdf_hkdf_functions },</span>
+<span id="L342"><span class="lineNum">     342</span>              :     { PROV_NAMES_TLS1_3_KDF, &quot;provider=default&quot;,</span>
+<span id="L343"><span class="lineNum">     343</span>              :       ossl_kdf_tls1_3_kdf_functions },</span>
+<span id="L344"><span class="lineNum">     344</span>              :     { PROV_NAMES_SSKDF, &quot;provider=default&quot;, ossl_kdf_sskdf_functions },</span>
+<span id="L345"><span class="lineNum">     345</span>              :     { PROV_NAMES_PBKDF2, &quot;provider=default&quot;, ossl_kdf_pbkdf2_functions },</span>
+<span id="L346"><span class="lineNum">     346</span>              :     { PROV_NAMES_PKCS12KDF, &quot;provider=default&quot;, ossl_kdf_pkcs12_functions },</span>
+<span id="L347"><span class="lineNum">     347</span>              :     { PROV_NAMES_SSHKDF, &quot;provider=default&quot;, ossl_kdf_sshkdf_functions },</span>
+<span id="L348"><span class="lineNum">     348</span>              :     { PROV_NAMES_X963KDF, &quot;provider=default&quot;, ossl_kdf_x963_kdf_functions },</span>
+<span id="L349"><span class="lineNum">     349</span>              :     { PROV_NAMES_TLS1_PRF, &quot;provider=default&quot;, ossl_kdf_tls1_prf_functions },</span>
+<span id="L350"><span class="lineNum">     350</span>              :     { PROV_NAMES_KBKDF, &quot;provider=default&quot;, ossl_kdf_kbkdf_functions },</span>
+<span id="L351"><span class="lineNum">     351</span>              :     { PROV_NAMES_X942KDF_ASN1, &quot;provider=default&quot;, ossl_kdf_x942_kdf_functions },</span>
+<span id="L352"><span class="lineNum">     352</span>              : #ifndef OPENSSL_NO_SCRYPT</span>
+<span id="L353"><span class="lineNum">     353</span>              :     { PROV_NAMES_SCRYPT, &quot;provider=default&quot;, ossl_kdf_scrypt_functions },</span>
+<span id="L354"><span class="lineNum">     354</span>              : #endif</span>
+<span id="L355"><span class="lineNum">     355</span>              :     { PROV_NAMES_KRB5KDF, &quot;provider=default&quot;, ossl_kdf_krb5kdf_functions },</span>
+<span id="L356"><span class="lineNum">     356</span>              :     { PROV_NAMES_HMAC_DRBG_KDF, &quot;provider=default&quot;,</span>
+<span id="L357"><span class="lineNum">     357</span>              :       ossl_kdf_hmac_drbg_functions },</span>
+<span id="L358"><span class="lineNum">     358</span>              :     { NULL, NULL, NULL }</span>
+<span id="L359"><span class="lineNum">     359</span>              : };</span>
+<span id="L360"><span class="lineNum">     360</span>              : </span>
+<span id="L361"><span class="lineNum">     361</span>              : static const OSSL_ALGORITHM deflt_keyexch[] = {</span>
+<span id="L362"><span class="lineNum">     362</span>              : #ifndef OPENSSL_NO_DH</span>
+<span id="L363"><span class="lineNum">     363</span>              :     { PROV_NAMES_DH, &quot;provider=default&quot;, ossl_dh_keyexch_functions },</span>
+<span id="L364"><span class="lineNum">     364</span>              : #endif</span>
+<span id="L365"><span class="lineNum">     365</span>              : #ifndef OPENSSL_NO_EC</span>
+<span id="L366"><span class="lineNum">     366</span>              :     { PROV_NAMES_ECDH, &quot;provider=default&quot;, ossl_ecdh_keyexch_functions },</span>
+<span id="L367"><span class="lineNum">     367</span>              :     { PROV_NAMES_X25519, &quot;provider=default&quot;, ossl_x25519_keyexch_functions },</span>
+<span id="L368"><span class="lineNum">     368</span>              :     { PROV_NAMES_X448, &quot;provider=default&quot;, ossl_x448_keyexch_functions },</span>
+<span id="L369"><span class="lineNum">     369</span>              : #endif</span>
+<span id="L370"><span class="lineNum">     370</span>              :     { PROV_NAMES_TLS1_PRF, &quot;provider=default&quot;, ossl_kdf_tls1_prf_keyexch_functions },</span>
+<span id="L371"><span class="lineNum">     371</span>              :     { PROV_NAMES_HKDF, &quot;provider=default&quot;, ossl_kdf_hkdf_keyexch_functions },</span>
+<span id="L372"><span class="lineNum">     372</span>              :     { PROV_NAMES_SCRYPT, &quot;provider=default&quot;,</span>
+<span id="L373"><span class="lineNum">     373</span>              :       ossl_kdf_scrypt_keyexch_functions },</span>
+<span id="L374"><span class="lineNum">     374</span>              :     { NULL, NULL, NULL }</span>
+<span id="L375"><span class="lineNum">     375</span>              : };</span>
+<span id="L376"><span class="lineNum">     376</span>              : </span>
+<span id="L377"><span class="lineNum">     377</span>              : static const OSSL_ALGORITHM deflt_rands[] = {</span>
+<span id="L378"><span class="lineNum">     378</span>              :     { PROV_NAMES_CTR_DRBG, &quot;provider=default&quot;, ossl_drbg_ctr_functions },</span>
+<span id="L379"><span class="lineNum">     379</span>              :     { PROV_NAMES_HASH_DRBG, &quot;provider=default&quot;, ossl_drbg_hash_functions },</span>
+<span id="L380"><span class="lineNum">     380</span>              :     { PROV_NAMES_HMAC_DRBG, &quot;provider=default&quot;, ossl_drbg_ossl_hmac_functions },</span>
+<span id="L381"><span class="lineNum">     381</span>              :     { PROV_NAMES_SEED_SRC, &quot;provider=default&quot;, ossl_seed_src_functions },</span>
+<span id="L382"><span class="lineNum">     382</span>              :     { PROV_NAMES_TEST_RAND, &quot;provider=default&quot;, ossl_test_rng_functions },</span>
+<span id="L383"><span class="lineNum">     383</span>              :     { NULL, NULL, NULL }</span>
+<span id="L384"><span class="lineNum">     384</span>              : };</span>
+<span id="L385"><span class="lineNum">     385</span>              : </span>
+<span id="L386"><span class="lineNum">     386</span>              : static const OSSL_ALGORITHM deflt_signature[] = {</span>
+<span id="L387"><span class="lineNum">     387</span>              : #ifndef OPENSSL_NO_DSA</span>
+<span id="L388"><span class="lineNum">     388</span>              :     { PROV_NAMES_DSA, &quot;provider=default&quot;, ossl_dsa_signature_functions },</span>
+<span id="L389"><span class="lineNum">     389</span>              : #endif</span>
+<span id="L390"><span class="lineNum">     390</span>              :     { PROV_NAMES_RSA, &quot;provider=default&quot;, ossl_rsa_signature_functions },</span>
+<span id="L391"><span class="lineNum">     391</span>              : #ifndef OPENSSL_NO_EC</span>
+<span id="L392"><span class="lineNum">     392</span>              :     { PROV_NAMES_ED25519, &quot;provider=default&quot;, ossl_ed25519_signature_functions },</span>
+<span id="L393"><span class="lineNum">     393</span>              :     { PROV_NAMES_ED448, &quot;provider=default&quot;, ossl_ed448_signature_functions },</span>
+<span id="L394"><span class="lineNum">     394</span>              :     { PROV_NAMES_ECDSA, &quot;provider=default&quot;, ossl_ecdsa_signature_functions },</span>
+<span id="L395"><span class="lineNum">     395</span>              : # ifndef OPENSSL_NO_SM2</span>
+<span id="L396"><span class="lineNum">     396</span>              :     { PROV_NAMES_SM2, &quot;provider=default&quot;, ossl_sm2_signature_functions },</span>
+<span id="L397"><span class="lineNum">     397</span>              : # endif</span>
+<span id="L398"><span class="lineNum">     398</span>              : #endif</span>
+<span id="L399"><span class="lineNum">     399</span>              :     { PROV_NAMES_HMAC, &quot;provider=default&quot;, ossl_mac_legacy_hmac_signature_functions },</span>
+<span id="L400"><span class="lineNum">     400</span>              :     { PROV_NAMES_SIPHASH, &quot;provider=default&quot;,</span>
+<span id="L401"><span class="lineNum">     401</span>              :       ossl_mac_legacy_siphash_signature_functions },</span>
+<span id="L402"><span class="lineNum">     402</span>              : #ifndef OPENSSL_NO_POLY1305</span>
+<span id="L403"><span class="lineNum">     403</span>              :     { PROV_NAMES_POLY1305, &quot;provider=default&quot;,</span>
+<span id="L404"><span class="lineNum">     404</span>              :       ossl_mac_legacy_poly1305_signature_functions },</span>
+<span id="L405"><span class="lineNum">     405</span>              : #endif</span>
+<span id="L406"><span class="lineNum">     406</span>              : #ifndef OPENSSL_NO_CMAC</span>
+<span id="L407"><span class="lineNum">     407</span>              :     { PROV_NAMES_CMAC, &quot;provider=default&quot;, ossl_mac_legacy_cmac_signature_functions },</span>
+<span id="L408"><span class="lineNum">     408</span>              : #endif</span>
+<span id="L409"><span class="lineNum">     409</span>              :     { NULL, NULL, NULL }</span>
+<span id="L410"><span class="lineNum">     410</span>              : };</span>
+<span id="L411"><span class="lineNum">     411</span>              : </span>
+<span id="L412"><span class="lineNum">     412</span>              : static const OSSL_ALGORITHM deflt_asym_cipher[] = {</span>
+<span id="L413"><span class="lineNum">     413</span>              :     { PROV_NAMES_RSA, &quot;provider=default&quot;, ossl_rsa_asym_cipher_functions },</span>
+<span id="L414"><span class="lineNum">     414</span>              : #ifndef OPENSSL_NO_SM2</span>
+<span id="L415"><span class="lineNum">     415</span>              :     { PROV_NAMES_SM2, &quot;provider=default&quot;, ossl_sm2_asym_cipher_functions },</span>
+<span id="L416"><span class="lineNum">     416</span>              : #endif</span>
+<span id="L417"><span class="lineNum">     417</span>              :     { NULL, NULL, NULL }</span>
+<span id="L418"><span class="lineNum">     418</span>              : };</span>
+<span id="L419"><span class="lineNum">     419</span>              : </span>
+<span id="L420"><span class="lineNum">     420</span>              : static const OSSL_ALGORITHM deflt_asym_kem[] = {</span>
+<span id="L421"><span class="lineNum">     421</span>              :     { PROV_NAMES_RSA, &quot;provider=default&quot;, ossl_rsa_asym_kem_functions },</span>
+<span id="L422"><span class="lineNum">     422</span>              : #ifndef OPENSSL_NO_EC</span>
+<span id="L423"><span class="lineNum">     423</span>              :     { PROV_NAMES_X25519, &quot;provider=default&quot;, ossl_ecx_asym_kem_functions },</span>
+<span id="L424"><span class="lineNum">     424</span>              :     { PROV_NAMES_X448, &quot;provider=default&quot;, ossl_ecx_asym_kem_functions },</span>
+<span id="L425"><span class="lineNum">     425</span>              :     { PROV_NAMES_EC, &quot;provider=default&quot;, ossl_ec_asym_kem_functions },</span>
+<span id="L426"><span class="lineNum">     426</span>              : #endif</span>
+<span id="L427"><span class="lineNum">     427</span>              :     { NULL, NULL, NULL }</span>
+<span id="L428"><span class="lineNum">     428</span>              : };</span>
+<span id="L429"><span class="lineNum">     429</span>              : </span>
+<span id="L430"><span class="lineNum">     430</span>              : static const OSSL_ALGORITHM deflt_keymgmt[] = {</span>
+<span id="L431"><span class="lineNum">     431</span>              : #ifndef OPENSSL_NO_DH</span>
+<span id="L432"><span class="lineNum">     432</span>              :     { PROV_NAMES_DH, &quot;provider=default&quot;, ossl_dh_keymgmt_functions,</span>
+<span id="L433"><span class="lineNum">     433</span>              :       PROV_DESCS_DH },</span>
+<span id="L434"><span class="lineNum">     434</span>              :     { PROV_NAMES_DHX, &quot;provider=default&quot;, ossl_dhx_keymgmt_functions,</span>
+<span id="L435"><span class="lineNum">     435</span>              :       PROV_DESCS_DHX },</span>
+<span id="L436"><span class="lineNum">     436</span>              : #endif</span>
+<span id="L437"><span class="lineNum">     437</span>              : #ifndef OPENSSL_NO_DSA</span>
+<span id="L438"><span class="lineNum">     438</span>              :     { PROV_NAMES_DSA, &quot;provider=default&quot;, ossl_dsa_keymgmt_functions,</span>
+<span id="L439"><span class="lineNum">     439</span>              :       PROV_DESCS_DSA},</span>
+<span id="L440"><span class="lineNum">     440</span>              : #endif</span>
+<span id="L441"><span class="lineNum">     441</span>              :     { PROV_NAMES_RSA, &quot;provider=default&quot;, ossl_rsa_keymgmt_functions,</span>
+<span id="L442"><span class="lineNum">     442</span>              :       PROV_DESCS_RSA },</span>
+<span id="L443"><span class="lineNum">     443</span>              :     { PROV_NAMES_RSA_PSS, &quot;provider=default&quot;, ossl_rsapss_keymgmt_functions,</span>
+<span id="L444"><span class="lineNum">     444</span>              :       PROV_DESCS_RSA_PSS },</span>
+<span id="L445"><span class="lineNum">     445</span>              : #ifndef OPENSSL_NO_EC</span>
+<span id="L446"><span class="lineNum">     446</span>              :     { PROV_NAMES_EC, &quot;provider=default&quot;, ossl_ec_keymgmt_functions,</span>
+<span id="L447"><span class="lineNum">     447</span>              :       PROV_DESCS_EC },</span>
+<span id="L448"><span class="lineNum">     448</span>              :     { PROV_NAMES_X25519, &quot;provider=default&quot;, ossl_x25519_keymgmt_functions,</span>
+<span id="L449"><span class="lineNum">     449</span>              :       PROV_DESCS_X25519 },</span>
+<span id="L450"><span class="lineNum">     450</span>              :     { PROV_NAMES_X448, &quot;provider=default&quot;, ossl_x448_keymgmt_functions,</span>
+<span id="L451"><span class="lineNum">     451</span>              :       PROV_DESCS_X448 },</span>
+<span id="L452"><span class="lineNum">     452</span>              :     { PROV_NAMES_ED25519, &quot;provider=default&quot;, ossl_ed25519_keymgmt_functions,</span>
+<span id="L453"><span class="lineNum">     453</span>              :       PROV_DESCS_ED25519 },</span>
+<span id="L454"><span class="lineNum">     454</span>              :     { PROV_NAMES_ED448, &quot;provider=default&quot;, ossl_ed448_keymgmt_functions,</span>
+<span id="L455"><span class="lineNum">     455</span>              :       PROV_DESCS_ED448 },</span>
+<span id="L456"><span class="lineNum">     456</span>              : #endif</span>
+<span id="L457"><span class="lineNum">     457</span>              :     { PROV_NAMES_TLS1_PRF, &quot;provider=default&quot;, ossl_kdf_keymgmt_functions,</span>
+<span id="L458"><span class="lineNum">     458</span>              :       PROV_DESCS_TLS1_PRF_SIGN },</span>
+<span id="L459"><span class="lineNum">     459</span>              :     { PROV_NAMES_HKDF, &quot;provider=default&quot;, ossl_kdf_keymgmt_functions,</span>
+<span id="L460"><span class="lineNum">     460</span>              :       PROV_DESCS_HKDF_SIGN },</span>
+<span id="L461"><span class="lineNum">     461</span>              :     { PROV_NAMES_SCRYPT, &quot;provider=default&quot;, ossl_kdf_keymgmt_functions,</span>
+<span id="L462"><span class="lineNum">     462</span>              :       PROV_DESCS_SCRYPT_SIGN },</span>
+<span id="L463"><span class="lineNum">     463</span>              :     { PROV_NAMES_HMAC, &quot;provider=default&quot;, ossl_mac_legacy_keymgmt_functions,</span>
+<span id="L464"><span class="lineNum">     464</span>              :       PROV_DESCS_HMAC_SIGN },</span>
+<span id="L465"><span class="lineNum">     465</span>              :     { PROV_NAMES_SIPHASH, &quot;provider=default&quot;, ossl_mac_legacy_keymgmt_functions,</span>
+<span id="L466"><span class="lineNum">     466</span>              :       PROV_DESCS_SIPHASH_SIGN },</span>
+<span id="L467"><span class="lineNum">     467</span>              : #ifndef OPENSSL_NO_POLY1305</span>
+<span id="L468"><span class="lineNum">     468</span>              :     { PROV_NAMES_POLY1305, &quot;provider=default&quot;, ossl_mac_legacy_keymgmt_functions,</span>
+<span id="L469"><span class="lineNum">     469</span>              :       PROV_DESCS_POLY1305_SIGN },</span>
+<span id="L470"><span class="lineNum">     470</span>              : #endif</span>
+<span id="L471"><span class="lineNum">     471</span>              : #ifndef OPENSSL_NO_CMAC</span>
+<span id="L472"><span class="lineNum">     472</span>              :     { PROV_NAMES_CMAC, &quot;provider=default&quot;, ossl_cmac_legacy_keymgmt_functions,</span>
+<span id="L473"><span class="lineNum">     473</span>              :       PROV_DESCS_CMAC_SIGN },</span>
+<span id="L474"><span class="lineNum">     474</span>              : #endif</span>
+<span id="L475"><span class="lineNum">     475</span>              : #ifndef OPENSSL_NO_SM2</span>
+<span id="L476"><span class="lineNum">     476</span>              :     { PROV_NAMES_SM2, &quot;provider=default&quot;, ossl_sm2_keymgmt_functions,</span>
+<span id="L477"><span class="lineNum">     477</span>              :       PROV_DESCS_SM2 },</span>
+<span id="L478"><span class="lineNum">     478</span>              : #endif</span>
+<span id="L479"><span class="lineNum">     479</span>              :     { NULL, NULL, NULL }</span>
+<span id="L480"><span class="lineNum">     480</span>              : };</span>
+<span id="L481"><span class="lineNum">     481</span>              : </span>
+<span id="L482"><span class="lineNum">     482</span>              : static const OSSL_ALGORITHM deflt_encoder[] = {</span>
+<span id="L483"><span class="lineNum">     483</span>              : #define ENCODER_PROVIDER &quot;default&quot;</span>
+<span id="L484"><span class="lineNum">     484</span>              : #include &quot;encoders.inc&quot;</span>
+<span id="L485"><span class="lineNum">     485</span>              :     { NULL, NULL, NULL }</span>
+<span id="L486"><span class="lineNum">     486</span>              : #undef ENCODER_PROVIDER</span>
+<span id="L487"><span class="lineNum">     487</span>              : };</span>
+<span id="L488"><span class="lineNum">     488</span>              : </span>
+<span id="L489"><span class="lineNum">     489</span>              : static const OSSL_ALGORITHM deflt_decoder[] = {</span>
+<span id="L490"><span class="lineNum">     490</span>              : #define DECODER_PROVIDER &quot;default&quot;</span>
+<span id="L491"><span class="lineNum">     491</span>              : #include &quot;decoders.inc&quot;</span>
+<span id="L492"><span class="lineNum">     492</span>              :     { NULL, NULL, NULL }</span>
+<span id="L493"><span class="lineNum">     493</span>              : #undef DECODER_PROVIDER</span>
+<span id="L494"><span class="lineNum">     494</span>              : };</span>
+<span id="L495"><span class="lineNum">     495</span>              : </span>
+<span id="L496"><span class="lineNum">     496</span>              : static const OSSL_ALGORITHM deflt_store[] = {</span>
+<span id="L497"><span class="lineNum">     497</span>              : #define STORE(name, _fips, func_table)                           \</span>
+<span id="L498"><span class="lineNum">     498</span>              :     { name, &quot;provider=default,fips=&quot; _fips, (func_table) },</span>
+<span id="L499"><span class="lineNum">     499</span>              : </span>
+<span id="L500"><span class="lineNum">     500</span>              : #include &quot;stores.inc&quot;</span>
+<span id="L501"><span class="lineNum">     501</span>              :     { NULL, NULL, NULL }</span>
+<span id="L502"><span class="lineNum">     502</span>              : #undef STORE</span>
+<span id="L503"><span class="lineNum">     503</span>              : };</span>
+<span id="L504"><span class="lineNum">     504</span>              : </span>
+<span id="L505"><span class="lineNum">     505</span> <span class="tlaGNC">      198984 : static const OSSL_ALGORITHM *deflt_query(void *provctx, int operation_id,</span></span>
+<span id="L506"><span class="lineNum">     506</span>              :                                          int *no_cache)</span>
+<span id="L507"><span class="lineNum">     507</span>              : {</span>
+<span id="L508"><span class="lineNum">     508</span> <span class="tlaGNC">      198984 :     *no_cache = 0;</span></span>
+<span id="L509"><span class="lineNum">     509</span> <span class="tlaGNC">      198984 :     switch (operation_id) {</span></span>
+<span id="L510"><span class="lineNum">     510</span>              :     case OSSL_OP_DIGEST:</span>
+<span id="L511"><span class="lineNum">     511</span> <span class="tlaGNC">       28877 :         return deflt_digests;</span></span>
+<span id="L512"><span class="lineNum">     512</span>              :     case OSSL_OP_CIPHER:</span>
+<span id="L513"><span class="lineNum">     513</span> <span class="tlaGNC">       37122 :         return exported_ciphers;</span></span>
+<span id="L514"><span class="lineNum">     514</span>              :     case OSSL_OP_MAC:</span>
+<span id="L515"><span class="lineNum">     515</span> <span class="tlaGNC">           3 :         return deflt_macs;</span></span>
+<span id="L516"><span class="lineNum">     516</span>              :     case OSSL_OP_KDF:</span>
+<span id="L517"><span class="lineNum">     517</span> <span class="tlaGNC">           4 :         return deflt_kdfs;</span></span>
+<span id="L518"><span class="lineNum">     518</span>              :     case OSSL_OP_RAND:</span>
+<span id="L519"><span class="lineNum">     519</span> <span class="tlaGNC">          10 :         return deflt_rands;</span></span>
+<span id="L520"><span class="lineNum">     520</span>              :     case OSSL_OP_KEYMGMT:</span>
+<span id="L521"><span class="lineNum">     521</span> <span class="tlaGNC">       44222 :         return deflt_keymgmt;</span></span>
+<span id="L522"><span class="lineNum">     522</span>              :     case OSSL_OP_KEYEXCH:</span>
+<span id="L523"><span class="lineNum">     523</span> <span class="tlaGNC">           7 :         return deflt_keyexch;</span></span>
+<span id="L524"><span class="lineNum">     524</span>              :     case OSSL_OP_SIGNATURE:</span>
+<span id="L525"><span class="lineNum">     525</span> <span class="tlaGNC">          10 :         return deflt_signature;</span></span>
+<span id="L526"><span class="lineNum">     526</span>              :     case OSSL_OP_ASYM_CIPHER:</span>
+<span id="L527"><span class="lineNum">     527</span> <span class="tlaGNC">           2 :         return deflt_asym_cipher;</span></span>
+<span id="L528"><span class="lineNum">     528</span>              :     case OSSL_OP_KEM:</span>
+<span id="L529"><span class="lineNum">     529</span> <span class="tlaUNC">           0 :         return deflt_asym_kem;</span></span>
+<span id="L530"><span class="lineNum">     530</span>              :     case OSSL_OP_ENCODER:</span>
+<span id="L531"><span class="lineNum">     531</span> <span class="tlaGNC">        1822 :         return deflt_encoder;</span></span>
+<span id="L532"><span class="lineNum">     532</span>              :     case OSSL_OP_DECODER:</span>
+<span id="L533"><span class="lineNum">     533</span> <span class="tlaGNC">       86905 :         return deflt_decoder;</span></span>
+<span id="L534"><span class="lineNum">     534</span>              :     case OSSL_OP_STORE:</span>
+<span id="L535"><span class="lineNum">     535</span> <span class="tlaUNC">           0 :         return deflt_store;</span></span>
+<span id="L536"><span class="lineNum">     536</span>              :     }</span>
+<span id="L537"><span class="lineNum">     537</span> <span class="tlaUNC">           0 :     return NULL;</span></span>
+<span id="L538"><span class="lineNum">     538</span> <span class="tlaGNC">      198984 : }</span></span>
+<span id="L539"><span class="lineNum">     539</span>              : </span>
+<span id="L540"><span class="lineNum">     540</span>              : </span>
+<span id="L541"><span class="lineNum">     541</span> <span class="tlaGNC">           7 : static void deflt_teardown(void *provctx)</span></span>
+<span id="L542"><span class="lineNum">     542</span>              : {</span>
+<span id="L543"><span class="lineNum">     543</span> <span class="tlaGNC">           7 :     BIO_meth_free(ossl_prov_ctx_get0_core_bio_method(provctx));</span></span>
+<span id="L544"><span class="lineNum">     544</span> <span class="tlaGNC">           7 :     ossl_prov_ctx_free(provctx);</span></span>
+<span id="L545"><span class="lineNum">     545</span> <span class="tlaGNC">           7 : }</span></span>
+<span id="L546"><span class="lineNum">     546</span>              : </span>
+<span id="L547"><span class="lineNum">     547</span>              : /* Functions we provide to the core */</span>
+<span id="L548"><span class="lineNum">     548</span>              : static const OSSL_DISPATCH deflt_dispatch_table[] = {</span>
+<span id="L549"><span class="lineNum">     549</span>              :     { OSSL_FUNC_PROVIDER_TEARDOWN, (void (*)(void))deflt_teardown },</span>
+<span id="L550"><span class="lineNum">     550</span>              :     { OSSL_FUNC_PROVIDER_GETTABLE_PARAMS, (void (*)(void))deflt_gettable_params },</span>
+<span id="L551"><span class="lineNum">     551</span>              :     { OSSL_FUNC_PROVIDER_GET_PARAMS, (void (*)(void))deflt_get_params },</span>
+<span id="L552"><span class="lineNum">     552</span>              :     { OSSL_FUNC_PROVIDER_QUERY_OPERATION, (void (*)(void))deflt_query },</span>
+<span id="L553"><span class="lineNum">     553</span>              :     { OSSL_FUNC_PROVIDER_GET_CAPABILITIES,</span>
+<span id="L554"><span class="lineNum">     554</span>              :       (void (*)(void))ossl_prov_get_capabilities },</span>
+<span id="L555"><span class="lineNum">     555</span>              :     { 0, NULL }</span>
+<span id="L556"><span class="lineNum">     556</span>              : };</span>
+<span id="L557"><span class="lineNum">     557</span>              : </span>
+<span id="L558"><span class="lineNum">     558</span>              : OSSL_provider_init_fn ossl_default_provider_init;</span>
+<span id="L559"><span class="lineNum">     559</span>              : </span>
+<span id="L560"><span class="lineNum">     560</span> <span class="tlaGNC">           7 : int ossl_default_provider_init(const OSSL_CORE_HANDLE *handle,</span></span>
+<span id="L561"><span class="lineNum">     561</span>              :                                const OSSL_DISPATCH *in,</span>
+<span id="L562"><span class="lineNum">     562</span>              :                                const OSSL_DISPATCH **out,</span>
+<span id="L563"><span class="lineNum">     563</span>              :                                void **provctx)</span>
+<span id="L564"><span class="lineNum">     564</span>              : {</span>
+<span id="L565"><span class="lineNum">     565</span> <span class="tlaGNC">           7 :     OSSL_FUNC_core_get_libctx_fn *c_get_libctx = NULL;</span></span>
+<span id="L566"><span class="lineNum">     566</span>              :     BIO_METHOD *corebiometh;</span>
+<span id="L567"><span class="lineNum">     567</span>              : </span>
+<span id="L568"><span class="lineNum">     568</span> <span class="tlaGNC">           7 :     if (!ossl_prov_bio_from_dispatch(in)</span></span>
+<span id="L569"><span class="lineNum">     569</span> <span class="tlaGNC">           7 :             || !ossl_prov_seeding_from_dispatch(in))</span></span>
+<span id="L570"><span class="lineNum">     570</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L571"><span class="lineNum">     571</span> <span class="tlaGNC">         336 :     for (; in-&gt;function_id != 0; in++) {</span></span>
+<span id="L572"><span class="lineNum">     572</span> <span class="tlaGNC">         329 :         switch (in-&gt;function_id) {</span></span>
+<span id="L573"><span class="lineNum">     573</span>              :         case OSSL_FUNC_CORE_GETTABLE_PARAMS:</span>
+<span id="L574"><span class="lineNum">     574</span> <span class="tlaGNC">           7 :             c_gettable_params = OSSL_FUNC_core_gettable_params(in);</span></span>
+<span id="L575"><span class="lineNum">     575</span> <span class="tlaGNC">           7 :             break;</span></span>
+<span id="L576"><span class="lineNum">     576</span>              :         case OSSL_FUNC_CORE_GET_PARAMS:</span>
+<span id="L577"><span class="lineNum">     577</span> <span class="tlaGNC">           7 :             c_get_params = OSSL_FUNC_core_get_params(in);</span></span>
+<span id="L578"><span class="lineNum">     578</span> <span class="tlaGNC">           7 :             break;</span></span>
+<span id="L579"><span class="lineNum">     579</span>              :         case OSSL_FUNC_CORE_GET_LIBCTX:</span>
+<span id="L580"><span class="lineNum">     580</span> <span class="tlaGNC">           7 :             c_get_libctx = OSSL_FUNC_core_get_libctx(in);</span></span>
+<span id="L581"><span class="lineNum">     581</span> <span class="tlaGNC">           7 :             break;</span></span>
+<span id="L582"><span class="lineNum">     582</span>              :         default:</span>
+<span id="L583"><span class="lineNum">     583</span>              :             /* Just ignore anything we don't understand */</span>
+<span id="L584"><span class="lineNum">     584</span> <span class="tlaGNC">         308 :             break;</span></span>
+<span id="L585"><span class="lineNum">     585</span>              :         }</span>
+<span id="L586"><span class="lineNum">     586</span> <span class="tlaGNC">         329 :     }</span></span>
+<span id="L587"><span class="lineNum">     587</span>              : </span>
+<span id="L588"><span class="lineNum">     588</span> <span class="tlaGNC">           7 :     if (c_get_libctx == NULL)</span></span>
+<span id="L589"><span class="lineNum">     589</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L590"><span class="lineNum">     590</span>              : </span>
+<span id="L591"><span class="lineNum">     591</span>              :     /*</span>
+<span id="L592"><span class="lineNum">     592</span>              :      * We want to make sure that all calls from this provider that requires</span>
+<span id="L593"><span class="lineNum">     593</span>              :      * a library context use the same context as the one used to call our</span>
+<span id="L594"><span class="lineNum">     594</span>              :      * functions.  We do that by passing it along in the provider context.</span>
+<span id="L595"><span class="lineNum">     595</span>              :      *</span>
+<span id="L596"><span class="lineNum">     596</span>              :      * This only works for built-in providers.  Most providers should</span>
+<span id="L597"><span class="lineNum">     597</span>              :      * create their own library context.</span>
+<span id="L598"><span class="lineNum">     598</span>              :      */</span>
+<span id="L599"><span class="lineNum">     599</span> <span class="tlaGNC">           7 :     if ((*provctx = ossl_prov_ctx_new()) == NULL</span></span>
+<span id="L600"><span class="lineNum">     600</span> <span class="tlaGNC">           7 :             || (corebiometh = ossl_bio_prov_init_bio_method()) == NULL) {</span></span>
+<span id="L601"><span class="lineNum">     601</span> <span class="tlaUNC">           0 :         ossl_prov_ctx_free(*provctx);</span></span>
+<span id="L602"><span class="lineNum">     602</span> <span class="tlaUNC">           0 :         *provctx = NULL;</span></span>
+<span id="L603"><span class="lineNum">     603</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L604"><span class="lineNum">     604</span>              :     }</span>
+<span id="L605"><span class="lineNum">     605</span> <span class="tlaGNC">          14 :     ossl_prov_ctx_set0_libctx(*provctx,</span></span>
+<span id="L606"><span class="lineNum">     606</span> <span class="tlaGNC">           7 :                                        (OSSL_LIB_CTX *)c_get_libctx(handle));</span></span>
+<span id="L607"><span class="lineNum">     607</span> <span class="tlaGNC">           7 :     ossl_prov_ctx_set0_handle(*provctx, handle);</span></span>
+<span id="L608"><span class="lineNum">     608</span> <span class="tlaGNC">           7 :     ossl_prov_ctx_set0_core_bio_method(*provctx, corebiometh);</span></span>
+<span id="L609"><span class="lineNum">     609</span>              : </span>
+<span id="L610"><span class="lineNum">     610</span> <span class="tlaGNC">           7 :     *out = deflt_dispatch_table;</span></span>
+<span id="L611"><span class="lineNum">     611</span> <span class="tlaGNC">           7 :     ossl_prov_cache_exported_algorithms(deflt_ciphers, exported_ciphers);</span></span>
+<span id="L612"><span class="lineNum">     612</span>              : </span>
+<span id="L613"><span class="lineNum">     613</span> <span class="tlaGNC">           7 :     return 1;</span></span>
+<span id="L614"><span class="lineNum">     614</span> <span class="tlaGNC">           7 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

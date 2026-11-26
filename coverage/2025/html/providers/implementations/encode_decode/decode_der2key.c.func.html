@@ -1,0 +1,2036 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2025) - providers/implementations/encode_decode/decode_der2key.c - functions</title>
+  <link rel="stylesheet" type="text/css" href="../../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../../index.html" title="Click to go to top-level">top level</a> - <a href="../../index.html" title="Click to go to directory providers">providers</a>/<a href="../index.html" title="Click to go to directory implementations">implementations</a>/<a href="index.html" title="Click to go to directory encode_decode">encode_decode</a> - decode_der2key.c<span style="font-size: 80%;"> (<a href="decode_der2key.c.gcov.html" title="Click to go to source detail">source</a> / functions)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2025)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryMed">81.9&nbsp;%</td>
+            <td class="headerCovTableEntry">359</td>
+            <td class="headerCovTableEntry">294</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:48:20</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">98.3&nbsp;%</td>
+            <td class="headerCovTableEntry">176</td>
+            <td class="headerCovTableEntry">173</td>
+          </tr>
+                  <tr><td><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <center>
+          <table cellpadding=1 cellspacing=1 border=0>
+            <tr><td><br></td></tr>
+            <tr>
+              <td class="tableHead">Function Name <span  title="Click to sort table by function name" class="tableHeadSort"><img src="../../../glass.png" width=10 height=14 alt="Sort by function name" title="Click to sort table by function name" border=0></span></td>
+              
+              <td class="tableHead">Hit count <span  title="Click to sort table by function hit count" class="tableHeadSort"><a href="decode_der2key.c.func-c.html"><img src="../../../updown.png" width=10 height=14 alt="Sort by function hit count" title="Click to sort table by function hit count" border=0></a></span></td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L59">BARE_ALGOR_it</a></td>
+              
+              <td class="coverFnHi">56</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L64">BARE_PUBKEY_it</a></td>
+              
+              <td class="coverFnHi">28</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1225">DHX_der2dhx_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1225">DHX_der2dhx_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1225">DHX_der2dhx_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1221">DH_der2dh_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1221">DH_der2dh_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1221">DH_der2dh_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1231">DSA_der2dsa_newctx</a></td>
+              
+              <td class="coverFnHi">6979</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1231">DSA_der2dsa_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1231">DSA_der2dsa_newctx</a></td>
+              
+              <td class="coverFnAliasHi">6777</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1237">EC_der2ec_newctx</a></td>
+              
+              <td class="coverFnHi">5020</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1237">EC_der2ec_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1237">EC_der2ec_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4818</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1218">PrivateKeyInfo_der2dh_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1218">PrivateKeyInfo_der2dh_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1218">PrivateKeyInfo_der2dh_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1222">PrivateKeyInfo_der2dhx_newctx</a></td>
+              
+              <td class="coverFnHi">5020</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1222">PrivateKeyInfo_der2dhx_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1222">PrivateKeyInfo_der2dhx_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4818</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1228">PrivateKeyInfo_der2dsa_newctx</a></td>
+              
+              <td class="coverFnHi">5022</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1228">PrivateKeyInfo_der2dsa_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1228">PrivateKeyInfo_der2dsa_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4820</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1234">PrivateKeyInfo_der2ec_newctx</a></td>
+              
+              <td class="coverFnHi">5020</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1234">PrivateKeyInfo_der2ec_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1234">PrivateKeyInfo_der2ec_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4818</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1243">PrivateKeyInfo_der2ed25519_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1243">PrivateKeyInfo_der2ed25519_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1243">PrivateKeyInfo_der2ed25519_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1245">PrivateKeyInfo_der2ed448_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1245">PrivateKeyInfo_der2ed448_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1245">PrivateKeyInfo_der2ed448_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1297">PrivateKeyInfo_der2ml_dsa_44_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1297">PrivateKeyInfo_der2ml_dsa_44_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1297">PrivateKeyInfo_der2ml_dsa_44_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1299">PrivateKeyInfo_der2ml_dsa_65_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1299">PrivateKeyInfo_der2ml_dsa_65_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1299">PrivateKeyInfo_der2ml_dsa_65_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1301">PrivateKeyInfo_der2ml_dsa_87_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1301">PrivateKeyInfo_der2ml_dsa_87_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1301">PrivateKeyInfo_der2ml_dsa_87_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1259">PrivateKeyInfo_der2ml_kem_1024_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1259">PrivateKeyInfo_der2ml_kem_1024_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1259">PrivateKeyInfo_der2ml_kem_1024_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1255">PrivateKeyInfo_der2ml_kem_512_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1255">PrivateKeyInfo_der2ml_kem_512_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1255">PrivateKeyInfo_der2ml_kem_512_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1257">PrivateKeyInfo_der2ml_kem_768_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1257">PrivateKeyInfo_der2ml_kem_768_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1257">PrivateKeyInfo_der2ml_kem_768_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1289">PrivateKeyInfo_der2rsa_newctx</a></td>
+              
+              <td class="coverFnHi">5019</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1289">PrivateKeyInfo_der2rsa_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1289">PrivateKeyInfo_der2rsa_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4817</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1293">PrivateKeyInfo_der2rsapss_newctx</a></td>
+              
+              <td class="coverFnHi">5021</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1293">PrivateKeyInfo_der2rsapss_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1293">PrivateKeyInfo_der2rsapss_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4819</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1264">PrivateKeyInfo_der2slh_dsa_sha2_128f_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1264">PrivateKeyInfo_der2slh_dsa_sha2_128f_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1264">PrivateKeyInfo_der2slh_dsa_sha2_128f_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1263">PrivateKeyInfo_der2slh_dsa_sha2_128s_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1263">PrivateKeyInfo_der2slh_dsa_sha2_128s_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1263">PrivateKeyInfo_der2slh_dsa_sha2_128s_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1266">PrivateKeyInfo_der2slh_dsa_sha2_192f_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1266">PrivateKeyInfo_der2slh_dsa_sha2_192f_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1266">PrivateKeyInfo_der2slh_dsa_sha2_192f_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1265">PrivateKeyInfo_der2slh_dsa_sha2_192s_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1265">PrivateKeyInfo_der2slh_dsa_sha2_192s_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1265">PrivateKeyInfo_der2slh_dsa_sha2_192s_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1268">PrivateKeyInfo_der2slh_dsa_sha2_256f_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1268">PrivateKeyInfo_der2slh_dsa_sha2_256f_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1268">PrivateKeyInfo_der2slh_dsa_sha2_256f_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1267">PrivateKeyInfo_der2slh_dsa_sha2_256s_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1267">PrivateKeyInfo_der2slh_dsa_sha2_256s_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1267">PrivateKeyInfo_der2slh_dsa_sha2_256s_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1270">PrivateKeyInfo_der2slh_dsa_shake_128f_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1270">PrivateKeyInfo_der2slh_dsa_shake_128f_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1270">PrivateKeyInfo_der2slh_dsa_shake_128f_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1269">PrivateKeyInfo_der2slh_dsa_shake_128s_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1269">PrivateKeyInfo_der2slh_dsa_shake_128s_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1269">PrivateKeyInfo_der2slh_dsa_shake_128s_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1272">PrivateKeyInfo_der2slh_dsa_shake_192f_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1272">PrivateKeyInfo_der2slh_dsa_shake_192f_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1272">PrivateKeyInfo_der2slh_dsa_shake_192f_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1271">PrivateKeyInfo_der2slh_dsa_shake_192s_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1271">PrivateKeyInfo_der2slh_dsa_shake_192s_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1271">PrivateKeyInfo_der2slh_dsa_shake_192s_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1274">PrivateKeyInfo_der2slh_dsa_shake_256f_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1274">PrivateKeyInfo_der2slh_dsa_shake_256f_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1274">PrivateKeyInfo_der2slh_dsa_shake_256f_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1273">PrivateKeyInfo_der2slh_dsa_shake_256s_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1273">PrivateKeyInfo_der2slh_dsa_shake_256s_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1273">PrivateKeyInfo_der2slh_dsa_shake_256s_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1249">PrivateKeyInfo_der2sm2_newctx</a></td>
+              
+              <td class="coverFnHi">5020</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1249">PrivateKeyInfo_der2sm2_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1249">PrivateKeyInfo_der2sm2_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4818</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1239">PrivateKeyInfo_der2x25519_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1239">PrivateKeyInfo_der2x25519_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1239">PrivateKeyInfo_der2x25519_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1241">PrivateKeyInfo_der2x448_newctx</a></td>
+              
+              <td class="coverFnHi">5017</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1241">PrivateKeyInfo_der2x448_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1241">PrivateKeyInfo_der2x448_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4815</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1292">RSA_der2rsa_newctx</a></td>
+              
+              <td class="coverFnHi">9706</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1292">RSA_der2rsa_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1292">RSA_der2rsa_newctx</a></td>
+              
+              <td class="coverFnAliasHi">9504</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1219">SubjectPublicKeyInfo_der2dh_newctx</a></td>
+              
+              <td class="coverFnHi">581</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1219">SubjectPublicKeyInfo_der2dh_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1219">SubjectPublicKeyInfo_der2dh_newctx</a></td>
+              
+              <td class="coverFnAliasHi">379</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1223">SubjectPublicKeyInfo_der2dhx_newctx</a></td>
+              
+              <td class="coverFnHi">590</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1223">SubjectPublicKeyInfo_der2dhx_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1223">SubjectPublicKeyInfo_der2dhx_newctx</a></td>
+              
+              <td class="coverFnAliasHi">388</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1229">SubjectPublicKeyInfo_der2dsa_newctx</a></td>
+              
+              <td class="coverFnHi">2520</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1229">SubjectPublicKeyInfo_der2dsa_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1229">SubjectPublicKeyInfo_der2dsa_newctx</a></td>
+              
+              <td class="coverFnAliasHi">2318</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1235">SubjectPublicKeyInfo_der2ec_newctx</a></td>
+              
+              <td class="coverFnHi">3088</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1235">SubjectPublicKeyInfo_der2ec_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1235">SubjectPublicKeyInfo_der2ec_newctx</a></td>
+              
+              <td class="coverFnAliasHi">2886</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1244">SubjectPublicKeyInfo_der2ed25519_newctx</a></td>
+              
+              <td class="coverFnHi">574</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1244">SubjectPublicKeyInfo_der2ed25519_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1244">SubjectPublicKeyInfo_der2ed25519_newctx</a></td>
+              
+              <td class="coverFnAliasHi">372</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1246">SubjectPublicKeyInfo_der2ed448_newctx</a></td>
+              
+              <td class="coverFnHi">569</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1246">SubjectPublicKeyInfo_der2ed448_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1246">SubjectPublicKeyInfo_der2ed448_newctx</a></td>
+              
+              <td class="coverFnAliasHi">367</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1298">SubjectPublicKeyInfo_der2ml_dsa_44_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1298">SubjectPublicKeyInfo_der2ml_dsa_44_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1298">SubjectPublicKeyInfo_der2ml_dsa_44_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1300">SubjectPublicKeyInfo_der2ml_dsa_65_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1300">SubjectPublicKeyInfo_der2ml_dsa_65_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1300">SubjectPublicKeyInfo_der2ml_dsa_65_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1302">SubjectPublicKeyInfo_der2ml_dsa_87_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1302">SubjectPublicKeyInfo_der2ml_dsa_87_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1302">SubjectPublicKeyInfo_der2ml_dsa_87_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1260">SubjectPublicKeyInfo_der2ml_kem_1024_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1260">SubjectPublicKeyInfo_der2ml_kem_1024_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1260">SubjectPublicKeyInfo_der2ml_kem_1024_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1256">SubjectPublicKeyInfo_der2ml_kem_512_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1256">SubjectPublicKeyInfo_der2ml_kem_512_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1256">SubjectPublicKeyInfo_der2ml_kem_512_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1258">SubjectPublicKeyInfo_der2ml_kem_768_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1258">SubjectPublicKeyInfo_der2ml_kem_768_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1258">SubjectPublicKeyInfo_der2ml_kem_768_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1290">SubjectPublicKeyInfo_der2rsa_newctx</a></td>
+              
+              <td class="coverFnHi">5250</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1290">SubjectPublicKeyInfo_der2rsa_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1290">SubjectPublicKeyInfo_der2rsa_newctx</a></td>
+              
+              <td class="coverFnAliasHi">5048</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1294">SubjectPublicKeyInfo_der2rsapss_newctx</a></td>
+              
+              <td class="coverFnHi">597</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1294">SubjectPublicKeyInfo_der2rsapss_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1294">SubjectPublicKeyInfo_der2rsapss_newctx</a></td>
+              
+              <td class="coverFnAliasHi">395</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1277">SubjectPublicKeyInfo_der2slh_dsa_sha2_128f_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1277">SubjectPublicKeyInfo_der2slh_dsa_sha2_128f_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1277">SubjectPublicKeyInfo_der2slh_dsa_sha2_128f_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1276">SubjectPublicKeyInfo_der2slh_dsa_sha2_128s_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1276">SubjectPublicKeyInfo_der2slh_dsa_sha2_128s_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1276">SubjectPublicKeyInfo_der2slh_dsa_sha2_128s_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1279">SubjectPublicKeyInfo_der2slh_dsa_sha2_192f_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1279">SubjectPublicKeyInfo_der2slh_dsa_sha2_192f_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1279">SubjectPublicKeyInfo_der2slh_dsa_sha2_192f_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1278">SubjectPublicKeyInfo_der2slh_dsa_sha2_192s_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1278">SubjectPublicKeyInfo_der2slh_dsa_sha2_192s_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1278">SubjectPublicKeyInfo_der2slh_dsa_sha2_192s_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1281">SubjectPublicKeyInfo_der2slh_dsa_sha2_256f_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1281">SubjectPublicKeyInfo_der2slh_dsa_sha2_256f_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1281">SubjectPublicKeyInfo_der2slh_dsa_sha2_256f_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1280">SubjectPublicKeyInfo_der2slh_dsa_sha2_256s_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1280">SubjectPublicKeyInfo_der2slh_dsa_sha2_256s_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1280">SubjectPublicKeyInfo_der2slh_dsa_sha2_256s_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1283">SubjectPublicKeyInfo_der2slh_dsa_shake_128f_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1283">SubjectPublicKeyInfo_der2slh_dsa_shake_128f_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1283">SubjectPublicKeyInfo_der2slh_dsa_shake_128f_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1282">SubjectPublicKeyInfo_der2slh_dsa_shake_128s_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1282">SubjectPublicKeyInfo_der2slh_dsa_shake_128s_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1282">SubjectPublicKeyInfo_der2slh_dsa_shake_128s_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1285">SubjectPublicKeyInfo_der2slh_dsa_shake_192f_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1285">SubjectPublicKeyInfo_der2slh_dsa_shake_192f_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1285">SubjectPublicKeyInfo_der2slh_dsa_shake_192f_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1284">SubjectPublicKeyInfo_der2slh_dsa_shake_192s_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1284">SubjectPublicKeyInfo_der2slh_dsa_shake_192s_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1284">SubjectPublicKeyInfo_der2slh_dsa_shake_192s_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1287">SubjectPublicKeyInfo_der2slh_dsa_shake_256f_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1287">SubjectPublicKeyInfo_der2slh_dsa_shake_256f_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1287">SubjectPublicKeyInfo_der2slh_dsa_shake_256f_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1286">SubjectPublicKeyInfo_der2slh_dsa_shake_256s_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1286">SubjectPublicKeyInfo_der2slh_dsa_shake_256s_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1286">SubjectPublicKeyInfo_der2slh_dsa_shake_256s_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1250">SubjectPublicKeyInfo_der2sm2_newctx</a></td>
+              
+              <td class="coverFnHi">3088</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1250">SubjectPublicKeyInfo_der2sm2_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1250">SubjectPublicKeyInfo_der2sm2_newctx</a></td>
+              
+              <td class="coverFnAliasHi">2886</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1240">SubjectPublicKeyInfo_der2x25519_newctx</a></td>
+              
+              <td class="coverFnHi">570</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1240">SubjectPublicKeyInfo_der2x25519_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1240">SubjectPublicKeyInfo_der2x25519_newctx</a></td>
+              
+              <td class="coverFnAliasHi">368</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1242">SubjectPublicKeyInfo_der2x448_newctx</a></td>
+              
+              <td class="coverFnHi">568</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1242">SubjectPublicKeyInfo_der2x448_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1242">SubjectPublicKeyInfo_der2x448_newctx</a></td>
+              
+              <td class="coverFnAliasHi">366</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L200">der2key_check_selection</a></td>
+              
+              <td class="coverFnHi">13938</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L234">der2key_decode</a></td>
+              
+              <td class="coverFnHi">51668</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L131">der2key_decode_p8</a></td>
+              
+              <td class="coverFnHi">7718</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L372">der2key_export_object</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L193">der2key_freectx</a></td>
+              
+              <td class="coverFnHi">210121</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L160">der2key_newctx</a></td>
+              
+              <td class="coverFnHi">210386</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L176">der2key_set_ctx_params</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L171">der2key_settable_ctx_params</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L421">dh_adjust</a></td>
+              
+              <td class="coverFnHi">10</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L411">dh_d2i_PKCS8</a></td>
+              
+              <td class="coverFnHi">1406</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L418">dh_d2i_PUBKEY</a></td>
+              
+              <td class="coverFnHi">241</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L419">dhx_d2i_PUBKEY</a></td>
+              
+              <td class="coverFnHi">259</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L455">dsa_adjust</a></td>
+              
+              <td class="coverFnHi">3840</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L446">dsa_d2i_PKCS8</a></td>
+              
+              <td class="coverFnHi">723</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L453">dsa_d2i_PUBKEY</a></td>
+              
+              <td class="coverFnHi">2189</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L494">ec_adjust</a></td>
+              
+              <td class="coverFnHi">4118</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L479">ec_check</a></td>
+              
+              <td class="coverFnHi">4215</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L470">ec_d2i_PKCS8</a></td>
+              
+              <td class="coverFnHi">602</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L477">ec_d2i_PUBKEY</a></td>
+              
+              <td class="coverFnHi">2990</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L505">ecx_d2i_PKCS8</a></td>
+              
+              <td class="coverFnHi">2857</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L517">ecx_key_adjust</a></td>
+              
+              <td class="coverFnHi">16</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L512">ed25519_d2i_PUBKEY</a></td>
+              
+              <td class="coverFnHi">234</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L513">ed448_d2i_PUBKEY</a></td>
+              
+              <td class="coverFnHi">237</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L945">ml_dsa_d2i_PKCS8</a></td>
+              
+              <td class="coverFnHi">2131</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L956">ml_dsa_d2i_PUBKEY</a></td>
+              
+              <td class="coverFnHi">718</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L583">ml_kem_d2i_PKCS8</a></td>
+              
+              <td class="coverFnHi">2165</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L595">ml_kem_d2i_PUBKEY</a></td>
+              
+              <td class="coverFnHi">752</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L926">rsa_adjust</a></td>
+              
+              <td class="coverFnHi">4328</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L905">rsa_check</a></td>
+              
+              <td class="coverFnHi">4336</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L891">rsa_d2i_PKCS8</a></td>
+              
+              <td class="coverFnHi">1404</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L899">rsa_d2i_PUBKEY</a></td>
+              
+              <td class="coverFnHi">5151</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L641">slh_dsa_d2i_PKCS8</a></td>
+              
+              <td class="coverFnHi">8583</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L678">slh_dsa_d2i_PUBKEY</a></td>
+              
+              <td class="coverFnHi">2931</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L569">sm2_d2i_PKCS8</a></td>
+              
+              <td class="coverFnHi">726</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1230">type_specific_der2dsa_newctx</a></td>
+              
+              <td class="coverFnHi">6979</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1230">type_specific_der2dsa_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1230">type_specific_der2dsa_newctx</a></td>
+              
+              <td class="coverFnAliasHi">6777</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1291">type_specific_keypair_der2rsa_newctx</a></td>
+              
+              <td class="coverFnHi">9706</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1291">type_specific_keypair_der2rsa_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1291">type_specific_keypair_der2rsa_newctx</a></td>
+              
+              <td class="coverFnAliasHi">9504</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1236">type_specific_no_pub_der2ec_newctx</a></td>
+              
+              <td class="coverFnHi">5020</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1236">type_specific_no_pub_der2ec_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1236">type_specific_no_pub_der2ec_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4818</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1251">type_specific_no_pub_der2sm2_newctx</a></td>
+              
+              <td class="coverFnHi">5020</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1251">type_specific_no_pub_der2sm2_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1251">type_specific_no_pub_der2sm2_newctx</a></td>
+              
+              <td class="coverFnAliasHi">4818</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1220">type_specific_params_der2dh_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1220">type_specific_params_der2dh_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1220">type_specific_params_der2dh_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L1224">type_specific_params_der2dhx_newctx</a></td>
+              
+              <td class="coverFnHi">563</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1224">type_specific_params_der2dhx_does_selection</a></td>
+              
+              <td class="coverFnAliasHi">202</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="decode_der2key.c.gcov.html#L1224">type_specific_params_der2dhx_newctx</a></td>
+              
+              <td class="coverFnAliasHi">361</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L514">x25519_d2i_PUBKEY</a></td>
+              
+              <td class="coverFnHi">261</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="decode_der2key.c.gcov.html#L515">x448_d2i_PUBKEY</a></td>
+              
+              <td class="coverFnHi">264</td>
+              
+              
+              
+            </tr>
+          </table>
+          <br>
+          </center>
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

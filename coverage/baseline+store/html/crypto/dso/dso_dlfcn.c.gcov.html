@@ -1,0 +1,507 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+store) - crypto/dso/dso_dlfcn.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory crypto">crypto</a>/<a href="index.html" title="Click to go to directory dso">dso</a> - dso_dlfcn.c<span style="font-size: 80%;"> (source / <a href="dso_dlfcn.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+store)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">0.0&nbsp;%</td>
+            <td class="headerCovTableEntry">114</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:22:07</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">0.0&nbsp;%</td>
+            <td class="headerCovTableEntry">8</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2000-2026 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : /*</span>
+<span id="L11"><span class="lineNum">      11</span>              :  * We need to do this early, because stdio.h includes the header files that</span>
+<span id="L12"><span class="lineNum">      12</span>              :  * handle _GNU_SOURCE and other similar macros.  Defining it later is simply</span>
+<span id="L13"><span class="lineNum">      13</span>              :  * too late, because those headers are protected from re- inclusion.</span>
+<span id="L14"><span class="lineNum">      14</span>              :  */</span>
+<span id="L15"><span class="lineNum">      15</span>              : #ifndef _GNU_SOURCE</span>
+<span id="L16"><span class="lineNum">      16</span>              : #define _GNU_SOURCE /* make sure dladdr is declared */</span>
+<span id="L17"><span class="lineNum">      17</span>              : #endif</span>
+<span id="L18"><span class="lineNum">      18</span>              : #if defined(__APPLE__) &amp;&amp; !defined(_DARWIN_C_SOURCE)</span>
+<span id="L19"><span class="lineNum">      19</span>              : #define _DARWIN_C_SOURCE</span>
+<span id="L20"><span class="lineNum">      20</span>              : #endif</span>
+<span id="L21"><span class="lineNum">      21</span>              : </span>
+<span id="L22"><span class="lineNum">      22</span>              : #include &lt;stdio.h&gt;</span>
+<span id="L23"><span class="lineNum">      23</span>              : </span>
+<span id="L24"><span class="lineNum">      24</span>              : #include &quot;dso_local.h&quot;</span>
+<span id="L25"><span class="lineNum">      25</span>              : #include &quot;internal/e_os.h&quot;</span>
+<span id="L26"><span class="lineNum">      26</span>              : </span>
+<span id="L27"><span class="lineNum">      27</span>              : #ifdef DSO_DLFCN</span>
+<span id="L28"><span class="lineNum">      28</span>              : </span>
+<span id="L29"><span class="lineNum">      29</span>              : #ifdef HAVE_DLFCN_H</span>
+<span id="L30"><span class="lineNum">      30</span>              : #ifdef __osf__</span>
+<span id="L31"><span class="lineNum">      31</span>              : #define __EXTENSIONS__</span>
+<span id="L32"><span class="lineNum">      32</span>              : #endif</span>
+<span id="L33"><span class="lineNum">      33</span>              : #include &lt;dlfcn.h&gt;</span>
+<span id="L34"><span class="lineNum">      34</span>              : #define HAVE_DLINFO 1</span>
+<span id="L35"><span class="lineNum">      35</span>              : #if defined(__SCO_VERSION__) || defined(_SCO_ELF) || (defined(__osf__) &amp;&amp; !defined(RTLD_NEXT)) || (defined(__OpenBSD__) &amp;&amp; !defined(RTLD_SELF)) || defined(__ANDROID__) || defined(__TANDEM)</span>
+<span id="L36"><span class="lineNum">      36</span>              : #undef HAVE_DLINFO</span>
+<span id="L37"><span class="lineNum">      37</span>              : #endif</span>
+<span id="L38"><span class="lineNum">      38</span>              : #endif</span>
+<span id="L39"><span class="lineNum">      39</span>              : </span>
+<span id="L40"><span class="lineNum">      40</span>              : /* Part of the hack in &quot;dlfcn_load&quot; ... */</span>
+<span id="L41"><span class="lineNum">      41</span>              : #define DSO_MAX_TRANSLATED_SIZE 256</span>
+<span id="L42"><span class="lineNum">      42</span>              : </span>
+<span id="L43"><span class="lineNum">      43</span>              : static int dlfcn_load(DSO *dso);</span>
+<span id="L44"><span class="lineNum">      44</span>              : static int dlfcn_unload(DSO *dso);</span>
+<span id="L45"><span class="lineNum">      45</span>              : static DSO_FUNC_TYPE dlfcn_bind_func(DSO *dso, const char *symname);</span>
+<span id="L46"><span class="lineNum">      46</span>              : static char *dlfcn_name_converter(DSO *dso, const char *filename);</span>
+<span id="L47"><span class="lineNum">      47</span>              : static char *dlfcn_merger(DSO *dso, const char *filespec1,</span>
+<span id="L48"><span class="lineNum">      48</span>              :     const char *filespec2);</span>
+<span id="L49"><span class="lineNum">      49</span>              : static int dlfcn_pathbyaddr(void *addr, char *path, int sz);</span>
+<span id="L50"><span class="lineNum">      50</span>              : static void *dlfcn_globallookup(const char *name);</span>
+<span id="L51"><span class="lineNum">      51</span>              : </span>
+<span id="L52"><span class="lineNum">      52</span>              : static DSO_METHOD dso_meth_dlfcn = {</span>
+<span id="L53"><span class="lineNum">      53</span>              :     &quot;OpenSSL 'dlfcn' shared library method&quot;,</span>
+<span id="L54"><span class="lineNum">      54</span>              :     dlfcn_load,</span>
+<span id="L55"><span class="lineNum">      55</span>              :     dlfcn_unload,</span>
+<span id="L56"><span class="lineNum">      56</span>              :     dlfcn_bind_func,</span>
+<span id="L57"><span class="lineNum">      57</span>              :     NULL, /* ctrl */</span>
+<span id="L58"><span class="lineNum">      58</span>              :     dlfcn_name_converter,</span>
+<span id="L59"><span class="lineNum">      59</span>              :     dlfcn_merger,</span>
+<span id="L60"><span class="lineNum">      60</span>              :     NULL, /* init */</span>
+<span id="L61"><span class="lineNum">      61</span>              :     NULL, /* finish */</span>
+<span id="L62"><span class="lineNum">      62</span>              :     dlfcn_pathbyaddr,</span>
+<span id="L63"><span class="lineNum">      63</span>              :     dlfcn_globallookup</span>
+<span id="L64"><span class="lineNum">      64</span>              : };</span>
+<span id="L65"><span class="lineNum">      65</span>              : </span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaUNC">           0 : DSO_METHOD *DSO_METHOD_openssl(void)</span></span>
+<span id="L67"><span class="lineNum">      67</span>              : {</span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaUNC">           0 :     return &amp;dso_meth_dlfcn;</span></span>
+<span id="L69"><span class="lineNum">      69</span>              : }</span>
+<span id="L70"><span class="lineNum">      70</span>              : </span>
+<span id="L71"><span class="lineNum">      71</span>              : /*</span>
+<span id="L72"><span class="lineNum">      72</span>              :  * Prior to using the dlopen() function, we should decide on the flag we</span>
+<span id="L73"><span class="lineNum">      73</span>              :  * send. There's a few different ways of doing this and it's a messy</span>
+<span id="L74"><span class="lineNum">      74</span>              :  * venn-diagram to match up which platforms support what. So as we don't have</span>
+<span id="L75"><span class="lineNum">      75</span>              :  * autoconf yet, I'm implementing a hack that could be hacked further</span>
+<span id="L76"><span class="lineNum">      76</span>              :  * relatively easily to deal with cases as we find them. Initially this is to</span>
+<span id="L77"><span class="lineNum">      77</span>              :  * cope with OpenBSD.</span>
+<span id="L78"><span class="lineNum">      78</span>              :  */</span>
+<span id="L79"><span class="lineNum">      79</span>              : #if defined(__OpenBSD__) || defined(__NetBSD__)</span>
+<span id="L80"><span class="lineNum">      80</span>              : #ifdef DL_LAZY</span>
+<span id="L81"><span class="lineNum">      81</span>              : #define DLOPEN_FLAG DL_LAZY</span>
+<span id="L82"><span class="lineNum">      82</span>              : #else</span>
+<span id="L83"><span class="lineNum">      83</span>              : #ifdef RTLD_NOW</span>
+<span id="L84"><span class="lineNum">      84</span>              : #define DLOPEN_FLAG RTLD_NOW</span>
+<span id="L85"><span class="lineNum">      85</span>              : #else</span>
+<span id="L86"><span class="lineNum">      86</span>              : #define DLOPEN_FLAG 0</span>
+<span id="L87"><span class="lineNum">      87</span>              : #endif</span>
+<span id="L88"><span class="lineNum">      88</span>              : #endif</span>
+<span id="L89"><span class="lineNum">      89</span>              : #else</span>
+<span id="L90"><span class="lineNum">      90</span>              : #define DLOPEN_FLAG RTLD_NOW /* Hope this works everywhere else */</span>
+<span id="L91"><span class="lineNum">      91</span>              : #endif</span>
+<span id="L92"><span class="lineNum">      92</span>              : </span>
+<span id="L93"><span class="lineNum">      93</span>              : /*</span>
+<span id="L94"><span class="lineNum">      94</span>              :  * For this DSO_METHOD, our meth_data STACK will contain; (i) the handle</span>
+<span id="L95"><span class="lineNum">      95</span>              :  * (void*) returned from dlopen().</span>
+<span id="L96"><span class="lineNum">      96</span>              :  */</span>
+<span id="L97"><span class="lineNum">      97</span>              : </span>
+<span id="L98"><span class="lineNum">      98</span> <span class="tlaUNC">           0 : static int dlfcn_load(DSO *dso)</span></span>
+<span id="L99"><span class="lineNum">      99</span>              : {</span>
+<span id="L100"><span class="lineNum">     100</span> <span class="tlaUNC">           0 :     void *ptr = NULL;</span></span>
+<span id="L101"><span class="lineNum">     101</span>              :     /* See applicable comments in dso_dl.c */</span>
+<span id="L102"><span class="lineNum">     102</span> <span class="tlaUNC">           0 :     char *filename = DSO_convert_filename(dso, NULL);</span></span>
+<span id="L103"><span class="lineNum">     103</span> <span class="tlaUNC">           0 :     int flags = DLOPEN_FLAG;</span></span>
+<span id="L104"><span class="lineNum">     104</span> <span class="tlaUNC">           0 :     int saveerrno = get_last_sys_error();</span></span>
+<span id="L105"><span class="lineNum">     105</span>              : </span>
+<span id="L106"><span class="lineNum">     106</span> <span class="tlaUNC">           0 :     if (filename == NULL) {</span></span>
+<span id="L107"><span class="lineNum">     107</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_DSO, DSO_R_NO_FILENAME);</span></span>
+<span id="L108"><span class="lineNum">     108</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L109"><span class="lineNum">     109</span>              :     }</span>
+<span id="L110"><span class="lineNum">     110</span>              : #ifdef RTLD_GLOBAL</span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaUNC">           0 :     if (dso-&gt;flags &amp; DSO_FLAG_GLOBAL_SYMBOLS)</span></span>
+<span id="L112"><span class="lineNum">     112</span> <span class="tlaUNC">           0 :         flags |= RTLD_GLOBAL;</span></span>
+<span id="L113"><span class="lineNum">     113</span>              : #endif</span>
+<span id="L114"><span class="lineNum">     114</span>              : #ifdef _AIX</span>
+<span id="L115"><span class="lineNum">     115</span>              :     if (filename[strlen(filename) - 1] == ')')</span>
+<span id="L116"><span class="lineNum">     116</span>              :         flags |= RTLD_MEMBER;</span>
+<span id="L117"><span class="lineNum">     117</span>              : #endif</span>
+<span id="L118"><span class="lineNum">     118</span> <span class="tlaUNC">           0 :     ptr = dlopen(filename, flags);</span></span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaUNC">           0 :     if (ptr == NULL) {</span></span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaUNC">           0 :         ERR_raise_data(ERR_LIB_DSO, DSO_R_LOAD_FAILED,</span></span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaUNC">           0 :             &quot;filename(%s): %s&quot;, filename, dlerror());</span></span>
+<span id="L122"><span class="lineNum">     122</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L123"><span class="lineNum">     123</span>              :     }</span>
+<span id="L124"><span class="lineNum">     124</span>              :     /*</span>
+<span id="L125"><span class="lineNum">     125</span>              :      * Some dlopen() implementations (e.g. solaris) do no preserve errno, even</span>
+<span id="L126"><span class="lineNum">     126</span>              :      * on a successful call.</span>
+<span id="L127"><span class="lineNum">     127</span>              :      */</span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaUNC">           0 :     set_sys_error(saveerrno);</span></span>
+<span id="L129"><span class="lineNum">     129</span> <span class="tlaUNC">           0 :     if (!sk_void_push(dso-&gt;meth_data, (char *)ptr)) {</span></span>
+<span id="L130"><span class="lineNum">     130</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_DSO, DSO_R_STACK_ERROR);</span></span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L132"><span class="lineNum">     132</span>              :     }</span>
+<span id="L133"><span class="lineNum">     133</span>              :     /* Success */</span>
+<span id="L134"><span class="lineNum">     134</span> <span class="tlaUNC">           0 :     dso-&gt;loaded_filename = filename;</span></span>
+<span id="L135"><span class="lineNum">     135</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L136"><span class="lineNum">     136</span>              : err:</span>
+<span id="L137"><span class="lineNum">     137</span>              :     /* Cleanup! */</span>
+<span id="L138"><span class="lineNum">     138</span> <span class="tlaUNC">           0 :     OPENSSL_free(filename);</span></span>
+<span id="L139"><span class="lineNum">     139</span> <span class="tlaUNC">           0 :     if (ptr != NULL)</span></span>
+<span id="L140"><span class="lineNum">     140</span> <span class="tlaUNC">           0 :         dlclose(ptr);</span></span>
+<span id="L141"><span class="lineNum">     141</span> <span class="tlaUNC">           0 :     return 0;</span></span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L143"><span class="lineNum">     143</span>              : </span>
+<span id="L144"><span class="lineNum">     144</span> <span class="tlaUNC">           0 : static int dlfcn_unload(DSO *dso)</span></span>
+<span id="L145"><span class="lineNum">     145</span>              : {</span>
+<span id="L146"><span class="lineNum">     146</span>              :     void *ptr;</span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaUNC">           0 :     if (dso == NULL) {</span></span>
+<span id="L148"><span class="lineNum">     148</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_DSO, ERR_R_PASSED_NULL_PARAMETER);</span></span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L150"><span class="lineNum">     150</span>              :     }</span>
+<span id="L151"><span class="lineNum">     151</span> <span class="tlaUNC">           0 :     if (sk_void_num(dso-&gt;meth_data) &lt; 1)</span></span>
+<span id="L152"><span class="lineNum">     152</span> <span class="tlaUNC">           0 :         return 1;</span></span>
+<span id="L153"><span class="lineNum">     153</span> <span class="tlaUNC">           0 :     ptr = sk_void_pop(dso-&gt;meth_data);</span></span>
+<span id="L154"><span class="lineNum">     154</span> <span class="tlaUNC">           0 :     if (ptr == NULL) {</span></span>
+<span id="L155"><span class="lineNum">     155</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_DSO, DSO_R_NULL_HANDLE);</span></span>
+<span id="L156"><span class="lineNum">     156</span>              :         /*</span>
+<span id="L157"><span class="lineNum">     157</span>              :          * Should push the value back onto the stack in case of a retry.</span>
+<span id="L158"><span class="lineNum">     158</span>              :          */</span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaUNC">           0 :         sk_void_push(dso-&gt;meth_data, ptr);</span></span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L161"><span class="lineNum">     161</span>              :     }</span>
+<span id="L162"><span class="lineNum">     162</span>              :     /* For now I'm not aware of any errors associated with dlclose() */</span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaUNC">           0 :     dlclose(ptr);</span></span>
+<span id="L164"><span class="lineNum">     164</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L166"><span class="lineNum">     166</span>              : </span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaUNC">           0 : static DSO_FUNC_TYPE dlfcn_bind_func(DSO *dso, const char *symname)</span></span>
+<span id="L168"><span class="lineNum">     168</span>              : {</span>
+<span id="L169"><span class="lineNum">     169</span>              :     void *ptr;</span>
+<span id="L170"><span class="lineNum">     170</span>              :     union {</span>
+<span id="L171"><span class="lineNum">     171</span>              :         DSO_FUNC_TYPE sym;</span>
+<span id="L172"><span class="lineNum">     172</span>              :         void *dlret;</span>
+<span id="L173"><span class="lineNum">     173</span>              :     } u;</span>
+<span id="L174"><span class="lineNum">     174</span>              : </span>
+<span id="L175"><span class="lineNum">     175</span> <span class="tlaUNC">           0 :     if ((dso == NULL) || (symname == NULL)) {</span></span>
+<span id="L176"><span class="lineNum">     176</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_DSO, ERR_R_PASSED_NULL_PARAMETER);</span></span>
+<span id="L177"><span class="lineNum">     177</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L178"><span class="lineNum">     178</span>              :     }</span>
+<span id="L179"><span class="lineNum">     179</span> <span class="tlaUNC">           0 :     if (sk_void_num(dso-&gt;meth_data) &lt; 1) {</span></span>
+<span id="L180"><span class="lineNum">     180</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_DSO, DSO_R_STACK_ERROR);</span></span>
+<span id="L181"><span class="lineNum">     181</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L182"><span class="lineNum">     182</span>              :     }</span>
+<span id="L183"><span class="lineNum">     183</span> <span class="tlaUNC">           0 :     ptr = sk_void_value(dso-&gt;meth_data, sk_void_num(dso-&gt;meth_data) - 1);</span></span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaUNC">           0 :     if (ptr == NULL) {</span></span>
+<span id="L185"><span class="lineNum">     185</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_DSO, DSO_R_NULL_HANDLE);</span></span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L187"><span class="lineNum">     187</span>              :     }</span>
+<span id="L188"><span class="lineNum">     188</span> <span class="tlaUNC">           0 :     u.dlret = dlsym(ptr, symname);</span></span>
+<span id="L189"><span class="lineNum">     189</span> <span class="tlaUNC">           0 :     if (u.dlret == NULL) {</span></span>
+<span id="L190"><span class="lineNum">     190</span> <span class="tlaUNC">           0 :         ERR_raise_data(ERR_LIB_DSO, DSO_R_SYM_FAILURE,</span></span>
+<span id="L191"><span class="lineNum">     191</span> <span class="tlaUNC">           0 :             &quot;symname(%s): %s&quot;, symname, dlerror());</span></span>
+<span id="L192"><span class="lineNum">     192</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L193"><span class="lineNum">     193</span>              :     }</span>
+<span id="L194"><span class="lineNum">     194</span> <span class="tlaUNC">           0 :     return u.sym;</span></span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L196"><span class="lineNum">     196</span>              : </span>
+<span id="L197"><span class="lineNum">     197</span> <span class="tlaUNC">           0 : static char *dlfcn_merger(DSO *dso, const char *filespec1,</span></span>
+<span id="L198"><span class="lineNum">     198</span>              :     const char *filespec2)</span>
+<span id="L199"><span class="lineNum">     199</span>              : {</span>
+<span id="L200"><span class="lineNum">     200</span>              :     char *merged;</span>
+<span id="L201"><span class="lineNum">     201</span>              : </span>
+<span id="L202"><span class="lineNum">     202</span> <span class="tlaUNC">           0 :     if (!filespec1 &amp;&amp; !filespec2) {</span></span>
+<span id="L203"><span class="lineNum">     203</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_DSO, ERR_R_PASSED_NULL_PARAMETER);</span></span>
+<span id="L204"><span class="lineNum">     204</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L205"><span class="lineNum">     205</span>              :     }</span>
+<span id="L206"><span class="lineNum">     206</span>              :     /*</span>
+<span id="L207"><span class="lineNum">     207</span>              :      * If the first file specification is a rooted path, it rules. same goes</span>
+<span id="L208"><span class="lineNum">     208</span>              :      * if the second file specification is missing.</span>
+<span id="L209"><span class="lineNum">     209</span>              :      */</span>
+<span id="L210"><span class="lineNum">     210</span> <span class="tlaUNC">           0 :     if (!filespec2 || (filespec1 != NULL &amp;&amp; filespec1[0] == '/')) {</span></span>
+<span id="L211"><span class="lineNum">     211</span> <span class="tlaUNC">           0 :         merged = OPENSSL_strdup(filespec1);</span></span>
+<span id="L212"><span class="lineNum">     212</span> <span class="tlaUNC">           0 :         if (merged == NULL)</span></span>
+<span id="L213"><span class="lineNum">     213</span> <span class="tlaUNC">           0 :             return NULL;</span></span>
+<span id="L214"><span class="lineNum">     214</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L215"><span class="lineNum">     215</span>              :     /*</span>
+<span id="L216"><span class="lineNum">     216</span>              :      * If the first file specification is missing, the second one rules.</span>
+<span id="L217"><span class="lineNum">     217</span>              :      */</span>
+<span id="L218"><span class="lineNum">     218</span> <span class="tlaUNC">           0 :     else if (!filespec1) {</span></span>
+<span id="L219"><span class="lineNum">     219</span> <span class="tlaUNC">           0 :         merged = OPENSSL_strdup(filespec2);</span></span>
+<span id="L220"><span class="lineNum">     220</span> <span class="tlaUNC">           0 :         if (merged == NULL)</span></span>
+<span id="L221"><span class="lineNum">     221</span> <span class="tlaUNC">           0 :             return NULL;</span></span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaUNC">           0 :     } else {</span></span>
+<span id="L223"><span class="lineNum">     223</span>              :         /*</span>
+<span id="L224"><span class="lineNum">     224</span>              :          * This part isn't as trivial as it looks.  It assumes that the</span>
+<span id="L225"><span class="lineNum">     225</span>              :          * second file specification really is a directory, and makes no</span>
+<span id="L226"><span class="lineNum">     226</span>              :          * checks whatsoever.  Therefore, the result becomes the</span>
+<span id="L227"><span class="lineNum">     227</span>              :          * concatenation of filespec2 followed by a slash followed by</span>
+<span id="L228"><span class="lineNum">     228</span>              :          * filespec1, taking care not to double the separator if filespec2</span>
+<span id="L229"><span class="lineNum">     229</span>              :          * already ends with one.</span>
+<span id="L230"><span class="lineNum">     230</span>              :          */</span>
+<span id="L231"><span class="lineNum">     231</span> <span class="tlaUNC">           0 :         size_t spec2len = strlen(filespec2);</span></span>
+<span id="L232"><span class="lineNum">     232</span> <span class="tlaUNC">           0 :         const char *fmt = (spec2len &gt; 0 &amp;&amp; filespec2[spec2len - 1] == '/')</span></span>
+<span id="L233"><span class="lineNum">     233</span>              :             ? &quot;%s%s&quot;</span>
+<span id="L234"><span class="lineNum">     234</span>              :             : &quot;%s/%s&quot;;</span>
+<span id="L235"><span class="lineNum">     235</span>              : </span>
+<span id="L236"><span class="lineNum">     236</span> <span class="tlaUNC">           0 :         if (ossl_asprintf(&amp;merged, fmt, filespec2, filespec1) &lt; 0)</span></span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaUNC">           0 :             return NULL;</span></span>
+<span id="L238"><span class="lineNum">     238</span>              :     }</span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaUNC">           0 :     return merged;</span></span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L241"><span class="lineNum">     241</span>              : </span>
+<span id="L242"><span class="lineNum">     242</span> <span class="tlaUNC">           0 : static char *dlfcn_name_converter(DSO *dso, const char *filename)</span></span>
+<span id="L243"><span class="lineNum">     243</span>              : {</span>
+<span id="L244"><span class="lineNum">     244</span> <span class="tlaUNC">           0 :     char *translated = NULL;</span></span>
+<span id="L245"><span class="lineNum">     245</span>              : </span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaUNC">           0 :     if (strchr(filename, '/') != NULL) {</span></span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaUNC">           0 :         translated = OPENSSL_strdup(filename);</span></span>
+<span id="L248"><span class="lineNum">     248</span> <span class="tlaUNC">           0 :     } else {</span></span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaUNC">           0 :         const char *fmt = (DSO_flags(dso) &amp; DSO_FLAG_NAME_TRANSLATION_EXT_ONLY)</span></span>
+<span id="L250"><span class="lineNum">     250</span>              :             ? &quot;%s&quot; DSO_EXTENSION</span>
+<span id="L251"><span class="lineNum">     251</span>              :             : &quot;lib%s&quot; DSO_EXTENSION;</span>
+<span id="L252"><span class="lineNum">     252</span>              : </span>
+<span id="L253"><span class="lineNum">     253</span> <span class="tlaUNC">           0 :         (void)ossl_asprintf(&amp;translated, fmt, filename);</span></span>
+<span id="L254"><span class="lineNum">     254</span>              :     }</span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaUNC">           0 :     if (translated == NULL)</span></span>
+<span id="L256"><span class="lineNum">     256</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_DSO, DSO_R_NAME_TRANSLATION_FAILED);</span></span>
+<span id="L257"><span class="lineNum">     257</span> <span class="tlaUNC">           0 :     return translated;</span></span>
+<span id="L258"><span class="lineNum">     258</span>              : }</span>
+<span id="L259"><span class="lineNum">     259</span>              : </span>
+<span id="L260"><span class="lineNum">     260</span>              : #ifdef __sgi</span>
+<span id="L261"><span class="lineNum">     261</span>              : /*-</span>
+<span id="L262"><span class="lineNum">     262</span>              : This is a quote from IRIX manual for dladdr(3c):</span>
+<span id="L263"><span class="lineNum">     263</span>              : </span>
+<span id="L264"><span class="lineNum">     264</span>              :      &lt;dlfcn.h&gt; does not contain a prototype for dladdr or definition of</span>
+<span id="L265"><span class="lineNum">     265</span>              :      Dl_info.  The #include &lt;dlfcn.h&gt;  in the SYNOPSIS line is traditional,</span>
+<span id="L266"><span class="lineNum">     266</span>              :      but contains no dladdr prototype and no IRIX library contains an</span>
+<span id="L267"><span class="lineNum">     267</span>              :      implementation.  Write your own declaration based on the code below.</span>
+<span id="L268"><span class="lineNum">     268</span>              : </span>
+<span id="L269"><span class="lineNum">     269</span>              :      The following code is dependent on internal interfaces that are not</span>
+<span id="L270"><span class="lineNum">     270</span>              :      part of the IRIX compatibility guarantee; however, there is no future</span>
+<span id="L271"><span class="lineNum">     271</span>              :      intention to change this interface, so on a practical level, the code</span>
+<span id="L272"><span class="lineNum">     272</span>              :      below is safe to use on IRIX.</span>
+<span id="L273"><span class="lineNum">     273</span>              : */</span>
+<span id="L274"><span class="lineNum">     274</span>              : #include &lt;rld_interface.h&gt;</span>
+<span id="L275"><span class="lineNum">     275</span>              : #ifndef _RLD_INTERFACE_DLFCN_H_DLADDR</span>
+<span id="L276"><span class="lineNum">     276</span>              : #define _RLD_INTERFACE_DLFCN_H_DLADDR</span>
+<span id="L277"><span class="lineNum">     277</span>              : typedef struct Dl_info {</span>
+<span id="L278"><span class="lineNum">     278</span>              :     const char *dli_fname;</span>
+<span id="L279"><span class="lineNum">     279</span>              :     void *dli_fbase;</span>
+<span id="L280"><span class="lineNum">     280</span>              :     const char *dli_sname;</span>
+<span id="L281"><span class="lineNum">     281</span>              :     void *dli_saddr;</span>
+<span id="L282"><span class="lineNum">     282</span>              :     int dli_version;</span>
+<span id="L283"><span class="lineNum">     283</span>              :     int dli_reserved1;</span>
+<span id="L284"><span class="lineNum">     284</span>              :     long dli_reserved[4];</span>
+<span id="L285"><span class="lineNum">     285</span>              : } Dl_info;</span>
+<span id="L286"><span class="lineNum">     286</span>              : #else</span>
+<span id="L287"><span class="lineNum">     287</span>              : typedef struct Dl_info Dl_info;</span>
+<span id="L288"><span class="lineNum">     288</span>              : #endif</span>
+<span id="L289"><span class="lineNum">     289</span>              : #define _RLD_DLADDR 14</span>
+<span id="L290"><span class="lineNum">     290</span>              : </span>
+<span id="L291"><span class="lineNum">     291</span>              : static int dladdr(void *address, Dl_info *dl)</span>
+<span id="L292"><span class="lineNum">     292</span>              : {</span>
+<span id="L293"><span class="lineNum">     293</span>              :     void *v;</span>
+<span id="L294"><span class="lineNum">     294</span>              :     v = _rld_new_interface(_RLD_DLADDR, address, dl);</span>
+<span id="L295"><span class="lineNum">     295</span>              :     return (int)v;</span>
+<span id="L296"><span class="lineNum">     296</span>              : }</span>
+<span id="L297"><span class="lineNum">     297</span>              : #endif /* __sgi */</span>
+<span id="L298"><span class="lineNum">     298</span>              : </span>
+<span id="L299"><span class="lineNum">     299</span>              : #ifdef _AIX</span>
+<span id="L300"><span class="lineNum">     300</span>              : /*-</span>
+<span id="L301"><span class="lineNum">     301</span>              :  * See IBM's AIX Version 7.2, Technical Reference:</span>
+<span id="L302"><span class="lineNum">     302</span>              :  *  Base Operating System and Extensions, Volume 1 and 2</span>
+<span id="L303"><span class="lineNum">     303</span>              :  *  https://www.ibm.com/support/knowledgecenter/ssw_aix_72/com.ibm.aix.base/technicalreferences.htm</span>
+<span id="L304"><span class="lineNum">     304</span>              :  */</span>
+<span id="L305"><span class="lineNum">     305</span>              : #include &lt;sys/ldr.h&gt;</span>
+<span id="L306"><span class="lineNum">     306</span>              : #include &lt;errno.h&gt;</span>
+<span id="L307"><span class="lineNum">     307</span>              : /* ~ 64 * (sizeof(struct ld_info) + _XOPEN_PATH_MAX + _XOPEN_NAME_MAX) */</span>
+<span id="L308"><span class="lineNum">     308</span>              : #define DLFCN_LDINFO_SIZE 86976</span>
+<span id="L309"><span class="lineNum">     309</span>              : typedef struct Dl_info {</span>
+<span id="L310"><span class="lineNum">     310</span>              :     const char *dli_fname;</span>
+<span id="L311"><span class="lineNum">     311</span>              : } Dl_info;</span>
+<span id="L312"><span class="lineNum">     312</span>              : /*</span>
+<span id="L313"><span class="lineNum">     313</span>              :  * This dladdr()-implementation will also find the ptrgl (Pointer Glue) virtual</span>
+<span id="L314"><span class="lineNum">     314</span>              :  * address of a function, which is just located in the DATA segment instead of</span>
+<span id="L315"><span class="lineNum">     315</span>              :  * the TEXT segment.</span>
+<span id="L316"><span class="lineNum">     316</span>              :  */</span>
+<span id="L317"><span class="lineNum">     317</span>              : static int dladdr(void *ptr, Dl_info *dl)</span>
+<span id="L318"><span class="lineNum">     318</span>              : {</span>
+<span id="L319"><span class="lineNum">     319</span>              :     uintptr_t addr = (uintptr_t)ptr;</span>
+<span id="L320"><span class="lineNum">     320</span>              :     unsigned int found = 0;</span>
+<span id="L321"><span class="lineNum">     321</span>              :     struct ld_info *ldinfos, *next_ldi, *this_ldi;</span>
+<span id="L322"><span class="lineNum">     322</span>              : </span>
+<span id="L323"><span class="lineNum">     323</span>              :     if ((ldinfos = OPENSSL_malloc(DLFCN_LDINFO_SIZE)) == NULL) {</span>
+<span id="L324"><span class="lineNum">     324</span>              :         errno = ENOMEM;</span>
+<span id="L325"><span class="lineNum">     325</span>              :         dl-&gt;dli_fname = NULL;</span>
+<span id="L326"><span class="lineNum">     326</span>              :         return 0;</span>
+<span id="L327"><span class="lineNum">     327</span>              :     }</span>
+<span id="L328"><span class="lineNum">     328</span>              : </span>
+<span id="L329"><span class="lineNum">     329</span>              :     if ((loadquery(L_GETINFO, (void *)ldinfos, DLFCN_LDINFO_SIZE)) &lt; 0) {</span>
+<span id="L330"><span class="lineNum">     330</span>              :         /*-</span>
+<span id="L331"><span class="lineNum">     331</span>              :          * Error handling is done through errno and dlerror() reading errno:</span>
+<span id="L332"><span class="lineNum">     332</span>              :          *  ENOMEM (ldinfos buffer is too small),</span>
+<span id="L333"><span class="lineNum">     333</span>              :          *  EINVAL (invalid flags),</span>
+<span id="L334"><span class="lineNum">     334</span>              :          *  EFAULT (invalid ldinfos ptr)</span>
+<span id="L335"><span class="lineNum">     335</span>              :          */</span>
+<span id="L336"><span class="lineNum">     336</span>              :         OPENSSL_free((void *)ldinfos);</span>
+<span id="L337"><span class="lineNum">     337</span>              :         dl-&gt;dli_fname = NULL;</span>
+<span id="L338"><span class="lineNum">     338</span>              :         return 0;</span>
+<span id="L339"><span class="lineNum">     339</span>              :     }</span>
+<span id="L340"><span class="lineNum">     340</span>              :     next_ldi = ldinfos;</span>
+<span id="L341"><span class="lineNum">     341</span>              : </span>
+<span id="L342"><span class="lineNum">     342</span>              :     do {</span>
+<span id="L343"><span class="lineNum">     343</span>              :         this_ldi = next_ldi;</span>
+<span id="L344"><span class="lineNum">     344</span>              :         if (((addr &gt;= (uintptr_t)this_ldi-&gt;ldinfo_textorg)</span>
+<span id="L345"><span class="lineNum">     345</span>              :                 &amp;&amp; (addr &lt; ((uintptr_t)this_ldi-&gt;ldinfo_textorg + this_ldi-&gt;ldinfo_textsize)))</span>
+<span id="L346"><span class="lineNum">     346</span>              :             || ((addr &gt;= (uintptr_t)this_ldi-&gt;ldinfo_dataorg)</span>
+<span id="L347"><span class="lineNum">     347</span>              :                 &amp;&amp; (addr &lt; ((uintptr_t)this_ldi-&gt;ldinfo_dataorg + this_ldi-&gt;ldinfo_datasize)))) {</span>
+<span id="L348"><span class="lineNum">     348</span>              :             char *buffer, *member;</span>
+<span id="L349"><span class="lineNum">     349</span>              :             size_t buffer_sz, member_len;</span>
+<span id="L350"><span class="lineNum">     350</span>              : </span>
+<span id="L351"><span class="lineNum">     351</span>              :             buffer_sz = strlen(this_ldi-&gt;ldinfo_filename) + 1;</span>
+<span id="L352"><span class="lineNum">     352</span>              :             member = this_ldi-&gt;ldinfo_filename + buffer_sz;</span>
+<span id="L353"><span class="lineNum">     353</span>              :             if ((member_len = strlen(member)) &gt; 0)</span>
+<span id="L354"><span class="lineNum">     354</span>              :                 buffer_sz += 1 + member_len + 1;</span>
+<span id="L355"><span class="lineNum">     355</span>              :             found = 1;</span>
+<span id="L356"><span class="lineNum">     356</span>              :             if ((buffer = OPENSSL_malloc(buffer_sz)) != NULL) {</span>
+<span id="L357"><span class="lineNum">     357</span>              :                 OPENSSL_strlcpy(buffer, this_ldi-&gt;ldinfo_filename, buffer_sz);</span>
+<span id="L358"><span class="lineNum">     358</span>              :                 if (member_len &gt; 0) {</span>
+<span id="L359"><span class="lineNum">     359</span>              :                     /*</span>
+<span id="L360"><span class="lineNum">     360</span>              :                      * Need to respect a possible member name and not just</span>
+<span id="L361"><span class="lineNum">     361</span>              :                      * returning the path name in this case. See docs:</span>
+<span id="L362"><span class="lineNum">     362</span>              :                      * sys/ldr.h, loadquery() and dlopen()/RTLD_MEMBER.</span>
+<span id="L363"><span class="lineNum">     363</span>              :                      */</span>
+<span id="L364"><span class="lineNum">     364</span>              :                     OPENSSL_strlcat(buffer, &quot;(&quot;, buffer_sz);</span>
+<span id="L365"><span class="lineNum">     365</span>              :                     OPENSSL_strlcat(buffer, member, buffer_sz);</span>
+<span id="L366"><span class="lineNum">     366</span>              :                     OPENSSL_strlcat(buffer, &quot;)&quot;, buffer_sz);</span>
+<span id="L367"><span class="lineNum">     367</span>              :                 }</span>
+<span id="L368"><span class="lineNum">     368</span>              :                 dl-&gt;dli_fname = buffer;</span>
+<span id="L369"><span class="lineNum">     369</span>              :             } else {</span>
+<span id="L370"><span class="lineNum">     370</span>              :                 errno = ENOMEM;</span>
+<span id="L371"><span class="lineNum">     371</span>              :             }</span>
+<span id="L372"><span class="lineNum">     372</span>              :         } else {</span>
+<span id="L373"><span class="lineNum">     373</span>              :             next_ldi = (struct ld_info *)((uintptr_t)this_ldi + this_ldi-&gt;ldinfo_next);</span>
+<span id="L374"><span class="lineNum">     374</span>              :         }</span>
+<span id="L375"><span class="lineNum">     375</span>              :     } while (this_ldi-&gt;ldinfo_next &amp;&amp; !found);</span>
+<span id="L376"><span class="lineNum">     376</span>              :     OPENSSL_free((void *)ldinfos);</span>
+<span id="L377"><span class="lineNum">     377</span>              :     return (found &amp;&amp; dl-&gt;dli_fname != NULL);</span>
+<span id="L378"><span class="lineNum">     378</span>              : }</span>
+<span id="L379"><span class="lineNum">     379</span>              : #endif /* _AIX */</span>
+<span id="L380"><span class="lineNum">     380</span>              : </span>
+<span id="L381"><span class="lineNum">     381</span> <span class="tlaUNC">           0 : static int dlfcn_pathbyaddr(void *addr, char *path, int sz)</span></span>
+<span id="L382"><span class="lineNum">     382</span>              : {</span>
+<span id="L383"><span class="lineNum">     383</span>              : #ifdef HAVE_DLINFO</span>
+<span id="L384"><span class="lineNum">     384</span>              :     Dl_info dli;</span>
+<span id="L385"><span class="lineNum">     385</span>              :     int len;</span>
+<span id="L386"><span class="lineNum">     386</span>              : </span>
+<span id="L387"><span class="lineNum">     387</span> <span class="tlaUNC">           0 :     if (addr == NULL) {</span></span>
+<span id="L388"><span class="lineNum">     388</span>              :         union {</span>
+<span id="L389"><span class="lineNum">     389</span>              :             int (*f)(void *, char *, int);</span>
+<span id="L390"><span class="lineNum">     390</span>              :             void *p;</span>
+<span id="L391"><span class="lineNum">     391</span> <span class="tlaUNC">           0 :         } t = {</span></span>
+<span id="L392"><span class="lineNum">     392</span>              :             dlfcn_pathbyaddr</span>
+<span id="L393"><span class="lineNum">     393</span>              :         };</span>
+<span id="L394"><span class="lineNum">     394</span> <span class="tlaUNC">           0 :         addr = t.p;</span></span>
+<span id="L395"><span class="lineNum">     395</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L396"><span class="lineNum">     396</span>              : </span>
+<span id="L397"><span class="lineNum">     397</span> <span class="tlaUNC">           0 :     if (dladdr(addr, &amp;dli)) {</span></span>
+<span id="L398"><span class="lineNum">     398</span> <span class="tlaUNC">           0 :         len = (int)strlen(dli.dli_fname);</span></span>
+<span id="L399"><span class="lineNum">     399</span> <span class="tlaUNC">           0 :         if (sz &lt;= 0) {</span></span>
+<span id="L400"><span class="lineNum">     400</span>              : #ifdef _AIX</span>
+<span id="L401"><span class="lineNum">     401</span>              :             OPENSSL_free((void *)dli.dli_fname);</span>
+<span id="L402"><span class="lineNum">     402</span>              : #endif</span>
+<span id="L403"><span class="lineNum">     403</span> <span class="tlaUNC">           0 :             return len + 1;</span></span>
+<span id="L404"><span class="lineNum">     404</span>              :         }</span>
+<span id="L405"><span class="lineNum">     405</span> <span class="tlaUNC">           0 :         if (len &gt;= sz)</span></span>
+<span id="L406"><span class="lineNum">     406</span> <span class="tlaUNC">           0 :             len = sz - 1;</span></span>
+<span id="L407"><span class="lineNum">     407</span> <span class="tlaUNC">           0 :         memcpy(path, dli.dli_fname, len);</span></span>
+<span id="L408"><span class="lineNum">     408</span> <span class="tlaUNC">           0 :         path[len++] = 0;</span></span>
+<span id="L409"><span class="lineNum">     409</span>              : #ifdef _AIX</span>
+<span id="L410"><span class="lineNum">     410</span>              :         OPENSSL_free((void *)dli.dli_fname);</span>
+<span id="L411"><span class="lineNum">     411</span>              : #endif</span>
+<span id="L412"><span class="lineNum">     412</span> <span class="tlaUNC">           0 :         return len;</span></span>
+<span id="L413"><span class="lineNum">     413</span>              :     }</span>
+<span id="L414"><span class="lineNum">     414</span>              : </span>
+<span id="L415"><span class="lineNum">     415</span> <span class="tlaUNC">           0 :     ERR_add_error_data(2, &quot;dlfcn_pathbyaddr(): &quot;, dlerror());</span></span>
+<span id="L416"><span class="lineNum">     416</span>              : #endif</span>
+<span id="L417"><span class="lineNum">     417</span> <span class="tlaUNC">           0 :     return -1;</span></span>
+<span id="L418"><span class="lineNum">     418</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L419"><span class="lineNum">     419</span>              : </span>
+<span id="L420"><span class="lineNum">     420</span> <span class="tlaUNC">           0 : static void *dlfcn_globallookup(const char *name)</span></span>
+<span id="L421"><span class="lineNum">     421</span>              : {</span>
+<span id="L422"><span class="lineNum">     422</span> <span class="tlaUNC">           0 :     void *ret = NULL, *handle = dlopen(NULL, RTLD_LAZY);</span></span>
+<span id="L423"><span class="lineNum">     423</span>              : </span>
+<span id="L424"><span class="lineNum">     424</span> <span class="tlaUNC">           0 :     if (handle) {</span></span>
+<span id="L425"><span class="lineNum">     425</span> <span class="tlaUNC">           0 :         ret = dlsym(handle, name);</span></span>
+<span id="L426"><span class="lineNum">     426</span> <span class="tlaUNC">           0 :         dlclose(handle);</span></span>
+<span id="L427"><span class="lineNum">     427</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L428"><span class="lineNum">     428</span>              : </span>
+<span id="L429"><span class="lineNum">     429</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L430"><span class="lineNum">     430</span>              : }</span>
+<span id="L431"><span class="lineNum">     431</span>              : #endif /* DSO_DLFCN */</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

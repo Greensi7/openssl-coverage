@@ -1,0 +1,202 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+cms_verify) - crypto/o_fopen.c</title>
+  <link rel="stylesheet" type="text/css" href="../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory crypto">crypto</a> - o_fopen.c<span style="font-size: 80%;"> (source / <a href="o_fopen.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+cms_verify)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryMed">85.7&nbsp;%</td>
+            <td class="headerCovTableEntry">7</td>
+            <td class="headerCovTableEntry">6</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:12:15</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">1</td>
+            <td class="headerCovTableEntry">1</td>
+          </tr>
+                  <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2016-2025 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #if defined(__linux) || defined(__sun) || defined(__hpux)</span>
+<span id="L11"><span class="lineNum">      11</span>              : /*</span>
+<span id="L12"><span class="lineNum">      12</span>              :  * Following definition aliases fopen to fopen64 on above mentioned</span>
+<span id="L13"><span class="lineNum">      13</span>              :  * platforms. This makes it possible to open and sequentially access files</span>
+<span id="L14"><span class="lineNum">      14</span>              :  * larger than 2GB from 32-bit application. It does not allow one to traverse</span>
+<span id="L15"><span class="lineNum">      15</span>              :  * them beyond 2GB with fseek/ftell, but on the other hand *no* 32-bit</span>
+<span id="L16"><span class="lineNum">      16</span>              :  * platform permits that, not with fseek/ftell. Not to mention that breaking</span>
+<span id="L17"><span class="lineNum">      17</span>              :  * 2GB limit for seeking would require surgery to *our* API. But sequential</span>
+<span id="L18"><span class="lineNum">      18</span>              :  * access suffices for practical cases when you can run into large files,</span>
+<span id="L19"><span class="lineNum">      19</span>              :  * such as fingerprinting, so we can let API alone. For reference, the list</span>
+<span id="L20"><span class="lineNum">      20</span>              :  * of 32-bit platforms which allow for sequential access of large files</span>
+<span id="L21"><span class="lineNum">      21</span>              :  * without extra &quot;magic&quot; comprise *BSD, Darwin, IRIX...</span>
+<span id="L22"><span class="lineNum">      22</span>              :  */</span>
+<span id="L23"><span class="lineNum">      23</span>              : #ifndef _FILE_OFFSET_BITS</span>
+<span id="L24"><span class="lineNum">      24</span>              : #define _FILE_OFFSET_BITS 64</span>
+<span id="L25"><span class="lineNum">      25</span>              : #endif</span>
+<span id="L26"><span class="lineNum">      26</span>              : #endif</span>
+<span id="L27"><span class="lineNum">      27</span>              : </span>
+<span id="L28"><span class="lineNum">      28</span>              : #include &quot;internal/e_os.h&quot;</span>
+<span id="L29"><span class="lineNum">      29</span>              : #include &quot;internal/cryptlib.h&quot;</span>
+<span id="L30"><span class="lineNum">      30</span>              : </span>
+<span id="L31"><span class="lineNum">      31</span>              : #if !defined(OPENSSL_NO_STDIO)</span>
+<span id="L32"><span class="lineNum">      32</span>              : </span>
+<span id="L33"><span class="lineNum">      33</span>              : #include &lt;stdio.h&gt;</span>
+<span id="L34"><span class="lineNum">      34</span>              : #ifdef __DJGPP__</span>
+<span id="L35"><span class="lineNum">      35</span>              : #include &lt;unistd.h&gt;</span>
+<span id="L36"><span class="lineNum">      36</span>              : #endif</span>
+<span id="L37"><span class="lineNum">      37</span>              : </span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">          24 : FILE *openssl_fopen(const char *filename, const char *mode)</span></span>
+<span id="L39"><span class="lineNum">      39</span>              : {</span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">          24 :     FILE *file = NULL;</span></span>
+<span id="L41"><span class="lineNum">      41</span>              : #if defined(_WIN32) &amp;&amp; defined(CP_UTF8)</span>
+<span id="L42"><span class="lineNum">      42</span>              :     int sz, len_0;</span>
+<span id="L43"><span class="lineNum">      43</span>              :     DWORD flags;</span>
+<span id="L44"><span class="lineNum">      44</span>              : #endif</span>
+<span id="L45"><span class="lineNum">      45</span>              : </span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">          24 :     if (filename == NULL)</span></span>
+<span id="L47"><span class="lineNum">      47</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L48"><span class="lineNum">      48</span>              : #if defined(_WIN32) &amp;&amp; defined(CP_UTF8)</span>
+<span id="L49"><span class="lineNum">      49</span>              :     len_0 = (int)strlen(filename) + 1;</span>
+<span id="L50"><span class="lineNum">      50</span>              : </span>
+<span id="L51"><span class="lineNum">      51</span>              :     /*</span>
+<span id="L52"><span class="lineNum">      52</span>              :      * Basically there are three cases to cover: a) filename is</span>
+<span id="L53"><span class="lineNum">      53</span>              :      * pure ASCII string; b) actual UTF-8 encoded string and</span>
+<span id="L54"><span class="lineNum">      54</span>              :      * c) locale-ized string, i.e. one containing 8-bit</span>
+<span id="L55"><span class="lineNum">      55</span>              :      * characters that are meaningful in current system locale.</span>
+<span id="L56"><span class="lineNum">      56</span>              :      * If filename is pure ASCII or real UTF-8 encoded string,</span>
+<span id="L57"><span class="lineNum">      57</span>              :      * MultiByteToWideChar succeeds and _wfopen works. If</span>
+<span id="L58"><span class="lineNum">      58</span>              :      * filename is locale-ized string, chances are that</span>
+<span id="L59"><span class="lineNum">      59</span>              :      * MultiByteToWideChar fails reporting</span>
+<span id="L60"><span class="lineNum">      60</span>              :      * ERROR_NO_UNICODE_TRANSLATION, in which case we fall</span>
+<span id="L61"><span class="lineNum">      61</span>              :      * back to fopen...</span>
+<span id="L62"><span class="lineNum">      62</span>              :      */</span>
+<span id="L63"><span class="lineNum">      63</span>              :     if ((sz = MultiByteToWideChar(CP_UTF8, (flags = MB_ERR_INVALID_CHARS),</span>
+<span id="L64"><span class="lineNum">      64</span>              :              filename, len_0, NULL, 0))</span>
+<span id="L65"><span class="lineNum">      65</span>              :             &gt; 0</span>
+<span id="L66"><span class="lineNum">      66</span>              :         || (GetLastError() == ERROR_INVALID_FLAGS &amp;&amp; (sz = MultiByteToWideChar(CP_UTF8, (flags = 0), filename, len_0, NULL, 0)) &gt; 0)) {</span>
+<span id="L67"><span class="lineNum">      67</span>              :         WCHAR wmode[8];</span>
+<span id="L68"><span class="lineNum">      68</span>              :         WCHAR *wfilename = _alloca(sz * sizeof(WCHAR));</span>
+<span id="L69"><span class="lineNum">      69</span>              : </span>
+<span id="L70"><span class="lineNum">      70</span>              :         if (MultiByteToWideChar(CP_UTF8, flags,</span>
+<span id="L71"><span class="lineNum">      71</span>              :                 filename, len_0, wfilename, sz)</span>
+<span id="L72"><span class="lineNum">      72</span>              :             &amp;&amp; MultiByteToWideChar(CP_UTF8, 0, mode, (int)(strlen(mode) + 1),</span>
+<span id="L73"><span class="lineNum">      73</span>              :                 wmode, OSSL_NELEM(wmode))</span>
+<span id="L74"><span class="lineNum">      74</span>              :             &amp;&amp; (file = _wfopen(wfilename, wmode)) == NULL &amp;&amp; (errno == ENOENT || errno == EBADF)) {</span>
+<span id="L75"><span class="lineNum">      75</span>              :             /*</span>
+<span id="L76"><span class="lineNum">      76</span>              :              * UTF-8 decode succeeded, but no file, filename</span>
+<span id="L77"><span class="lineNum">      77</span>              :              * could still have been locale-ized...</span>
+<span id="L78"><span class="lineNum">      78</span>              :              */</span>
+<span id="L79"><span class="lineNum">      79</span>              :             file = fopen(filename, mode);</span>
+<span id="L80"><span class="lineNum">      80</span>              :         }</span>
+<span id="L81"><span class="lineNum">      81</span>              :     } else if (GetLastError() == ERROR_NO_UNICODE_TRANSLATION) {</span>
+<span id="L82"><span class="lineNum">      82</span>              :         file = fopen(filename, mode);</span>
+<span id="L83"><span class="lineNum">      83</span>              :     }</span>
+<span id="L84"><span class="lineNum">      84</span>              : #elif defined(__DJGPP__)</span>
+<span id="L85"><span class="lineNum">      85</span>              :     {</span>
+<span id="L86"><span class="lineNum">      86</span>              :         char *newname = NULL;</span>
+<span id="L87"><span class="lineNum">      87</span>              : </span>
+<span id="L88"><span class="lineNum">      88</span>              :         if (pathconf(filename, _PC_NAME_MAX) &lt;= 12) { /* 8.3 file system? */</span>
+<span id="L89"><span class="lineNum">      89</span>              :             char *iterator;</span>
+<span id="L90"><span class="lineNum">      90</span>              :             char lastchar;</span>
+<span id="L91"><span class="lineNum">      91</span>              : </span>
+<span id="L92"><span class="lineNum">      92</span>              :             if ((newname = OPENSSL_malloc(strlen(filename) + 1)) == NULL)</span>
+<span id="L93"><span class="lineNum">      93</span>              :                 return NULL;</span>
+<span id="L94"><span class="lineNum">      94</span>              : </span>
+<span id="L95"><span class="lineNum">      95</span>              :             for (iterator = newname, lastchar = '\0';</span>
+<span id="L96"><span class="lineNum">      96</span>              :                 *filename; filename++, iterator++) {</span>
+<span id="L97"><span class="lineNum">      97</span>              :                 if (lastchar == '/' &amp;&amp; filename[0] == '.'</span>
+<span id="L98"><span class="lineNum">      98</span>              :                     &amp;&amp; filename[1] != '.' &amp;&amp; filename[1] != '/') {</span>
+<span id="L99"><span class="lineNum">      99</span>              :                     /* Leading dots are not permitted in plain DOS. */</span>
+<span id="L100"><span class="lineNum">     100</span>              :                     *iterator = '_';</span>
+<span id="L101"><span class="lineNum">     101</span>              :                 } else {</span>
+<span id="L102"><span class="lineNum">     102</span>              :                     *iterator = *filename;</span>
+<span id="L103"><span class="lineNum">     103</span>              :                 }</span>
+<span id="L104"><span class="lineNum">     104</span>              :                 lastchar = *filename;</span>
+<span id="L105"><span class="lineNum">     105</span>              :             }</span>
+<span id="L106"><span class="lineNum">     106</span>              :             *iterator = '\0';</span>
+<span id="L107"><span class="lineNum">     107</span>              :             filename = newname;</span>
+<span id="L108"><span class="lineNum">     108</span>              :         }</span>
+<span id="L109"><span class="lineNum">     109</span>              :         file = fopen(filename, mode);</span>
+<span id="L110"><span class="lineNum">     110</span>              : </span>
+<span id="L111"><span class="lineNum">     111</span>              :         OPENSSL_free(newname);</span>
+<span id="L112"><span class="lineNum">     112</span>              :     }</span>
+<span id="L113"><span class="lineNum">     113</span>              : #else</span>
+<span id="L114"><span class="lineNum">     114</span> <span class="tlaGNC">          24 :     file = fopen(filename, mode);</span></span>
+<span id="L115"><span class="lineNum">     115</span>              : #endif</span>
+<span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">          24 :     return file;</span></span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">          24 : }</span></span>
+<span id="L118"><span class="lineNum">     118</span>              : </span>
+<span id="L119"><span class="lineNum">     119</span>              : #else</span>
+<span id="L120"><span class="lineNum">     120</span>              : </span>
+<span id="L121"><span class="lineNum">     121</span>              : void *openssl_fopen(const char *filename, const char *mode)</span>
+<span id="L122"><span class="lineNum">     122</span>              : {</span>
+<span id="L123"><span class="lineNum">     123</span>              :     return NULL;</span>
+<span id="L124"><span class="lineNum">     124</span>              : }</span>
+<span id="L125"><span class="lineNum">     125</span>              : </span>
+<span id="L126"><span class="lineNum">     126</span>              : #endif</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

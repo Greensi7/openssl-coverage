@@ -1,0 +1,663 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+echconfiglist_parser) - providers/implementations/ciphers/cipher_aes_ocb.c</title>
+  <link rel="stylesheet" type="text/css" href="../../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../../index.html" title="Click to go to top-level">top level</a> - <a href="../../index.html" title="Click to go to directory providers">providers</a>/<a href="../index.html" title="Click to go to directory implementations">implementations</a>/<a href="index.html" title="Click to go to directory ciphers">ciphers</a> - cipher_aes_ocb.c<span style="font-size: 80%;"> (source / <a href="cipher_aes_ocb.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+echconfiglist_parser)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">1.6&nbsp;%</td>
+            <td class="headerCovTableEntry">304</td>
+            <td class="headerCovTableEntry">5</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:17:43</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">13.8&nbsp;%</td>
+            <td class="headerCovTableEntry">29</td>
+            <td class="headerCovTableEntry">4</td>
+          </tr>
+                  <tr><td><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2019-2026 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : /*</span>
+<span id="L11"><span class="lineNum">      11</span>              :  * AES low level APIs are deprecated for public use, but still ok for internal</span>
+<span id="L12"><span class="lineNum">      12</span>              :  * use where we're using them to implement the higher level EVP interface, as is</span>
+<span id="L13"><span class="lineNum">      13</span>              :  * the case here.</span>
+<span id="L14"><span class="lineNum">      14</span>              :  */</span>
+<span id="L15"><span class="lineNum">      15</span>              : #include &quot;internal/deprecated.h&quot;</span>
+<span id="L16"><span class="lineNum">      16</span>              : </span>
+<span id="L17"><span class="lineNum">      17</span>              : #include &lt;openssl/proverr.h&gt;</span>
+<span id="L18"><span class="lineNum">      18</span>              : #include &quot;cipher_aes_ocb.h&quot;</span>
+<span id="L19"><span class="lineNum">      19</span>              : #include &quot;prov/providercommon.h&quot;</span>
+<span id="L20"><span class="lineNum">      20</span>              : #include &quot;prov/ciphercommon_aead.h&quot;</span>
+<span id="L21"><span class="lineNum">      21</span>              : #include &quot;prov/implementations.h&quot;</span>
+<span id="L22"><span class="lineNum">      22</span>              : #include &quot;providers/implementations/ciphers/cipher_aes_ocb.inc&quot;</span>
+<span id="L23"><span class="lineNum">      23</span>              : </span>
+<span id="L24"><span class="lineNum">      24</span>              : #define AES_OCB_FLAGS AEAD_FLAGS</span>
+<span id="L25"><span class="lineNum">      25</span>              : </span>
+<span id="L26"><span class="lineNum">      26</span>              : #define OCB_DEFAULT_TAG_LEN 16</span>
+<span id="L27"><span class="lineNum">      27</span>              : #define OCB_DEFAULT_IV_LEN 12</span>
+<span id="L28"><span class="lineNum">      28</span>              : #define OCB_MIN_IV_LEN 1</span>
+<span id="L29"><span class="lineNum">      29</span>              : #define OCB_MAX_IV_LEN 15</span>
+<span id="L30"><span class="lineNum">      30</span>              : </span>
+<span id="L31"><span class="lineNum">      31</span>              : PROV_CIPHER_FUNC(int, ocb_cipher, (PROV_AES_OCB_CTX *ctx, const unsigned char *in, unsigned char *out, size_t nextblock));</span>
+<span id="L32"><span class="lineNum">      32</span>              : /* forward declarations */</span>
+<span id="L33"><span class="lineNum">      33</span>              : static OSSL_FUNC_cipher_encrypt_init_fn aes_ocb_einit;</span>
+<span id="L34"><span class="lineNum">      34</span>              : static OSSL_FUNC_cipher_decrypt_init_fn aes_ocb_dinit;</span>
+<span id="L35"><span class="lineNum">      35</span>              : static OSSL_FUNC_cipher_update_fn aes_ocb_block_update;</span>
+<span id="L36"><span class="lineNum">      36</span>              : static OSSL_FUNC_cipher_final_fn aes_ocb_block_final;</span>
+<span id="L37"><span class="lineNum">      37</span>              : static OSSL_FUNC_cipher_cipher_fn aes_ocb_cipher;</span>
+<span id="L38"><span class="lineNum">      38</span>              : static OSSL_FUNC_cipher_freectx_fn aes_ocb_freectx;</span>
+<span id="L39"><span class="lineNum">      39</span>              : static OSSL_FUNC_cipher_dupctx_fn aes_ocb_dupctx;</span>
+<span id="L40"><span class="lineNum">      40</span>              : static OSSL_FUNC_cipher_get_ctx_params_fn aes_ocb_get_ctx_params;</span>
+<span id="L41"><span class="lineNum">      41</span>              : static OSSL_FUNC_cipher_set_ctx_params_fn aes_ocb_set_ctx_params;</span>
+<span id="L42"><span class="lineNum">      42</span>              : static OSSL_FUNC_cipher_gettable_ctx_params_fn cipher_ocb_gettable_ctx_params;</span>
+<span id="L43"><span class="lineNum">      43</span>              : static OSSL_FUNC_cipher_settable_ctx_params_fn cipher_ocb_settable_ctx_params;</span>
+<span id="L44"><span class="lineNum">      44</span>              : </span>
+<span id="L45"><span class="lineNum">      45</span>              : /*</span>
+<span id="L46"><span class="lineNum">      46</span>              :  * The following methods could be moved into PROV_AES_OCB_HW if</span>
+<span id="L47"><span class="lineNum">      47</span>              :  * multiple hardware implementations are ever needed.</span>
+<span id="L48"><span class="lineNum">      48</span>              :  */</span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaUNC">           0 : static ossl_inline int aes_generic_ocb_setiv(PROV_AES_OCB_CTX *ctx,</span></span>
+<span id="L50"><span class="lineNum">      50</span>              :     const unsigned char *iv,</span>
+<span id="L51"><span class="lineNum">      51</span>              :     size_t ivlen, size_t taglen)</span>
+<span id="L52"><span class="lineNum">      52</span>              : {</span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaUNC">           0 :     return (CRYPTO_ocb128_setiv(&amp;ctx-&gt;ocb, iv, ivlen, taglen) == 1);</span></span>
+<span id="L54"><span class="lineNum">      54</span>              : }</span>
+<span id="L55"><span class="lineNum">      55</span>              : </span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaUNC">           0 : static ossl_inline int aes_generic_ocb_setaad(PROV_AES_OCB_CTX *ctx,</span></span>
+<span id="L57"><span class="lineNum">      57</span>              :     const unsigned char *aad,</span>
+<span id="L58"><span class="lineNum">      58</span>              :     size_t alen)</span>
+<span id="L59"><span class="lineNum">      59</span>              : {</span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaUNC">           0 :     return CRYPTO_ocb128_aad(&amp;ctx-&gt;ocb, aad, alen) == 1;</span></span>
+<span id="L61"><span class="lineNum">      61</span>              : }</span>
+<span id="L62"><span class="lineNum">      62</span>              : </span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaUNC">           0 : static ossl_inline int aes_generic_ocb_gettag(PROV_AES_OCB_CTX *ctx,</span></span>
+<span id="L64"><span class="lineNum">      64</span>              :     unsigned char *tag, size_t tlen)</span>
+<span id="L65"><span class="lineNum">      65</span>              : {</span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaUNC">           0 :     return CRYPTO_ocb128_tag(&amp;ctx-&gt;ocb, tag, tlen) &gt; 0;</span></span>
+<span id="L67"><span class="lineNum">      67</span>              : }</span>
+<span id="L68"><span class="lineNum">      68</span>              : </span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaUNC">           0 : static ossl_inline int aes_generic_ocb_final(PROV_AES_OCB_CTX *ctx)</span></span>
+<span id="L70"><span class="lineNum">      70</span>              : {</span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaUNC">           0 :     int ret = CRYPTO_ocb128_finish(&amp;ctx-&gt;ocb, ctx-&gt;tag, ctx-&gt;taglen);</span></span>
+<span id="L72"><span class="lineNum">      72</span>              : </span>
+<span id="L73"><span class="lineNum">      73</span>              :     /* ret: -1 = bad tag length, 0 = tag verified, otherwise = tag mismatch */</span>
+<span id="L74"><span class="lineNum">      74</span> <span class="tlaUNC">           0 :     if (ret == -1)</span></span>
+<span id="L75"><span class="lineNum">      75</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_PROV, PROV_R_INVALID_TAG_LENGTH);</span></span>
+<span id="L76"><span class="lineNum">      76</span> <span class="tlaUNC">           0 :     else if (ret != 0)</span></span>
+<span id="L77"><span class="lineNum">      77</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_PROV, PROV_R_BAD_DECRYPT);</span></span>
+<span id="L78"><span class="lineNum">      78</span> <span class="tlaUNC">           0 :     return ret == 0;</span></span>
+<span id="L79"><span class="lineNum">      79</span>              : }</span>
+<span id="L80"><span class="lineNum">      80</span>              : </span>
+<span id="L81"><span class="lineNum">      81</span> <span class="tlaUNC">           0 : static ossl_inline void aes_generic_ocb_cleanup(PROV_AES_OCB_CTX *ctx)</span></span>
+<span id="L82"><span class="lineNum">      82</span>              : {</span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaUNC">           0 :     CRYPTO_ocb128_cleanup(&amp;ctx-&gt;ocb);</span></span>
+<span id="L84"><span class="lineNum">      84</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L85"><span class="lineNum">      85</span>              : </span>
+<span id="L86"><span class="lineNum">      86</span> <span class="tlaUNC">           0 : static ossl_inline int aes_generic_ocb_cipher(PROV_AES_OCB_CTX *ctx,</span></span>
+<span id="L87"><span class="lineNum">      87</span>              :     const unsigned char *in,</span>
+<span id="L88"><span class="lineNum">      88</span>              :     unsigned char *out, size_t len)</span>
+<span id="L89"><span class="lineNum">      89</span>              : {</span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaUNC">           0 :     if (ctx-&gt;base.enc) {</span></span>
+<span id="L91"><span class="lineNum">      91</span> <span class="tlaUNC">           0 :         if (!CRYPTO_ocb128_encrypt(&amp;ctx-&gt;ocb, in, out, len))</span></span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaUNC">           0 :     } else {</span></span>
+<span id="L94"><span class="lineNum">      94</span> <span class="tlaUNC">           0 :         if (!CRYPTO_ocb128_decrypt(&amp;ctx-&gt;ocb, in, out, len))</span></span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L96"><span class="lineNum">      96</span>              :     }</span>
+<span id="L97"><span class="lineNum">      97</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L98"><span class="lineNum">      98</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L99"><span class="lineNum">      99</span>              : </span>
+<span id="L100"><span class="lineNum">     100</span> <span class="tlaUNC">           0 : static ossl_inline int aes_generic_ocb_copy_ctx(PROV_AES_OCB_CTX *dst,</span></span>
+<span id="L101"><span class="lineNum">     101</span>              :     PROV_AES_OCB_CTX *src)</span>
+<span id="L102"><span class="lineNum">     102</span>              : {</span>
+<span id="L103"><span class="lineNum">     103</span> <span class="tlaUNC">           0 :     return CRYPTO_ocb128_copy_ctx(&amp;dst-&gt;ocb, &amp;src-&gt;ocb,</span></span>
+<span id="L104"><span class="lineNum">     104</span> <span class="tlaUNC">           0 :         &amp;dst-&gt;ksenc.ks, &amp;dst-&gt;ksdec.ks);</span></span>
+<span id="L105"><span class="lineNum">     105</span>              : }</span>
+<span id="L106"><span class="lineNum">     106</span>              : </span>
+<span id="L107"><span class="lineNum">     107</span>              : /*-</span>
+<span id="L108"><span class="lineNum">     108</span>              :  * Provider dispatch functions</span>
+<span id="L109"><span class="lineNum">     109</span>              :  */</span>
+<span id="L110"><span class="lineNum">     110</span> <span class="tlaUNC">           0 : static int aes_ocb_init(void *vctx, const unsigned char *key, size_t keylen,</span></span>
+<span id="L111"><span class="lineNum">     111</span>              :     const unsigned char *iv, size_t ivlen,</span>
+<span id="L112"><span class="lineNum">     112</span>              :     const OSSL_PARAM params[], int enc)</span>
+<span id="L113"><span class="lineNum">     113</span>              : {</span>
+<span id="L114"><span class="lineNum">     114</span> <span class="tlaUNC">           0 :     PROV_AES_OCB_CTX *ctx = (PROV_AES_OCB_CTX *)vctx;</span></span>
+<span id="L115"><span class="lineNum">     115</span>              : </span>
+<span id="L116"><span class="lineNum">     116</span> <span class="tlaUNC">           0 :     if (!ossl_prov_is_running())</span></span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L118"><span class="lineNum">     118</span>              : </span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaUNC">           0 :     ctx-&gt;aad_buf_len = 0;</span></span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaUNC">           0 :     ctx-&gt;data_buf_len = 0;</span></span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaUNC">           0 :     ctx-&gt;base.enc = enc;</span></span>
+<span id="L122"><span class="lineNum">     122</span>              : </span>
+<span id="L123"><span class="lineNum">     123</span> <span class="tlaUNC">           0 :     if (iv != NULL) {</span></span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaUNC">           0 :         if (ivlen != ctx-&gt;base.ivlen) {</span></span>
+<span id="L125"><span class="lineNum">     125</span>              :             /* IV len must be 1 to 15 */</span>
+<span id="L126"><span class="lineNum">     126</span> <span class="tlaUNC">           0 :             if (ivlen &lt; OCB_MIN_IV_LEN || ivlen &gt; OCB_MAX_IV_LEN) {</span></span>
+<span id="L127"><span class="lineNum">     127</span> <span class="tlaUNC">           0 :                 ERR_raise(ERR_LIB_PROV, PROV_R_INVALID_IV_LENGTH);</span></span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaUNC">           0 :                 return 0;</span></span>
+<span id="L129"><span class="lineNum">     129</span>              :             }</span>
+<span id="L130"><span class="lineNum">     130</span> <span class="tlaUNC">           0 :             ctx-&gt;base.ivlen = ivlen;</span></span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L132"><span class="lineNum">     132</span> <span class="tlaUNC">           0 :         if (!ossl_cipher_generic_initiv(&amp;ctx-&gt;base, iv, ivlen))</span></span>
+<span id="L133"><span class="lineNum">     133</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L134"><span class="lineNum">     134</span> <span class="tlaUNC">           0 :         ctx-&gt;iv_state = IV_STATE_BUFFERED;</span></span>
+<span id="L135"><span class="lineNum">     135</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L136"><span class="lineNum">     136</span> <span class="tlaUNC">           0 :     if (key != NULL) {</span></span>
+<span id="L137"><span class="lineNum">     137</span> <span class="tlaUNC">           0 :         if (keylen != ctx-&gt;base.keylen) {</span></span>
+<span id="L138"><span class="lineNum">     138</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_PROV, PROV_R_INVALID_KEY_LENGTH);</span></span>
+<span id="L139"><span class="lineNum">     139</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L140"><span class="lineNum">     140</span>              :         }</span>
+<span id="L141"><span class="lineNum">     141</span> <span class="tlaUNC">           0 :         if (!ctx-&gt;base.hw-&gt;init(&amp;ctx-&gt;base, key, keylen))</span></span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L144"><span class="lineNum">     144</span> <span class="tlaUNC">           0 :     return aes_ocb_set_ctx_params(ctx, params);</span></span>
+<span id="L145"><span class="lineNum">     145</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L146"><span class="lineNum">     146</span>              : </span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaUNC">           0 : static int aes_ocb_einit(void *vctx, const unsigned char *key, size_t keylen,</span></span>
+<span id="L148"><span class="lineNum">     148</span>              :     const unsigned char *iv, size_t ivlen,</span>
+<span id="L149"><span class="lineNum">     149</span>              :     const OSSL_PARAM params[])</span>
+<span id="L150"><span class="lineNum">     150</span>              : {</span>
+<span id="L151"><span class="lineNum">     151</span> <span class="tlaUNC">           0 :     return aes_ocb_init(vctx, key, keylen, iv, ivlen, params, 1);</span></span>
+<span id="L152"><span class="lineNum">     152</span>              : }</span>
+<span id="L153"><span class="lineNum">     153</span>              : </span>
+<span id="L154"><span class="lineNum">     154</span> <span class="tlaUNC">           0 : static int aes_ocb_dinit(void *vctx, const unsigned char *key, size_t keylen,</span></span>
+<span id="L155"><span class="lineNum">     155</span>              :     const unsigned char *iv, size_t ivlen,</span>
+<span id="L156"><span class="lineNum">     156</span>              :     const OSSL_PARAM params[])</span>
+<span id="L157"><span class="lineNum">     157</span>              : {</span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaUNC">           0 :     return aes_ocb_init(vctx, key, keylen, iv, ivlen, params, 0);</span></span>
+<span id="L159"><span class="lineNum">     159</span>              : }</span>
+<span id="L160"><span class="lineNum">     160</span>              : </span>
+<span id="L161"><span class="lineNum">     161</span>              : /*</span>
+<span id="L162"><span class="lineNum">     162</span>              :  * Because of the way OCB works, both the AAD and data are buffered in the</span>
+<span id="L163"><span class="lineNum">     163</span>              :  * same way. Only the last block can be a partial block.</span>
+<span id="L164"><span class="lineNum">     164</span>              :  */</span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaUNC">           0 : static int aes_ocb_block_update_internal(PROV_AES_OCB_CTX *ctx,</span></span>
+<span id="L166"><span class="lineNum">     166</span>              :     unsigned char *buf, size_t *bufsz,</span>
+<span id="L167"><span class="lineNum">     167</span>              :     unsigned char *out, size_t *outl,</span>
+<span id="L168"><span class="lineNum">     168</span>              :     size_t outsize, const unsigned char *in,</span>
+<span id="L169"><span class="lineNum">     169</span>              :     size_t inl, OSSL_ocb_cipher_fn ciph)</span>
+<span id="L170"><span class="lineNum">     170</span>              : {</span>
+<span id="L171"><span class="lineNum">     171</span>              :     size_t nextblocks;</span>
+<span id="L172"><span class="lineNum">     172</span> <span class="tlaUNC">           0 :     size_t outlint = 0;</span></span>
+<span id="L173"><span class="lineNum">     173</span>              : </span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaUNC">           0 :     if (*bufsz != 0)</span></span>
+<span id="L175"><span class="lineNum">     175</span> <span class="tlaUNC">           0 :         nextblocks = ossl_cipher_fillblock(buf, bufsz, AES_BLOCK_SIZE, &amp;in, &amp;inl);</span></span>
+<span id="L176"><span class="lineNum">     176</span>              :     else</span>
+<span id="L177"><span class="lineNum">     177</span> <span class="tlaUNC">           0 :         nextblocks = inl &amp; ~(AES_BLOCK_SIZE - 1);</span></span>
+<span id="L178"><span class="lineNum">     178</span>              : </span>
+<span id="L179"><span class="lineNum">     179</span> <span class="tlaUNC">           0 :     if (*bufsz == AES_BLOCK_SIZE) {</span></span>
+<span id="L180"><span class="lineNum">     180</span> <span class="tlaUNC">           0 :         if (outsize &lt; AES_BLOCK_SIZE) {</span></span>
+<span id="L181"><span class="lineNum">     181</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_PROV, PROV_R_OUTPUT_BUFFER_TOO_SMALL);</span></span>
+<span id="L182"><span class="lineNum">     182</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L183"><span class="lineNum">     183</span>              :         }</span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaUNC">           0 :         if (!ciph(ctx, buf, out, AES_BLOCK_SIZE)) {</span></span>
+<span id="L185"><span class="lineNum">     185</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_PROV, PROV_R_CIPHER_OPERATION_FAILED);</span></span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L187"><span class="lineNum">     187</span>              :         }</span>
+<span id="L188"><span class="lineNum">     188</span> <span class="tlaUNC">           0 :         *bufsz = 0;</span></span>
+<span id="L189"><span class="lineNum">     189</span> <span class="tlaUNC">           0 :         outlint = AES_BLOCK_SIZE;</span></span>
+<span id="L190"><span class="lineNum">     190</span> <span class="tlaUNC">           0 :         if (out != NULL)</span></span>
+<span id="L191"><span class="lineNum">     191</span> <span class="tlaUNC">           0 :             out += AES_BLOCK_SIZE;</span></span>
+<span id="L192"><span class="lineNum">     192</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L193"><span class="lineNum">     193</span> <span class="tlaUNC">           0 :     if (nextblocks &gt; 0) {</span></span>
+<span id="L194"><span class="lineNum">     194</span> <span class="tlaUNC">           0 :         outlint += nextblocks;</span></span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaUNC">           0 :         if (outsize &lt; outlint) {</span></span>
+<span id="L196"><span class="lineNum">     196</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_PROV, PROV_R_OUTPUT_BUFFER_TOO_SMALL);</span></span>
+<span id="L197"><span class="lineNum">     197</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L198"><span class="lineNum">     198</span>              :         }</span>
+<span id="L199"><span class="lineNum">     199</span> <span class="tlaUNC">           0 :         if (!ciph(ctx, in, out, nextblocks)) {</span></span>
+<span id="L200"><span class="lineNum">     200</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_PROV, PROV_R_CIPHER_OPERATION_FAILED);</span></span>
+<span id="L201"><span class="lineNum">     201</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L202"><span class="lineNum">     202</span>              :         }</span>
+<span id="L203"><span class="lineNum">     203</span> <span class="tlaUNC">           0 :         in += nextblocks;</span></span>
+<span id="L204"><span class="lineNum">     204</span> <span class="tlaUNC">           0 :         inl -= nextblocks;</span></span>
+<span id="L205"><span class="lineNum">     205</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaUNC">           0 :     if (inl != 0</span></span>
+<span id="L207"><span class="lineNum">     207</span> <span class="tlaUNC">           0 :         &amp;&amp; !ossl_cipher_trailingdata(buf, bufsz, AES_BLOCK_SIZE, &amp;in, &amp;inl)) {</span></span>
+<span id="L208"><span class="lineNum">     208</span>              :         /* PROVerr already called */</span>
+<span id="L209"><span class="lineNum">     209</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L210"><span class="lineNum">     210</span>              :     }</span>
+<span id="L211"><span class="lineNum">     211</span>              : </span>
+<span id="L212"><span class="lineNum">     212</span> <span class="tlaUNC">           0 :     *outl = outlint;</span></span>
+<span id="L213"><span class="lineNum">     213</span> <span class="tlaUNC">           0 :     return inl == 0;</span></span>
+<span id="L214"><span class="lineNum">     214</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L215"><span class="lineNum">     215</span>              : </span>
+<span id="L216"><span class="lineNum">     216</span>              : /* A wrapper function that has the same signature as cipher */</span>
+<span id="L217"><span class="lineNum">     217</span> <span class="tlaUNC">           0 : static int cipher_updateaad(PROV_AES_OCB_CTX *ctx, const unsigned char *in,</span></span>
+<span id="L218"><span class="lineNum">     218</span>              :     unsigned char *out, size_t len)</span>
+<span id="L219"><span class="lineNum">     219</span>              : {</span>
+<span id="L220"><span class="lineNum">     220</span> <span class="tlaUNC">           0 :     return aes_generic_ocb_setaad(ctx, in, len);</span></span>
+<span id="L221"><span class="lineNum">     221</span>              : }</span>
+<span id="L222"><span class="lineNum">     222</span>              : </span>
+<span id="L223"><span class="lineNum">     223</span> <span class="tlaUNC">           0 : static int update_iv(PROV_AES_OCB_CTX *ctx)</span></span>
+<span id="L224"><span class="lineNum">     224</span>              : {</span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaUNC">           0 :     if (ctx-&gt;iv_state == IV_STATE_FINISHED</span></span>
+<span id="L226"><span class="lineNum">     226</span> <span class="tlaUNC">           0 :         || ctx-&gt;iv_state == IV_STATE_UNINITIALISED)</span></span>
+<span id="L227"><span class="lineNum">     227</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L228"><span class="lineNum">     228</span> <span class="tlaUNC">           0 :     if (ctx-&gt;iv_state == IV_STATE_BUFFERED) {</span></span>
+<span id="L229"><span class="lineNum">     229</span> <span class="tlaUNC">           0 :         if (!aes_generic_ocb_setiv(ctx, ctx-&gt;base.iv, ctx-&gt;base.ivlen,</span></span>
+<span id="L230"><span class="lineNum">     230</span> <span class="tlaUNC">           0 :                 ctx-&gt;taglen))</span></span>
+<span id="L231"><span class="lineNum">     231</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L232"><span class="lineNum">     232</span> <span class="tlaUNC">           0 :         ctx-&gt;iv_state = IV_STATE_COPIED;</span></span>
+<span id="L233"><span class="lineNum">     233</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L234"><span class="lineNum">     234</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L235"><span class="lineNum">     235</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L236"><span class="lineNum">     236</span>              : </span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaUNC">           0 : static int aes_ocb_block_update(void *vctx, unsigned char *out, size_t *outl,</span></span>
+<span id="L238"><span class="lineNum">     238</span>              :     size_t outsize, const unsigned char *in,</span>
+<span id="L239"><span class="lineNum">     239</span>              :     size_t inl)</span>
+<span id="L240"><span class="lineNum">     240</span>              : {</span>
+<span id="L241"><span class="lineNum">     241</span> <span class="tlaUNC">           0 :     PROV_AES_OCB_CTX *ctx = (PROV_AES_OCB_CTX *)vctx;</span></span>
+<span id="L242"><span class="lineNum">     242</span>              :     unsigned char *buf;</span>
+<span id="L243"><span class="lineNum">     243</span>              :     size_t *buflen;</span>
+<span id="L244"><span class="lineNum">     244</span>              :     OSSL_ocb_cipher_fn fn;</span>
+<span id="L245"><span class="lineNum">     245</span>              : </span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaUNC">           0 :     if (!ctx-&gt;key_set || !update_iv(ctx))</span></span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L248"><span class="lineNum">     248</span>              : </span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaUNC">           0 :     if (inl == 0) {</span></span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaUNC">           0 :         *outl = 0;</span></span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaUNC">           0 :         return 1;</span></span>
+<span id="L252"><span class="lineNum">     252</span>              :     }</span>
+<span id="L253"><span class="lineNum">     253</span>              : </span>
+<span id="L254"><span class="lineNum">     254</span> <span class="tlaUNC">           0 :     if (in == NULL) {</span></span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_PROV, ERR_R_PASSED_NULL_PARAMETER);</span></span>
+<span id="L256"><span class="lineNum">     256</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L257"><span class="lineNum">     257</span>              :     }</span>
+<span id="L258"><span class="lineNum">     258</span>              : </span>
+<span id="L259"><span class="lineNum">     259</span>              :     /* Are we dealing with AAD or normal data here? */</span>
+<span id="L260"><span class="lineNum">     260</span> <span class="tlaUNC">           0 :     if (out == NULL) {</span></span>
+<span id="L261"><span class="lineNum">     261</span> <span class="tlaUNC">           0 :         buf = ctx-&gt;aad_buf;</span></span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaUNC">           0 :         buflen = &amp;ctx-&gt;aad_buf_len;</span></span>
+<span id="L263"><span class="lineNum">     263</span> <span class="tlaUNC">           0 :         fn = cipher_updateaad;</span></span>
+<span id="L264"><span class="lineNum">     264</span> <span class="tlaUNC">           0 :     } else {</span></span>
+<span id="L265"><span class="lineNum">     265</span> <span class="tlaUNC">           0 :         buf = ctx-&gt;data_buf;</span></span>
+<span id="L266"><span class="lineNum">     266</span> <span class="tlaUNC">           0 :         buflen = &amp;ctx-&gt;data_buf_len;</span></span>
+<span id="L267"><span class="lineNum">     267</span> <span class="tlaUNC">           0 :         fn = aes_generic_ocb_cipher;</span></span>
+<span id="L268"><span class="lineNum">     268</span>              :     }</span>
+<span id="L269"><span class="lineNum">     269</span> <span class="tlaUNC">           0 :     return aes_ocb_block_update_internal(ctx, buf, buflen, out, outl, outsize,</span></span>
+<span id="L270"><span class="lineNum">     270</span> <span class="tlaUNC">           0 :         in, inl, fn);</span></span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L272"><span class="lineNum">     272</span>              : </span>
+<span id="L273"><span class="lineNum">     273</span> <span class="tlaUNC">           0 : static int aes_ocb_block_final(void *vctx, unsigned char *out, size_t *outl,</span></span>
+<span id="L274"><span class="lineNum">     274</span>              :     size_t outsize)</span>
+<span id="L275"><span class="lineNum">     275</span>              : {</span>
+<span id="L276"><span class="lineNum">     276</span> <span class="tlaUNC">           0 :     PROV_AES_OCB_CTX *ctx = (PROV_AES_OCB_CTX *)vctx;</span></span>
+<span id="L277"><span class="lineNum">     277</span>              : </span>
+<span id="L278"><span class="lineNum">     278</span> <span class="tlaUNC">           0 :     if (!ossl_prov_is_running())</span></span>
+<span id="L279"><span class="lineNum">     279</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L280"><span class="lineNum">     280</span>              : </span>
+<span id="L281"><span class="lineNum">     281</span>              :     /* If no block_update has run then the iv still needs to be set */</span>
+<span id="L282"><span class="lineNum">     282</span> <span class="tlaUNC">           0 :     if (!ctx-&gt;key_set || !update_iv(ctx))</span></span>
+<span id="L283"><span class="lineNum">     283</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L284"><span class="lineNum">     284</span>              : </span>
+<span id="L285"><span class="lineNum">     285</span>              :     /*</span>
+<span id="L286"><span class="lineNum">     286</span>              :      * Empty the buffer of any partial block that we might have been provided,</span>
+<span id="L287"><span class="lineNum">     287</span>              :      * both for data and AAD</span>
+<span id="L288"><span class="lineNum">     288</span>              :      */</span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaUNC">           0 :     *outl = 0;</span></span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaUNC">           0 :     if (ctx-&gt;data_buf_len &gt; 0) {</span></span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaUNC">           0 :         if (!aes_generic_ocb_cipher(ctx, ctx-&gt;data_buf, out, ctx-&gt;data_buf_len))</span></span>
+<span id="L292"><span class="lineNum">     292</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaUNC">           0 :         *outl = ctx-&gt;data_buf_len;</span></span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaUNC">           0 :         ctx-&gt;data_buf_len = 0;</span></span>
+<span id="L295"><span class="lineNum">     295</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L296"><span class="lineNum">     296</span> <span class="tlaUNC">           0 :     if (ctx-&gt;aad_buf_len &gt; 0) {</span></span>
+<span id="L297"><span class="lineNum">     297</span> <span class="tlaUNC">           0 :         if (!aes_generic_ocb_setaad(ctx, ctx-&gt;aad_buf, ctx-&gt;aad_buf_len))</span></span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L299"><span class="lineNum">     299</span> <span class="tlaUNC">           0 :         ctx-&gt;aad_buf_len = 0;</span></span>
+<span id="L300"><span class="lineNum">     300</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L301"><span class="lineNum">     301</span> <span class="tlaUNC">           0 :     if (ctx-&gt;base.enc) {</span></span>
+<span id="L302"><span class="lineNum">     302</span>              :         /* If encrypting then just get the tag */</span>
+<span id="L303"><span class="lineNum">     303</span> <span class="tlaUNC">           0 :         if (!aes_generic_ocb_gettag(ctx, ctx-&gt;tag, ctx-&gt;taglen))</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L305"><span class="lineNum">     305</span> <span class="tlaUNC">           0 :     } else {</span></span>
+<span id="L306"><span class="lineNum">     306</span>              :         /* If decrypting then verify */</span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaUNC">           0 :         if (ctx-&gt;taglen == 0)</span></span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L309"><span class="lineNum">     309</span> <span class="tlaUNC">           0 :         if (!aes_generic_ocb_final(ctx))</span></span>
+<span id="L310"><span class="lineNum">     310</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L311"><span class="lineNum">     311</span>              :     }</span>
+<span id="L312"><span class="lineNum">     312</span>              :     /* Don't reuse the IV */</span>
+<span id="L313"><span class="lineNum">     313</span> <span class="tlaUNC">           0 :     ctx-&gt;iv_state = IV_STATE_FINISHED;</span></span>
+<span id="L314"><span class="lineNum">     314</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L316"><span class="lineNum">     316</span>              : </span>
+<span id="L317"><span class="lineNum">     317</span> <span class="tlaUNC">           0 : static void *aes_ocb_newctx(void *provctx, size_t kbits, size_t blkbits,</span></span>
+<span id="L318"><span class="lineNum">     318</span>              :     size_t ivbits, unsigned int mode, uint64_t flags)</span>
+<span id="L319"><span class="lineNum">     319</span>              : {</span>
+<span id="L320"><span class="lineNum">     320</span>              :     PROV_AES_OCB_CTX *ctx;</span>
+<span id="L321"><span class="lineNum">     321</span>              : </span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaUNC">           0 :     CIPHER_PROV_CHECK(provctx, AES_128_OCB);</span></span>
+<span id="L323"><span class="lineNum">     323</span> <span class="tlaUNC">           0 :     ctx = OPENSSL_zalloc(sizeof(*ctx));</span></span>
+<span id="L324"><span class="lineNum">     324</span> <span class="tlaUNC">           0 :     if (ctx != NULL) {</span></span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaUNC">           0 :         ossl_cipher_generic_initkey(ctx, kbits, blkbits, ivbits, mode, flags,</span></span>
+<span id="L326"><span class="lineNum">     326</span> <span class="tlaUNC">           0 :             ossl_prov_cipher_hw_aes_ocb(kbits), NULL);</span></span>
+<span id="L327"><span class="lineNum">     327</span> <span class="tlaUNC">           0 :         ctx-&gt;taglen = OCB_DEFAULT_TAG_LEN;</span></span>
+<span id="L328"><span class="lineNum">     328</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L329"><span class="lineNum">     329</span> <span class="tlaUNC">           0 :     return ctx;</span></span>
+<span id="L330"><span class="lineNum">     330</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L331"><span class="lineNum">     331</span>              : </span>
+<span id="L332"><span class="lineNum">     332</span> <span class="tlaUNC">           0 : static void aes_ocb_freectx(void *vctx)</span></span>
+<span id="L333"><span class="lineNum">     333</span>              : {</span>
+<span id="L334"><span class="lineNum">     334</span> <span class="tlaUNC">           0 :     PROV_AES_OCB_CTX *ctx = (PROV_AES_OCB_CTX *)vctx;</span></span>
+<span id="L335"><span class="lineNum">     335</span>              : </span>
+<span id="L336"><span class="lineNum">     336</span> <span class="tlaUNC">           0 :     if (ctx != NULL) {</span></span>
+<span id="L337"><span class="lineNum">     337</span> <span class="tlaUNC">           0 :         aes_generic_ocb_cleanup(ctx);</span></span>
+<span id="L338"><span class="lineNum">     338</span> <span class="tlaUNC">           0 :         ossl_cipher_generic_reset_ctx((PROV_CIPHER_CTX *)vctx);</span></span>
+<span id="L339"><span class="lineNum">     339</span> <span class="tlaUNC">           0 :         OPENSSL_clear_free(ctx, sizeof(*ctx));</span></span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L341"><span class="lineNum">     341</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L342"><span class="lineNum">     342</span>              : </span>
+<span id="L343"><span class="lineNum">     343</span> <span class="tlaUNC">           0 : static void *aes_ocb_dupctx(void *vctx)</span></span>
+<span id="L344"><span class="lineNum">     344</span>              : {</span>
+<span id="L345"><span class="lineNum">     345</span> <span class="tlaUNC">           0 :     PROV_AES_OCB_CTX *in = (PROV_AES_OCB_CTX *)vctx;</span></span>
+<span id="L346"><span class="lineNum">     346</span>              :     PROV_AES_OCB_CTX *ret;</span>
+<span id="L347"><span class="lineNum">     347</span>              : </span>
+<span id="L348"><span class="lineNum">     348</span> <span class="tlaUNC">           0 :     if (!ossl_prov_is_running())</span></span>
+<span id="L349"><span class="lineNum">     349</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L350"><span class="lineNum">     350</span>              : </span>
+<span id="L351"><span class="lineNum">     351</span> <span class="tlaUNC">           0 :     ret = OPENSSL_malloc(sizeof(*ret));</span></span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaUNC">           0 :     if (ret == NULL)</span></span>
+<span id="L353"><span class="lineNum">     353</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaUNC">           0 :     *ret = *in;</span></span>
+<span id="L355"><span class="lineNum">     355</span> <span class="tlaUNC">           0 :     if (!aes_generic_ocb_copy_ctx(ret, in)) {</span></span>
+<span id="L356"><span class="lineNum">     356</span> <span class="tlaUNC">           0 :         OPENSSL_free(ret);</span></span>
+<span id="L357"><span class="lineNum">     357</span> <span class="tlaUNC">           0 :         ret = NULL;</span></span>
+<span id="L358"><span class="lineNum">     358</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L359"><span class="lineNum">     359</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L360"><span class="lineNum">     360</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L361"><span class="lineNum">     361</span>              : </span>
+<span id="L362"><span class="lineNum">     362</span> <span class="tlaUNC">           0 : static const OSSL_PARAM *cipher_ocb_settable_ctx_params(ossl_unused void *cctx,</span></span>
+<span id="L363"><span class="lineNum">     363</span>              :     ossl_unused void *p_ctx)</span>
+<span id="L364"><span class="lineNum">     364</span>              : {</span>
+<span id="L365"><span class="lineNum">     365</span> <span class="tlaUNC">           0 :     return aes_ocb_set_ctx_params_list;</span></span>
+<span id="L366"><span class="lineNum">     366</span>              : }</span>
+<span id="L367"><span class="lineNum">     367</span>              : </span>
+<span id="L368"><span class="lineNum">     368</span> <span class="tlaUNC">           0 : static int aes_ocb_set_ctx_params(void *vctx, const OSSL_PARAM params[])</span></span>
+<span id="L369"><span class="lineNum">     369</span>              : {</span>
+<span id="L370"><span class="lineNum">     370</span> <span class="tlaUNC">           0 :     PROV_AES_OCB_CTX *ctx = (PROV_AES_OCB_CTX *)vctx;</span></span>
+<span id="L371"><span class="lineNum">     371</span>              :     struct aes_ocb_set_ctx_params_st p;</span>
+<span id="L372"><span class="lineNum">     372</span>              :     size_t sz;</span>
+<span id="L373"><span class="lineNum">     373</span>              : </span>
+<span id="L374"><span class="lineNum">     374</span> <span class="tlaUNC">           0 :     if (ctx == NULL || !aes_ocb_set_ctx_params_decoder(params, &amp;p))</span></span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L376"><span class="lineNum">     376</span>              : </span>
+<span id="L377"><span class="lineNum">     377</span> <span class="tlaUNC">           0 :     if (p.tag != NULL) {</span></span>
+<span id="L378"><span class="lineNum">     378</span> <span class="tlaUNC">           0 :         if (p.tag-&gt;data_type != OSSL_PARAM_OCTET_STRING) {</span></span>
+<span id="L379"><span class="lineNum">     379</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_PROV, PROV_R_FAILED_TO_GET_PARAMETER);</span></span>
+<span id="L380"><span class="lineNum">     380</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L381"><span class="lineNum">     381</span>              :         }</span>
+<span id="L382"><span class="lineNum">     382</span> <span class="tlaUNC">           0 :         if (p.tag-&gt;data == NULL) {</span></span>
+<span id="L383"><span class="lineNum">     383</span>              :             /* Tag len must be 0 to 16 */</span>
+<span id="L384"><span class="lineNum">     384</span> <span class="tlaUNC">           0 :             if (p.tag-&gt;data_size &gt; OCB_MAX_TAG_LEN) {</span></span>
+<span id="L385"><span class="lineNum">     385</span> <span class="tlaUNC">           0 :                 ERR_raise(ERR_LIB_PROV, PROV_R_INVALID_TAG_LENGTH);</span></span>
+<span id="L386"><span class="lineNum">     386</span> <span class="tlaUNC">           0 :                 return 0;</span></span>
+<span id="L387"><span class="lineNum">     387</span>              :             }</span>
+<span id="L388"><span class="lineNum">     388</span> <span class="tlaUNC">           0 :             ctx-&gt;taglen = p.tag-&gt;data_size;</span></span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaUNC">           0 :         } else {</span></span>
+<span id="L390"><span class="lineNum">     390</span> <span class="tlaUNC">           0 :             if (ctx-&gt;base.enc) {</span></span>
+<span id="L391"><span class="lineNum">     391</span> <span class="tlaUNC">           0 :                 ERR_raise(ERR_LIB_PROV, PROV_R_TAG_NOT_NEEDED);</span></span>
+<span id="L392"><span class="lineNum">     392</span> <span class="tlaUNC">           0 :                 return 0;</span></span>
+<span id="L393"><span class="lineNum">     393</span>              :             }</span>
+<span id="L394"><span class="lineNum">     394</span> <span class="tlaUNC">           0 :             if (p.tag-&gt;data_size != ctx-&gt;taglen) {</span></span>
+<span id="L395"><span class="lineNum">     395</span> <span class="tlaUNC">           0 :                 ERR_raise(ERR_LIB_PROV, PROV_R_INVALID_TAG_LENGTH);</span></span>
+<span id="L396"><span class="lineNum">     396</span> <span class="tlaUNC">           0 :                 return 0;</span></span>
+<span id="L397"><span class="lineNum">     397</span>              :             }</span>
+<span id="L398"><span class="lineNum">     398</span> <span class="tlaUNC">           0 :             memcpy(ctx-&gt;tag, p.tag-&gt;data, p.tag-&gt;data_size);</span></span>
+<span id="L399"><span class="lineNum">     399</span>              :         }</span>
+<span id="L400"><span class="lineNum">     400</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L401"><span class="lineNum">     401</span>              : </span>
+<span id="L402"><span class="lineNum">     402</span> <span class="tlaUNC">           0 :     if (p.ivlen != NULL) {</span></span>
+<span id="L403"><span class="lineNum">     403</span> <span class="tlaUNC">           0 :         if (!OSSL_PARAM_get_size_t(p.ivlen, &amp;sz)) {</span></span>
+<span id="L404"><span class="lineNum">     404</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_PROV, PROV_R_FAILED_TO_GET_PARAMETER);</span></span>
+<span id="L405"><span class="lineNum">     405</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L406"><span class="lineNum">     406</span>              :         }</span>
+<span id="L407"><span class="lineNum">     407</span>              :         /* IV len must be 1 to 15 */</span>
+<span id="L408"><span class="lineNum">     408</span> <span class="tlaUNC">           0 :         if (sz &lt; OCB_MIN_IV_LEN || sz &gt; OCB_MAX_IV_LEN)</span></span>
+<span id="L409"><span class="lineNum">     409</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L410"><span class="lineNum">     410</span> <span class="tlaUNC">           0 :         if (ctx-&gt;base.ivlen != sz) {</span></span>
+<span id="L411"><span class="lineNum">     411</span> <span class="tlaUNC">           0 :             ctx-&gt;base.ivlen = sz;</span></span>
+<span id="L412"><span class="lineNum">     412</span> <span class="tlaUNC">           0 :             ctx-&gt;iv_state = IV_STATE_UNINITIALISED;</span></span>
+<span id="L413"><span class="lineNum">     413</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L414"><span class="lineNum">     414</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L415"><span class="lineNum">     415</span>              : </span>
+<span id="L416"><span class="lineNum">     416</span> <span class="tlaUNC">           0 :     if (p.keylen != NULL) {</span></span>
+<span id="L417"><span class="lineNum">     417</span>              :         size_t keylen;</span>
+<span id="L418"><span class="lineNum">     418</span>              : </span>
+<span id="L419"><span class="lineNum">     419</span> <span class="tlaUNC">           0 :         if (!OSSL_PARAM_get_size_t(p.keylen, &amp;keylen)) {</span></span>
+<span id="L420"><span class="lineNum">     420</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_PROV, PROV_R_FAILED_TO_GET_PARAMETER);</span></span>
+<span id="L421"><span class="lineNum">     421</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L422"><span class="lineNum">     422</span>              :         }</span>
+<span id="L423"><span class="lineNum">     423</span> <span class="tlaUNC">           0 :         if (ctx-&gt;base.keylen != keylen) {</span></span>
+<span id="L424"><span class="lineNum">     424</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_PROV, PROV_R_INVALID_KEY_LENGTH);</span></span>
+<span id="L425"><span class="lineNum">     425</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L426"><span class="lineNum">     426</span>              :         }</span>
+<span id="L427"><span class="lineNum">     427</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L428"><span class="lineNum">     428</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L429"><span class="lineNum">     429</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L430"><span class="lineNum">     430</span>              : </span>
+<span id="L431"><span class="lineNum">     431</span> <span class="tlaGNC">          33 : static const OSSL_PARAM *cipher_ocb_gettable_ctx_params(ossl_unused void *cctx,</span></span>
+<span id="L432"><span class="lineNum">     432</span>              :     ossl_unused void *p_ctx)</span>
+<span id="L433"><span class="lineNum">     433</span>              : {</span>
+<span id="L434"><span class="lineNum">     434</span> <span class="tlaGNC">          33 :     return aes_ocb_get_ctx_params_list;</span></span>
+<span id="L435"><span class="lineNum">     435</span>              : }</span>
+<span id="L436"><span class="lineNum">     436</span>              : </span>
+<span id="L437"><span class="lineNum">     437</span> <span class="tlaUNC">           0 : static int aes_ocb_get_ctx_params(void *vctx, OSSL_PARAM params[])</span></span>
+<span id="L438"><span class="lineNum">     438</span>              : {</span>
+<span id="L439"><span class="lineNum">     439</span> <span class="tlaUNC">           0 :     PROV_AES_OCB_CTX *ctx = (PROV_AES_OCB_CTX *)vctx;</span></span>
+<span id="L440"><span class="lineNum">     440</span>              :     struct aes_ocb_get_ctx_params_st p;</span>
+<span id="L441"><span class="lineNum">     441</span>              : </span>
+<span id="L442"><span class="lineNum">     442</span> <span class="tlaUNC">           0 :     if (ctx == NULL || !aes_ocb_get_ctx_params_decoder(params, &amp;p))</span></span>
+<span id="L443"><span class="lineNum">     443</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L444"><span class="lineNum">     444</span>              : </span>
+<span id="L445"><span class="lineNum">     445</span> <span class="tlaUNC">           0 :     if (p.ivlen != NULL &amp;&amp; !OSSL_PARAM_set_size_t(p.ivlen, ctx-&gt;base.ivlen)) {</span></span>
+<span id="L446"><span class="lineNum">     446</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_PROV, PROV_R_FAILED_TO_SET_PARAMETER);</span></span>
+<span id="L447"><span class="lineNum">     447</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L448"><span class="lineNum">     448</span>              :     }</span>
+<span id="L449"><span class="lineNum">     449</span>              : </span>
+<span id="L450"><span class="lineNum">     450</span> <span class="tlaUNC">           0 :     if (p.keylen != NULL &amp;&amp; !OSSL_PARAM_set_size_t(p.keylen, ctx-&gt;base.keylen)) {</span></span>
+<span id="L451"><span class="lineNum">     451</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_PROV, PROV_R_FAILED_TO_SET_PARAMETER);</span></span>
+<span id="L452"><span class="lineNum">     452</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L453"><span class="lineNum">     453</span>              :     }</span>
+<span id="L454"><span class="lineNum">     454</span>              : </span>
+<span id="L455"><span class="lineNum">     455</span> <span class="tlaUNC">           0 :     if (p.taglen != NULL) {</span></span>
+<span id="L456"><span class="lineNum">     456</span> <span class="tlaUNC">           0 :         if (!OSSL_PARAM_set_size_t(p.taglen, ctx-&gt;taglen)) {</span></span>
+<span id="L457"><span class="lineNum">     457</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_PROV, PROV_R_FAILED_TO_SET_PARAMETER);</span></span>
+<span id="L458"><span class="lineNum">     458</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L459"><span class="lineNum">     459</span>              :         }</span>
+<span id="L460"><span class="lineNum">     460</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L461"><span class="lineNum">     461</span>              : </span>
+<span id="L462"><span class="lineNum">     462</span> <span class="tlaUNC">           0 :     if (p.iv != NULL) {</span></span>
+<span id="L463"><span class="lineNum">     463</span> <span class="tlaUNC">           0 :         if (ctx-&gt;base.ivlen &gt; p.iv-&gt;data_size) {</span></span>
+<span id="L464"><span class="lineNum">     464</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_PROV, PROV_R_INVALID_IV_LENGTH);</span></span>
+<span id="L465"><span class="lineNum">     465</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L466"><span class="lineNum">     466</span>              :         }</span>
+<span id="L467"><span class="lineNum">     467</span> <span class="tlaUNC">           0 :         if (!OSSL_PARAM_set_octet_string_or_ptr(p.iv, ctx-&gt;base.oiv,</span></span>
+<span id="L468"><span class="lineNum">     468</span> <span class="tlaUNC">           0 :                 ctx-&gt;base.ivlen)) {</span></span>
+<span id="L469"><span class="lineNum">     469</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_PROV, PROV_R_FAILED_TO_SET_PARAMETER);</span></span>
+<span id="L470"><span class="lineNum">     470</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L471"><span class="lineNum">     471</span>              :         }</span>
+<span id="L472"><span class="lineNum">     472</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L473"><span class="lineNum">     473</span>              : </span>
+<span id="L474"><span class="lineNum">     474</span> <span class="tlaUNC">           0 :     if (p.upd_iv != NULL) {</span></span>
+<span id="L475"><span class="lineNum">     475</span> <span class="tlaUNC">           0 :         if (ctx-&gt;base.ivlen &gt; p.upd_iv-&gt;data_size) {</span></span>
+<span id="L476"><span class="lineNum">     476</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_PROV, PROV_R_INVALID_IV_LENGTH);</span></span>
+<span id="L477"><span class="lineNum">     477</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L478"><span class="lineNum">     478</span>              :         }</span>
+<span id="L479"><span class="lineNum">     479</span> <span class="tlaUNC">           0 :         if (!OSSL_PARAM_set_octet_string_or_ptr(p.upd_iv, ctx-&gt;base.iv,</span></span>
+<span id="L480"><span class="lineNum">     480</span> <span class="tlaUNC">           0 :                 ctx-&gt;base.ivlen)) {</span></span>
+<span id="L481"><span class="lineNum">     481</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_PROV, PROV_R_FAILED_TO_SET_PARAMETER);</span></span>
+<span id="L482"><span class="lineNum">     482</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L483"><span class="lineNum">     483</span>              :         }</span>
+<span id="L484"><span class="lineNum">     484</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L485"><span class="lineNum">     485</span>              : </span>
+<span id="L486"><span class="lineNum">     486</span> <span class="tlaUNC">           0 :     if (p.tag != NULL) {</span></span>
+<span id="L487"><span class="lineNum">     487</span> <span class="tlaUNC">           0 :         if (p.tag-&gt;data_type != OSSL_PARAM_OCTET_STRING) {</span></span>
+<span id="L488"><span class="lineNum">     488</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_PROV, PROV_R_FAILED_TO_GET_PARAMETER);</span></span>
+<span id="L489"><span class="lineNum">     489</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L490"><span class="lineNum">     490</span>              :         }</span>
+<span id="L491"><span class="lineNum">     491</span> <span class="tlaUNC">           0 :         if (!ctx-&gt;base.enc) {</span></span>
+<span id="L492"><span class="lineNum">     492</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_PROV, PROV_R_TAG_NOT_SET);</span></span>
+<span id="L493"><span class="lineNum">     493</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L494"><span class="lineNum">     494</span>              :         }</span>
+<span id="L495"><span class="lineNum">     495</span> <span class="tlaUNC">           0 :         if (p.tag-&gt;data_size != ctx-&gt;taglen) {</span></span>
+<span id="L496"><span class="lineNum">     496</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_PROV, PROV_R_INVALID_TAG_LENGTH);</span></span>
+<span id="L497"><span class="lineNum">     497</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L498"><span class="lineNum">     498</span>              :         }</span>
+<span id="L499"><span class="lineNum">     499</span> <span class="tlaUNC">           0 :         memcpy(p.tag-&gt;data, ctx-&gt;tag, ctx-&gt;taglen);</span></span>
+<span id="L500"><span class="lineNum">     500</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L501"><span class="lineNum">     501</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L502"><span class="lineNum">     502</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L503"><span class="lineNum">     503</span>              : </span>
+<span id="L504"><span class="lineNum">     504</span> <span class="tlaUNC">           0 : static int aes_ocb_cipher(void *vctx, unsigned char *out, size_t *outl,</span></span>
+<span id="L505"><span class="lineNum">     505</span>              :     size_t outsize, const unsigned char *in, size_t inl)</span>
+<span id="L506"><span class="lineNum">     506</span>              : {</span>
+<span id="L507"><span class="lineNum">     507</span> <span class="tlaUNC">           0 :     PROV_AES_OCB_CTX *ctx = (PROV_AES_OCB_CTX *)vctx;</span></span>
+<span id="L508"><span class="lineNum">     508</span>              : </span>
+<span id="L509"><span class="lineNum">     509</span> <span class="tlaUNC">           0 :     if (!ossl_prov_is_running())</span></span>
+<span id="L510"><span class="lineNum">     510</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L511"><span class="lineNum">     511</span>              : </span>
+<span id="L512"><span class="lineNum">     512</span>              :     /*</span>
+<span id="L513"><span class="lineNum">     513</span>              :      * EVP_Cipher() MUST CHECK THE TAG</span>
+<span id="L514"><span class="lineNum">     514</span>              :      * in == NULL indicates finalize, so hand it to the finalize path</span>
+<span id="L515"><span class="lineNum">     515</span>              :      * (which checks the tag on decrypt / produces it on encrypt)</span>
+<span id="L516"><span class="lineNum">     516</span>              :      */</span>
+<span id="L517"><span class="lineNum">     517</span> <span class="tlaUNC">           0 :     if (in == NULL)</span></span>
+<span id="L518"><span class="lineNum">     518</span> <span class="tlaUNC">           0 :         return aes_ocb_block_final(vctx, out, outl, outsize);</span></span>
+<span id="L519"><span class="lineNum">     519</span>              : </span>
+<span id="L520"><span class="lineNum">     520</span> <span class="tlaUNC">           0 :     if (outsize &lt; inl) {</span></span>
+<span id="L521"><span class="lineNum">     521</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_PROV, PROV_R_OUTPUT_BUFFER_TOO_SMALL);</span></span>
+<span id="L522"><span class="lineNum">     522</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L523"><span class="lineNum">     523</span>              :     }</span>
+<span id="L524"><span class="lineNum">     524</span>              : </span>
+<span id="L525"><span class="lineNum">     525</span>              :     /*</span>
+<span id="L526"><span class="lineNum">     526</span>              :      * Mirror the streaming handler: refuse if the key has not been set,</span>
+<span id="L527"><span class="lineNum">     527</span>              :      * and push the buffered IV into the OCB context before any data is</span>
+<span id="L528"><span class="lineNum">     528</span>              :      * processed.  Without this, CRYPTO_ocb128_encrypt/decrypt runs with</span>
+<span id="L529"><span class="lineNum">     529</span>              :      * Offset_0 = 0 regardless of the caller's IV -- catastrophic</span>
+<span id="L530"><span class="lineNum">     530</span>              :      * (key, nonce) reuse, and a subsequent EVP_*Final_ex() emits a tag</span>
+<span id="L531"><span class="lineNum">     531</span>              :      * that is a function of (key, iv) only.</span>
+<span id="L532"><span class="lineNum">     532</span>              :      */</span>
+<span id="L533"><span class="lineNum">     533</span> <span class="tlaUNC">           0 :     if (!ctx-&gt;key_set || !update_iv(ctx)) {</span></span>
+<span id="L534"><span class="lineNum">     534</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_PROV, PROV_R_CIPHER_OPERATION_FAILED);</span></span>
+<span id="L535"><span class="lineNum">     535</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L536"><span class="lineNum">     536</span>              :     }</span>
+<span id="L537"><span class="lineNum">     537</span>              : </span>
+<span id="L538"><span class="lineNum">     538</span> <span class="tlaUNC">           0 :     if (!aes_generic_ocb_cipher(ctx, in, out, inl)) {</span></span>
+<span id="L539"><span class="lineNum">     539</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_PROV, PROV_R_CIPHER_OPERATION_FAILED);</span></span>
+<span id="L540"><span class="lineNum">     540</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L541"><span class="lineNum">     541</span>              :     }</span>
+<span id="L542"><span class="lineNum">     542</span>              : </span>
+<span id="L543"><span class="lineNum">     543</span> <span class="tlaUNC">           0 :     *outl = inl;</span></span>
+<span id="L544"><span class="lineNum">     544</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L545"><span class="lineNum">     545</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L546"><span class="lineNum">     546</span>              : </span>
+<span id="L547"><span class="lineNum">     547</span>              : #define IMPLEMENT_cipher(mode, UCMODE, flags, kbits, blkbits, ivbits)           \</span>
+<span id="L548"><span class="lineNum">     548</span>              :     static OSSL_FUNC_cipher_get_params_fn aes_##kbits##_##mode##_get_params;    \</span>
+<span id="L549"><span class="lineNum">     549</span>              :     static int aes_##kbits##_##mode##_get_params(OSSL_PARAM params[])           \</span>
+<span id="L550"><span class="lineNum">     550</span>              :     {                                                                           \</span>
+<span id="L551"><span class="lineNum">     551</span>              :         return ossl_cipher_generic_get_params(params, EVP_CIPH_##UCMODE##_MODE, \</span>
+<span id="L552"><span class="lineNum">     552</span>              :             flags, kbits, blkbits, ivbits);                                     \</span>
+<span id="L553"><span class="lineNum">     553</span>              :     }                                                                           \</span>
+<span id="L554"><span class="lineNum">     554</span>              :     static OSSL_FUNC_cipher_newctx_fn aes_##kbits##_##mode##_newctx;            \</span>
+<span id="L555"><span class="lineNum">     555</span>              :     static void *aes_##kbits##_##mode##_newctx(void *provctx)                   \</span>
+<span id="L556"><span class="lineNum">     556</span>              :     {                                                                           \</span>
+<span id="L557"><span class="lineNum">     557</span>              :         return aes_##mode##_newctx(provctx, kbits, blkbits, ivbits,             \</span>
+<span id="L558"><span class="lineNum">     558</span>              :             EVP_CIPH_##UCMODE##_MODE, flags);                                   \</span>
+<span id="L559"><span class="lineNum">     559</span>              :     }                                                                           \</span>
+<span id="L560"><span class="lineNum">     560</span>              :     const OSSL_DISPATCH ossl_##aes##kbits##mode##_functions[] = {               \</span>
+<span id="L561"><span class="lineNum">     561</span>              :         { OSSL_FUNC_CIPHER_NEWCTX,                                              \</span>
+<span id="L562"><span class="lineNum">     562</span>              :             (void (*)(void))aes_##kbits##_##mode##_newctx },                    \</span>
+<span id="L563"><span class="lineNum">     563</span>              :         { OSSL_FUNC_CIPHER_ENCRYPT_INIT, (void (*)(void))aes_##mode##_einit },  \</span>
+<span id="L564"><span class="lineNum">     564</span>              :         { OSSL_FUNC_CIPHER_DECRYPT_INIT, (void (*)(void))aes_##mode##_dinit },  \</span>
+<span id="L565"><span class="lineNum">     565</span>              :         { OSSL_FUNC_CIPHER_UPDATE, (void (*)(void))aes_##mode##_block_update }, \</span>
+<span id="L566"><span class="lineNum">     566</span>              :         { OSSL_FUNC_CIPHER_FINAL, (void (*)(void))aes_##mode##_block_final },   \</span>
+<span id="L567"><span class="lineNum">     567</span>              :         { OSSL_FUNC_CIPHER_CIPHER, (void (*)(void))aes_ocb_cipher },            \</span>
+<span id="L568"><span class="lineNum">     568</span>              :         { OSSL_FUNC_CIPHER_FREECTX, (void (*)(void))aes_##mode##_freectx },     \</span>
+<span id="L569"><span class="lineNum">     569</span>              :         { OSSL_FUNC_CIPHER_DUPCTX, (void (*)(void))aes_##mode##_dupctx },       \</span>
+<span id="L570"><span class="lineNum">     570</span>              :         { OSSL_FUNC_CIPHER_GET_PARAMS,                                          \</span>
+<span id="L571"><span class="lineNum">     571</span>              :             (void (*)(void))aes_##kbits##_##mode##_get_params },                \</span>
+<span id="L572"><span class="lineNum">     572</span>              :         { OSSL_FUNC_CIPHER_GET_CTX_PARAMS,                                      \</span>
+<span id="L573"><span class="lineNum">     573</span>              :             (void (*)(void))aes_##mode##_get_ctx_params },                      \</span>
+<span id="L574"><span class="lineNum">     574</span>              :         { OSSL_FUNC_CIPHER_SET_CTX_PARAMS,                                      \</span>
+<span id="L575"><span class="lineNum">     575</span>              :             (void (*)(void))aes_##mode##_set_ctx_params },                      \</span>
+<span id="L576"><span class="lineNum">     576</span>              :         { OSSL_FUNC_CIPHER_GETTABLE_PARAMS,                                     \</span>
+<span id="L577"><span class="lineNum">     577</span>              :             (void (*)(void))ossl_cipher_generic_gettable_params },              \</span>
+<span id="L578"><span class="lineNum">     578</span>              :         { OSSL_FUNC_CIPHER_GETTABLE_CTX_PARAMS,                                 \</span>
+<span id="L579"><span class="lineNum">     579</span>              :             (void (*)(void))cipher_ocb_gettable_ctx_params },                   \</span>
+<span id="L580"><span class="lineNum">     580</span>              :         { OSSL_FUNC_CIPHER_SETTABLE_CTX_PARAMS,                                 \</span>
+<span id="L581"><span class="lineNum">     581</span>              :             (void (*)(void))cipher_ocb_settable_ctx_params },                   \</span>
+<span id="L582"><span class="lineNum">     582</span>              :         OSSL_DISPATCH_END                                                       \</span>
+<span id="L583"><span class="lineNum">     583</span>              :     }</span>
+<span id="L584"><span class="lineNum">     584</span>              : </span>
+<span id="L585"><span class="lineNum">     585</span> <span class="tlaGNC">          11 : IMPLEMENT_cipher(ocb, OCB, AES_OCB_FLAGS, 256, 128, OCB_DEFAULT_IV_LEN * 8);</span></span>
+<span id="L586"><span class="lineNum">     586</span> <span class="tlaGNC">          11 : IMPLEMENT_cipher(ocb, OCB, AES_OCB_FLAGS, 192, 128, OCB_DEFAULT_IV_LEN * 8);</span></span>
+<span id="L587"><span class="lineNum">     587</span> <span class="tlaGNC">          11 : IMPLEMENT_cipher(ocb, OCB, AES_OCB_FLAGS, 128, 128, OCB_DEFAULT_IV_LEN * 8);</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

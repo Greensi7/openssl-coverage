@@ -1,0 +1,373 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+cms_verify+pkcs7_verify) - crypto/slh_dsa/slh_wots.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory crypto">crypto</a>/<a href="index.html" title="Click to go to directory slh_dsa">slh_dsa</a> - slh_wots.c<span style="font-size: 80%;"> (source / <a href="slh_wots.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+cms_verify+pkcs7_verify)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">70.0&nbsp;%</td>
+            <td class="headerCovTableEntry">120</td>
+            <td class="headerCovTableEntry">84</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:15:05</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryMed">83.3&nbsp;%</td>
+            <td class="headerCovTableEntry">6</td>
+            <td class="headerCovTableEntry">5</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2024-2026 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &lt;string.h&gt;</span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &lt;openssl/crypto.h&gt;</span>
+<span id="L12"><span class="lineNum">      12</span>              : #include &quot;slh_dsa_local.h&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>              : #include &quot;slh_dsa_key.h&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>              : </span>
+<span id="L15"><span class="lineNum">      15</span>              : /* For the parameter sets defined there is only one w value */</span>
+<span id="L16"><span class="lineNum">      16</span>              : #define SLH_WOTS_LOGW 4</span>
+<span id="L17"><span class="lineNum">      17</span>              : #define SLH_WOTS_W 16</span>
+<span id="L18"><span class="lineNum">      18</span>              : #define SLH_WOTS_LEN1(n) (2 * (n))</span>
+<span id="L19"><span class="lineNum">      19</span>              : #define SLH_WOTS_LEN2 3</span>
+<span id="L20"><span class="lineNum">      20</span>              : #define SLH_WOTS_CHECKSUM_LEN ((SLH_WOTS_LEN2 + SLH_WOTS_LOGW + 7) / 8)</span>
+<span id="L21"><span class="lineNum">      21</span>              : #define SLH_WOTS_LEN_MAX SLH_WOTS_LEN(SLH_MAX_N)</span>
+<span id="L22"><span class="lineNum">      22</span>              : #define NIBBLE_MASK 15</span>
+<span id="L23"><span class="lineNum">      23</span>              : #define NIBBLE_SHIFT 4</span>
+<span id="L24"><span class="lineNum">      24</span>              : </span>
+<span id="L25"><span class="lineNum">      25</span>              : /*</span>
+<span id="L26"><span class="lineNum">      26</span>              :  * @brief Convert a byte array to a byte array of (4 bit) nibbles</span>
+<span id="L27"><span class="lineNum">      27</span>              :  * This is a Variant of the FIPS 205 Algorithm 4 base_2^b function.</span>
+<span id="L28"><span class="lineNum">      28</span>              :  *</span>
+<span id="L29"><span class="lineNum">      29</span>              :  * @param in A byte message to convert</span>
+<span id="L30"><span class="lineNum">      30</span>              :  * @param in_len The size of |in|.</span>
+<span id="L31"><span class="lineNum">      31</span>              :  * @param out The returned array of nibbles, with a size of 2*|in_len|</span>
+<span id="L32"><span class="lineNum">      32</span>              :  */</span>
+<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">         341 : static ossl_inline void slh_bytes_to_nibbles(const uint8_t *in, size_t in_len,</span></span>
+<span id="L34"><span class="lineNum">      34</span>              :     uint8_t *out)</span>
+<span id="L35"><span class="lineNum">      35</span>              : {</span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">         341 :     size_t consumed = 0;</span></span>
+<span id="L37"><span class="lineNum">      37</span>              : </span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">        7333 :     for (consumed = 0; consumed &lt; in_len; consumed++) {</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">        6992 :         *out++ = (*in &gt;&gt; NIBBLE_SHIFT);</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">        6992 :         *out++ = (*in++ &amp; NIBBLE_MASK);</span></span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">        6992 :     }</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">         341 : }</span></span>
+<span id="L43"><span class="lineNum">      43</span>              : </span>
+<span id="L44"><span class="lineNum">      44</span>              : /*</span>
+<span id="L45"><span class="lineNum">      45</span>              :  * With w = 16 the maximum checksum is 0xF * n which fits into 12 bits</span>
+<span id="L46"><span class="lineNum">      46</span>              :  * which is 3 nibbles.</span>
+<span id="L47"><span class="lineNum">      47</span>              :  *</span>
+<span id="L48"><span class="lineNum">      48</span>              :  * This is effectively a cutdown version of Algorithm 7: steps 3 to 6</span>
+<span id="L49"><span class="lineNum">      49</span>              :  * which does a complicated base2^b(tobyte()) operation.</span>
+<span id="L50"><span class="lineNum">      50</span>              :  */</span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">         341 : static ossl_inline void compute_checksum_nibbles(const uint8_t *in, size_t in_len,</span></span>
+<span id="L52"><span class="lineNum">      52</span>              :     uint8_t *out)</span>
+<span id="L53"><span class="lineNum">      53</span>              : {</span>
+<span id="L54"><span class="lineNum">      54</span>              :     size_t i;</span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">         341 :     uint16_t csum = 0;</span></span>
+<span id="L56"><span class="lineNum">      56</span>              : </span>
+<span id="L57"><span class="lineNum">      57</span>              :     /* Compute checksum */</span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">       14325 :     for (i = 0; i &lt; in_len; ++i)</span></span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">       13984 :         csum += in[i];</span></span>
+<span id="L60"><span class="lineNum">      60</span>              :     /*</span>
+<span id="L61"><span class="lineNum">      61</span>              :      * This line is effectively the same as doing csum += NIBBLE_MASK - in[i]</span>
+<span id="L62"><span class="lineNum">      62</span>              :      * in the loop above.</span>
+<span id="L63"><span class="lineNum">      63</span>              :      */</span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">         341 :     csum = (uint16_t)(NIBBLE_MASK * in_len) - csum;</span></span>
+<span id="L65"><span class="lineNum">      65</span>              : </span>
+<span id="L66"><span class="lineNum">      66</span>              :     /* output checksum as 3 nibbles */</span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">         341 :     out[0] = (csum &gt;&gt; (2 * NIBBLE_SHIFT)) &amp; NIBBLE_MASK;</span></span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">         341 :     out[1] = (csum &gt;&gt; NIBBLE_SHIFT) &amp; NIBBLE_MASK;</span></span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">         341 :     out[2] = csum &amp; NIBBLE_MASK;</span></span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">         341 : }</span></span>
+<span id="L71"><span class="lineNum">      71</span>              : </span>
+<span id="L72"><span class="lineNum">      72</span>              : /**</span>
+<span id="L73"><span class="lineNum">      73</span>              :  * @brief WOTS+ Chaining function</span>
+<span id="L74"><span class="lineNum">      74</span>              :  * See FIPS 205 Section 5 Algorithm 5</span>
+<span id="L75"><span class="lineNum">      75</span>              :  *</span>
+<span id="L76"><span class="lineNum">      76</span>              :  * Iterates using a hash function on the input |steps| times starting at index</span>
+<span id="L77"><span class="lineNum">      77</span>              :  * |start|. (Internally the |adrs| hash address is used to update the chaining</span>
+<span id="L78"><span class="lineNum">      78</span>              :  * index).</span>
+<span id="L79"><span class="lineNum">      79</span>              :  *</span>
+<span id="L80"><span class="lineNum">      80</span>              :  * @param ctx Contains SLH_DSA algorithm functions and constants.</span>
+<span id="L81"><span class="lineNum">      81</span>              :  * @param in An input string of |n| bytes</span>
+<span id="L82"><span class="lineNum">      82</span>              :  * @param start_index The chaining start index</span>
+<span id="L83"><span class="lineNum">      83</span>              :  * @param steps The number of iterations starting from |start_index|</span>
+<span id="L84"><span class="lineNum">      84</span>              :  *              Note |start_index| + |steps| &lt; w</span>
+<span id="L85"><span class="lineNum">      85</span>              :  *              (where w = 16 indicates the length of the hash chains)</span>
+<span id="L86"><span class="lineNum">      86</span>              :  * @param pk_seed A public key seed (which is added to the hash)</span>
+<span id="L87"><span class="lineNum">      87</span>              :  * @param adrs An ADRS object which has a type of WOTS_HASH, and has a layer</span>
+<span id="L88"><span class="lineNum">      88</span>              :  *             address, tree address, key pair address and chain address</span>
+<span id="L89"><span class="lineNum">      89</span>              :  * @params wpkt A WPACKET object to write the hash chain to (n bytes are written)</span>
+<span id="L90"><span class="lineNum">      90</span>              :  * @returns 1 on success, or 0 on error.</span>
+<span id="L91"><span class="lineNum">      91</span>              :  */</span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">       15007 : static int slh_wots_chain(SLH_DSA_HASH_CTX *ctx, const uint8_t *in,</span></span>
+<span id="L93"><span class="lineNum">      93</span>              :     uint8_t start_index, uint8_t steps,</span>
+<span id="L94"><span class="lineNum">      94</span>              :     const uint8_t *pk_seed, uint8_t *adrs, WPACKET *wpkt)</span>
+<span id="L95"><span class="lineNum">      95</span>              : {</span>
+<span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">       15007 :     const SLH_DSA_KEY *key = ctx-&gt;key;</span></span>
+<span id="L97"><span class="lineNum">      97</span> <span class="tlaGNC">       15007 :     SLH_HASH_FUNC_DECLARE(key, hashf);</span></span>
+<span id="L98"><span class="lineNum">      98</span> <span class="tlaGNC">       15007 :     SLH_ADRS_FUNC_DECLARE(key, adrsf);</span></span>
+<span id="L99"><span class="lineNum">      99</span> <span class="tlaGNC">       15007 :     SLH_HASH_FN_DECLARE(hashf, F);</span></span>
+<span id="L100"><span class="lineNum">     100</span> <span class="tlaGNC">       15007 :     SLH_ADRS_FN_DECLARE(adrsf, set_hash_address);</span></span>
+<span id="L101"><span class="lineNum">     101</span> <span class="tlaGNC">       15007 :     size_t j = start_index, end_index;</span></span>
+<span id="L102"><span class="lineNum">     102</span> <span class="tlaGNC">       15007 :     size_t n = key-&gt;params-&gt;n;</span></span>
+<span id="L103"><span class="lineNum">     103</span>              :     uint8_t *tmp; /* Pointer into the |wpkt| buffer */</span>
+<span id="L104"><span class="lineNum">     104</span> <span class="tlaGNC">       15007 :     size_t tmp_len = n;</span></span>
+<span id="L105"><span class="lineNum">     105</span>              : </span>
+<span id="L106"><span class="lineNum">     106</span> <span class="tlaGNC">       15007 :     if (steps == 0)</span></span>
+<span id="L107"><span class="lineNum">     107</span> <span class="tlaGNC">         866 :         return WPACKET_memcpy(wpkt, in, n);</span></span>
+<span id="L108"><span class="lineNum">     108</span>              : </span>
+<span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">       14141 :     if (!WPACKET_allocate_bytes(wpkt, tmp_len, &amp;tmp))</span></span>
+<span id="L110"><span class="lineNum">     110</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L111"><span class="lineNum">     111</span>              : </span>
+<span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">       14141 :     set_hash_address(adrs, (uint32_t)(j++));</span></span>
+<span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">       14141 :     if (!F(ctx, pk_seed, adrs, in, n, tmp, tmp_len))</span></span>
+<span id="L114"><span class="lineNum">     114</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L115"><span class="lineNum">     115</span>              : </span>
+<span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">       14141 :     end_index = start_index + steps;</span></span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">      113940 :     for (; j &lt; end_index; ++j) {</span></span>
+<span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">       99799 :         set_hash_address(adrs, (uint32_t)j);</span></span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">       99799 :         if (!F(ctx, pk_seed, adrs, tmp, n, tmp, tmp_len))</span></span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">       99799 :     }</span></span>
+<span id="L122"><span class="lineNum">     122</span> <span class="tlaGNC">       14141 :     return 1;</span></span>
+<span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">       15007 : }</span></span>
+<span id="L124"><span class="lineNum">     124</span>              : </span>
+<span id="L125"><span class="lineNum">     125</span>              : /**</span>
+<span id="L126"><span class="lineNum">     126</span>              :  * @brief WOTS+ Public key generation.</span>
+<span id="L127"><span class="lineNum">     127</span>              :  * See FIPS 205 Section 5.1 Algorithm 6</span>
+<span id="L128"><span class="lineNum">     128</span>              :  *</span>
+<span id="L129"><span class="lineNum">     129</span>              :  * @param ctx Contains SLH_DSA algorithm functions and constants.</span>
+<span id="L130"><span class="lineNum">     130</span>              :  * @param sk_seed A private key seed of size |n|</span>
+<span id="L131"><span class="lineNum">     131</span>              :  * @param pk_seed A public key seed of size |n|</span>
+<span id="L132"><span class="lineNum">     132</span>              :  * @param adrs An ADRS object containing the layer address, tree address and</span>
+<span id="L133"><span class="lineNum">     133</span>              :  *             keypair address of the WOTS+ public key to generate.</span>
+<span id="L134"><span class="lineNum">     134</span>              :  * @param pk_out The generated public key of size |n|</span>
+<span id="L135"><span class="lineNum">     135</span>              :  * @param pk_out_len The maximum size of |pk_out|</span>
+<span id="L136"><span class="lineNum">     136</span>              :  * @returns 1 on success, or 0 on error.</span>
+<span id="L137"><span class="lineNum">     137</span>              :  */</span>
+<span id="L138"><span class="lineNum">     138</span> <span class="tlaGNC">       17048 : int ossl_slh_wots_pk_gen(SLH_DSA_HASH_CTX *ctx,</span></span>
+<span id="L139"><span class="lineNum">     139</span>              :     const uint8_t *sk_seed, const uint8_t *pk_seed,</span>
+<span id="L140"><span class="lineNum">     140</span>              :     uint8_t *adrs, uint8_t *pk_out, size_t pk_out_len)</span>
+<span id="L141"><span class="lineNum">     141</span>              : {</span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">       17048 :     int ret = 0;</span></span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">       17048 :     const SLH_DSA_KEY *key = ctx-&gt;key;</span></span>
+<span id="L144"><span class="lineNum">     144</span> <span class="tlaGNC">       17048 :     size_t n = key-&gt;params-&gt;n;</span></span>
+<span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">       17048 :     size_t len = SLH_WOTS_LEN(n); /* 2 * n + 3 */</span></span>
+<span id="L146"><span class="lineNum">     146</span>              :     uint8_t tmp[SLH_WOTS_LEN_MAX * SLH_MAX_N];</span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">       17048 :     size_t tmp_len = n * len;</span></span>
+<span id="L148"><span class="lineNum">     148</span>              : </span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">       17048 :     SLH_HASH_FUNC_DECLARE(key, hashf);</span></span>
+<span id="L150"><span class="lineNum">     150</span> <span class="tlaGNC">       17048 :     SLH_ADRS_FUNC_DECLARE(key, adrsf);</span></span>
+<span id="L151"><span class="lineNum">     151</span>              :     SLH_ADRS_DECLARE(wots_pk_adrs);</span>
+<span id="L152"><span class="lineNum">     152</span>              : </span>
+<span id="L153"><span class="lineNum">     153</span> <span class="tlaGNC">       17048 :     if (!hashf-&gt;wots_pk_gen(ctx, sk_seed, pk_seed, adrs, tmp, tmp_len))</span></span>
+<span id="L154"><span class="lineNum">     154</span> <span class="tlaUNC">           0 :         goto end;</span></span>
+<span id="L155"><span class="lineNum">     155</span>              : </span>
+<span id="L156"><span class="lineNum">     156</span> <span class="tlaGNC">       17048 :     adrsf-&gt;copy(wots_pk_adrs, adrs);</span></span>
+<span id="L157"><span class="lineNum">     157</span> <span class="tlaGNC">       17048 :     adrsf-&gt;set_type_and_clear(wots_pk_adrs, SLH_ADRS_TYPE_WOTS_PK);</span></span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">       17048 :     adrsf-&gt;copy_keypair_address(wots_pk_adrs, adrs);</span></span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">       17048 :     ret = hashf-&gt;T(ctx, pk_seed, wots_pk_adrs, tmp, tmp_len, pk_out, pk_out_len);</span></span>
+<span id="L160"><span class="lineNum">     160</span>              : end:</span>
+<span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">       17048 :     OPENSSL_cleanse(tmp, tmp_len);</span></span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">       17048 :     return ret;</span></span>
+<span id="L163"><span class="lineNum">     163</span>              : }</span>
+<span id="L164"><span class="lineNum">     164</span>              : </span>
+<span id="L165"><span class="lineNum">     165</span>              : /**</span>
+<span id="L166"><span class="lineNum">     166</span>              :  * @brief WOTS+ Signature generation</span>
+<span id="L167"><span class="lineNum">     167</span>              :  * See FIPS 205 Section 5.2 Algorithm 7</span>
+<span id="L168"><span class="lineNum">     168</span>              :  *</span>
+<span id="L169"><span class="lineNum">     169</span>              :  * The returned signature size is len * |n| bytes (where len = 2 * |n| + 3).</span>
+<span id="L170"><span class="lineNum">     170</span>              :  *</span>
+<span id="L171"><span class="lineNum">     171</span>              :  * @param ctx Contains SLH_DSA algorithm functions and constants.</span>
+<span id="L172"><span class="lineNum">     172</span>              :  * @param msg An input message of size |n| bytes.</span>
+<span id="L173"><span class="lineNum">     173</span>              :  *            The message is either an XMSS or FORS public key</span>
+<span id="L174"><span class="lineNum">     174</span>              :  * @param sk_seed The private key seed of size |n| bytes</span>
+<span id="L175"><span class="lineNum">     175</span>              :  * @param pk_seed The public key seed  of size |n| bytes</span>
+<span id="L176"><span class="lineNum">     176</span>              :  * @param adrs An address containing the layer address, tree address and key</span>
+<span id="L177"><span class="lineNum">     177</span>              :  *             pair address. The size is either 32 or 22 bytes.</span>
+<span id="L178"><span class="lineNum">     178</span>              :  * @param sig_wpkt A WPACKET object to write the signature to.</span>
+<span id="L179"><span class="lineNum">     179</span>              :  * @returns 1 on success, or 0 on error.</span>
+<span id="L180"><span class="lineNum">     180</span>              :  */</span>
+<span id="L181"><span class="lineNum">     181</span> <span class="tlaUNC">           0 : int ossl_slh_wots_sign(SLH_DSA_HASH_CTX *ctx, const uint8_t *msg,</span></span>
+<span id="L182"><span class="lineNum">     182</span>              :     const uint8_t *sk_seed, const uint8_t *pk_seed,</span>
+<span id="L183"><span class="lineNum">     183</span>              :     uint8_t *adrs, WPACKET *sig_wpkt)</span>
+<span id="L184"><span class="lineNum">     184</span>              : {</span>
+<span id="L185"><span class="lineNum">     185</span> <span class="tlaUNC">           0 :     int ret = 0;</span></span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaUNC">           0 :     const SLH_DSA_KEY *key = ctx-&gt;key;</span></span>
+<span id="L187"><span class="lineNum">     187</span>              :     uint8_t msg_and_csum_nibbles[SLH_WOTS_LEN_MAX]; /* size is &gt;= 2 * n + 3 */</span>
+<span id="L188"><span class="lineNum">     188</span>              :     uint8_t sk[SLH_MAX_N];</span>
+<span id="L189"><span class="lineNum">     189</span>              :     size_t i;</span>
+<span id="L190"><span class="lineNum">     190</span> <span class="tlaUNC">           0 :     size_t n = key-&gt;params-&gt;n;</span></span>
+<span id="L191"><span class="lineNum">     191</span> <span class="tlaUNC">           0 :     size_t len1 = SLH_WOTS_LEN1(n); /* 2 * n = the msg length in nibbles */</span></span>
+<span id="L192"><span class="lineNum">     192</span> <span class="tlaUNC">           0 :     size_t len = len1 + SLH_WOTS_LEN2; /* 2 * n + 3 (3 checksum nibbles) */</span></span>
+<span id="L193"><span class="lineNum">     193</span>              : </span>
+<span id="L194"><span class="lineNum">     194</span>              :     SLH_ADRS_DECLARE(sk_adrs);</span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaUNC">           0 :     SLH_HASH_FUNC_DECLARE(key, hashf);</span></span>
+<span id="L196"><span class="lineNum">     196</span> <span class="tlaUNC">           0 :     SLH_ADRS_FUNC_DECLARE(key, adrsf);</span></span>
+<span id="L197"><span class="lineNum">     197</span> <span class="tlaUNC">           0 :     SLH_HASH_FN_DECLARE(hashf, PRF);</span></span>
+<span id="L198"><span class="lineNum">     198</span> <span class="tlaUNC">           0 :     SLH_ADRS_FN_DECLARE(adrsf, set_chain_address);</span></span>
+<span id="L199"><span class="lineNum">     199</span>              : </span>
+<span id="L200"><span class="lineNum">     200</span>              :     /*</span>
+<span id="L201"><span class="lineNum">     201</span>              :      * Convert n message bytes to 2*n base w=16 integers</span>
+<span id="L202"><span class="lineNum">     202</span>              :      * i.e. Convert message to an array of 2*n nibbles.</span>
+<span id="L203"><span class="lineNum">     203</span>              :      */</span>
+<span id="L204"><span class="lineNum">     204</span> <span class="tlaUNC">           0 :     slh_bytes_to_nibbles(msg, n, msg_and_csum_nibbles);</span></span>
+<span id="L205"><span class="lineNum">     205</span>              :     /* Compute a 12 bit checksum and add it to the end */</span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaUNC">           0 :     compute_checksum_nibbles(msg_and_csum_nibbles, len1, msg_and_csum_nibbles + len1);</span></span>
+<span id="L207"><span class="lineNum">     207</span>              : </span>
+<span id="L208"><span class="lineNum">     208</span> <span class="tlaUNC">           0 :     adrsf-&gt;copy(sk_adrs, adrs);</span></span>
+<span id="L209"><span class="lineNum">     209</span> <span class="tlaUNC">           0 :     adrsf-&gt;set_type_and_clear(sk_adrs, SLH_ADRS_TYPE_WOTS_PRF);</span></span>
+<span id="L210"><span class="lineNum">     210</span> <span class="tlaUNC">           0 :     adrsf-&gt;copy_keypair_address(sk_adrs, adrs);</span></span>
+<span id="L211"><span class="lineNum">     211</span>              : </span>
+<span id="L212"><span class="lineNum">     212</span> <span class="tlaUNC">           0 :     for (i = 0; i &lt; len; ++i) {</span></span>
+<span id="L213"><span class="lineNum">     213</span> <span class="tlaUNC">           0 :         set_chain_address(sk_adrs, (uint32_t)i);</span></span>
+<span id="L214"><span class="lineNum">     214</span>              :         /* compute chain i secret */</span>
+<span id="L215"><span class="lineNum">     215</span> <span class="tlaUNC">           0 :         if (!PRF(ctx, pk_seed, sk_seed, sk_adrs, sk, sizeof(sk)))</span></span>
+<span id="L216"><span class="lineNum">     216</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L217"><span class="lineNum">     217</span> <span class="tlaUNC">           0 :         set_chain_address(adrs, (uint32_t)i);</span></span>
+<span id="L218"><span class="lineNum">     218</span>              :         /* compute chain i signature */</span>
+<span id="L219"><span class="lineNum">     219</span> <span class="tlaUNC">           0 :         if (!slh_wots_chain(ctx, sk, 0, msg_and_csum_nibbles[i],</span></span>
+<span id="L220"><span class="lineNum">     220</span> <span class="tlaUNC">           0 :                 pk_seed, adrs, sig_wpkt))</span></span>
+<span id="L221"><span class="lineNum">     221</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L223"><span class="lineNum">     223</span> <span class="tlaUNC">           0 :     ret = 1;</span></span>
+<span id="L224"><span class="lineNum">     224</span>              : err:</span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaUNC">           0 :     OPENSSL_cleanse(sk, sizeof(sk));</span></span>
+<span id="L226"><span class="lineNum">     226</span> <span class="tlaUNC">           0 :     OPENSSL_cleanse(msg_and_csum_nibbles, sizeof(msg_and_csum_nibbles));</span></span>
+<span id="L227"><span class="lineNum">     227</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L228"><span class="lineNum">     228</span>              : }</span>
+<span id="L229"><span class="lineNum">     229</span>              : </span>
+<span id="L230"><span class="lineNum">     230</span>              : /**</span>
+<span id="L231"><span class="lineNum">     231</span>              :  * @brief Compute a candidate WOTS+ public key from a message and signature</span>
+<span id="L232"><span class="lineNum">     232</span>              :  * See FIPS 205 Section 5.3 Algorithm 8</span>
+<span id="L233"><span class="lineNum">     233</span>              :  *</span>
+<span id="L234"><span class="lineNum">     234</span>              :  * The size of the signature is len * |n| bytes (where len = 2 * |n| + 3).</span>
+<span id="L235"><span class="lineNum">     235</span>              :  *</span>
+<span id="L236"><span class="lineNum">     236</span>              :  * @param ctx Contains SLH_DSA algorithm functions and constants.</span>
+<span id="L237"><span class="lineNum">     237</span>              :  * @param sig_rpkt A PACKET object to read a WOTS+ signature from</span>
+<span id="L238"><span class="lineNum">     238</span>              :  * @param msg A message of size |n| bytes.</span>
+<span id="L239"><span class="lineNum">     239</span>              :  * @param pk_seed The public key seed of size |n|.</span>
+<span id="L240"><span class="lineNum">     240</span>              :  * @param adrs An ADRS object containing the layer address, tree address and</span>
+<span id="L241"><span class="lineNum">     241</span>              :  *             key pair address that of the WOTS+ key used to sign the message.</span>
+<span id="L242"><span class="lineNum">     242</span>              :  * @param pk_out The returned public key candidate of size |n|</span>
+<span id="L243"><span class="lineNum">     243</span>              :  * @param pk_out_len The maximum size of |pk_out|</span>
+<span id="L244"><span class="lineNum">     244</span>              :  * @returns 1 on success, or 0 on error.</span>
+<span id="L245"><span class="lineNum">     245</span>              :  */</span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaGNC">         341 : int ossl_slh_wots_pk_from_sig(SLH_DSA_HASH_CTX *ctx,</span></span>
+<span id="L247"><span class="lineNum">     247</span>              :     PACKET *sig_rpkt, const uint8_t *msg,</span>
+<span id="L248"><span class="lineNum">     248</span>              :     const uint8_t *pk_seed, uint8_t *adrs,</span>
+<span id="L249"><span class="lineNum">     249</span>              :     uint8_t *pk_out, size_t pk_out_len)</span>
+<span id="L250"><span class="lineNum">     250</span>              : {</span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">         341 :     int ret = 0;</span></span>
+<span id="L252"><span class="lineNum">     252</span> <span class="tlaGNC">         341 :     const SLH_DSA_KEY *key = ctx-&gt;key;</span></span>
+<span id="L253"><span class="lineNum">     253</span>              :     uint8_t msg_and_csum_nibbles[SLH_WOTS_LEN_MAX];</span>
+<span id="L254"><span class="lineNum">     254</span>              :     size_t i;</span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaGNC">         341 :     size_t n = key-&gt;params-&gt;n;</span></span>
+<span id="L256"><span class="lineNum">     256</span> <span class="tlaGNC">         341 :     size_t len1 = SLH_WOTS_LEN1(n);</span></span>
+<span id="L257"><span class="lineNum">     257</span> <span class="tlaGNC">         341 :     size_t len = len1 + SLH_WOTS_LEN2; /* 2n + 3 */</span></span>
+<span id="L258"><span class="lineNum">     258</span>              :     const uint8_t *sig_i; /* Pointer into |sig_rpkt| buffer */</span>
+<span id="L259"><span class="lineNum">     259</span>              :     uint8_t tmp[SLH_WOTS_LEN_MAX * SLH_MAX_N];</span>
+<span id="L260"><span class="lineNum">     260</span> <span class="tlaGNC">         341 :     WPACKET pkt, *tmp_pkt = &amp;pkt;</span></span>
+<span id="L261"><span class="lineNum">     261</span> <span class="tlaGNC">         341 :     size_t tmp_len = 0;</span></span>
+<span id="L262"><span class="lineNum">     262</span>              : </span>
+<span id="L263"><span class="lineNum">     263</span> <span class="tlaGNC">         341 :     SLH_HASH_FUNC_DECLARE(key, hashf);</span></span>
+<span id="L264"><span class="lineNum">     264</span> <span class="tlaGNC">         341 :     SLH_ADRS_FUNC_DECLARE(key, adrsf);</span></span>
+<span id="L265"><span class="lineNum">     265</span> <span class="tlaGNC">         341 :     SLH_ADRS_FN_DECLARE(adrsf, set_chain_address);</span></span>
+<span id="L266"><span class="lineNum">     266</span>              :     SLH_ADRS_DECLARE(wots_pk_adrs);</span>
+<span id="L267"><span class="lineNum">     267</span>              : </span>
+<span id="L268"><span class="lineNum">     268</span> <span class="tlaGNC">         341 :     if (!WPACKET_init_static_len(tmp_pkt, tmp, sizeof(tmp), 0))</span></span>
+<span id="L269"><span class="lineNum">     269</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L270"><span class="lineNum">     270</span>              : </span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaGNC">         341 :     slh_bytes_to_nibbles(msg, n, msg_and_csum_nibbles);</span></span>
+<span id="L272"><span class="lineNum">     272</span> <span class="tlaGNC">         341 :     compute_checksum_nibbles(msg_and_csum_nibbles, len1, msg_and_csum_nibbles + len1);</span></span>
+<span id="L273"><span class="lineNum">     273</span>              : </span>
+<span id="L274"><span class="lineNum">     274</span>              :     /* Compute the end nodes for each of the chains */</span>
+<span id="L275"><span class="lineNum">     275</span> <span class="tlaGNC">       15348 :     for (i = 0; i &lt; len; ++i) {</span></span>
+<span id="L276"><span class="lineNum">     276</span> <span class="tlaGNC">       15007 :         set_chain_address(adrs, (uint32_t)i);</span></span>
+<span id="L277"><span class="lineNum">     277</span> <span class="tlaGNC">       15007 :         if (!PACKET_get_bytes(sig_rpkt, &amp;sig_i, n)</span></span>
+<span id="L278"><span class="lineNum">     278</span> <span class="tlaGNC">       15007 :             || !slh_wots_chain(ctx, sig_i, msg_and_csum_nibbles[i],</span></span>
+<span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">       15007 :                 NIBBLE_MASK - msg_and_csum_nibbles[i],</span></span>
+<span id="L280"><span class="lineNum">     280</span> <span class="tlaGNC">       15007 :                 pk_seed, adrs, tmp_pkt))</span></span>
+<span id="L281"><span class="lineNum">     281</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L282"><span class="lineNum">     282</span> <span class="tlaGNC">       15007 :     }</span></span>
+<span id="L283"><span class="lineNum">     283</span>              :     /* compress the computed public key value */</span>
+<span id="L284"><span class="lineNum">     284</span> <span class="tlaGNC">         341 :     adrsf-&gt;copy(wots_pk_adrs, adrs);</span></span>
+<span id="L285"><span class="lineNum">     285</span> <span class="tlaGNC">         341 :     adrsf-&gt;set_type_and_clear(wots_pk_adrs, SLH_ADRS_TYPE_WOTS_PK);</span></span>
+<span id="L286"><span class="lineNum">     286</span> <span class="tlaGNC">         341 :     adrsf-&gt;copy_keypair_address(wots_pk_adrs, adrs);</span></span>
+<span id="L287"><span class="lineNum">     287</span> <span class="tlaGNC">         341 :     if (!WPACKET_get_total_written(tmp_pkt, &amp;tmp_len))</span></span>
+<span id="L288"><span class="lineNum">     288</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">         682 :     ret = hashf-&gt;T(ctx, pk_seed, wots_pk_adrs, tmp, tmp_len,</span></span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">         341 :         pk_out, pk_out_len);</span></span>
+<span id="L291"><span class="lineNum">     291</span>              : err:</span>
+<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">         341 :     if (!WPACKET_finish(tmp_pkt))</span></span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaUNC">           0 :         ret = 0;</span></span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaGNC">         341 :     OPENSSL_cleanse(tmp, sizeof(tmp));</span></span>
+<span id="L295"><span class="lineNum">     295</span> <span class="tlaGNC">         341 :     OPENSSL_cleanse(msg_and_csum_nibbles, sizeof(msg_and_csum_nibbles));</span></span>
+<span id="L296"><span class="lineNum">     296</span> <span class="tlaGNC">         341 :     return ret;</span></span>
+<span id="L297"><span class="lineNum">     297</span> <span class="tlaGNC">         341 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

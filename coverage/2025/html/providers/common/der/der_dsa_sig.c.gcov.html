@@ -1,0 +1,126 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2025) - providers/common/der/der_dsa_sig.c</title>
+  <link rel="stylesheet" type="text/css" href="../../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../../index.html" title="Click to go to top-level">top level</a> - <a href="../../index.html" title="Click to go to directory providers">providers</a>/<a href="../index.html" title="Click to go to directory common">common</a>/<a href="index.html" title="Click to go to directory der">der</a> - der_dsa_sig.c<span style="font-size: 80%;"> (source / <a href="der_dsa_sig.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2025)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">66.7&nbsp;%</td>
+            <td class="headerCovTableEntry">18</td>
+            <td class="headerCovTableEntry">12</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:48:20</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">1</td>
+            <td class="headerCovTableEntry">1</td>
+          </tr>
+                  <tr><td><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2020 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : /*</span>
+<span id="L11"><span class="lineNum">      11</span>              :  * DSA low level APIs are deprecated for public use, but still ok for</span>
+<span id="L12"><span class="lineNum">      12</span>              :  * internal use.</span>
+<span id="L13"><span class="lineNum">      13</span>              :  */</span>
+<span id="L14"><span class="lineNum">      14</span>              : #include &quot;internal/deprecated.h&quot;</span>
+<span id="L15"><span class="lineNum">      15</span>              : </span>
+<span id="L16"><span class="lineNum">      16</span>              : #include &lt;openssl/obj_mac.h&gt;</span>
+<span id="L17"><span class="lineNum">      17</span>              : #include &quot;internal/packet.h&quot;</span>
+<span id="L18"><span class="lineNum">      18</span>              : #include &quot;prov/der_dsa.h&quot;</span>
+<span id="L19"><span class="lineNum">      19</span>              : </span>
+<span id="L20"><span class="lineNum">      20</span>              : #define MD_CASE(name)                                             \</span>
+<span id="L21"><span class="lineNum">      21</span>              :     case NID_##name:                                              \</span>
+<span id="L22"><span class="lineNum">      22</span>              :         precompiled = ossl_der_oid_id_dsa_with_##name;            \</span>
+<span id="L23"><span class="lineNum">      23</span>              :         precompiled_sz = sizeof(ossl_der_oid_id_dsa_with_##name); \</span>
+<span id="L24"><span class="lineNum">      24</span>              :         break;</span>
+<span id="L25"><span class="lineNum">      25</span>              : </span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">          58 : int ossl_DER_w_algorithmIdentifier_DSA_with_MD(WPACKET *pkt, int tag,</span></span>
+<span id="L27"><span class="lineNum">      27</span>              :     DSA *dsa, int mdnid)</span>
+<span id="L28"><span class="lineNum">      28</span>              : {</span>
+<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">          58 :     const unsigned char *precompiled = NULL;</span></span>
+<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">          58 :     size_t precompiled_sz = 0;</span></span>
+<span id="L31"><span class="lineNum">      31</span>              : </span>
+<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">          58 :     switch (mdnid) {</span></span>
+<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">          40 :         MD_CASE(sha1);</span></span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">           1 :         MD_CASE(sha224);</span></span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">          11 :         MD_CASE(sha256);</span></span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaUNC">           0 :         MD_CASE(sha384);</span></span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">           6 :         MD_CASE(sha512);</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaUNC">           0 :         MD_CASE(sha3_224);</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaUNC">           0 :         MD_CASE(sha3_256);</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaUNC">           0 :         MD_CASE(sha3_384);</span></span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaUNC">           0 :         MD_CASE(sha3_512);</span></span>
+<span id="L42"><span class="lineNum">      42</span>              :     default:</span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L44"><span class="lineNum">      44</span>              :     }</span>
+<span id="L45"><span class="lineNum">      45</span>              : </span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">         116 :     return ossl_DER_w_begin_sequence(pkt, tag)</span></span>
+<span id="L47"><span class="lineNum">      47</span>              :         /* No parameters (yet?) */</span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">          58 :         &amp;&amp; ossl_DER_w_precompiled(pkt, -1, precompiled, precompiled_sz)</span></span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">          58 :         &amp;&amp; ossl_DER_w_end_sequence(pkt, tag);</span></span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">          58 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

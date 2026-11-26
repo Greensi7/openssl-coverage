@@ -1,0 +1,305 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+cms_verify) - ssl/quic/quic_txpim.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory ssl">ssl</a>/<a href="index.html" title="Click to go to directory quic">quic</a> - quic_txpim.c<span style="font-size: 80%;"> (source / <a href="quic_txpim.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+cms_verify)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryMed">88.5&nbsp;%</td>
+            <td class="headerCovTableEntry">130</td>
+            <td class="headerCovTableEntry">115</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:12:15</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">93.8&nbsp;%</td>
+            <td class="headerCovTableEntry">16</td>
+            <td class="headerCovTableEntry">15</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2022-2023 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &quot;internal/quic_txpim.h&quot;</span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &lt;stdlib.h&gt;</span>
+<span id="L12"><span class="lineNum">      12</span>              : </span>
+<span id="L13"><span class="lineNum">      13</span>              : typedef struct quic_txpim_pkt_ex_st QUIC_TXPIM_PKT_EX;</span>
+<span id="L14"><span class="lineNum">      14</span>              : </span>
+<span id="L15"><span class="lineNum">      15</span>              : struct quic_txpim_pkt_ex_st {</span>
+<span id="L16"><span class="lineNum">      16</span>              :     QUIC_TXPIM_PKT public;</span>
+<span id="L17"><span class="lineNum">      17</span>              :     QUIC_TXPIM_PKT_EX *prev, *next;</span>
+<span id="L18"><span class="lineNum">      18</span>              :     QUIC_TXPIM_CHUNK *chunks;</span>
+<span id="L19"><span class="lineNum">      19</span>              :     size_t num_chunks, alloc_chunks;</span>
+<span id="L20"><span class="lineNum">      20</span>              :     unsigned int chunks_need_sort : 1;</span>
+<span id="L21"><span class="lineNum">      21</span>              : };</span>
+<span id="L22"><span class="lineNum">      22</span>              : </span>
+<span id="L23"><span class="lineNum">      23</span>              : typedef struct quic_txpim_pkt_ex_list {</span>
+<span id="L24"><span class="lineNum">      24</span>              :     QUIC_TXPIM_PKT_EX *head, *tail;</span>
+<span id="L25"><span class="lineNum">      25</span>              : } QUIC_TXPIM_PKT_EX_LIST;</span>
+<span id="L26"><span class="lineNum">      26</span>              : </span>
+<span id="L27"><span class="lineNum">      27</span>              : struct quic_txpim_st {</span>
+<span id="L28"><span class="lineNum">      28</span>              :     QUIC_TXPIM_PKT_EX_LIST free_list;</span>
+<span id="L29"><span class="lineNum">      29</span>              :     size_t in_use;</span>
+<span id="L30"><span class="lineNum">      30</span>              : };</span>
+<span id="L31"><span class="lineNum">      31</span>              : </span>
+<span id="L32"><span class="lineNum">      32</span>              : #define MAX_ALLOC_CHUNKS 512</span>
+<span id="L33"><span class="lineNum">      33</span>              : </span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">         633 : QUIC_TXPIM *ossl_quic_txpim_new(void)</span></span>
+<span id="L35"><span class="lineNum">      35</span>              : {</span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">         633 :     QUIC_TXPIM *txpim = OPENSSL_zalloc(sizeof(*txpim));</span></span>
+<span id="L37"><span class="lineNum">      37</span>              : </span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">         633 :     if (txpim == NULL)</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L40"><span class="lineNum">      40</span>              : </span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">         633 :     return txpim;</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">         633 : }</span></span>
+<span id="L43"><span class="lineNum">      43</span>              : </span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">         633 : static void free_list(QUIC_TXPIM_PKT_EX_LIST *l)</span></span>
+<span id="L45"><span class="lineNum">      45</span>              : {</span>
+<span id="L46"><span class="lineNum">      46</span>              :     QUIC_TXPIM_PKT_EX *n, *nnext;</span>
+<span id="L47"><span class="lineNum">      47</span>              : </span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">        3520 :     for (n = l-&gt;head; n != NULL; n = nnext) {</span></span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">        2887 :         nnext = n-&gt;next;</span></span>
+<span id="L50"><span class="lineNum">      50</span>              : </span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">        2887 :         OPENSSL_free(n-&gt;chunks);</span></span>
+<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">        2887 :         OPENSSL_free(n);</span></span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">        2887 :     }</span></span>
+<span id="L54"><span class="lineNum">      54</span>              : </span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">         633 :     l-&gt;head = l-&gt;tail = NULL;</span></span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">         633 : }</span></span>
+<span id="L57"><span class="lineNum">      57</span>              : </span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaGNC">         633 : void ossl_quic_txpim_free(QUIC_TXPIM *txpim)</span></span>
+<span id="L59"><span class="lineNum">      59</span>              : {</span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">         633 :     if (txpim == NULL)</span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaUNC">           0 :         return;</span></span>
+<span id="L62"><span class="lineNum">      62</span>              : </span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">         633 :     assert(txpim-&gt;in_use == 0);</span></span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">         633 :     free_list(&amp;txpim-&gt;free_list);</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">         633 :     OPENSSL_free(txpim);</span></span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">         633 : }</span></span>
+<span id="L67"><span class="lineNum">      67</span>              : </span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">        3877 : static void list_remove(QUIC_TXPIM_PKT_EX_LIST *l, QUIC_TXPIM_PKT_EX *n)</span></span>
+<span id="L69"><span class="lineNum">      69</span>              : {</span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">        3877 :     if (l-&gt;head == n)</span></span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">        3877 :         l-&gt;head = n-&gt;next;</span></span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">        3877 :     if (l-&gt;tail == n)</span></span>
+<span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">        3486 :         l-&gt;tail = n-&gt;prev;</span></span>
+<span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">        3877 :     if (n-&gt;prev != NULL)</span></span>
+<span id="L75"><span class="lineNum">      75</span> <span class="tlaUNC">           0 :         n-&gt;prev-&gt;next = n-&gt;next;</span></span>
+<span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">        3877 :     if (n-&gt;next != NULL)</span></span>
+<span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">         391 :         n-&gt;next-&gt;prev = n-&gt;prev;</span></span>
+<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">        3877 :     n-&gt;prev = n-&gt;next = NULL;</span></span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">        3877 : }</span></span>
+<span id="L80"><span class="lineNum">      80</span>              : </span>
+<span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">        6764 : static void list_insert_tail(QUIC_TXPIM_PKT_EX_LIST *l, QUIC_TXPIM_PKT_EX *n)</span></span>
+<span id="L82"><span class="lineNum">      82</span>              : {</span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaGNC">        6764 :     n-&gt;prev = l-&gt;tail;</span></span>
+<span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">        6764 :     n-&gt;next = NULL;</span></span>
+<span id="L85"><span class="lineNum">      85</span> <span class="tlaGNC">        6764 :     l-&gt;tail = n;</span></span>
+<span id="L86"><span class="lineNum">      86</span> <span class="tlaGNC">        6764 :     if (n-&gt;prev != NULL)</span></span>
+<span id="L87"><span class="lineNum">      87</span> <span class="tlaGNC">        2645 :         n-&gt;prev-&gt;next = n;</span></span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">        6764 :     if (l-&gt;head == NULL)</span></span>
+<span id="L89"><span class="lineNum">      89</span> <span class="tlaGNC">        4119 :         l-&gt;head = n;</span></span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaGNC">        6764 : }</span></span>
+<span id="L91"><span class="lineNum">      91</span>              : </span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">        3877 : static QUIC_TXPIM_PKT_EX *txpim_get_free(QUIC_TXPIM *txpim)</span></span>
+<span id="L93"><span class="lineNum">      93</span>              : {</span>
+<span id="L94"><span class="lineNum">      94</span> <span class="tlaGNC">        3877 :     QUIC_TXPIM_PKT_EX *ex = txpim-&gt;free_list.head;</span></span>
+<span id="L95"><span class="lineNum">      95</span>              : </span>
+<span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">        3877 :     if (ex != NULL)</span></span>
+<span id="L97"><span class="lineNum">      97</span> <span class="tlaGNC">         990 :         return ex;</span></span>
+<span id="L98"><span class="lineNum">      98</span>              : </span>
+<span id="L99"><span class="lineNum">      99</span> <span class="tlaGNC">        2887 :     ex = OPENSSL_zalloc(sizeof(*ex));</span></span>
+<span id="L100"><span class="lineNum">     100</span> <span class="tlaGNC">        2887 :     if (ex == NULL)</span></span>
+<span id="L101"><span class="lineNum">     101</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L102"><span class="lineNum">     102</span>              : </span>
+<span id="L103"><span class="lineNum">     103</span> <span class="tlaGNC">        2887 :     list_insert_tail(&amp;txpim-&gt;free_list, ex);</span></span>
+<span id="L104"><span class="lineNum">     104</span> <span class="tlaGNC">        2887 :     return ex;</span></span>
+<span id="L105"><span class="lineNum">     105</span> <span class="tlaGNC">        3877 : }</span></span>
+<span id="L106"><span class="lineNum">     106</span>              : </span>
+<span id="L107"><span class="lineNum">     107</span> <span class="tlaGNC">        3877 : static void txpim_clear(QUIC_TXPIM_PKT_EX *ex)</span></span>
+<span id="L108"><span class="lineNum">     108</span>              : {</span>
+<span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">        3877 :     memset(&amp;ex-&gt;public.ackm_pkt, 0, sizeof(ex-&gt;public.ackm_pkt));</span></span>
+<span id="L110"><span class="lineNum">     110</span> <span class="tlaGNC">        3877 :     ossl_quic_txpim_pkt_clear_chunks(&amp;ex-&gt;public);</span></span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">        3877 :     ex-&gt;public.retx_head = NULL;</span></span>
+<span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">        3877 :     ex-&gt;public.fifd = NULL;</span></span>
+<span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">        3877 :     ex-&gt;public.had_handshake_done_frame = 0;</span></span>
+<span id="L114"><span class="lineNum">     114</span> <span class="tlaGNC">        3877 :     ex-&gt;public.had_max_data_frame = 0;</span></span>
+<span id="L115"><span class="lineNum">     115</span> <span class="tlaGNC">        3877 :     ex-&gt;public.had_max_streams_bidi_frame = 0;</span></span>
+<span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">        3877 :     ex-&gt;public.had_max_streams_uni_frame = 0;</span></span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">        3877 :     ex-&gt;public.had_ack_frame = 0;</span></span>
+<span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">        3877 :     ex-&gt;public.had_conn_close = 0;</span></span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">        3877 : }</span></span>
+<span id="L120"><span class="lineNum">     120</span>              : </span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">        3877 : QUIC_TXPIM_PKT *ossl_quic_txpim_pkt_alloc(QUIC_TXPIM *txpim)</span></span>
+<span id="L122"><span class="lineNum">     122</span>              : {</span>
+<span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">        3877 :     QUIC_TXPIM_PKT_EX *ex = txpim_get_free(txpim);</span></span>
+<span id="L124"><span class="lineNum">     124</span>              : </span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">        3877 :     if (ex == NULL)</span></span>
+<span id="L126"><span class="lineNum">     126</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L127"><span class="lineNum">     127</span>              : </span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaGNC">        3877 :     txpim_clear(ex);</span></span>
+<span id="L129"><span class="lineNum">     129</span> <span class="tlaGNC">        3877 :     list_remove(&amp;txpim-&gt;free_list, ex);</span></span>
+<span id="L130"><span class="lineNum">     130</span> <span class="tlaGNC">        3877 :     ++txpim-&gt;in_use;</span></span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaGNC">        3877 :     return &amp;ex-&gt;public;</span></span>
+<span id="L132"><span class="lineNum">     132</span> <span class="tlaGNC">        3877 : }</span></span>
+<span id="L133"><span class="lineNum">     133</span>              : </span>
+<span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">        3877 : void ossl_quic_txpim_pkt_release(QUIC_TXPIM *txpim, QUIC_TXPIM_PKT *fpkt)</span></span>
+<span id="L135"><span class="lineNum">     135</span>              : {</span>
+<span id="L136"><span class="lineNum">     136</span> <span class="tlaGNC">        3877 :     QUIC_TXPIM_PKT_EX *ex = (QUIC_TXPIM_PKT_EX *)fpkt;</span></span>
+<span id="L137"><span class="lineNum">     137</span>              : </span>
+<span id="L138"><span class="lineNum">     138</span> <span class="tlaGNC">        3877 :     assert(txpim-&gt;in_use &gt; 0);</span></span>
+<span id="L139"><span class="lineNum">     139</span> <span class="tlaGNC">        3877 :     --txpim-&gt;in_use;</span></span>
+<span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">        3877 :     list_insert_tail(&amp;txpim-&gt;free_list, ex);</span></span>
+<span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">        3877 : }</span></span>
+<span id="L142"><span class="lineNum">     142</span>              : </span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">          50 : void ossl_quic_txpim_pkt_add_cfq_item(QUIC_TXPIM_PKT *fpkt,</span></span>
+<span id="L144"><span class="lineNum">     144</span>              :     QUIC_CFQ_ITEM *item)</span>
+<span id="L145"><span class="lineNum">     145</span>              : {</span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">          50 :     item-&gt;pkt_next = fpkt-&gt;retx_head;</span></span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">          50 :     item-&gt;pkt_prev = NULL;</span></span>
+<span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">          50 :     fpkt-&gt;retx_head = item;</span></span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">          50 : }</span></span>
+<span id="L150"><span class="lineNum">     150</span>              : </span>
+<span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">        3877 : void ossl_quic_txpim_pkt_clear_chunks(QUIC_TXPIM_PKT *fpkt)</span></span>
+<span id="L152"><span class="lineNum">     152</span>              : {</span>
+<span id="L153"><span class="lineNum">     153</span> <span class="tlaGNC">        3877 :     QUIC_TXPIM_PKT_EX *ex = (QUIC_TXPIM_PKT_EX *)fpkt;</span></span>
+<span id="L154"><span class="lineNum">     154</span>              : </span>
+<span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">        3877 :     ex-&gt;num_chunks = 0;</span></span>
+<span id="L156"><span class="lineNum">     156</span> <span class="tlaGNC">        3877 : }</span></span>
+<span id="L157"><span class="lineNum">     157</span>              : </span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">        1462 : int ossl_quic_txpim_pkt_append_chunk(QUIC_TXPIM_PKT *fpkt,</span></span>
+<span id="L159"><span class="lineNum">     159</span>              :     const QUIC_TXPIM_CHUNK *chunk)</span>
+<span id="L160"><span class="lineNum">     160</span>              : {</span>
+<span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">        1462 :     QUIC_TXPIM_PKT_EX *ex = (QUIC_TXPIM_PKT_EX *)fpkt;</span></span>
+<span id="L162"><span class="lineNum">     162</span>              :     QUIC_TXPIM_CHUNK *new_chunk;</span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">        1462 :     size_t new_alloc_chunks = ex-&gt;alloc_chunks;</span></span>
+<span id="L164"><span class="lineNum">     164</span>              : </span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">        1462 :     if (ex-&gt;num_chunks == ex-&gt;alloc_chunks) {</span></span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">        1414 :         new_alloc_chunks = (ex-&gt;alloc_chunks == 0) ? 4 : ex-&gt;alloc_chunks * 8 / 5;</span></span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">        1414 :         if (new_alloc_chunks &gt; MAX_ALLOC_CHUNKS)</span></span>
+<span id="L168"><span class="lineNum">     168</span> <span class="tlaUNC">           0 :             new_alloc_chunks = MAX_ALLOC_CHUNKS;</span></span>
+<span id="L169"><span class="lineNum">     169</span> <span class="tlaGNC">        1414 :         if (ex-&gt;num_chunks == new_alloc_chunks)</span></span>
+<span id="L170"><span class="lineNum">     170</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L171"><span class="lineNum">     171</span>              : </span>
+<span id="L172"><span class="lineNum">     172</span> <span class="tlaGNC">        1414 :         new_chunk = OPENSSL_realloc(ex-&gt;chunks,</span></span>
+<span id="L173"><span class="lineNum">     173</span>              :             new_alloc_chunks * sizeof(QUIC_TXPIM_CHUNK));</span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaGNC">        1414 :         if (new_chunk == NULL)</span></span>
+<span id="L175"><span class="lineNum">     175</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L176"><span class="lineNum">     176</span>              : </span>
+<span id="L177"><span class="lineNum">     177</span> <span class="tlaGNC">        1414 :         ex-&gt;chunks = new_chunk;</span></span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">        1414 :         ex-&gt;alloc_chunks = new_alloc_chunks;</span></span>
+<span id="L179"><span class="lineNum">     179</span> <span class="tlaGNC">        1414 :     }</span></span>
+<span id="L180"><span class="lineNum">     180</span>              : </span>
+<span id="L181"><span class="lineNum">     181</span> <span class="tlaGNC">        1462 :     ex-&gt;chunks[ex-&gt;num_chunks++] = *chunk;</span></span>
+<span id="L182"><span class="lineNum">     182</span> <span class="tlaGNC">        1462 :     ex-&gt;chunks_need_sort = 1;</span></span>
+<span id="L183"><span class="lineNum">     183</span> <span class="tlaGNC">        1462 :     return 1;</span></span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaGNC">        1462 : }</span></span>
+<span id="L185"><span class="lineNum">     185</span>              : </span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaGNC">          26 : static int compare(const void *a, const void *b)</span></span>
+<span id="L187"><span class="lineNum">     187</span>              : {</span>
+<span id="L188"><span class="lineNum">     188</span> <span class="tlaGNC">          26 :     const QUIC_TXPIM_CHUNK *ac = a, *bc = b;</span></span>
+<span id="L189"><span class="lineNum">     189</span>              : </span>
+<span id="L190"><span class="lineNum">     190</span> <span class="tlaGNC">          26 :     if (ac-&gt;stream_id &lt; bc-&gt;stream_id)</span></span>
+<span id="L191"><span class="lineNum">     191</span> <span class="tlaGNC">          10 :         return -1;</span></span>
+<span id="L192"><span class="lineNum">     192</span> <span class="tlaGNC">          16 :     else if (ac-&gt;stream_id &gt; bc-&gt;stream_id)</span></span>
+<span id="L193"><span class="lineNum">     193</span> <span class="tlaGNC">          16 :         return 1;</span></span>
+<span id="L194"><span class="lineNum">     194</span>              : </span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaUNC">           0 :     if (ac-&gt;start &lt; bc-&gt;start)</span></span>
+<span id="L196"><span class="lineNum">     196</span> <span class="tlaUNC">           0 :         return -1;</span></span>
+<span id="L197"><span class="lineNum">     197</span> <span class="tlaUNC">           0 :     else if (ac-&gt;start &gt; bc-&gt;start)</span></span>
+<span id="L198"><span class="lineNum">     198</span> <span class="tlaUNC">           0 :         return 1;</span></span>
+<span id="L199"><span class="lineNum">     199</span>              : </span>
+<span id="L200"><span class="lineNum">     200</span> <span class="tlaUNC">           0 :     return 0;</span></span>
+<span id="L201"><span class="lineNum">     201</span> <span class="tlaGNC">          26 : }</span></span>
+<span id="L202"><span class="lineNum">     202</span>              : </span>
+<span id="L203"><span class="lineNum">     203</span> <span class="tlaGNC">        4006 : const QUIC_TXPIM_CHUNK *ossl_quic_txpim_pkt_get_chunks(const QUIC_TXPIM_PKT *fpkt)</span></span>
+<span id="L204"><span class="lineNum">     204</span>              : {</span>
+<span id="L205"><span class="lineNum">     205</span> <span class="tlaGNC">        4006 :     QUIC_TXPIM_PKT_EX *ex = (QUIC_TXPIM_PKT_EX *)fpkt;</span></span>
+<span id="L206"><span class="lineNum">     206</span>              : </span>
+<span id="L207"><span class="lineNum">     207</span> <span class="tlaGNC">        4006 :     if (ex-&gt;chunks_need_sort) {</span></span>
+<span id="L208"><span class="lineNum">     208</span>              :         /*</span>
+<span id="L209"><span class="lineNum">     209</span>              :          * List of chunks will generally be very small so there is no issue</span>
+<span id="L210"><span class="lineNum">     210</span>              :          * simply sorting here.</span>
+<span id="L211"><span class="lineNum">     211</span>              :          */</span>
+<span id="L212"><span class="lineNum">     212</span> <span class="tlaGNC">        1447 :         qsort(ex-&gt;chunks, ex-&gt;num_chunks, sizeof(QUIC_TXPIM_CHUNK), compare);</span></span>
+<span id="L213"><span class="lineNum">     213</span> <span class="tlaGNC">        1447 :         ex-&gt;chunks_need_sort = 0;</span></span>
+<span id="L214"><span class="lineNum">     214</span> <span class="tlaGNC">        1447 :     }</span></span>
+<span id="L215"><span class="lineNum">     215</span>              : </span>
+<span id="L216"><span class="lineNum">     216</span> <span class="tlaGNC">        4006 :     return ex-&gt;chunks;</span></span>
+<span id="L217"><span class="lineNum">     217</span>              : }</span>
+<span id="L218"><span class="lineNum">     218</span>              : </span>
+<span id="L219"><span class="lineNum">     219</span> <span class="tlaGNC">        4479 : size_t ossl_quic_txpim_pkt_get_num_chunks(const QUIC_TXPIM_PKT *fpkt)</span></span>
+<span id="L220"><span class="lineNum">     220</span>              : {</span>
+<span id="L221"><span class="lineNum">     221</span> <span class="tlaGNC">        4479 :     QUIC_TXPIM_PKT_EX *ex = (QUIC_TXPIM_PKT_EX *)fpkt;</span></span>
+<span id="L222"><span class="lineNum">     222</span>              : </span>
+<span id="L223"><span class="lineNum">     223</span> <span class="tlaGNC">        4479 :     return ex-&gt;num_chunks;</span></span>
+<span id="L224"><span class="lineNum">     224</span>              : }</span>
+<span id="L225"><span class="lineNum">     225</span>              : </span>
+<span id="L226"><span class="lineNum">     226</span> <span class="tlaUNC">           0 : size_t ossl_quic_txpim_get_in_use(const QUIC_TXPIM *txpim)</span></span>
+<span id="L227"><span class="lineNum">     227</span>              : {</span>
+<span id="L228"><span class="lineNum">     228</span> <span class="tlaUNC">           0 :     return txpim-&gt;in_use;</span></span>
+<span id="L229"><span class="lineNum">     229</span>              : }</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

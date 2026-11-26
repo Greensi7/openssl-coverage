@@ -1,0 +1,1269 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+cms_verify+pkcs7_verify) - ssl/ech/ech_store.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory ssl">ssl</a>/<a href="index.html" title="Click to go to directory ech">ech</a> - ech_store.c<span style="font-size: 80%;"> (source / <a href="ech_store.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+cms_verify+pkcs7_verify)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">0.5&nbsp;%</td>
+            <td class="headerCovTableEntry">764</td>
+            <td class="headerCovTableEntry">4</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:15:05</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">4.3&nbsp;%</td>
+            <td class="headerCovTableEntry">23</td>
+            <td class="headerCovTableEntry">1</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2024-2026 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &lt;openssl/ssl.h&gt;</span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &lt;openssl/ech.h&gt;</span>
+<span id="L12"><span class="lineNum">      12</span>              : #include &quot;../ssl_local.h&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>              : #include &quot;ech_local.h&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>              : #include &lt;openssl/rand.h&gt;</span>
+<span id="L15"><span class="lineNum">      15</span>              : #include &lt;openssl/evp.h&gt;</span>
+<span id="L16"><span class="lineNum">      16</span>              : #include &lt;openssl/core_names.h&gt;</span>
+<span id="L17"><span class="lineNum">      17</span>              : </span>
+<span id="L18"><span class="lineNum">      18</span>              : /* a size for some crypto vars */</span>
+<span id="L19"><span class="lineNum">      19</span>              : #define OSSL_ECH_CRYPTO_VAR_SIZE 2048</span>
+<span id="L20"><span class="lineNum">      20</span>              : </span>
+<span id="L21"><span class="lineNum">      21</span>              : /*</span>
+<span id="L22"><span class="lineNum">      22</span>              :  * Used for ech_bio2buf, when reading from a BIO we allocate in chunks sized</span>
+<span id="L23"><span class="lineNum">      23</span>              :  * as per below, with a max number of chunks as indicated, we don't expect to</span>
+<span id="L24"><span class="lineNum">      24</span>              :  * go beyond one chunk in almost all cases</span>
+<span id="L25"><span class="lineNum">      25</span>              :  */</span>
+<span id="L26"><span class="lineNum">      26</span>              : #define OSSL_ECH_BUFCHUNK 512</span>
+<span id="L27"><span class="lineNum">      27</span>              : #define OSSL_ECH_MAXITER 32</span>
+<span id="L28"><span class="lineNum">      28</span>              : </span>
+<span id="L29"><span class="lineNum">      29</span>              : /*</span>
+<span id="L30"><span class="lineNum">      30</span>              :  * ECHConfigList input to OSSL_ECHSTORE_read_echconfiglist()</span>
+<span id="L31"><span class="lineNum">      31</span>              :  * can be either binary encoded ECHConfigList or a base64</span>
+<span id="L32"><span class="lineNum">      32</span>              :  * encoded ECHConfigList.</span>
+<span id="L33"><span class="lineNum">      33</span>              :  */</span>
+<span id="L34"><span class="lineNum">      34</span>              : #define OSSL_ECH_FMT_BIN 1 /* binary ECHConfigList */</span>
+<span id="L35"><span class="lineNum">      35</span>              : #define OSSL_ECH_FMT_B64TXT 2 /* base64 ECHConfigList */</span>
+<span id="L36"><span class="lineNum">      36</span>              : </span>
+<span id="L37"><span class="lineNum">      37</span>              : /*</span>
+<span id="L38"><span class="lineNum">      38</span>              :  * Telltales we use when guessing which form of encoded input we've</span>
+<span id="L39"><span class="lineNum">      39</span>              :  * been given for an RR value or ECHConfig.</span>
+<span id="L40"><span class="lineNum">      40</span>              :  * We give these the EBCDIC treatment as well - why not? :-)</span>
+<span id="L41"><span class="lineNum">      41</span>              :  */</span>
+<span id="L42"><span class="lineNum">      42</span>              : static const char B64_alphabet[] = &quot;\x41\x42\x43\x44\x45\x46\x47\x48\x49\x4a\x4b\x4c\x4d\x4e\x4f\x50\x51\x52&quot;</span>
+<span id="L43"><span class="lineNum">      43</span>              :                                    &quot;\x53\x54\x55\x56\x57\x58\x59\x5a\x61\x62\x63\x64\x65\x66\x67\x68\x69\x6a&quot;</span>
+<span id="L44"><span class="lineNum">      44</span>              :                                    &quot;\x6b\x6c\x6d\x6e\x6f\x70\x71\x72\x73\x74\x75\x76\x77\x78\x79\x7a\x30\x31&quot;</span>
+<span id="L45"><span class="lineNum">      45</span>              :                                    &quot;\x32\x33\x34\x35\x36\x37\x38\x39\x2b\x2f\x3d\x3b&quot;;</span>
+<span id="L46"><span class="lineNum">      46</span>              : </span>
+<span id="L47"><span class="lineNum">      47</span>              : #ifndef TLSEXT_MINLEN_host_name</span>
+<span id="L48"><span class="lineNum">      48</span>              : /* The shortest DNS name we allow, e.g. &quot;a.bc&quot; */</span>
+<span id="L49"><span class="lineNum">      49</span>              : #define TLSEXT_MINLEN_host_name 4</span>
+<span id="L50"><span class="lineNum">      50</span>              : #endif</span>
+<span id="L51"><span class="lineNum">      51</span>              : </span>
+<span id="L52"><span class="lineNum">      52</span>              : /*</span>
+<span id="L53"><span class="lineNum">      53</span>              :  * local functions - public APIs are at the end</span>
+<span id="L54"><span class="lineNum">      54</span>              :  */</span>
+<span id="L55"><span class="lineNum">      55</span>              : </span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaUNC">           0 : void ossl_echext_free(OSSL_ECHEXT *e)</span></span>
+<span id="L57"><span class="lineNum">      57</span>              : {</span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaUNC">           0 :     if (e == NULL)</span></span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaUNC">           0 :         return;</span></span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaUNC">           0 :     OPENSSL_free(e-&gt;val);</span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaUNC">           0 :     OPENSSL_free(e);</span></span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaUNC">           0 :     return;</span></span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L64"><span class="lineNum">      64</span>              : </span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaUNC">           0 : OSSL_ECHEXT *ossl_echext_dup(const OSSL_ECHEXT *src)</span></span>
+<span id="L66"><span class="lineNum">      66</span>              : {</span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaUNC">           0 :     OSSL_ECHEXT *ext = OPENSSL_zalloc(sizeof(*src));</span></span>
+<span id="L68"><span class="lineNum">      68</span>              : </span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaUNC">           0 :     if (ext == NULL)</span></span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaUNC">           0 :     *ext = *src;</span></span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaUNC">           0 :     ext-&gt;val = NULL;</span></span>
+<span id="L73"><span class="lineNum">      73</span> <span class="tlaUNC">           0 :     if (ext-&gt;len != 0) {</span></span>
+<span id="L74"><span class="lineNum">      74</span> <span class="tlaUNC">           0 :         ext-&gt;val = OPENSSL_memdup(src-&gt;val, src-&gt;len);</span></span>
+<span id="L75"><span class="lineNum">      75</span> <span class="tlaUNC">           0 :         if (ext-&gt;val == NULL) {</span></span>
+<span id="L76"><span class="lineNum">      76</span> <span class="tlaUNC">           0 :             ossl_echext_free(ext);</span></span>
+<span id="L77"><span class="lineNum">      77</span> <span class="tlaUNC">           0 :             return NULL;</span></span>
+<span id="L78"><span class="lineNum">      78</span>              :         }</span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L80"><span class="lineNum">      80</span> <span class="tlaUNC">           0 :     return ext;</span></span>
+<span id="L81"><span class="lineNum">      81</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L82"><span class="lineNum">      82</span>              : </span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaUNC">           0 : void ossl_echstore_entry_free(OSSL_ECHSTORE_ENTRY *ee)</span></span>
+<span id="L84"><span class="lineNum">      84</span>              : {</span>
+<span id="L85"><span class="lineNum">      85</span> <span class="tlaUNC">           0 :     if (ee == NULL)</span></span>
+<span id="L86"><span class="lineNum">      86</span> <span class="tlaUNC">           0 :         return;</span></span>
+<span id="L87"><span class="lineNum">      87</span> <span class="tlaUNC">           0 :     OPENSSL_free(ee-&gt;public_name);</span></span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaUNC">           0 :     OPENSSL_free(ee-&gt;pub);</span></span>
+<span id="L89"><span class="lineNum">      89</span> <span class="tlaUNC">           0 :     EVP_PKEY_free(ee-&gt;keyshare);</span></span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaUNC">           0 :     OPENSSL_free(ee-&gt;encoded);</span></span>
+<span id="L91"><span class="lineNum">      91</span> <span class="tlaUNC">           0 :     OPENSSL_free(ee-&gt;suites);</span></span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaUNC">           0 :     sk_OSSL_ECHEXT_pop_free(ee-&gt;exts, ossl_echext_free);</span></span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaUNC">           0 :     OPENSSL_free(ee);</span></span>
+<span id="L94"><span class="lineNum">      94</span> <span class="tlaUNC">           0 :     return;</span></span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L96"><span class="lineNum">      96</span>              : </span>
+<span id="L97"><span class="lineNum">      97</span>              : /*</span>
+<span id="L98"><span class="lineNum">      98</span>              :  * @brief Read a buffer from an input 'till eof</span>
+<span id="L99"><span class="lineNum">      99</span>              :  * @param in is the BIO input</span>
+<span id="L100"><span class="lineNum">     100</span>              :  * @param buf is where to put the buffer, allocated inside here</span>
+<span id="L101"><span class="lineNum">     101</span>              :  * @param len is the length of that buffer</span>
+<span id="L102"><span class="lineNum">     102</span>              :  *</span>
+<span id="L103"><span class="lineNum">     103</span>              :  * This is intended for small inputs, either files or buffers and</span>
+<span id="L104"><span class="lineNum">     104</span>              :  * not other kinds of BIO.</span>
+<span id="L105"><span class="lineNum">     105</span>              :  */</span>
+<span id="L106"><span class="lineNum">     106</span> <span class="tlaUNC">           0 : static int ech_bio2buf(BIO *in, unsigned char **buf, size_t *len)</span></span>
+<span id="L107"><span class="lineNum">     107</span>              : {</span>
+<span id="L108"><span class="lineNum">     108</span> <span class="tlaUNC">           0 :     unsigned char *lptr = NULL, *lbuf = NULL, *tmp = NULL;</span></span>
+<span id="L109"><span class="lineNum">     109</span> <span class="tlaUNC">           0 :     size_t sofar = 0, readbytes = 0;</span></span>
+<span id="L110"><span class="lineNum">     110</span> <span class="tlaUNC">           0 :     int done = 0, brv, iter = 0;</span></span>
+<span id="L111"><span class="lineNum">     111</span>              : </span>
+<span id="L112"><span class="lineNum">     112</span> <span class="tlaUNC">           0 :     if (buf == NULL || len == NULL)</span></span>
+<span id="L113"><span class="lineNum">     113</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L114"><span class="lineNum">     114</span> <span class="tlaUNC">           0 :     sofar = OSSL_ECH_BUFCHUNK;</span></span>
+<span id="L115"><span class="lineNum">     115</span> <span class="tlaUNC">           0 :     lbuf = OPENSSL_zalloc(sofar);</span></span>
+<span id="L116"><span class="lineNum">     116</span> <span class="tlaUNC">           0 :     if (lbuf == NULL)</span></span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L118"><span class="lineNum">     118</span> <span class="tlaUNC">           0 :     lptr = lbuf;</span></span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaUNC">           0 :     while (!BIO_eof(in) &amp;&amp; !done &amp;&amp; iter++ &lt; OSSL_ECH_MAXITER) {</span></span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaUNC">           0 :         brv = BIO_read_ex(in, lptr, OSSL_ECH_BUFCHUNK, &amp;readbytes);</span></span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaUNC">           0 :         if (brv != 1)</span></span>
+<span id="L122"><span class="lineNum">     122</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L123"><span class="lineNum">     123</span> <span class="tlaUNC">           0 :         if (BIO_eof(in) || readbytes &lt; OSSL_ECH_BUFCHUNK) {</span></span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaUNC">           0 :             done = 1;</span></span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaUNC">           0 :             break;</span></span>
+<span id="L126"><span class="lineNum">     126</span>              :         }</span>
+<span id="L127"><span class="lineNum">     127</span> <span class="tlaUNC">           0 :         sofar += OSSL_ECH_BUFCHUNK;</span></span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaUNC">           0 :         tmp = OPENSSL_realloc(lbuf, sofar);</span></span>
+<span id="L129"><span class="lineNum">     129</span> <span class="tlaUNC">           0 :         if (tmp == NULL)</span></span>
+<span id="L130"><span class="lineNum">     130</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaUNC">           0 :         lbuf = tmp;</span></span>
+<span id="L132"><span class="lineNum">     132</span> <span class="tlaUNC">           0 :         lptr = lbuf + sofar - OSSL_ECH_BUFCHUNK;</span></span>
+<span id="L133"><span class="lineNum">     133</span>              :     }</span>
+<span id="L134"><span class="lineNum">     134</span> <span class="tlaUNC">           0 :     if (BIO_eof(in) &amp;&amp; done == 1) {</span></span>
+<span id="L135"><span class="lineNum">     135</span> <span class="tlaUNC">           0 :         *len = sofar + readbytes - OSSL_ECH_BUFCHUNK;</span></span>
+<span id="L136"><span class="lineNum">     136</span> <span class="tlaUNC">           0 :         *buf = lbuf;</span></span>
+<span id="L137"><span class="lineNum">     137</span> <span class="tlaUNC">           0 :         return 1;</span></span>
+<span id="L138"><span class="lineNum">     138</span>              :     }</span>
+<span id="L139"><span class="lineNum">     139</span>              : err:</span>
+<span id="L140"><span class="lineNum">     140</span> <span class="tlaUNC">           0 :     OPENSSL_free(lbuf);</span></span>
+<span id="L141"><span class="lineNum">     141</span> <span class="tlaUNC">           0 :     return 0;</span></span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L143"><span class="lineNum">     143</span>              : </span>
+<span id="L144"><span class="lineNum">     144</span>              : /*</span>
+<span id="L145"><span class="lineNum">     145</span>              :  * @brief Figure out ECHConfig encoding</span>
+<span id="L146"><span class="lineNum">     146</span>              :  * @param val is a buffer with the encoding</span>
+<span id="L147"><span class="lineNum">     147</span>              :  * @param len is the length of that buffer</span>
+<span id="L148"><span class="lineNum">     148</span>              :  * @param fmt is the detected format</span>
+<span id="L149"><span class="lineNum">     149</span>              :  * @return 1 for success, 0 for error</span>
+<span id="L150"><span class="lineNum">     150</span>              :  */</span>
+<span id="L151"><span class="lineNum">     151</span> <span class="tlaUNC">           0 : static int ech_check_format(const unsigned char *val, size_t len, int *fmt)</span></span>
+<span id="L152"><span class="lineNum">     152</span>              : {</span>
+<span id="L153"><span class="lineNum">     153</span> <span class="tlaUNC">           0 :     size_t span = 0;</span></span>
+<span id="L154"><span class="lineNum">     154</span> <span class="tlaUNC">           0 :     char *copy_with_NUL = NULL;</span></span>
+<span id="L155"><span class="lineNum">     155</span>              : </span>
+<span id="L156"><span class="lineNum">     156</span> <span class="tlaUNC">           0 :     if (fmt == NULL || len &lt;= 4 || val == NULL)</span></span>
+<span id="L157"><span class="lineNum">     157</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L158"><span class="lineNum">     158</span>              :     /* binary encoding starts with two octet length and ECH version */</span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaUNC">           0 :     if (len == 2 + ((size_t)(val[0]) * 256 + (size_t)(val[1]))</span></span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaUNC">           0 :         &amp;&amp; val[2] == ((OSSL_ECH_RFC9849_VERSION / 256) &amp; 0xff)</span></span>
+<span id="L161"><span class="lineNum">     161</span> <span class="tlaUNC">           0 :         &amp;&amp; val[3] == ((OSSL_ECH_RFC9849_VERSION % 256) &amp; 0xff)) {</span></span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaUNC">           0 :         *fmt = OSSL_ECH_FMT_BIN;</span></span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaUNC">           0 :         return 1;</span></span>
+<span id="L164"><span class="lineNum">     164</span>              :     }</span>
+<span id="L165"><span class="lineNum">     165</span>              :     /* ensure we always end with a NUL so strspn is safe */</span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaUNC">           0 :     copy_with_NUL = OPENSSL_malloc(len + 1);</span></span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaUNC">           0 :     if (copy_with_NUL == NULL)</span></span>
+<span id="L168"><span class="lineNum">     168</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L169"><span class="lineNum">     169</span> <span class="tlaUNC">           0 :     memcpy(copy_with_NUL, val, len);</span></span>
+<span id="L170"><span class="lineNum">     170</span> <span class="tlaUNC">           0 :     copy_with_NUL[len] = '\0';</span></span>
+<span id="L171"><span class="lineNum">     171</span> <span class="tlaUNC">           0 :     span = strspn(copy_with_NUL, B64_alphabet);</span></span>
+<span id="L172"><span class="lineNum">     172</span> <span class="tlaUNC">           0 :     OPENSSL_free(copy_with_NUL);</span></span>
+<span id="L173"><span class="lineNum">     173</span> <span class="tlaUNC">           0 :     if (len &lt;= span) {</span></span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaUNC">           0 :         *fmt = OSSL_ECH_FMT_B64TXT;</span></span>
+<span id="L175"><span class="lineNum">     175</span> <span class="tlaUNC">           0 :         return 1;</span></span>
+<span id="L176"><span class="lineNum">     176</span>              :     }</span>
+<span id="L177"><span class="lineNum">     177</span> <span class="tlaUNC">           0 :     return 0;</span></span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L179"><span class="lineNum">     179</span>              : </span>
+<span id="L180"><span class="lineNum">     180</span>              : /*</span>
+<span id="L181"><span class="lineNum">     181</span>              :  * @brief helper to decode ECHConfig extensions</span>
+<span id="L182"><span class="lineNum">     182</span>              :  * @param ee is the OSSL_ECHSTORE entry for these</span>
+<span id="L183"><span class="lineNum">     183</span>              :  * @param exts is the binary form extensions</span>
+<span id="L184"><span class="lineNum">     184</span>              :  * @return 1 for good, 0 for error</span>
+<span id="L185"><span class="lineNum">     185</span>              :  */</span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaUNC">           0 : static int ech_decode_echconfig_exts(OSSL_ECHSTORE_ENTRY *ee, PACKET *exts)</span></span>
+<span id="L187"><span class="lineNum">     187</span>              : {</span>
+<span id="L188"><span class="lineNum">     188</span> <span class="tlaUNC">           0 :     unsigned int exttype = 0;</span></span>
+<span id="L189"><span class="lineNum">     189</span> <span class="tlaUNC">           0 :     size_t extlen = 0;</span></span>
+<span id="L190"><span class="lineNum">     190</span> <span class="tlaUNC">           0 :     unsigned char *extval = NULL;</span></span>
+<span id="L191"><span class="lineNum">     191</span> <span class="tlaUNC">           0 :     OSSL_ECHEXT *oe = NULL;</span></span>
+<span id="L192"><span class="lineNum">     192</span>              :     PACKET ext;</span>
+<span id="L193"><span class="lineNum">     193</span>              : </span>
+<span id="L194"><span class="lineNum">     194</span>              :     /*</span>
+<span id="L195"><span class="lineNum">     195</span>              :      * reminder: exts is a two-octet length prefixed list of:</span>
+<span id="L196"><span class="lineNum">     196</span>              :      * - two octet extension type</span>
+<span id="L197"><span class="lineNum">     197</span>              :      * - two octet extension length (can be zero)</span>
+<span id="L198"><span class="lineNum">     198</span>              :      * - length octets</span>
+<span id="L199"><span class="lineNum">     199</span>              :      * we've consumed the overall length before getting here</span>
+<span id="L200"><span class="lineNum">     200</span>              :      */</span>
+<span id="L201"><span class="lineNum">     201</span> <span class="tlaUNC">           0 :     while (PACKET_remaining(exts) &gt; 0) {</span></span>
+<span id="L202"><span class="lineNum">     202</span> <span class="tlaUNC">           0 :         exttype = 0, extlen = 0;</span></span>
+<span id="L203"><span class="lineNum">     203</span> <span class="tlaUNC">           0 :         extval = NULL;</span></span>
+<span id="L204"><span class="lineNum">     204</span> <span class="tlaUNC">           0 :         oe = NULL;</span></span>
+<span id="L205"><span class="lineNum">     205</span> <span class="tlaUNC">           0 :         if (!PACKET_get_net_2(exts, &amp;exttype) || !PACKET_get_length_prefixed_2(exts, &amp;ext)) {</span></span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, SSL_R_BAD_ECHCONFIG_EXTENSION);</span></span>
+<span id="L207"><span class="lineNum">     207</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L208"><span class="lineNum">     208</span>              :         }</span>
+<span id="L209"><span class="lineNum">     209</span> <span class="tlaUNC">           0 :         if (PACKET_remaining(&amp;ext) &gt;= OSSL_ECH_MAX_ECHCONFIGEXT_LEN) {</span></span>
+<span id="L210"><span class="lineNum">     210</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, SSL_R_BAD_ECHCONFIG_EXTENSION);</span></span>
+<span id="L211"><span class="lineNum">     211</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L212"><span class="lineNum">     212</span>              :         }</span>
+<span id="L213"><span class="lineNum">     213</span> <span class="tlaUNC">           0 :         if (!PACKET_memdup(&amp;ext, &amp;extval, &amp;extlen)) {</span></span>
+<span id="L214"><span class="lineNum">     214</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, SSL_R_BAD_ECHCONFIG_EXTENSION);</span></span>
+<span id="L215"><span class="lineNum">     215</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L216"><span class="lineNum">     216</span>              :         }</span>
+<span id="L217"><span class="lineNum">     217</span> <span class="tlaUNC">           0 :         oe = OPENSSL_malloc(sizeof(*oe));</span></span>
+<span id="L218"><span class="lineNum">     218</span> <span class="tlaUNC">           0 :         if (oe == NULL)</span></span>
+<span id="L219"><span class="lineNum">     219</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L220"><span class="lineNum">     220</span> <span class="tlaUNC">           0 :         oe-&gt;type = (uint16_t)exttype;</span></span>
+<span id="L221"><span class="lineNum">     221</span> <span class="tlaUNC">           0 :         oe-&gt;val = extval;</span></span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaUNC">           0 :         extval = NULL; /* avoid double free */</span></span>
+<span id="L223"><span class="lineNum">     223</span> <span class="tlaUNC">           0 :         oe-&gt;len = (uint16_t)extlen;</span></span>
+<span id="L224"><span class="lineNum">     224</span> <span class="tlaUNC">           0 :         if (ee-&gt;exts == NULL)</span></span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaUNC">           0 :             ee-&gt;exts = sk_OSSL_ECHEXT_new_null();</span></span>
+<span id="L226"><span class="lineNum">     226</span> <span class="tlaUNC">           0 :         if (ee-&gt;exts == NULL) {</span></span>
+<span id="L227"><span class="lineNum">     227</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L228"><span class="lineNum">     228</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L229"><span class="lineNum">     229</span>              :         }</span>
+<span id="L230"><span class="lineNum">     230</span> <span class="tlaUNC">           0 :         if (!sk_OSSL_ECHEXT_push(ee-&gt;exts, oe)) {</span></span>
+<span id="L231"><span class="lineNum">     231</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L232"><span class="lineNum">     232</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L233"><span class="lineNum">     233</span>              :         }</span>
+<span id="L234"><span class="lineNum">     234</span>              :     }</span>
+<span id="L235"><span class="lineNum">     235</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L236"><span class="lineNum">     236</span>              : err:</span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaUNC">           0 :     sk_OSSL_ECHEXT_pop_free(ee-&gt;exts, ossl_echext_free);</span></span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaUNC">           0 :     ee-&gt;exts = NULL;</span></span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaUNC">           0 :     ossl_echext_free(oe);</span></span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaUNC">           0 :     OPENSSL_free(extval);</span></span>
+<span id="L241"><span class="lineNum">     241</span> <span class="tlaUNC">           0 :     return 0;</span></span>
+<span id="L242"><span class="lineNum">     242</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L243"><span class="lineNum">     243</span>              : </span>
+<span id="L244"><span class="lineNum">     244</span>              : /*</span>
+<span id="L245"><span class="lineNum">     245</span>              :  * @brief Check entry to see if looks good or bad</span>
+<span id="L246"><span class="lineNum">     246</span>              :  * @param ee is the ECHConfig to check</span>
+<span id="L247"><span class="lineNum">     247</span>              :  * @return 1 for all good, 0 otherwise</span>
+<span id="L248"><span class="lineNum">     248</span>              :  */</span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaUNC">           0 : static int ech_final_config_checks(OSSL_ECHSTORE_ENTRY *ee)</span></span>
+<span id="L250"><span class="lineNum">     250</span>              : {</span>
+<span id="L251"><span class="lineNum">     251</span>              :     OSSL_HPKE_SUITE hpke_suite;</span>
+<span id="L252"><span class="lineNum">     252</span> <span class="tlaUNC">           0 :     int ind, num, rv = 0, goodsuitefound = 0;</span></span>
+<span id="L253"><span class="lineNum">     253</span> <span class="tlaUNC">           0 :     X509_VERIFY_PARAM *vpm = X509_VERIFY_PARAM_new();</span></span>
+<span id="L254"><span class="lineNum">     254</span> <span class="tlaUNC">           0 :     char *lastlabel = NULL;</span></span>
+<span id="L255"><span class="lineNum">     255</span>              :     size_t lllen;</span>
+<span id="L256"><span class="lineNum">     256</span>              : </span>
+<span id="L257"><span class="lineNum">     257</span> <span class="tlaUNC">           0 :     if (vpm == NULL) {</span></span>
+<span id="L258"><span class="lineNum">     258</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L259"><span class="lineNum">     259</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L260"><span class="lineNum">     260</span>              :     }</span>
+<span id="L261"><span class="lineNum">     261</span>              :     /* check local support for some suite */</span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaUNC">           0 :     for (ind = 0; ind != (int)ee-&gt;nsuites; ind++) {</span></span>
+<span id="L263"><span class="lineNum">     263</span>              :         /*</span>
+<span id="L264"><span class="lineNum">     264</span>              :          * suite_check says yes to the pseudo-aead for export, but we don't</span>
+<span id="L265"><span class="lineNum">     265</span>              :          * want to see it here coming from outside in an encoding</span>
+<span id="L266"><span class="lineNum">     266</span>              :          */</span>
+<span id="L267"><span class="lineNum">     267</span> <span class="tlaUNC">           0 :         hpke_suite = ee-&gt;suites[ind];</span></span>
+<span id="L268"><span class="lineNum">     268</span> <span class="tlaUNC">           0 :         if (OSSL_HPKE_suite_check(hpke_suite) == 1</span></span>
+<span id="L269"><span class="lineNum">     269</span> <span class="tlaUNC">           0 :             &amp;&amp; hpke_suite.aead_id != OSSL_HPKE_AEAD_ID_EXPORTONLY) {</span></span>
+<span id="L270"><span class="lineNum">     270</span> <span class="tlaUNC">           0 :             goodsuitefound = 1;</span></span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaUNC">           0 :             break;</span></span>
+<span id="L272"><span class="lineNum">     272</span>              :         }</span>
+<span id="L273"><span class="lineNum">     273</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L274"><span class="lineNum">     274</span> <span class="tlaUNC">           0 :     if (goodsuitefound == 0) {</span></span>
+<span id="L275"><span class="lineNum">     275</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L276"><span class="lineNum">     276</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L277"><span class="lineNum">     277</span>              :     }</span>
+<span id="L278"><span class="lineNum">     278</span>              :     /* check no mandatory exts (with high bit set in type) */</span>
+<span id="L279"><span class="lineNum">     279</span> <span class="tlaUNC">           0 :     num = (ee-&gt;exts == NULL ? 0 : sk_OSSL_ECHEXT_num(ee-&gt;exts));</span></span>
+<span id="L280"><span class="lineNum">     280</span> <span class="tlaUNC">           0 :     for (ind = 0; ind != num; ind++) {</span></span>
+<span id="L281"><span class="lineNum">     281</span> <span class="tlaUNC">           0 :         OSSL_ECHEXT *oe = sk_OSSL_ECHEXT_value(ee-&gt;exts, (int)ind);</span></span>
+<span id="L282"><span class="lineNum">     282</span>              : </span>
+<span id="L283"><span class="lineNum">     283</span> <span class="tlaUNC">           0 :         if (oe-&gt;type &amp; 0x8000) {</span></span>
+<span id="L284"><span class="lineNum">     284</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L285"><span class="lineNum">     285</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L286"><span class="lineNum">     286</span>              :         }</span>
+<span id="L287"><span class="lineNum">     287</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L288"><span class="lineNum">     288</span>              :     /* check public_name rules, as per spec section 6.1.7 */</span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaUNC">           0 :     if (ee-&gt;public_name == NULL</span></span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaUNC">           0 :         || ee-&gt;public_name[0] == '\0'</span></span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaUNC">           0 :         || ee-&gt;public_name[0] == '.'</span></span>
+<span id="L292"><span class="lineNum">     292</span> <span class="tlaUNC">           0 :         || ee-&gt;public_name[strlen(ee-&gt;public_name) - 1] == '.'</span></span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaUNC">           0 :         || strlen(ee-&gt;public_name) &gt; 255)</span></span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L295"><span class="lineNum">     295</span>              :     /*</span>
+<span id="L296"><span class="lineNum">     296</span>              :      * Use X509_VERIFY_PARAM_add1_host to avoid coding same checks twice.</span>
+<span id="L297"><span class="lineNum">     297</span>              :      * This checks max 63 octets per label, overall length and some other</span>
+<span id="L298"><span class="lineNum">     298</span>              :      * DNS label checks.</span>
+<span id="L299"><span class="lineNum">     299</span>              :      */</span>
+<span id="L300"><span class="lineNum">     300</span> <span class="tlaUNC">           0 :     if (X509_VERIFY_PARAM_add1_host(vpm, ee-&gt;public_name, 0) == 0)</span></span>
+<span id="L301"><span class="lineNum">     301</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L302"><span class="lineNum">     302</span>              :     /*</span>
+<span id="L303"><span class="lineNum">     303</span>              :      * but we still have to check the last label restrictions, which</span>
+<span id="L304"><span class="lineNum">     304</span>              :      * are intended to avoid confusion with IP address literals in</span>
+<span id="L305"><span class="lineNum">     305</span>              :      * encodings browsers support, as per WHATWG (convincing, eh:-)</span>
+<span id="L306"><span class="lineNum">     306</span>              :      */</span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaUNC">           0 :     lastlabel = strrchr(ee-&gt;public_name, '.');</span></span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaUNC">           0 :     if (lastlabel == NULL) /* if there are no dots */</span></span>
+<span id="L309"><span class="lineNum">     309</span> <span class="tlaUNC">           0 :         lastlabel = ee-&gt;public_name;</span></span>
+<span id="L310"><span class="lineNum">     310</span> <span class="tlaUNC">           0 :     lllen = strlen(lastlabel);</span></span>
+<span id="L311"><span class="lineNum">     311</span> <span class="tlaUNC">           0 :     if (lllen &lt; 2)</span></span>
+<span id="L312"><span class="lineNum">     312</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L313"><span class="lineNum">     313</span> <span class="tlaUNC">           0 :     if (lastlabel[0] == '.') {</span></span>
+<span id="L314"><span class="lineNum">     314</span> <span class="tlaUNC">           0 :         lastlabel++;</span></span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaUNC">           0 :         lllen--;</span></span>
+<span id="L316"><span class="lineNum">     316</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L317"><span class="lineNum">     317</span> <span class="tlaUNC">           0 :     if (strspn(lastlabel, &quot;0123456789&quot;) == lllen)</span></span>
+<span id="L318"><span class="lineNum">     318</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L319"><span class="lineNum">     319</span> <span class="tlaUNC">           0 :     if (lastlabel[0] == '0' &amp;&amp; lllen &gt; 2</span></span>
+<span id="L320"><span class="lineNum">     320</span> <span class="tlaUNC">           0 :         &amp;&amp; (lastlabel[1] == 'x' || lastlabel[1] == 'X')</span></span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaUNC">           0 :         &amp;&amp; strspn(lastlabel + 2, &quot;0123456789abcdefABCDEF&quot;) == (lllen - 2))</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L323"><span class="lineNum">     323</span> <span class="tlaUNC">           0 :     rv = 1;</span></span>
+<span id="L324"><span class="lineNum">     324</span>              : err:</span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaUNC">           0 :     X509_VERIFY_PARAM_free(vpm);</span></span>
+<span id="L326"><span class="lineNum">     326</span> <span class="tlaUNC">           0 :     return rv;</span></span>
+<span id="L327"><span class="lineNum">     327</span>              : }</span>
+<span id="L328"><span class="lineNum">     328</span>              : </span>
+<span id="L329"><span class="lineNum">     329</span>              : /**</span>
+<span id="L330"><span class="lineNum">     330</span>              :  * @brief decode one ECHConfig from a packet into an entry</span>
+<span id="L331"><span class="lineNum">     331</span>              :  * @param rent ptr to an entry allocated within (on success)</span>
+<span id="L332"><span class="lineNum">     332</span>              :  * @param pkt is the encoding</span>
+<span id="L333"><span class="lineNum">     333</span>              :  * @param priv is an optional private key (NULL if absent)</span>
+<span id="L334"><span class="lineNum">     334</span>              :  * @param for_retry says whether to include in a retry_config (if priv present)</span>
+<span id="L335"><span class="lineNum">     335</span>              :  * @return 1 for success, 0 for error</span>
+<span id="L336"><span class="lineNum">     336</span>              :  */</span>
+<span id="L337"><span class="lineNum">     337</span> <span class="tlaUNC">           0 : static int ech_decode_one_entry(OSSL_ECHSTORE_ENTRY **rent, PACKET *pkt,</span></span>
+<span id="L338"><span class="lineNum">     338</span>              :     EVP_PKEY *priv, int for_retry)</span>
+<span id="L339"><span class="lineNum">     339</span>              : {</span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaUNC">           0 :     size_t ech_content_length = 0;</span></span>
+<span id="L341"><span class="lineNum">     341</span>              :     unsigned int tmpi;</span>
+<span id="L342"><span class="lineNum">     342</span> <span class="tlaUNC">           0 :     const unsigned char *tmpecp = NULL;</span></span>
+<span id="L343"><span class="lineNum">     343</span> <span class="tlaUNC">           0 :     size_t tmpeclen = 0, test_publen = 0;</span></span>
+<span id="L344"><span class="lineNum">     344</span>              :     PACKET ver_pkt, pub_pkt, cipher_suites, public_name_pkt, exts;</span>
+<span id="L345"><span class="lineNum">     345</span>              :     uint16_t thiskemid;</span>
+<span id="L346"><span class="lineNum">     346</span> <span class="tlaUNC">           0 :     size_t suiteoctets = 0;</span></span>
+<span id="L347"><span class="lineNum">     347</span> <span class="tlaUNC">           0 :     unsigned int ci = 0;</span></span>
+<span id="L348"><span class="lineNum">     348</span>              :     unsigned char cipher[OSSL_ECH_CIPHER_LEN], max_name_len;</span>
+<span id="L349"><span class="lineNum">     349</span>              :     unsigned char test_pub[OSSL_ECH_CRYPTO_VAR_SIZE];</span>
+<span id="L350"><span class="lineNum">     350</span> <span class="tlaUNC">           0 :     OSSL_ECHSTORE_ENTRY *ee = NULL;</span></span>
+<span id="L351"><span class="lineNum">     351</span>              : </span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaUNC">           0 :     if (rent == NULL) {</span></span>
+<span id="L353"><span class="lineNum">     353</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L355"><span class="lineNum">     355</span>              :     }</span>
+<span id="L356"><span class="lineNum">     356</span> <span class="tlaUNC">           0 :     if (pkt == NULL) {</span></span>
+<span id="L357"><span class="lineNum">     357</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L358"><span class="lineNum">     358</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L359"><span class="lineNum">     359</span>              :     }</span>
+<span id="L360"><span class="lineNum">     360</span> <span class="tlaUNC">           0 :     ee = OPENSSL_zalloc(sizeof(*ee));</span></span>
+<span id="L361"><span class="lineNum">     361</span> <span class="tlaUNC">           0 :     if (ee == NULL)</span></span>
+<span id="L362"><span class="lineNum">     362</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L363"><span class="lineNum">     363</span>              :     /* note start of encoding so we can make a copy later */</span>
+<span id="L364"><span class="lineNum">     364</span> <span class="tlaUNC">           0 :     tmpeclen = PACKET_remaining(pkt);</span></span>
+<span id="L365"><span class="lineNum">     365</span> <span class="tlaUNC">           0 :     if (PACKET_peek_bytes(pkt, &amp;tmpecp, tmpeclen) != 1</span></span>
+<span id="L366"><span class="lineNum">     366</span> <span class="tlaUNC">           0 :         || !PACKET_get_net_2(pkt, &amp;tmpi)) {</span></span>
+<span id="L367"><span class="lineNum">     367</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, SSL_R_ECH_DECODE_ERROR);</span></span>
+<span id="L368"><span class="lineNum">     368</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L369"><span class="lineNum">     369</span>              :     }</span>
+<span id="L370"><span class="lineNum">     370</span> <span class="tlaUNC">           0 :     ee-&gt;version = (uint16_t)tmpi;</span></span>
+<span id="L371"><span class="lineNum">     371</span>              : </span>
+<span id="L372"><span class="lineNum">     372</span>              :     /* grab versioned packet data */</span>
+<span id="L373"><span class="lineNum">     373</span> <span class="tlaUNC">           0 :     if (!PACKET_get_length_prefixed_2(pkt, &amp;ver_pkt)) {</span></span>
+<span id="L374"><span class="lineNum">     374</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, SSL_R_ECH_DECODE_ERROR);</span></span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L376"><span class="lineNum">     376</span>              :     }</span>
+<span id="L377"><span class="lineNum">     377</span> <span class="tlaUNC">           0 :     ech_content_length = (unsigned int)PACKET_remaining(&amp;ver_pkt);</span></span>
+<span id="L378"><span class="lineNum">     378</span> <span class="tlaUNC">           0 :     switch (ee-&gt;version) {</span></span>
+<span id="L379"><span class="lineNum">     379</span>              :     case OSSL_ECH_RFC9849_VERSION:</span>
+<span id="L380"><span class="lineNum">     380</span> <span class="tlaUNC">           0 :         break;</span></span>
+<span id="L381"><span class="lineNum">     381</span>              :     default:</span>
+<span id="L382"><span class="lineNum">     382</span>              :         /* skip over in case we get something we can handle later */</span>
+<span id="L383"><span class="lineNum">     383</span> <span class="tlaUNC">           0 :         if (!PACKET_forward(&amp;ver_pkt, ech_content_length)) {</span></span>
+<span id="L384"><span class="lineNum">     384</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, SSL_R_ECH_DECODE_ERROR);</span></span>
+<span id="L385"><span class="lineNum">     385</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L386"><span class="lineNum">     386</span>              :         }</span>
+<span id="L387"><span class="lineNum">     387</span>              :         /* nothing to return but not a fail */</span>
+<span id="L388"><span class="lineNum">     388</span> <span class="tlaUNC">           0 :         ossl_echstore_entry_free(ee);</span></span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaUNC">           0 :         *rent = NULL;</span></span>
+<span id="L390"><span class="lineNum">     390</span> <span class="tlaUNC">           0 :         return 1;</span></span>
+<span id="L391"><span class="lineNum">     391</span>              :     }</span>
+<span id="L392"><span class="lineNum">     392</span> <span class="tlaUNC">           0 :     if (!PACKET_copy_bytes(&amp;ver_pkt, &amp;ee-&gt;config_id, 1)</span></span>
+<span id="L393"><span class="lineNum">     393</span> <span class="tlaUNC">           0 :         || !PACKET_get_net_2(&amp;ver_pkt, &amp;tmpi)</span></span>
+<span id="L394"><span class="lineNum">     394</span> <span class="tlaUNC">           0 :         || !PACKET_get_length_prefixed_2(&amp;ver_pkt, &amp;pub_pkt)</span></span>
+<span id="L395"><span class="lineNum">     395</span> <span class="tlaUNC">           0 :         || !PACKET_memdup(&amp;pub_pkt, &amp;ee-&gt;pub, &amp;ee-&gt;pub_len)</span></span>
+<span id="L396"><span class="lineNum">     396</span> <span class="tlaUNC">           0 :         || !PACKET_get_length_prefixed_2(&amp;ver_pkt, &amp;cipher_suites)</span></span>
+<span id="L397"><span class="lineNum">     397</span> <span class="tlaUNC">           0 :         || (suiteoctets = PACKET_remaining(&amp;cipher_suites)) &lt;= 0</span></span>
+<span id="L398"><span class="lineNum">     398</span> <span class="tlaUNC">           0 :         || (suiteoctets % 2) == 1</span></span>
+<span id="L399"><span class="lineNum">     399</span> <span class="tlaUNC">           0 :         || suiteoctets / OSSL_ECH_CIPHER_LEN &gt; UINT_MAX) {</span></span>
+<span id="L400"><span class="lineNum">     400</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, SSL_R_ECH_DECODE_ERROR);</span></span>
+<span id="L401"><span class="lineNum">     401</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L402"><span class="lineNum">     402</span>              :     }</span>
+<span id="L403"><span class="lineNum">     403</span> <span class="tlaUNC">           0 :     thiskemid = (uint16_t)tmpi;</span></span>
+<span id="L404"><span class="lineNum">     404</span> <span class="tlaUNC">           0 :     ee-&gt;nsuites = (unsigned int)(suiteoctets / OSSL_ECH_CIPHER_LEN);</span></span>
+<span id="L405"><span class="lineNum">     405</span> <span class="tlaUNC">           0 :     ee-&gt;suites = OPENSSL_malloc_array(ee-&gt;nsuites, sizeof(*ee-&gt;suites));</span></span>
+<span id="L406"><span class="lineNum">     406</span> <span class="tlaUNC">           0 :     if (ee-&gt;suites == NULL)</span></span>
+<span id="L407"><span class="lineNum">     407</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L408"><span class="lineNum">     408</span> <span class="tlaUNC">           0 :     while (PACKET_copy_bytes(&amp;cipher_suites, cipher,</span></span>
+<span id="L409"><span class="lineNum">     409</span>              :         OSSL_ECH_CIPHER_LEN)) {</span>
+<span id="L410"><span class="lineNum">     410</span> <span class="tlaUNC">           0 :         ee-&gt;suites[ci].kem_id = thiskemid;</span></span>
+<span id="L411"><span class="lineNum">     411</span> <span class="tlaUNC">           0 :         ee-&gt;suites[ci].kdf_id = cipher[0] &lt;&lt; 8 | cipher[1];</span></span>
+<span id="L412"><span class="lineNum">     412</span> <span class="tlaUNC">           0 :         ee-&gt;suites[ci].aead_id = cipher[2] &lt;&lt; 8 | cipher[3];</span></span>
+<span id="L413"><span class="lineNum">     413</span> <span class="tlaUNC">           0 :         if (ci++ &gt;= ee-&gt;nsuites) {</span></span>
+<span id="L414"><span class="lineNum">     414</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, SSL_R_ECH_DECODE_ERROR);</span></span>
+<span id="L415"><span class="lineNum">     415</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L416"><span class="lineNum">     416</span>              :         }</span>
+<span id="L417"><span class="lineNum">     417</span>              :     }</span>
+<span id="L418"><span class="lineNum">     418</span> <span class="tlaUNC">           0 :     if (PACKET_remaining(&amp;cipher_suites) &gt; 0</span></span>
+<span id="L419"><span class="lineNum">     419</span> <span class="tlaUNC">           0 :         || !PACKET_copy_bytes(&amp;ver_pkt, &amp;max_name_len, 1)) {</span></span>
+<span id="L420"><span class="lineNum">     420</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, SSL_R_ECH_DECODE_ERROR);</span></span>
+<span id="L421"><span class="lineNum">     421</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L422"><span class="lineNum">     422</span>              :     }</span>
+<span id="L423"><span class="lineNum">     423</span> <span class="tlaUNC">           0 :     ee-&gt;max_name_length = max_name_len;</span></span>
+<span id="L424"><span class="lineNum">     424</span> <span class="tlaUNC">           0 :     if (!PACKET_get_length_prefixed_1(&amp;ver_pkt, &amp;public_name_pkt)) {</span></span>
+<span id="L425"><span class="lineNum">     425</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, SSL_R_ECH_DECODE_ERROR);</span></span>
+<span id="L426"><span class="lineNum">     426</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L427"><span class="lineNum">     427</span>              :     }</span>
+<span id="L428"><span class="lineNum">     428</span> <span class="tlaUNC">           0 :     if (PACKET_contains_zero_byte(&amp;public_name_pkt)</span></span>
+<span id="L429"><span class="lineNum">     429</span> <span class="tlaUNC">           0 :         || PACKET_remaining(&amp;public_name_pkt) &lt; TLSEXT_MINLEN_host_name</span></span>
+<span id="L430"><span class="lineNum">     430</span> <span class="tlaUNC">           0 :         || !PACKET_strndup(&amp;public_name_pkt, &amp;ee-&gt;public_name)) {</span></span>
+<span id="L431"><span class="lineNum">     431</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, SSL_R_ECH_DECODE_ERROR);</span></span>
+<span id="L432"><span class="lineNum">     432</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L433"><span class="lineNum">     433</span>              :     }</span>
+<span id="L434"><span class="lineNum">     434</span>              :     /*</span>
+<span id="L435"><span class="lineNum">     435</span>              :      * We don't really handle ECHConfig extensions as of now,</span>
+<span id="L436"><span class="lineNum">     436</span>              :      * (none are well-defined), so we're only skipping over</span>
+<span id="L437"><span class="lineNum">     437</span>              :      * whatever we find here. If/when adding real extensions</span>
+<span id="L438"><span class="lineNum">     438</span>              :      * then it may be necessary to also check that the set of</span>
+<span id="L439"><span class="lineNum">     439</span>              :      * extensions loaded contain no duplicate types.</span>
+<span id="L440"><span class="lineNum">     440</span>              :      */</span>
+<span id="L441"><span class="lineNum">     441</span> <span class="tlaUNC">           0 :     if (!PACKET_get_length_prefixed_2(&amp;ver_pkt, &amp;exts)) {</span></span>
+<span id="L442"><span class="lineNum">     442</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, SSL_R_ECH_DECODE_ERROR);</span></span>
+<span id="L443"><span class="lineNum">     443</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L444"><span class="lineNum">     444</span>              :     }</span>
+<span id="L445"><span class="lineNum">     445</span> <span class="tlaUNC">           0 :     if (PACKET_remaining(&amp;exts) &gt; 0</span></span>
+<span id="L446"><span class="lineNum">     446</span> <span class="tlaUNC">           0 :         &amp;&amp; ech_decode_echconfig_exts(ee, &amp;exts) != 1) {</span></span>
+<span id="L447"><span class="lineNum">     447</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, SSL_R_ECH_DECODE_ERROR);</span></span>
+<span id="L448"><span class="lineNum">     448</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L449"><span class="lineNum">     449</span>              :     }</span>
+<span id="L450"><span class="lineNum">     450</span>              :     /* set length of encoding of this ECHConfig */</span>
+<span id="L451"><span class="lineNum">     451</span> <span class="tlaUNC">           0 :     ee-&gt;encoded_len = PACKET_data(&amp;ver_pkt) - tmpecp;</span></span>
+<span id="L452"><span class="lineNum">     452</span>              :     /* copy encoded as it might get free'd if a reduce happens */</span>
+<span id="L453"><span class="lineNum">     453</span> <span class="tlaUNC">           0 :     ee-&gt;encoded = OPENSSL_memdup(tmpecp, ee-&gt;encoded_len);</span></span>
+<span id="L454"><span class="lineNum">     454</span> <span class="tlaUNC">           0 :     if (ee-&gt;encoded == NULL)</span></span>
+<span id="L455"><span class="lineNum">     455</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L456"><span class="lineNum">     456</span> <span class="tlaUNC">           0 :     if (priv != NULL) {</span></span>
+<span id="L457"><span class="lineNum">     457</span> <span class="tlaUNC">           0 :         if (EVP_PKEY_get_octet_string_param(priv,</span></span>
+<span id="L458"><span class="lineNum">     458</span>              :                 OSSL_PKEY_PARAM_ENCODED_PUBLIC_KEY,</span>
+<span id="L459"><span class="lineNum">     459</span> <span class="tlaUNC">           0 :                 test_pub, OSSL_ECH_CRYPTO_VAR_SIZE,</span></span>
+<span id="L460"><span class="lineNum">     460</span>              :                 &amp;test_publen)</span>
+<span id="L461"><span class="lineNum">     461</span> <span class="tlaUNC">           0 :             != 1) {</span></span>
+<span id="L462"><span class="lineNum">     462</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, SSL_R_ECH_DECODE_ERROR);</span></span>
+<span id="L463"><span class="lineNum">     463</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L464"><span class="lineNum">     464</span>              :         }</span>
+<span id="L465"><span class="lineNum">     465</span> <span class="tlaUNC">           0 :         if (test_publen == ee-&gt;pub_len</span></span>
+<span id="L466"><span class="lineNum">     466</span> <span class="tlaUNC">           0 :             &amp;&amp; !memcmp(test_pub, ee-&gt;pub, ee-&gt;pub_len)) {</span></span>
+<span id="L467"><span class="lineNum">     467</span> <span class="tlaUNC">           0 :             EVP_PKEY_up_ref(priv); /* associate the private key */</span></span>
+<span id="L468"><span class="lineNum">     468</span> <span class="tlaUNC">           0 :             ee-&gt;keyshare = priv;</span></span>
+<span id="L469"><span class="lineNum">     469</span> <span class="tlaUNC">           0 :             ee-&gt;for_retry = for_retry;</span></span>
+<span id="L470"><span class="lineNum">     470</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L471"><span class="lineNum">     471</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L472"><span class="lineNum">     472</span> <span class="tlaUNC">           0 :     ee-&gt;loadtime = time(0);</span></span>
+<span id="L473"><span class="lineNum">     473</span> <span class="tlaUNC">           0 :     *rent = ee;</span></span>
+<span id="L474"><span class="lineNum">     474</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L475"><span class="lineNum">     475</span>              : err:</span>
+<span id="L476"><span class="lineNum">     476</span> <span class="tlaUNC">           0 :     ossl_echstore_entry_free(ee);</span></span>
+<span id="L477"><span class="lineNum">     477</span> <span class="tlaUNC">           0 :     *rent = NULL;</span></span>
+<span id="L478"><span class="lineNum">     478</span> <span class="tlaUNC">           0 :     return 0;</span></span>
+<span id="L479"><span class="lineNum">     479</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L480"><span class="lineNum">     480</span>              : </span>
+<span id="L481"><span class="lineNum">     481</span>              : /*</span>
+<span id="L482"><span class="lineNum">     482</span>              :  * @brief decode and flatten a binary encoded ECHConfigList</span>
+<span id="L483"><span class="lineNum">     483</span>              :  * @param es an OSSL_ECHSTORE</span>
+<span id="L484"><span class="lineNum">     484</span>              :  * @param priv is an optional private key (NULL if absent)</span>
+<span id="L485"><span class="lineNum">     485</span>              :  * @param for_retry says whether to include in a retry_config (if priv present)</span>
+<span id="L486"><span class="lineNum">     486</span>              :  * @param binbuf binary encoded ECHConfigList (we hope)</span>
+<span id="L487"><span class="lineNum">     487</span>              :  * @param binlen length of binbuf</span>
+<span id="L488"><span class="lineNum">     488</span>              :  * @return 1 for success, 0 for error</span>
+<span id="L489"><span class="lineNum">     489</span>              :  *</span>
+<span id="L490"><span class="lineNum">     490</span>              :  * We may only get one ECHConfig per list, but there can be more.  We want each</span>
+<span id="L491"><span class="lineNum">     491</span>              :  * element of the output to contain exactly one ECHConfig so that a client</span>
+<span id="L492"><span class="lineNum">     492</span>              :  * could sensibly down select to the one they prefer later, and so that we have</span>
+<span id="L493"><span class="lineNum">     493</span>              :  * the specific encoded value of that ECHConfig for inclusion in the HPKE info</span>
+<span id="L494"><span class="lineNum">     494</span>              :  * parameter when finally encrypting or decrypting an inner ClientHello.</span>
+<span id="L495"><span class="lineNum">     495</span>              :  *</span>
+<span id="L496"><span class="lineNum">     496</span>              :  * If a private value is provided then that'll only be associated with the</span>
+<span id="L497"><span class="lineNum">     497</span>              :  * relevant public value, if &gt;1 public value was present in the ECHConfigList.</span>
+<span id="L498"><span class="lineNum">     498</span>              :  */</span>
+<span id="L499"><span class="lineNum">     499</span> <span class="tlaUNC">           0 : static int ech_decode_and_flatten(OSSL_ECHSTORE *es, EVP_PKEY *priv, int for_retry,</span></span>
+<span id="L500"><span class="lineNum">     500</span>              :     unsigned char *binbuf, size_t binblen)</span>
+<span id="L501"><span class="lineNum">     501</span>              : {</span>
+<span id="L502"><span class="lineNum">     502</span> <span class="tlaUNC">           0 :     int rv = 0;</span></span>
+<span id="L503"><span class="lineNum">     503</span> <span class="tlaUNC">           0 :     size_t remaining = 0;</span></span>
+<span id="L504"><span class="lineNum">     504</span>              :     PACKET opkt, pkt;</span>
+<span id="L505"><span class="lineNum">     505</span> <span class="tlaUNC">           0 :     OSSL_ECHSTORE_ENTRY *ee = NULL;</span></span>
+<span id="L506"><span class="lineNum">     506</span>              : </span>
+<span id="L507"><span class="lineNum">     507</span> <span class="tlaUNC">           0 :     if (binbuf == NULL || binblen == 0 || binblen &lt; OSSL_ECH_MIN_ECHCONFIG_LEN</span></span>
+<span id="L508"><span class="lineNum">     508</span> <span class="tlaUNC">           0 :         || binblen &gt;= OSSL_ECH_MAX_ECHCONFIG_LEN) {</span></span>
+<span id="L509"><span class="lineNum">     509</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_NULL_PARAMETER);</span></span>
+<span id="L510"><span class="lineNum">     510</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L511"><span class="lineNum">     511</span>              :     }</span>
+<span id="L512"><span class="lineNum">     512</span> <span class="tlaUNC">           0 :     if (PACKET_buf_init(&amp;opkt, binbuf, binblen) != 1</span></span>
+<span id="L513"><span class="lineNum">     513</span> <span class="tlaUNC">           0 :         || !PACKET_get_length_prefixed_2(&amp;opkt, &amp;pkt)) {</span></span>
+<span id="L514"><span class="lineNum">     514</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L515"><span class="lineNum">     515</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L516"><span class="lineNum">     516</span>              :     }</span>
+<span id="L517"><span class="lineNum">     517</span> <span class="tlaUNC">           0 :     remaining = PACKET_remaining(&amp;pkt);</span></span>
+<span id="L518"><span class="lineNum">     518</span> <span class="tlaUNC">           0 :     while (remaining &gt; 0) {</span></span>
+<span id="L519"><span class="lineNum">     519</span> <span class="tlaUNC">           0 :         if (ech_decode_one_entry(&amp;ee, &amp;pkt, priv, for_retry) != 1) {</span></span>
+<span id="L520"><span class="lineNum">     520</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L521"><span class="lineNum">     521</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L522"><span class="lineNum">     522</span>              :         }</span>
+<span id="L523"><span class="lineNum">     523</span> <span class="tlaUNC">           0 :         remaining = PACKET_remaining(&amp;pkt);</span></span>
+<span id="L524"><span class="lineNum">     524</span>              :         /* if unsupported version we can skip over */</span>
+<span id="L525"><span class="lineNum">     525</span> <span class="tlaUNC">           0 :         if (ee == NULL)</span></span>
+<span id="L526"><span class="lineNum">     526</span> <span class="tlaUNC">           0 :             continue;</span></span>
+<span id="L527"><span class="lineNum">     527</span>              :         /* do final checks on suites, exts, and fail if issues */</span>
+<span id="L528"><span class="lineNum">     528</span> <span class="tlaUNC">           0 :         if (ech_final_config_checks(ee) != 1)</span></span>
+<span id="L529"><span class="lineNum">     529</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L530"><span class="lineNum">     530</span>              :         /* push entry into store */</span>
+<span id="L531"><span class="lineNum">     531</span> <span class="tlaUNC">           0 :         if (es-&gt;entries == NULL)</span></span>
+<span id="L532"><span class="lineNum">     532</span> <span class="tlaUNC">           0 :             es-&gt;entries = sk_OSSL_ECHSTORE_ENTRY_new_null();</span></span>
+<span id="L533"><span class="lineNum">     533</span> <span class="tlaUNC">           0 :         if (es-&gt;entries == NULL) {</span></span>
+<span id="L534"><span class="lineNum">     534</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L535"><span class="lineNum">     535</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L536"><span class="lineNum">     536</span>              :         }</span>
+<span id="L537"><span class="lineNum">     537</span> <span class="tlaUNC">           0 :         if (!sk_OSSL_ECHSTORE_ENTRY_push(es-&gt;entries, ee)) {</span></span>
+<span id="L538"><span class="lineNum">     538</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L539"><span class="lineNum">     539</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L540"><span class="lineNum">     540</span>              :         }</span>
+<span id="L541"><span class="lineNum">     541</span> <span class="tlaUNC">           0 :         ee = NULL;</span></span>
+<span id="L542"><span class="lineNum">     542</span>              :     }</span>
+<span id="L543"><span class="lineNum">     543</span> <span class="tlaUNC">           0 :     rv = 1;</span></span>
+<span id="L544"><span class="lineNum">     544</span>              : err:</span>
+<span id="L545"><span class="lineNum">     545</span> <span class="tlaUNC">           0 :     ossl_echstore_entry_free(ee);</span></span>
+<span id="L546"><span class="lineNum">     546</span> <span class="tlaUNC">           0 :     return rv;</span></span>
+<span id="L547"><span class="lineNum">     547</span>              : }</span>
+<span id="L548"><span class="lineNum">     548</span>              : </span>
+<span id="L549"><span class="lineNum">     549</span>              : /*</span>
+<span id="L550"><span class="lineNum">     550</span>              :  * @brief check a private matches some public</span>
+<span id="L551"><span class="lineNum">     551</span>              :  * @param es is the ECH store</span>
+<span id="L552"><span class="lineNum">     552</span>              :  * @param priv is the private value</span>
+<span id="L553"><span class="lineNum">     553</span>              :  * @return 1 if we have a match, zero otherwise</span>
+<span id="L554"><span class="lineNum">     554</span>              :  */</span>
+<span id="L555"><span class="lineNum">     555</span> <span class="tlaUNC">           0 : static int check_priv_matches(OSSL_ECHSTORE *es, EVP_PKEY *priv)</span></span>
+<span id="L556"><span class="lineNum">     556</span>              : {</span>
+<span id="L557"><span class="lineNum">     557</span> <span class="tlaUNC">           0 :     int num, ent, gotone = 0;</span></span>
+<span id="L558"><span class="lineNum">     558</span> <span class="tlaUNC">           0 :     OSSL_ECHSTORE_ENTRY *ee = NULL;</span></span>
+<span id="L559"><span class="lineNum">     559</span>              : </span>
+<span id="L560"><span class="lineNum">     560</span> <span class="tlaUNC">           0 :     num = (es-&gt;entries == NULL ? 0 : sk_OSSL_ECHSTORE_ENTRY_num(es-&gt;entries));</span></span>
+<span id="L561"><span class="lineNum">     561</span> <span class="tlaUNC">           0 :     for (ent = 0; ent != num; ent++) {</span></span>
+<span id="L562"><span class="lineNum">     562</span> <span class="tlaUNC">           0 :         ee = sk_OSSL_ECHSTORE_ENTRY_value(es-&gt;entries, ent);</span></span>
+<span id="L563"><span class="lineNum">     563</span> <span class="tlaUNC">           0 :         if (ee == NULL) {</span></span>
+<span id="L564"><span class="lineNum">     564</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L565"><span class="lineNum">     565</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L566"><span class="lineNum">     566</span>              :         }</span>
+<span id="L567"><span class="lineNum">     567</span> <span class="tlaUNC">           0 :         if (EVP_PKEY_eq(ee-&gt;keyshare, priv)) {</span></span>
+<span id="L568"><span class="lineNum">     568</span> <span class="tlaUNC">           0 :             gotone = 1;</span></span>
+<span id="L569"><span class="lineNum">     569</span> <span class="tlaUNC">           0 :             break;</span></span>
+<span id="L570"><span class="lineNum">     570</span>              :         }</span>
+<span id="L571"><span class="lineNum">     571</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L572"><span class="lineNum">     572</span> <span class="tlaUNC">           0 :     return gotone;</span></span>
+<span id="L573"><span class="lineNum">     573</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L574"><span class="lineNum">     574</span>              : </span>
+<span id="L575"><span class="lineNum">     575</span>              : /*</span>
+<span id="L576"><span class="lineNum">     576</span>              :  * @brief decode input ECHConfigList and associate optional private info</span>
+<span id="L577"><span class="lineNum">     577</span>              :  * @param es is the OSSL_ECHSTORE</span>
+<span id="L578"><span class="lineNum">     578</span>              :  * @param in is the BIO from which we'll get the ECHConfigList</span>
+<span id="L579"><span class="lineNum">     579</span>              :  * @param priv is an optional private key</span>
+<span id="L580"><span class="lineNum">     580</span>              :  * @param for_retry 1 if the public related to priv ought be in retry_config</span>
+<span id="L581"><span class="lineNum">     581</span>              :  */</span>
+<span id="L582"><span class="lineNum">     582</span> <span class="tlaUNC">           0 : static int ech_read_priv_echconfiglist(OSSL_ECHSTORE *es, BIO *in,</span></span>
+<span id="L583"><span class="lineNum">     583</span>              :     EVP_PKEY *priv, int for_retry)</span>
+<span id="L584"><span class="lineNum">     584</span>              : {</span>
+<span id="L585"><span class="lineNum">     585</span> <span class="tlaUNC">           0 :     int rv = 0, detfmt, tdeclen = 0;</span></span>
+<span id="L586"><span class="lineNum">     586</span> <span class="tlaUNC">           0 :     size_t encodedlen = 0, binlen = 0;</span></span>
+<span id="L587"><span class="lineNum">     587</span> <span class="tlaUNC">           0 :     unsigned char *encodedval = NULL, *binbuf = NULL;</span></span>
+<span id="L588"><span class="lineNum">     588</span> <span class="tlaUNC">           0 :     BIO *btmp = NULL, *btmp1 = NULL;</span></span>
+<span id="L589"><span class="lineNum">     589</span>              : </span>
+<span id="L590"><span class="lineNum">     590</span> <span class="tlaUNC">           0 :     if (es == NULL || in == NULL) {</span></span>
+<span id="L591"><span class="lineNum">     591</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_NULL_PARAMETER);</span></span>
+<span id="L592"><span class="lineNum">     592</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L593"><span class="lineNum">     593</span>              :     }</span>
+<span id="L594"><span class="lineNum">     594</span> <span class="tlaUNC">           0 :     if (ech_bio2buf(in, &amp;encodedval, &amp;encodedlen) != 1) {</span></span>
+<span id="L595"><span class="lineNum">     595</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L596"><span class="lineNum">     596</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L597"><span class="lineNum">     597</span>              :     }</span>
+<span id="L598"><span class="lineNum">     598</span> <span class="tlaUNC">           0 :     if (encodedlen &gt;= OSSL_ECH_MAX_ECHCONFIG_LEN) { /* sanity check */</span></span>
+<span id="L599"><span class="lineNum">     599</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L600"><span class="lineNum">     600</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L601"><span class="lineNum">     601</span>              :     }</span>
+<span id="L602"><span class="lineNum">     602</span> <span class="tlaUNC">           0 :     if (ech_check_format(encodedval, encodedlen, &amp;detfmt) != 1) {</span></span>
+<span id="L603"><span class="lineNum">     603</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L604"><span class="lineNum">     604</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L605"><span class="lineNum">     605</span>              :     }</span>
+<span id="L606"><span class="lineNum">     606</span> <span class="tlaUNC">           0 :     if (detfmt == OSSL_ECH_FMT_BIN) { /* copy buffer if binary format */</span></span>
+<span id="L607"><span class="lineNum">     607</span> <span class="tlaUNC">           0 :         binbuf = OPENSSL_memdup(encodedval, encodedlen);</span></span>
+<span id="L608"><span class="lineNum">     608</span> <span class="tlaUNC">           0 :         if (binbuf == NULL)</span></span>
+<span id="L609"><span class="lineNum">     609</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L610"><span class="lineNum">     610</span> <span class="tlaUNC">           0 :         binlen = encodedlen;</span></span>
+<span id="L611"><span class="lineNum">     611</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L612"><span class="lineNum">     612</span> <span class="tlaUNC">           0 :     if (detfmt == OSSL_ECH_FMT_B64TXT) {</span></span>
+<span id="L613"><span class="lineNum">     613</span> <span class="tlaUNC">           0 :         btmp = BIO_new_mem_buf(encodedval, (int)encodedlen);</span></span>
+<span id="L614"><span class="lineNum">     614</span> <span class="tlaUNC">           0 :         if (btmp == NULL) {</span></span>
+<span id="L615"><span class="lineNum">     615</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L616"><span class="lineNum">     616</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L617"><span class="lineNum">     617</span>              :         }</span>
+<span id="L618"><span class="lineNum">     618</span> <span class="tlaUNC">           0 :         btmp1 = BIO_new(BIO_f_base64());</span></span>
+<span id="L619"><span class="lineNum">     619</span> <span class="tlaUNC">           0 :         if (btmp1 == NULL) {</span></span>
+<span id="L620"><span class="lineNum">     620</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L621"><span class="lineNum">     621</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L622"><span class="lineNum">     622</span>              :         }</span>
+<span id="L623"><span class="lineNum">     623</span> <span class="tlaUNC">           0 :         BIO_set_flags(btmp1, BIO_FLAGS_BASE64_NO_NL);</span></span>
+<span id="L624"><span class="lineNum">     624</span> <span class="tlaUNC">           0 :         btmp = BIO_push(btmp1, btmp);</span></span>
+<span id="L625"><span class="lineNum">     625</span>              :         /* overestimate but good enough */</span>
+<span id="L626"><span class="lineNum">     626</span> <span class="tlaUNC">           0 :         binbuf = OPENSSL_malloc(encodedlen);</span></span>
+<span id="L627"><span class="lineNum">     627</span> <span class="tlaUNC">           0 :         if (binbuf == NULL)</span></span>
+<span id="L628"><span class="lineNum">     628</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L629"><span class="lineNum">     629</span> <span class="tlaUNC">           0 :         tdeclen = BIO_read(btmp, binbuf, (int)encodedlen);</span></span>
+<span id="L630"><span class="lineNum">     630</span> <span class="tlaUNC">           0 :         if (tdeclen &lt;= 0) { /* need int for -1 return in failure case */</span></span>
+<span id="L631"><span class="lineNum">     631</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L632"><span class="lineNum">     632</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L633"><span class="lineNum">     633</span>              :         }</span>
+<span id="L634"><span class="lineNum">     634</span> <span class="tlaUNC">           0 :         binlen = tdeclen;</span></span>
+<span id="L635"><span class="lineNum">     635</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L636"><span class="lineNum">     636</span> <span class="tlaUNC">           0 :     if (ech_decode_and_flatten(es, priv, for_retry, binbuf, binlen) != 1) {</span></span>
+<span id="L637"><span class="lineNum">     637</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L638"><span class="lineNum">     638</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L639"><span class="lineNum">     639</span>              :     }</span>
+<span id="L640"><span class="lineNum">     640</span> <span class="tlaUNC">           0 :     if (priv != NULL &amp;&amp; check_priv_matches(es, priv) == 0)</span></span>
+<span id="L641"><span class="lineNum">     641</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L642"><span class="lineNum">     642</span> <span class="tlaUNC">           0 :     rv = 1;</span></span>
+<span id="L643"><span class="lineNum">     643</span>              : err:</span>
+<span id="L644"><span class="lineNum">     644</span> <span class="tlaUNC">           0 :     BIO_free_all(btmp);</span></span>
+<span id="L645"><span class="lineNum">     645</span> <span class="tlaUNC">           0 :     OPENSSL_free(binbuf);</span></span>
+<span id="L646"><span class="lineNum">     646</span> <span class="tlaUNC">           0 :     OPENSSL_free(encodedval);</span></span>
+<span id="L647"><span class="lineNum">     647</span> <span class="tlaUNC">           0 :     return rv;</span></span>
+<span id="L648"><span class="lineNum">     648</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L649"><span class="lineNum">     649</span>              : </span>
+<span id="L650"><span class="lineNum">     650</span>              : /*</span>
+<span id="L651"><span class="lineNum">     651</span>              :  * API calls built around OSSL_ECHSSTORE</span>
+<span id="L652"><span class="lineNum">     652</span>              :  */</span>
+<span id="L653"><span class="lineNum">     653</span>              : </span>
+<span id="L654"><span class="lineNum">     654</span> <span class="tlaUNC">           0 : OSSL_ECHSTORE *OSSL_ECHSTORE_new(OSSL_LIB_CTX *libctx, const char *propq)</span></span>
+<span id="L655"><span class="lineNum">     655</span>              : {</span>
+<span id="L656"><span class="lineNum">     656</span> <span class="tlaUNC">           0 :     OSSL_ECHSTORE *es = NULL;</span></span>
+<span id="L657"><span class="lineNum">     657</span>              : </span>
+<span id="L658"><span class="lineNum">     658</span> <span class="tlaUNC">           0 :     es = OPENSSL_zalloc(sizeof(*es));</span></span>
+<span id="L659"><span class="lineNum">     659</span> <span class="tlaUNC">           0 :     if (es == NULL)</span></span>
+<span id="L660"><span class="lineNum">     660</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L661"><span class="lineNum">     661</span> <span class="tlaUNC">           0 :     es-&gt;libctx = libctx;</span></span>
+<span id="L662"><span class="lineNum">     662</span> <span class="tlaUNC">           0 :     if (propq != NULL) {</span></span>
+<span id="L663"><span class="lineNum">     663</span> <span class="tlaUNC">           0 :         es-&gt;propq = OPENSSL_strdup(propq);</span></span>
+<span id="L664"><span class="lineNum">     664</span> <span class="tlaUNC">           0 :         if (es-&gt;propq == NULL) {</span></span>
+<span id="L665"><span class="lineNum">     665</span> <span class="tlaUNC">           0 :             OPENSSL_free(es);</span></span>
+<span id="L666"><span class="lineNum">     666</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L667"><span class="lineNum">     667</span>              :         }</span>
+<span id="L668"><span class="lineNum">     668</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L669"><span class="lineNum">     669</span>              : </span>
+<span id="L670"><span class="lineNum">     670</span> <span class="tlaUNC">           0 :     return es;</span></span>
+<span id="L671"><span class="lineNum">     671</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L672"><span class="lineNum">     672</span>              : </span>
+<span id="L673"><span class="lineNum">     673</span> <span class="tlaGNC">        7510 : void OSSL_ECHSTORE_free(OSSL_ECHSTORE *es)</span></span>
+<span id="L674"><span class="lineNum">     674</span>              : {</span>
+<span id="L675"><span class="lineNum">     675</span> <span class="tlaGNC">        7510 :     if (es == NULL)</span></span>
+<span id="L676"><span class="lineNum">     676</span> <span class="tlaGNC">        7510 :         return;</span></span>
+<span id="L677"><span class="lineNum">     677</span> <span class="tlaUNC">           0 :     sk_OSSL_ECHSTORE_ENTRY_pop_free(es-&gt;entries, ossl_echstore_entry_free);</span></span>
+<span id="L678"><span class="lineNum">     678</span> <span class="tlaUNC">           0 :     OPENSSL_free(es-&gt;propq);</span></span>
+<span id="L679"><span class="lineNum">     679</span> <span class="tlaUNC">           0 :     OPENSSL_free(es);</span></span>
+<span id="L680"><span class="lineNum">     680</span> <span class="tlaUNC">           0 :     return;</span></span>
+<span id="L681"><span class="lineNum">     681</span> <span class="tlaGNC">        7510 : }</span></span>
+<span id="L682"><span class="lineNum">     682</span>              : </span>
+<span id="L683"><span class="lineNum">     683</span> <span class="tlaUNC">           0 : int OSSL_ECHSTORE_new_config(OSSL_ECHSTORE *es,</span></span>
+<span id="L684"><span class="lineNum">     684</span>              :     uint16_t echversion, uint8_t max_name_length,</span>
+<span id="L685"><span class="lineNum">     685</span>              :     const char *public_name, OSSL_HPKE_SUITE suite)</span>
+<span id="L686"><span class="lineNum">     686</span>              : {</span>
+<span id="L687"><span class="lineNum">     687</span> <span class="tlaUNC">           0 :     size_t pnlen = 0, publen = OSSL_ECH_CRYPTO_VAR_SIZE;</span></span>
+<span id="L688"><span class="lineNum">     688</span>              :     unsigned char pub[OSSL_ECH_CRYPTO_VAR_SIZE];</span>
+<span id="L689"><span class="lineNum">     689</span> <span class="tlaUNC">           0 :     int rv = 0;</span></span>
+<span id="L690"><span class="lineNum">     690</span> <span class="tlaUNC">           0 :     unsigned char *bp = NULL;</span></span>
+<span id="L691"><span class="lineNum">     691</span> <span class="tlaUNC">           0 :     size_t bblen = 0;</span></span>
+<span id="L692"><span class="lineNum">     692</span> <span class="tlaUNC">           0 :     EVP_PKEY *privp = NULL;</span></span>
+<span id="L693"><span class="lineNum">     693</span> <span class="tlaUNC">           0 :     uint8_t config_id = 0;</span></span>
+<span id="L694"><span class="lineNum">     694</span>              :     WPACKET epkt;</span>
+<span id="L695"><span class="lineNum">     695</span> <span class="tlaUNC">           0 :     BUF_MEM *epkt_mem = NULL;</span></span>
+<span id="L696"><span class="lineNum">     696</span> <span class="tlaUNC">           0 :     OSSL_ECHSTORE_ENTRY *ee = NULL;</span></span>
+<span id="L697"><span class="lineNum">     697</span>              : </span>
+<span id="L698"><span class="lineNum">     698</span>              :     /* basic checks */</span>
+<span id="L699"><span class="lineNum">     699</span> <span class="tlaUNC">           0 :     if (es == NULL) {</span></span>
+<span id="L700"><span class="lineNum">     700</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_NULL_PARAMETER);</span></span>
+<span id="L701"><span class="lineNum">     701</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L702"><span class="lineNum">     702</span>              :     }</span>
+<span id="L703"><span class="lineNum">     703</span> <span class="tlaUNC">           0 :     pnlen = (public_name == NULL ? 0 : strlen(public_name));</span></span>
+<span id="L704"><span class="lineNum">     704</span> <span class="tlaUNC">           0 :     if (pnlen == 0 || pnlen &gt; OSSL_ECH_MAX_PUBLICNAME) {</span></span>
+<span id="L705"><span class="lineNum">     705</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L706"><span class="lineNum">     706</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L707"><span class="lineNum">     707</span>              :     }</span>
+<span id="L708"><span class="lineNum">     708</span>              :     /* this used have more versions and will again in future */</span>
+<span id="L709"><span class="lineNum">     709</span> <span class="tlaUNC">           0 :     switch (echversion) {</span></span>
+<span id="L710"><span class="lineNum">     710</span>              :     case OSSL_ECH_RFC9849_VERSION:</span>
+<span id="L711"><span class="lineNum">     711</span> <span class="tlaUNC">           0 :         break;</span></span>
+<span id="L712"><span class="lineNum">     712</span>              :     default:</span>
+<span id="L713"><span class="lineNum">     713</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L714"><span class="lineNum">     714</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L715"><span class="lineNum">     715</span>              :     }</span>
+<span id="L716"><span class="lineNum">     716</span>              :     /*</span>
+<span id="L717"><span class="lineNum">     717</span>              :      *   Reminder, for draft-13 we want this:</span>
+<span id="L718"><span class="lineNum">     718</span>              :      *</span>
+<span id="L719"><span class="lineNum">     719</span>              :      *   opaque HpkePublicKey&lt;1..2^16-1&gt;;</span>
+<span id="L720"><span class="lineNum">     720</span>              :      *   uint16 HpkeKemId;  // Defined in I-D.irtf-cfrg-hpke</span>
+<span id="L721"><span class="lineNum">     721</span>              :      *   uint16 HpkeKdfId;  // Defined in I-D.irtf-cfrg-hpke</span>
+<span id="L722"><span class="lineNum">     722</span>              :      *   uint16 HpkeAeadId; // Defined in I-D.irtf-cfrg-hpke</span>
+<span id="L723"><span class="lineNum">     723</span>              :      *   struct {</span>
+<span id="L724"><span class="lineNum">     724</span>              :      *       HpkeKdfId kdf_id;</span>
+<span id="L725"><span class="lineNum">     725</span>              :      *       HpkeAeadId aead_id;</span>
+<span id="L726"><span class="lineNum">     726</span>              :      *   } HpkeSymmetricCipherSuite;</span>
+<span id="L727"><span class="lineNum">     727</span>              :      *   struct {</span>
+<span id="L728"><span class="lineNum">     728</span>              :      *       uint8 config_id;</span>
+<span id="L729"><span class="lineNum">     729</span>              :      *       HpkeKemId kem_id;</span>
+<span id="L730"><span class="lineNum">     730</span>              :      *       HpkePublicKey public_key;</span>
+<span id="L731"><span class="lineNum">     731</span>              :      *       HpkeSymmetricCipherSuite cipher_suites&lt;4..2^16-4&gt;;</span>
+<span id="L732"><span class="lineNum">     732</span>              :      *   } HpkeKeyConfig;</span>
+<span id="L733"><span class="lineNum">     733</span>              :      *   struct {</span>
+<span id="L734"><span class="lineNum">     734</span>              :      *       HpkeKeyConfig key_config;</span>
+<span id="L735"><span class="lineNum">     735</span>              :      *       uint8 maximum_name_length;</span>
+<span id="L736"><span class="lineNum">     736</span>              :      *       opaque public_name&lt;1..255&gt;;</span>
+<span id="L737"><span class="lineNum">     737</span>              :      *       Extension extensions&lt;0..2^16-1&gt;;</span>
+<span id="L738"><span class="lineNum">     738</span>              :      *   } ECHConfigContents;</span>
+<span id="L739"><span class="lineNum">     739</span>              :      *   struct {</span>
+<span id="L740"><span class="lineNum">     740</span>              :      *       uint16 version;</span>
+<span id="L741"><span class="lineNum">     741</span>              :      *       uint16 length;</span>
+<span id="L742"><span class="lineNum">     742</span>              :      *       select (ECHConfig.version) {</span>
+<span id="L743"><span class="lineNum">     743</span>              :      *         case 0xfe0d: ECHConfigContents contents;</span>
+<span id="L744"><span class="lineNum">     744</span>              :      *       }</span>
+<span id="L745"><span class="lineNum">     745</span>              :      *   } ECHConfig;</span>
+<span id="L746"><span class="lineNum">     746</span>              :      *   ECHConfig ECHConfigList&lt;1..2^16-1&gt;;</span>
+<span id="L747"><span class="lineNum">     747</span>              :      */</span>
+<span id="L748"><span class="lineNum">     748</span> <span class="tlaUNC">           0 :     if ((epkt_mem = BUF_MEM_new()) == NULL</span></span>
+<span id="L749"><span class="lineNum">     749</span> <span class="tlaUNC">           0 :         || !BUF_MEM_grow(epkt_mem, OSSL_ECH_MAX_ECHCONFIG_LEN)</span></span>
+<span id="L750"><span class="lineNum">     750</span> <span class="tlaUNC">           0 :         || !WPACKET_init(&amp;epkt, epkt_mem)) {</span></span>
+<span id="L751"><span class="lineNum">     751</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L752"><span class="lineNum">     752</span> <span class="tlaUNC">           0 :         goto err_no_epkt;</span></span>
+<span id="L753"><span class="lineNum">     753</span>              :     }</span>
+<span id="L754"><span class="lineNum">     754</span>              :     /* random config_id */</span>
+<span id="L755"><span class="lineNum">     755</span> <span class="tlaUNC">           0 :     if (RAND_bytes_ex(es-&gt;libctx, (unsigned char *)&amp;config_id, 1, 0) &lt;= 0) {</span></span>
+<span id="L756"><span class="lineNum">     756</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L757"><span class="lineNum">     757</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L758"><span class="lineNum">     758</span>              :     }</span>
+<span id="L759"><span class="lineNum">     759</span>              :     /* key pair */</span>
+<span id="L760"><span class="lineNum">     760</span> <span class="tlaUNC">           0 :     if (OSSL_HPKE_keygen(suite, pub, &amp;publen, &amp;privp, NULL, 0,</span></span>
+<span id="L761"><span class="lineNum">     761</span> <span class="tlaUNC">           0 :             es-&gt;libctx, es-&gt;propq)</span></span>
+<span id="L762"><span class="lineNum">     762</span> <span class="tlaUNC">           0 :         != 1) {</span></span>
+<span id="L763"><span class="lineNum">     763</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L764"><span class="lineNum">     764</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L765"><span class="lineNum">     765</span>              :     }</span>
+<span id="L766"><span class="lineNum">     766</span>              :     /* config id, KEM, public, KDF, AEAD, max name len, public_name, exts */</span>
+<span id="L767"><span class="lineNum">     767</span> <span class="tlaUNC">           0 :     if ((bp = WPACKET_get_curr(&amp;epkt)) == NULL</span></span>
+<span id="L768"><span class="lineNum">     768</span> <span class="tlaUNC">           0 :         || !WPACKET_start_sub_packet_u16(&amp;epkt)</span></span>
+<span id="L769"><span class="lineNum">     769</span> <span class="tlaUNC">           0 :         || !WPACKET_put_bytes_u16(&amp;epkt, echversion)</span></span>
+<span id="L770"><span class="lineNum">     770</span> <span class="tlaUNC">           0 :         || !WPACKET_start_sub_packet_u16(&amp;epkt)</span></span>
+<span id="L771"><span class="lineNum">     771</span> <span class="tlaUNC">           0 :         || !WPACKET_put_bytes_u8(&amp;epkt, config_id)</span></span>
+<span id="L772"><span class="lineNum">     772</span> <span class="tlaUNC">           0 :         || !WPACKET_put_bytes_u16(&amp;epkt, suite.kem_id)</span></span>
+<span id="L773"><span class="lineNum">     773</span> <span class="tlaUNC">           0 :         || !WPACKET_start_sub_packet_u16(&amp;epkt)</span></span>
+<span id="L774"><span class="lineNum">     774</span> <span class="tlaUNC">           0 :         || !WPACKET_memcpy(&amp;epkt, pub, publen)</span></span>
+<span id="L775"><span class="lineNum">     775</span> <span class="tlaUNC">           0 :         || !WPACKET_close(&amp;epkt)</span></span>
+<span id="L776"><span class="lineNum">     776</span> <span class="tlaUNC">           0 :         || !WPACKET_start_sub_packet_u16(&amp;epkt)</span></span>
+<span id="L777"><span class="lineNum">     777</span> <span class="tlaUNC">           0 :         || !WPACKET_put_bytes_u16(&amp;epkt, suite.kdf_id)</span></span>
+<span id="L778"><span class="lineNum">     778</span> <span class="tlaUNC">           0 :         || !WPACKET_put_bytes_u16(&amp;epkt, suite.aead_id)</span></span>
+<span id="L779"><span class="lineNum">     779</span> <span class="tlaUNC">           0 :         || !WPACKET_close(&amp;epkt)</span></span>
+<span id="L780"><span class="lineNum">     780</span> <span class="tlaUNC">           0 :         || !WPACKET_put_bytes_u8(&amp;epkt, max_name_length)</span></span>
+<span id="L781"><span class="lineNum">     781</span> <span class="tlaUNC">           0 :         || !WPACKET_start_sub_packet_u8(&amp;epkt)</span></span>
+<span id="L782"><span class="lineNum">     782</span> <span class="tlaUNC">           0 :         || !WPACKET_memcpy(&amp;epkt, public_name, pnlen)</span></span>
+<span id="L783"><span class="lineNum">     783</span> <span class="tlaUNC">           0 :         || !WPACKET_close(&amp;epkt)</span></span>
+<span id="L784"><span class="lineNum">     784</span> <span class="tlaUNC">           0 :         || !WPACKET_start_sub_packet_u16(&amp;epkt)</span></span>
+<span id="L785"><span class="lineNum">     785</span> <span class="tlaUNC">           0 :         || !WPACKET_memcpy(&amp;epkt, NULL, 0) /* no extensions */</span></span>
+<span id="L786"><span class="lineNum">     786</span> <span class="tlaUNC">           0 :         || !WPACKET_close(&amp;epkt)</span></span>
+<span id="L787"><span class="lineNum">     787</span> <span class="tlaUNC">           0 :         || !WPACKET_close(&amp;epkt)</span></span>
+<span id="L788"><span class="lineNum">     788</span> <span class="tlaUNC">           0 :         || !WPACKET_close(&amp;epkt)) {</span></span>
+<span id="L789"><span class="lineNum">     789</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L790"><span class="lineNum">     790</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L791"><span class="lineNum">     791</span>              :     }</span>
+<span id="L792"><span class="lineNum">     792</span>              :     /* bp, bblen has encoding */</span>
+<span id="L793"><span class="lineNum">     793</span> <span class="tlaUNC">           0 :     if (!WPACKET_get_total_written(&amp;epkt, &amp;bblen)) {</span></span>
+<span id="L794"><span class="lineNum">     794</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L795"><span class="lineNum">     795</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L796"><span class="lineNum">     796</span>              :     }</span>
+<span id="L797"><span class="lineNum">     797</span> <span class="tlaUNC">           0 :     if ((ee = OPENSSL_zalloc(sizeof(*ee))) == NULL)</span></span>
+<span id="L798"><span class="lineNum">     798</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L799"><span class="lineNum">     799</span> <span class="tlaUNC">           0 :     ee-&gt;suites = OPENSSL_malloc(sizeof(*ee-&gt;suites));</span></span>
+<span id="L800"><span class="lineNum">     800</span> <span class="tlaUNC">           0 :     if (ee-&gt;suites == NULL)</span></span>
+<span id="L801"><span class="lineNum">     801</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L802"><span class="lineNum">     802</span> <span class="tlaUNC">           0 :     ee-&gt;version = echversion;</span></span>
+<span id="L803"><span class="lineNum">     803</span> <span class="tlaUNC">           0 :     ee-&gt;pub_len = publen;</span></span>
+<span id="L804"><span class="lineNum">     804</span> <span class="tlaUNC">           0 :     ee-&gt;pub = OPENSSL_memdup(pub, publen);</span></span>
+<span id="L805"><span class="lineNum">     805</span> <span class="tlaUNC">           0 :     if (ee-&gt;pub == NULL)</span></span>
+<span id="L806"><span class="lineNum">     806</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L807"><span class="lineNum">     807</span> <span class="tlaUNC">           0 :     ee-&gt;nsuites = 1;</span></span>
+<span id="L808"><span class="lineNum">     808</span> <span class="tlaUNC">           0 :     ee-&gt;suites[0] = suite;</span></span>
+<span id="L809"><span class="lineNum">     809</span> <span class="tlaUNC">           0 :     ee-&gt;public_name = OPENSSL_strdup(public_name);</span></span>
+<span id="L810"><span class="lineNum">     810</span> <span class="tlaUNC">           0 :     if (ee-&gt;public_name == NULL)</span></span>
+<span id="L811"><span class="lineNum">     811</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L812"><span class="lineNum">     812</span> <span class="tlaUNC">           0 :     ee-&gt;max_name_length = max_name_length;</span></span>
+<span id="L813"><span class="lineNum">     813</span> <span class="tlaUNC">           0 :     ee-&gt;config_id = config_id;</span></span>
+<span id="L814"><span class="lineNum">     814</span> <span class="tlaUNC">           0 :     ee-&gt;keyshare = privp;</span></span>
+<span id="L815"><span class="lineNum">     815</span> <span class="tlaUNC">           0 :     privp = NULL; /* don't free twice */</span></span>
+<span id="L816"><span class="lineNum">     816</span>              :     /* &quot;steal&quot; the encoding from the memory */</span>
+<span id="L817"><span class="lineNum">     817</span> <span class="tlaUNC">           0 :     ee-&gt;encoded = (unsigned char *)epkt_mem-&gt;data;</span></span>
+<span id="L818"><span class="lineNum">     818</span> <span class="tlaUNC">           0 :     ee-&gt;encoded_len = bblen;</span></span>
+<span id="L819"><span class="lineNum">     819</span> <span class="tlaUNC">           0 :     epkt_mem-&gt;data = NULL;</span></span>
+<span id="L820"><span class="lineNum">     820</span> <span class="tlaUNC">           0 :     epkt_mem-&gt;length = 0;</span></span>
+<span id="L821"><span class="lineNum">     821</span> <span class="tlaUNC">           0 :     ee-&gt;loadtime = time(0);</span></span>
+<span id="L822"><span class="lineNum">     822</span> <span class="tlaUNC">           0 :     if (ech_final_config_checks(ee) != 1) /* check our work */</span></span>
+<span id="L823"><span class="lineNum">     823</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L824"><span class="lineNum">     824</span>              :     /* push entry into store */</span>
+<span id="L825"><span class="lineNum">     825</span> <span class="tlaUNC">           0 :     if (es-&gt;entries == NULL)</span></span>
+<span id="L826"><span class="lineNum">     826</span> <span class="tlaUNC">           0 :         es-&gt;entries = sk_OSSL_ECHSTORE_ENTRY_new_null();</span></span>
+<span id="L827"><span class="lineNum">     827</span> <span class="tlaUNC">           0 :     if (es-&gt;entries == NULL) {</span></span>
+<span id="L828"><span class="lineNum">     828</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L829"><span class="lineNum">     829</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L830"><span class="lineNum">     830</span>              :     }</span>
+<span id="L831"><span class="lineNum">     831</span> <span class="tlaUNC">           0 :     if (!sk_OSSL_ECHSTORE_ENTRY_push(es-&gt;entries, ee)) {</span></span>
+<span id="L832"><span class="lineNum">     832</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L833"><span class="lineNum">     833</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L834"><span class="lineNum">     834</span>              :     }</span>
+<span id="L835"><span class="lineNum">     835</span> <span class="tlaUNC">           0 :     WPACKET_finish(&amp;epkt);</span></span>
+<span id="L836"><span class="lineNum">     836</span> <span class="tlaUNC">           0 :     BUF_MEM_free(epkt_mem);</span></span>
+<span id="L837"><span class="lineNum">     837</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L838"><span class="lineNum">     838</span>              : </span>
+<span id="L839"><span class="lineNum">     839</span>              : err:</span>
+<span id="L840"><span class="lineNum">     840</span> <span class="tlaUNC">           0 :     ossl_echstore_entry_free(ee);</span></span>
+<span id="L841"><span class="lineNum">     841</span> <span class="tlaUNC">           0 :     EVP_PKEY_free(privp);</span></span>
+<span id="L842"><span class="lineNum">     842</span> <span class="tlaUNC">           0 :     WPACKET_cleanup(&amp;epkt);</span></span>
+<span id="L843"><span class="lineNum">     843</span>              : err_no_epkt:</span>
+<span id="L844"><span class="lineNum">     844</span> <span class="tlaUNC">           0 :     BUF_MEM_free(epkt_mem);</span></span>
+<span id="L845"><span class="lineNum">     845</span> <span class="tlaUNC">           0 :     return rv;</span></span>
+<span id="L846"><span class="lineNum">     846</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L847"><span class="lineNum">     847</span>              : </span>
+<span id="L848"><span class="lineNum">     848</span> <span class="tlaUNC">           0 : int OSSL_ECHSTORE_write_pem(OSSL_ECHSTORE *es, int index, BIO *out)</span></span>
+<span id="L849"><span class="lineNum">     849</span>              : {</span>
+<span id="L850"><span class="lineNum">     850</span> <span class="tlaUNC">           0 :     OSSL_ECHSTORE_ENTRY *ee = NULL;</span></span>
+<span id="L851"><span class="lineNum">     851</span> <span class="tlaUNC">           0 :     int rv = 0, num = 0, chosen = 0, doall = 0;</span></span>
+<span id="L852"><span class="lineNum">     852</span>              :     WPACKET epkt; /* used if we want to merge ECHConfigs for output */</span>
+<span id="L853"><span class="lineNum">     853</span> <span class="tlaUNC">           0 :     BUF_MEM *epkt_mem = NULL;</span></span>
+<span id="L854"><span class="lineNum">     854</span>              :     size_t allencoded_len;</span>
+<span id="L855"><span class="lineNum">     855</span>              : </span>
+<span id="L856"><span class="lineNum">     856</span> <span class="tlaUNC">           0 :     if (es == NULL) {</span></span>
+<span id="L857"><span class="lineNum">     857</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L858"><span class="lineNum">     858</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L859"><span class="lineNum">     859</span>              :     }</span>
+<span id="L860"><span class="lineNum">     860</span> <span class="tlaUNC">           0 :     num = (es-&gt;entries == NULL ? 0 : sk_OSSL_ECHSTORE_ENTRY_num(es-&gt;entries));</span></span>
+<span id="L861"><span class="lineNum">     861</span> <span class="tlaUNC">           0 :     if (num &lt;= 0) {</span></span>
+<span id="L862"><span class="lineNum">     862</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L863"><span class="lineNum">     863</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L864"><span class="lineNum">     864</span>              :     }</span>
+<span id="L865"><span class="lineNum">     865</span> <span class="tlaUNC">           0 :     if (index &gt;= num) {</span></span>
+<span id="L866"><span class="lineNum">     866</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L867"><span class="lineNum">     867</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L868"><span class="lineNum">     868</span>              :     }</span>
+<span id="L869"><span class="lineNum">     869</span> <span class="tlaUNC">           0 :     if (index == OSSL_ECHSTORE_ALL)</span></span>
+<span id="L870"><span class="lineNum">     870</span> <span class="tlaUNC">           0 :         doall = 1;</span></span>
+<span id="L871"><span class="lineNum">     871</span> <span class="tlaUNC">           0 :     else if (index == OSSL_ECHSTORE_LAST)</span></span>
+<span id="L872"><span class="lineNum">     872</span> <span class="tlaUNC">           0 :         chosen = num - 1;</span></span>
+<span id="L873"><span class="lineNum">     873</span>              :     else</span>
+<span id="L874"><span class="lineNum">     874</span> <span class="tlaUNC">           0 :         chosen = index;</span></span>
+<span id="L875"><span class="lineNum">     875</span> <span class="tlaUNC">           0 :     memset(&amp;epkt, 0, sizeof(epkt));</span></span>
+<span id="L876"><span class="lineNum">     876</span> <span class="tlaUNC">           0 :     if (doall == 0) {</span></span>
+<span id="L877"><span class="lineNum">     877</span> <span class="tlaUNC">           0 :         ee = sk_OSSL_ECHSTORE_ENTRY_value(es-&gt;entries, chosen);</span></span>
+<span id="L878"><span class="lineNum">     878</span> <span class="tlaUNC">           0 :         if (ee == NULL || ee-&gt;encoded == NULL) {</span></span>
+<span id="L879"><span class="lineNum">     879</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L880"><span class="lineNum">     880</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L881"><span class="lineNum">     881</span>              :         }</span>
+<span id="L882"><span class="lineNum">     882</span>              :         /* private key first */</span>
+<span id="L883"><span class="lineNum">     883</span> <span class="tlaUNC">           0 :         if (ee-&gt;keyshare != NULL</span></span>
+<span id="L884"><span class="lineNum">     884</span> <span class="tlaUNC">           0 :             &amp;&amp; !PEM_write_bio_PrivateKey(out, ee-&gt;keyshare, NULL, NULL, 0,</span></span>
+<span id="L885"><span class="lineNum">     885</span>              :                 NULL, NULL)) {</span>
+<span id="L886"><span class="lineNum">     886</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L887"><span class="lineNum">     887</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L888"><span class="lineNum">     888</span>              :         }</span>
+<span id="L889"><span class="lineNum">     889</span> <span class="tlaUNC">           0 :         if (PEM_write_bio(out, PEM_STRING_ECHCONFIG, NULL,</span></span>
+<span id="L890"><span class="lineNum">     890</span> <span class="tlaUNC">           0 :                 ee-&gt;encoded, (long)ee-&gt;encoded_len)</span></span>
+<span id="L891"><span class="lineNum">     891</span> <span class="tlaUNC">           0 :             &lt;= 0) {</span></span>
+<span id="L892"><span class="lineNum">     892</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L893"><span class="lineNum">     893</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L894"><span class="lineNum">     894</span>              :         }</span>
+<span id="L895"><span class="lineNum">     895</span> <span class="tlaUNC">           0 :     } else {</span></span>
+<span id="L896"><span class="lineNum">     896</span>              :         /* catenate the encodings into one */</span>
+<span id="L897"><span class="lineNum">     897</span> <span class="tlaUNC">           0 :         if ((epkt_mem = BUF_MEM_new()) == NULL</span></span>
+<span id="L898"><span class="lineNum">     898</span> <span class="tlaUNC">           0 :             || !BUF_MEM_grow(epkt_mem, OSSL_ECH_MAX_ECHCONFIG_LEN)</span></span>
+<span id="L899"><span class="lineNum">     899</span> <span class="tlaUNC">           0 :             || !WPACKET_init(&amp;epkt, epkt_mem)</span></span>
+<span id="L900"><span class="lineNum">     900</span> <span class="tlaUNC">           0 :             || !WPACKET_start_sub_packet_u16(&amp;epkt)) {</span></span>
+<span id="L901"><span class="lineNum">     901</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L902"><span class="lineNum">     902</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L903"><span class="lineNum">     903</span>              :         }</span>
+<span id="L904"><span class="lineNum">     904</span> <span class="tlaUNC">           0 :         for (chosen = 0; chosen != num; chosen++) {</span></span>
+<span id="L905"><span class="lineNum">     905</span> <span class="tlaUNC">           0 :             ee = sk_OSSL_ECHSTORE_ENTRY_value(es-&gt;entries, chosen);</span></span>
+<span id="L906"><span class="lineNum">     906</span> <span class="tlaUNC">           0 :             if (ee == NULL || ee-&gt;encoded == NULL) {</span></span>
+<span id="L907"><span class="lineNum">     907</span> <span class="tlaUNC">           0 :                 ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L908"><span class="lineNum">     908</span> <span class="tlaUNC">           0 :                 return 0;</span></span>
+<span id="L909"><span class="lineNum">     909</span>              :             }</span>
+<span id="L910"><span class="lineNum">     910</span> <span class="tlaUNC">           0 :             if (!WPACKET_memcpy(&amp;epkt, ee-&gt;encoded, ee-&gt;encoded_len)) {</span></span>
+<span id="L911"><span class="lineNum">     911</span> <span class="tlaUNC">           0 :                 ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L912"><span class="lineNum">     912</span> <span class="tlaUNC">           0 :                 goto err;</span></span>
+<span id="L913"><span class="lineNum">     913</span>              :             }</span>
+<span id="L914"><span class="lineNum">     914</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L915"><span class="lineNum">     915</span> <span class="tlaUNC">           0 :         if (!WPACKET_close(&amp;epkt)) {</span></span>
+<span id="L916"><span class="lineNum">     916</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L917"><span class="lineNum">     917</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L918"><span class="lineNum">     918</span>              :         }</span>
+<span id="L919"><span class="lineNum">     919</span> <span class="tlaUNC">           0 :         if (!WPACKET_get_total_written(&amp;epkt, &amp;allencoded_len)) {</span></span>
+<span id="L920"><span class="lineNum">     920</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L921"><span class="lineNum">     921</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L922"><span class="lineNum">     922</span>              :         }</span>
+<span id="L923"><span class="lineNum">     923</span> <span class="tlaUNC">           0 :         if (PEM_write_bio(out, PEM_STRING_ECHCONFIG, NULL,</span></span>
+<span id="L924"><span class="lineNum">     924</span> <span class="tlaUNC">           0 :                 (unsigned char *)epkt_mem-&gt;data,</span></span>
+<span id="L925"><span class="lineNum">     925</span> <span class="tlaUNC">           0 :                 (long)allencoded_len)</span></span>
+<span id="L926"><span class="lineNum">     926</span> <span class="tlaUNC">           0 :             &lt;= 0) {</span></span>
+<span id="L927"><span class="lineNum">     927</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L928"><span class="lineNum">     928</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L929"><span class="lineNum">     929</span>              :         }</span>
+<span id="L930"><span class="lineNum">     930</span>              :     }</span>
+<span id="L931"><span class="lineNum">     931</span> <span class="tlaUNC">           0 :     rv = 1;</span></span>
+<span id="L932"><span class="lineNum">     932</span>              : err:</span>
+<span id="L933"><span class="lineNum">     933</span> <span class="tlaUNC">           0 :     WPACKET_cleanup(&amp;epkt);</span></span>
+<span id="L934"><span class="lineNum">     934</span> <span class="tlaUNC">           0 :     BUF_MEM_free(epkt_mem);</span></span>
+<span id="L935"><span class="lineNum">     935</span> <span class="tlaUNC">           0 :     return rv;</span></span>
+<span id="L936"><span class="lineNum">     936</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L937"><span class="lineNum">     937</span>              : </span>
+<span id="L938"><span class="lineNum">     938</span> <span class="tlaUNC">           0 : int OSSL_ECHSTORE_read_echconfiglist(OSSL_ECHSTORE *es, BIO *in)</span></span>
+<span id="L939"><span class="lineNum">     939</span>              : {</span>
+<span id="L940"><span class="lineNum">     940</span> <span class="tlaUNC">           0 :     return ech_read_priv_echconfiglist(es, in, NULL, 0);</span></span>
+<span id="L941"><span class="lineNum">     941</span>              : }</span>
+<span id="L942"><span class="lineNum">     942</span>              : </span>
+<span id="L943"><span class="lineNum">     943</span> <span class="tlaUNC">           0 : int OSSL_ECHSTORE_get1_info(OSSL_ECHSTORE *es, int index, time_t *loaded_secs,</span></span>
+<span id="L944"><span class="lineNum">     944</span>              :     char **public_name, char **echconfig,</span>
+<span id="L945"><span class="lineNum">     945</span>              :     int *has_private, int *for_retry)</span>
+<span id="L946"><span class="lineNum">     946</span>              : {</span>
+<span id="L947"><span class="lineNum">     947</span> <span class="tlaUNC">           0 :     OSSL_ECHSTORE_ENTRY *ee = NULL;</span></span>
+<span id="L948"><span class="lineNum">     948</span> <span class="tlaUNC">           0 :     unsigned int j = 0;</span></span>
+<span id="L949"><span class="lineNum">     949</span> <span class="tlaUNC">           0 :     int num = 0;</span></span>
+<span id="L950"><span class="lineNum">     950</span> <span class="tlaUNC">           0 :     BIO *out = NULL;</span></span>
+<span id="L951"><span class="lineNum">     951</span> <span class="tlaUNC">           0 :     time_t now = time(0);</span></span>
+<span id="L952"><span class="lineNum">     952</span>              :     size_t ehlen;</span>
+<span id="L953"><span class="lineNum">     953</span> <span class="tlaUNC">           0 :     unsigned char *ignore = NULL;</span></span>
+<span id="L954"><span class="lineNum">     954</span>              : </span>
+<span id="L955"><span class="lineNum">     955</span> <span class="tlaUNC">           0 :     if (es == NULL || loaded_secs == NULL || public_name == NULL</span></span>
+<span id="L956"><span class="lineNum">     956</span> <span class="tlaUNC">           0 :         || echconfig == NULL || has_private == NULL || for_retry == NULL) {</span></span>
+<span id="L957"><span class="lineNum">     957</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_NULL_PARAMETER);</span></span>
+<span id="L958"><span class="lineNum">     958</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L959"><span class="lineNum">     959</span>              :     }</span>
+<span id="L960"><span class="lineNum">     960</span> <span class="tlaUNC">           0 :     num = (es-&gt;entries == NULL ? 0 : sk_OSSL_ECHSTORE_ENTRY_num(es-&gt;entries));</span></span>
+<span id="L961"><span class="lineNum">     961</span> <span class="tlaUNC">           0 :     if (num == 0 || index &lt; 0 || index &gt;= num) {</span></span>
+<span id="L962"><span class="lineNum">     962</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L963"><span class="lineNum">     963</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L964"><span class="lineNum">     964</span>              :     }</span>
+<span id="L965"><span class="lineNum">     965</span> <span class="tlaUNC">           0 :     ee = sk_OSSL_ECHSTORE_ENTRY_value(es-&gt;entries, index);</span></span>
+<span id="L966"><span class="lineNum">     966</span> <span class="tlaUNC">           0 :     if (ee == NULL) {</span></span>
+<span id="L967"><span class="lineNum">     967</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L968"><span class="lineNum">     968</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L969"><span class="lineNum">     969</span>              :     }</span>
+<span id="L970"><span class="lineNum">     970</span> <span class="tlaUNC">           0 :     *loaded_secs = now - ee-&gt;loadtime;</span></span>
+<span id="L971"><span class="lineNum">     971</span> <span class="tlaUNC">           0 :     *public_name = NULL;</span></span>
+<span id="L972"><span class="lineNum">     972</span> <span class="tlaUNC">           0 :     *echconfig = NULL;</span></span>
+<span id="L973"><span class="lineNum">     973</span> <span class="tlaUNC">           0 :     if (ee-&gt;public_name != NULL) {</span></span>
+<span id="L974"><span class="lineNum">     974</span> <span class="tlaUNC">           0 :         *public_name = OPENSSL_strdup(ee-&gt;public_name);</span></span>
+<span id="L975"><span class="lineNum">     975</span> <span class="tlaUNC">           0 :         if (*public_name == NULL)</span></span>
+<span id="L976"><span class="lineNum">     976</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L977"><span class="lineNum">     977</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L978"><span class="lineNum">     978</span> <span class="tlaUNC">           0 :     *has_private = (ee-&gt;keyshare == NULL ? 0 : 1);</span></span>
+<span id="L979"><span class="lineNum">     979</span> <span class="tlaUNC">           0 :     *for_retry = ee-&gt;for_retry;</span></span>
+<span id="L980"><span class="lineNum">     980</span>              :     /* Now &quot;print&quot; the ECHConfigList */</span>
+<span id="L981"><span class="lineNum">     981</span> <span class="tlaUNC">           0 :     out = BIO_new(BIO_s_mem());</span></span>
+<span id="L982"><span class="lineNum">     982</span> <span class="tlaUNC">           0 :     if (out == NULL) {</span></span>
+<span id="L983"><span class="lineNum">     983</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L984"><span class="lineNum">     984</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L985"><span class="lineNum">     985</span>              :     }</span>
+<span id="L986"><span class="lineNum">     986</span> <span class="tlaUNC">           0 :     if (ee-&gt;version != OSSL_ECH_RFC9849_VERSION) {</span></span>
+<span id="L987"><span class="lineNum">     987</span>              :         /* just note we don't support that one today */</span>
+<span id="L988"><span class="lineNum">     988</span> <span class="tlaUNC">           0 :         BIO_printf(out, &quot;[Unsupported version (%04x)]&quot;, ee-&gt;version);</span></span>
+<span id="L989"><span class="lineNum">     989</span> <span class="tlaUNC">           0 :     } else {</span></span>
+<span id="L990"><span class="lineNum">     990</span>              :         /* version, config_id, public_name, and kem */</span>
+<span id="L991"><span class="lineNum">     991</span> <span class="tlaUNC">           0 :         BIO_printf(out, &quot;[%04x,%02x,%s,[&quot;, ee-&gt;version, ee-&gt;config_id,</span></span>
+<span id="L992"><span class="lineNum">     992</span> <span class="tlaUNC">           0 :             ee-&gt;public_name != NULL ? (char *)ee-&gt;public_name : &quot;NULL&quot;);</span></span>
+<span id="L993"><span class="lineNum">     993</span>              :         /* ciphersuites */</span>
+<span id="L994"><span class="lineNum">     994</span> <span class="tlaUNC">           0 :         for (j = 0; j != ee-&gt;nsuites; j++) {</span></span>
+<span id="L995"><span class="lineNum">     995</span> <span class="tlaUNC">           0 :             BIO_printf(out, &quot;%04x,%04x,%04x&quot;, ee-&gt;suites[j].kem_id,</span></span>
+<span id="L996"><span class="lineNum">     996</span> <span class="tlaUNC">           0 :                 ee-&gt;suites[j].kdf_id, ee-&gt;suites[j].aead_id);</span></span>
+<span id="L997"><span class="lineNum">     997</span> <span class="tlaUNC">           0 :             if (j &lt; (ee-&gt;nsuites - 1))</span></span>
+<span id="L998"><span class="lineNum">     998</span> <span class="tlaUNC">           0 :                 BIO_printf(out, &quot;,&quot;);</span></span>
+<span id="L999"><span class="lineNum">     999</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L1000"><span class="lineNum">    1000</span> <span class="tlaUNC">           0 :         BIO_printf(out, &quot;],&quot;);</span></span>
+<span id="L1001"><span class="lineNum">    1001</span>              :         /* public key */</span>
+<span id="L1002"><span class="lineNum">    1002</span> <span class="tlaUNC">           0 :         for (j = 0; j != ee-&gt;pub_len; j++)</span></span>
+<span id="L1003"><span class="lineNum">    1003</span> <span class="tlaUNC">           0 :             BIO_printf(out, &quot;%02x&quot;, ee-&gt;pub[j]);</span></span>
+<span id="L1004"><span class="lineNum">    1004</span>              :         /* max name length and (only) number of extensions */</span>
+<span id="L1005"><span class="lineNum">    1005</span> <span class="tlaUNC">           0 :         BIO_printf(out, &quot;,%02x,%02x]&quot;, ee-&gt;max_name_length,</span></span>
+<span id="L1006"><span class="lineNum">    1006</span> <span class="tlaUNC">           0 :             ee-&gt;exts == NULL ? 0 : sk_OSSL_ECHEXT_num(ee-&gt;exts));</span></span>
+<span id="L1007"><span class="lineNum">    1007</span>              :     }</span>
+<span id="L1008"><span class="lineNum">    1008</span> <span class="tlaUNC">           0 :     ehlen = BIO_get_mem_data(out, &amp;ignore);</span></span>
+<span id="L1009"><span class="lineNum">    1009</span> <span class="tlaUNC">           0 :     if (ehlen &gt; INT_MAX)</span></span>
+<span id="L1010"><span class="lineNum">    1010</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L1011"><span class="lineNum">    1011</span> <span class="tlaUNC">           0 :     *echconfig = OPENSSL_malloc(ehlen + 1);</span></span>
+<span id="L1012"><span class="lineNum">    1012</span> <span class="tlaUNC">           0 :     if (*echconfig == NULL)</span></span>
+<span id="L1013"><span class="lineNum">    1013</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L1014"><span class="lineNum">    1014</span> <span class="tlaUNC">           0 :     if (BIO_read(out, *echconfig, (int)ehlen) &lt;= 0) {</span></span>
+<span id="L1015"><span class="lineNum">    1015</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L1016"><span class="lineNum">    1016</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L1017"><span class="lineNum">    1017</span>              :     }</span>
+<span id="L1018"><span class="lineNum">    1018</span> <span class="tlaUNC">           0 :     (*echconfig)[ehlen] = '\0';</span></span>
+<span id="L1019"><span class="lineNum">    1019</span> <span class="tlaUNC">           0 :     BIO_free(out);</span></span>
+<span id="L1020"><span class="lineNum">    1020</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L1021"><span class="lineNum">    1021</span>              : err:</span>
+<span id="L1022"><span class="lineNum">    1022</span> <span class="tlaUNC">           0 :     BIO_free(out);</span></span>
+<span id="L1023"><span class="lineNum">    1023</span> <span class="tlaUNC">           0 :     OPENSSL_free(*public_name);</span></span>
+<span id="L1024"><span class="lineNum">    1024</span> <span class="tlaUNC">           0 :     *public_name = NULL;</span></span>
+<span id="L1025"><span class="lineNum">    1025</span> <span class="tlaUNC">           0 :     OPENSSL_free(*echconfig);</span></span>
+<span id="L1026"><span class="lineNum">    1026</span> <span class="tlaUNC">           0 :     *echconfig = NULL;</span></span>
+<span id="L1027"><span class="lineNum">    1027</span> <span class="tlaUNC">           0 :     return 0;</span></span>
+<span id="L1028"><span class="lineNum">    1028</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L1029"><span class="lineNum">    1029</span>              : </span>
+<span id="L1030"><span class="lineNum">    1030</span> <span class="tlaUNC">           0 : int OSSL_ECHSTORE_downselect(OSSL_ECHSTORE *es, int index)</span></span>
+<span id="L1031"><span class="lineNum">    1031</span>              : {</span>
+<span id="L1032"><span class="lineNum">    1032</span> <span class="tlaUNC">           0 :     OSSL_ECHSTORE_ENTRY *ee = NULL;</span></span>
+<span id="L1033"><span class="lineNum">    1033</span> <span class="tlaUNC">           0 :     int i, num = 0, chosen = OSSL_ECHSTORE_ALL;</span></span>
+<span id="L1034"><span class="lineNum">    1034</span>              : </span>
+<span id="L1035"><span class="lineNum">    1035</span> <span class="tlaUNC">           0 :     if (es == NULL) {</span></span>
+<span id="L1036"><span class="lineNum">    1036</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_NULL_PARAMETER);</span></span>
+<span id="L1037"><span class="lineNum">    1037</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L1038"><span class="lineNum">    1038</span>              :     }</span>
+<span id="L1039"><span class="lineNum">    1039</span> <span class="tlaUNC">           0 :     num = (es-&gt;entries == NULL ? 0 : sk_OSSL_ECHSTORE_ENTRY_num(es-&gt;entries));</span></span>
+<span id="L1040"><span class="lineNum">    1040</span> <span class="tlaUNC">           0 :     if (num == 0) {</span></span>
+<span id="L1041"><span class="lineNum">    1041</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L1042"><span class="lineNum">    1042</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L1043"><span class="lineNum">    1043</span>              :     }</span>
+<span id="L1044"><span class="lineNum">    1044</span> <span class="tlaUNC">           0 :     if (index &lt;= OSSL_ECHSTORE_ALL) {</span></span>
+<span id="L1045"><span class="lineNum">    1045</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L1046"><span class="lineNum">    1046</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L1047"><span class="lineNum">    1047</span>              :     }</span>
+<span id="L1048"><span class="lineNum">    1048</span> <span class="tlaUNC">           0 :     if (index == OSSL_ECHSTORE_LAST) {</span></span>
+<span id="L1049"><span class="lineNum">    1049</span> <span class="tlaUNC">           0 :         chosen = num - 1;</span></span>
+<span id="L1050"><span class="lineNum">    1050</span> <span class="tlaUNC">           0 :     } else if (index &gt;= num) {</span></span>
+<span id="L1051"><span class="lineNum">    1051</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L1052"><span class="lineNum">    1052</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L1053"><span class="lineNum">    1053</span>              :     } else {</span>
+<span id="L1054"><span class="lineNum">    1054</span> <span class="tlaUNC">           0 :         chosen = index;</span></span>
+<span id="L1055"><span class="lineNum">    1055</span>              :     }</span>
+<span id="L1056"><span class="lineNum">    1056</span> <span class="tlaUNC">           0 :     for (i = num - 1; i &gt;= 0; i--) {</span></span>
+<span id="L1057"><span class="lineNum">    1057</span> <span class="tlaUNC">           0 :         if (i == chosen)</span></span>
+<span id="L1058"><span class="lineNum">    1058</span> <span class="tlaUNC">           0 :             continue;</span></span>
+<span id="L1059"><span class="lineNum">    1059</span> <span class="tlaUNC">           0 :         ee = sk_OSSL_ECHSTORE_ENTRY_value(es-&gt;entries, i);</span></span>
+<span id="L1060"><span class="lineNum">    1060</span> <span class="tlaUNC">           0 :         ossl_echstore_entry_free(ee);</span></span>
+<span id="L1061"><span class="lineNum">    1061</span> <span class="tlaUNC">           0 :         sk_OSSL_ECHSTORE_ENTRY_delete(es-&gt;entries, i);</span></span>
+<span id="L1062"><span class="lineNum">    1062</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L1063"><span class="lineNum">    1063</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L1064"><span class="lineNum">    1064</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L1065"><span class="lineNum">    1065</span>              : </span>
+<span id="L1066"><span class="lineNum">    1066</span> <span class="tlaUNC">           0 : int OSSL_ECHSTORE_set1_key_and_read_pem(OSSL_ECHSTORE *es, EVP_PKEY *priv,</span></span>
+<span id="L1067"><span class="lineNum">    1067</span>              :     BIO *in, int for_retry)</span>
+<span id="L1068"><span class="lineNum">    1068</span>              : {</span>
+<span id="L1069"><span class="lineNum">    1069</span> <span class="tlaUNC">           0 :     unsigned char *b64 = NULL;</span></span>
+<span id="L1070"><span class="lineNum">    1070</span> <span class="tlaUNC">           0 :     long b64len = 0;</span></span>
+<span id="L1071"><span class="lineNum">    1071</span> <span class="tlaUNC">           0 :     BIO *b64bio = NULL;</span></span>
+<span id="L1072"><span class="lineNum">    1072</span> <span class="tlaUNC">           0 :     int rv = 0;</span></span>
+<span id="L1073"><span class="lineNum">    1073</span> <span class="tlaUNC">           0 :     char *pname = NULL, *pheader = NULL;</span></span>
+<span id="L1074"><span class="lineNum">    1074</span>              : </span>
+<span id="L1075"><span class="lineNum">    1075</span>              :     /* we allow for a NULL private key */</span>
+<span id="L1076"><span class="lineNum">    1076</span> <span class="tlaUNC">           0 :     if (es == NULL || in == NULL) {</span></span>
+<span id="L1077"><span class="lineNum">    1077</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_NULL_PARAMETER);</span></span>
+<span id="L1078"><span class="lineNum">    1078</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L1079"><span class="lineNum">    1079</span>              :     }</span>
+<span id="L1080"><span class="lineNum">    1080</span> <span class="tlaUNC">           0 :     if (PEM_read_bio(in, &amp;pname, &amp;pheader, &amp;b64, &amp;b64len) != 1) {</span></span>
+<span id="L1081"><span class="lineNum">    1081</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L1082"><span class="lineNum">    1082</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L1083"><span class="lineNum">    1083</span>              :     }</span>
+<span id="L1084"><span class="lineNum">    1084</span> <span class="tlaUNC">           0 :     if (pname == NULL || strcmp(pname, PEM_STRING_ECHCONFIG) != 0) {</span></span>
+<span id="L1085"><span class="lineNum">    1085</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L1086"><span class="lineNum">    1086</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L1087"><span class="lineNum">    1087</span>              :     }</span>
+<span id="L1088"><span class="lineNum">    1088</span> <span class="tlaUNC">           0 :     b64bio = BIO_new(BIO_s_mem());</span></span>
+<span id="L1089"><span class="lineNum">    1089</span> <span class="tlaUNC">           0 :     if (b64bio == NULL</span></span>
+<span id="L1090"><span class="lineNum">    1090</span> <span class="tlaUNC">           0 :         || BIO_write(b64bio, b64, b64len) &lt;= 0</span></span>
+<span id="L1091"><span class="lineNum">    1091</span> <span class="tlaUNC">           0 :         || ech_read_priv_echconfiglist(es, b64bio, priv, for_retry) != 1) {</span></span>
+<span id="L1092"><span class="lineNum">    1092</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L1093"><span class="lineNum">    1093</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L1094"><span class="lineNum">    1094</span>              :     }</span>
+<span id="L1095"><span class="lineNum">    1095</span> <span class="tlaUNC">           0 :     rv = 1;</span></span>
+<span id="L1096"><span class="lineNum">    1096</span>              : err:</span>
+<span id="L1097"><span class="lineNum">    1097</span> <span class="tlaUNC">           0 :     OPENSSL_free(pname);</span></span>
+<span id="L1098"><span class="lineNum">    1098</span> <span class="tlaUNC">           0 :     OPENSSL_free(pheader);</span></span>
+<span id="L1099"><span class="lineNum">    1099</span> <span class="tlaUNC">           0 :     BIO_free_all(b64bio);</span></span>
+<span id="L1100"><span class="lineNum">    1100</span> <span class="tlaUNC">           0 :     OPENSSL_free(b64);</span></span>
+<span id="L1101"><span class="lineNum">    1101</span> <span class="tlaUNC">           0 :     return rv;</span></span>
+<span id="L1102"><span class="lineNum">    1102</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L1103"><span class="lineNum">    1103</span>              : </span>
+<span id="L1104"><span class="lineNum">    1104</span> <span class="tlaUNC">           0 : int OSSL_ECHSTORE_read_pem(OSSL_ECHSTORE *es, BIO *in, int for_retry)</span></span>
+<span id="L1105"><span class="lineNum">    1105</span>              : {</span>
+<span id="L1106"><span class="lineNum">    1106</span> <span class="tlaUNC">           0 :     EVP_PKEY *priv = NULL;</span></span>
+<span id="L1107"><span class="lineNum">    1107</span> <span class="tlaUNC">           0 :     int rv = 0;</span></span>
+<span id="L1108"><span class="lineNum">    1108</span> <span class="tlaUNC">           0 :     BIO *fbio = BIO_new(BIO_f_buffer());</span></span>
+<span id="L1109"><span class="lineNum">    1109</span>              : </span>
+<span id="L1110"><span class="lineNum">    1110</span> <span class="tlaUNC">           0 :     if (fbio == NULL || es == NULL || in == NULL) {</span></span>
+<span id="L1111"><span class="lineNum">    1111</span> <span class="tlaUNC">           0 :         BIO_free_all(fbio);</span></span>
+<span id="L1112"><span class="lineNum">    1112</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_NULL_PARAMETER);</span></span>
+<span id="L1113"><span class="lineNum">    1113</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L1114"><span class="lineNum">    1114</span>              :     }</span>
+<span id="L1115"><span class="lineNum">    1115</span>              :     /*</span>
+<span id="L1116"><span class="lineNum">    1116</span>              :      * Read private key then handoff to set1_key_and_read_pem.</span>
+<span id="L1117"><span class="lineNum">    1117</span>              :      * We allow for no private key as an option, to handle that</span>
+<span id="L1118"><span class="lineNum">    1118</span>              :      * the BIO_f_buffer allows us to seek back to the start.</span>
+<span id="L1119"><span class="lineNum">    1119</span>              :      */</span>
+<span id="L1120"><span class="lineNum">    1120</span> <span class="tlaUNC">           0 :     BIO_push(fbio, in);</span></span>
+<span id="L1121"><span class="lineNum">    1121</span> <span class="tlaUNC">           0 :     if (!PEM_read_bio_PrivateKey_ex(fbio, &amp;priv, NULL, NULL, es-&gt;libctx, es-&gt;propq)</span></span>
+<span id="L1122"><span class="lineNum">    1122</span> <span class="tlaUNC">           0 :         &amp;&amp; BIO_seek(fbio, 0) &lt; 0) {</span></span>
+<span id="L1123"><span class="lineNum">    1123</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L1124"><span class="lineNum">    1124</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L1125"><span class="lineNum">    1125</span>              :     }</span>
+<span id="L1126"><span class="lineNum">    1126</span> <span class="tlaUNC">           0 :     rv = OSSL_ECHSTORE_set1_key_and_read_pem(es, priv, fbio, for_retry);</span></span>
+<span id="L1127"><span class="lineNum">    1127</span>              : err:</span>
+<span id="L1128"><span class="lineNum">    1128</span> <span class="tlaUNC">           0 :     EVP_PKEY_free(priv);</span></span>
+<span id="L1129"><span class="lineNum">    1129</span> <span class="tlaUNC">           0 :     BIO_pop(fbio);</span></span>
+<span id="L1130"><span class="lineNum">    1130</span> <span class="tlaUNC">           0 :     BIO_free_all(fbio);</span></span>
+<span id="L1131"><span class="lineNum">    1131</span> <span class="tlaUNC">           0 :     return rv;</span></span>
+<span id="L1132"><span class="lineNum">    1132</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L1133"><span class="lineNum">    1133</span>              : </span>
+<span id="L1134"><span class="lineNum">    1134</span> <span class="tlaUNC">           0 : int OSSL_ECHSTORE_num_entries(const OSSL_ECHSTORE *es, int *numentries)</span></span>
+<span id="L1135"><span class="lineNum">    1135</span>              : {</span>
+<span id="L1136"><span class="lineNum">    1136</span> <span class="tlaUNC">           0 :     if (es == NULL || numentries == NULL) {</span></span>
+<span id="L1137"><span class="lineNum">    1137</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_NULL_PARAMETER);</span></span>
+<span id="L1138"><span class="lineNum">    1138</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L1139"><span class="lineNum">    1139</span>              :     }</span>
+<span id="L1140"><span class="lineNum">    1140</span> <span class="tlaUNC">           0 :     *numentries = (es-&gt;entries == NULL ? 0 : sk_OSSL_ECHSTORE_ENTRY_num(es-&gt;entries));</span></span>
+<span id="L1141"><span class="lineNum">    1141</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L1142"><span class="lineNum">    1142</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L1143"><span class="lineNum">    1143</span>              : </span>
+<span id="L1144"><span class="lineNum">    1144</span> <span class="tlaUNC">           0 : int OSSL_ECHSTORE_num_keys(OSSL_ECHSTORE *es, int *numkeys)</span></span>
+<span id="L1145"><span class="lineNum">    1145</span>              : {</span>
+<span id="L1146"><span class="lineNum">    1146</span> <span class="tlaUNC">           0 :     int i, num = 0, count = 0;</span></span>
+<span id="L1147"><span class="lineNum">    1147</span> <span class="tlaUNC">           0 :     OSSL_ECHSTORE_ENTRY *ee = NULL;</span></span>
+<span id="L1148"><span class="lineNum">    1148</span>              : </span>
+<span id="L1149"><span class="lineNum">    1149</span> <span class="tlaUNC">           0 :     if (es == NULL || numkeys == NULL) {</span></span>
+<span id="L1150"><span class="lineNum">    1150</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_NULL_PARAMETER);</span></span>
+<span id="L1151"><span class="lineNum">    1151</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L1152"><span class="lineNum">    1152</span>              :     }</span>
+<span id="L1153"><span class="lineNum">    1153</span> <span class="tlaUNC">           0 :     num = (es-&gt;entries == NULL ? 0 : sk_OSSL_ECHSTORE_ENTRY_num(es-&gt;entries));</span></span>
+<span id="L1154"><span class="lineNum">    1154</span> <span class="tlaUNC">           0 :     for (i = 0; i != num; i++) {</span></span>
+<span id="L1155"><span class="lineNum">    1155</span> <span class="tlaUNC">           0 :         ee = sk_OSSL_ECHSTORE_ENTRY_value(es-&gt;entries, i);</span></span>
+<span id="L1156"><span class="lineNum">    1156</span> <span class="tlaUNC">           0 :         if (ee == NULL) {</span></span>
+<span id="L1157"><span class="lineNum">    1157</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_INTERNAL_ERROR);</span></span>
+<span id="L1158"><span class="lineNum">    1158</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L1159"><span class="lineNum">    1159</span>              :         }</span>
+<span id="L1160"><span class="lineNum">    1160</span> <span class="tlaUNC">           0 :         count += (ee-&gt;keyshare != NULL);</span></span>
+<span id="L1161"><span class="lineNum">    1161</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L1162"><span class="lineNum">    1162</span> <span class="tlaUNC">           0 :     *numkeys = count;</span></span>
+<span id="L1163"><span class="lineNum">    1163</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L1164"><span class="lineNum">    1164</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L1165"><span class="lineNum">    1165</span>              : </span>
+<span id="L1166"><span class="lineNum">    1166</span> <span class="tlaUNC">           0 : int OSSL_ECHSTORE_flush_keys(OSSL_ECHSTORE *es, time_t age)</span></span>
+<span id="L1167"><span class="lineNum">    1167</span>              : {</span>
+<span id="L1168"><span class="lineNum">    1168</span> <span class="tlaUNC">           0 :     OSSL_ECHSTORE_ENTRY *ee = NULL;</span></span>
+<span id="L1169"><span class="lineNum">    1169</span> <span class="tlaUNC">           0 :     int i, num = 0;</span></span>
+<span id="L1170"><span class="lineNum">    1170</span> <span class="tlaUNC">           0 :     time_t now = time(0);</span></span>
+<span id="L1171"><span class="lineNum">    1171</span>              : </span>
+<span id="L1172"><span class="lineNum">    1172</span> <span class="tlaUNC">           0 :     if (es == NULL) {</span></span>
+<span id="L1173"><span class="lineNum">    1173</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_NULL_PARAMETER);</span></span>
+<span id="L1174"><span class="lineNum">    1174</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L1175"><span class="lineNum">    1175</span>              :     }</span>
+<span id="L1176"><span class="lineNum">    1176</span> <span class="tlaUNC">           0 :     num = (es-&gt;entries == NULL ? 0 : sk_OSSL_ECHSTORE_ENTRY_num(es-&gt;entries));</span></span>
+<span id="L1177"><span class="lineNum">    1177</span> <span class="tlaUNC">           0 :     if (num == 0) {</span></span>
+<span id="L1178"><span class="lineNum">    1178</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L1179"><span class="lineNum">    1179</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L1180"><span class="lineNum">    1180</span>              :     }</span>
+<span id="L1181"><span class="lineNum">    1181</span> <span class="tlaUNC">           0 :     for (i = num - 1; i &gt;= 0; i--) {</span></span>
+<span id="L1182"><span class="lineNum">    1182</span> <span class="tlaUNC">           0 :         ee = sk_OSSL_ECHSTORE_ENTRY_value(es-&gt;entries, i);</span></span>
+<span id="L1183"><span class="lineNum">    1183</span> <span class="tlaUNC">           0 :         if (ee == NULL) {</span></span>
+<span id="L1184"><span class="lineNum">    1184</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_SSL, ERR_R_PASSED_INVALID_ARGUMENT);</span></span>
+<span id="L1185"><span class="lineNum">    1185</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L1186"><span class="lineNum">    1186</span>              :         }</span>
+<span id="L1187"><span class="lineNum">    1187</span> <span class="tlaUNC">           0 :         if (ee-&gt;keyshare != NULL &amp;&amp; ee-&gt;loadtime + age &lt;= now) {</span></span>
+<span id="L1188"><span class="lineNum">    1188</span> <span class="tlaUNC">           0 :             ossl_echstore_entry_free(ee);</span></span>
+<span id="L1189"><span class="lineNum">    1189</span> <span class="tlaUNC">           0 :             sk_OSSL_ECHSTORE_ENTRY_delete(es-&gt;entries, i);</span></span>
+<span id="L1190"><span class="lineNum">    1190</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L1191"><span class="lineNum">    1191</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L1192"><span class="lineNum">    1192</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L1193"><span class="lineNum">    1193</span> <span class="tlaUNC">           0 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

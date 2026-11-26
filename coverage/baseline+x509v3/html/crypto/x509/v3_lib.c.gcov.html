@@ -1,0 +1,424 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+x509v3) - crypto/x509/v3_lib.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory crypto">crypto</a>/<a href="index.html" title="Click to go to directory x509">x509</a> - v3_lib.c<span style="font-size: 80%;"> (source / <a href="v3_lib.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+x509v3)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">38.8&nbsp;%</td>
+            <td class="headerCovTableEntry">178</td>
+            <td class="headerCovTableEntry">69</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:24:59</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">53.3&nbsp;%</td>
+            <td class="headerCovTableEntry">15</td>
+            <td class="headerCovTableEntry">8</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 1999-2026 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : /* X509 v3 extension utilities */</span>
+<span id="L11"><span class="lineNum">      11</span>              : </span>
+<span id="L12"><span class="lineNum">      12</span>              : #include &lt;stdio.h&gt;</span>
+<span id="L13"><span class="lineNum">      13</span>              : #include &quot;internal/cryptlib.h&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>              : #include &lt;openssl/conf.h&gt;</span>
+<span id="L15"><span class="lineNum">      15</span>              : #include &lt;openssl/x509v3.h&gt;</span>
+<span id="L16"><span class="lineNum">      16</span>              : </span>
+<span id="L17"><span class="lineNum">      17</span>              : #include &quot;ext_dat.h&quot;</span>
+<span id="L18"><span class="lineNum">      18</span>              : #include &quot;x509_local.h&quot;</span>
+<span id="L19"><span class="lineNum">      19</span>              : </span>
+<span id="L20"><span class="lineNum">      20</span>              : static STACK_OF(X509V3_EXT_METHOD) *ext_list = NULL;</span>
+<span id="L21"><span class="lineNum">      21</span>              : </span>
+<span id="L22"><span class="lineNum">      22</span>              : static int ext_cmp(const X509V3_EXT_METHOD *const *a,</span>
+<span id="L23"><span class="lineNum">      23</span>              :     const X509V3_EXT_METHOD *const *b);</span>
+<span id="L24"><span class="lineNum">      24</span>              : static void ext_list_free(X509V3_EXT_METHOD *ext);</span>
+<span id="L25"><span class="lineNum">      25</span>              : </span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaUNC">           0 : int X509V3_EXT_add(X509V3_EXT_METHOD *ext)</span></span>
+<span id="L27"><span class="lineNum">      27</span>              : {</span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaUNC">           0 :     if (ext_list == NULL</span></span>
+<span id="L29"><span class="lineNum">      29</span> <span class="tlaUNC">           0 :         &amp;&amp; (ext_list = sk_X509V3_EXT_METHOD_new(ext_cmp)) == NULL) {</span></span>
+<span id="L30"><span class="lineNum">      30</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_X509V3, ERR_R_CRYPTO_LIB);</span></span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L32"><span class="lineNum">      32</span>              :     }</span>
+<span id="L33"><span class="lineNum">      33</span> <span class="tlaUNC">           0 :     if (!sk_X509V3_EXT_METHOD_push(ext_list, ext)) {</span></span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_X509V3, ERR_R_CRYPTO_LIB);</span></span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L36"><span class="lineNum">      36</span>              :     }</span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L39"><span class="lineNum">      39</span>              : </span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">      121050 : static int ext_cmp(const X509V3_EXT_METHOD *const *a,</span></span>
+<span id="L41"><span class="lineNum">      41</span>              :     const X509V3_EXT_METHOD *const *b)</span>
+<span id="L42"><span class="lineNum">      42</span>              : {</span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">      121050 :     return ((*a)-&gt;ext_nid - (*b)-&gt;ext_nid);</span></span>
+<span id="L44"><span class="lineNum">      44</span>              : }</span>
+<span id="L45"><span class="lineNum">      45</span>              : </span>
+<span id="L46"><span class="lineNum">      46</span>              : DECLARE_OBJ_BSEARCH_CMP_FN(const X509V3_EXT_METHOD *,</span>
+<span id="L47"><span class="lineNum">      47</span>              :     const X509V3_EXT_METHOD *, ext);</span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">      144848 : IMPLEMENT_OBJ_BSEARCH_CMP_FN(const X509V3_EXT_METHOD *,</span></span>
+<span id="L49"><span class="lineNum">      49</span>              :     const X509V3_EXT_METHOD *, ext);</span>
+<span id="L50"><span class="lineNum">      50</span>              : </span>
+<span id="L51"><span class="lineNum">      51</span>              : #include &quot;standard_exts.h&quot;</span>
+<span id="L52"><span class="lineNum">      52</span>              : </span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">       23798 : const X509V3_EXT_METHOD *X509V3_EXT_get_nid(int nid)</span></span>
+<span id="L54"><span class="lineNum">      54</span>              : {</span>
+<span id="L55"><span class="lineNum">      55</span>              :     X509V3_EXT_METHOD tmp;</span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">       23798 :     const X509V3_EXT_METHOD *t = &amp;tmp, *const * ret;</span></span>
+<span id="L57"><span class="lineNum">      57</span>              :     int idx;</span>
+<span id="L58"><span class="lineNum">      58</span>              : </span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaGNC">       23798 :     if (nid &lt; 0)</span></span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">       23798 :     tmp.ext_nid = nid;</span></span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">       23798 :     ret = OBJ_bsearch_ext(&amp;t, standard_exts, STANDARD_EXTENSION_COUNT);</span></span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">       23798 :     if (ret)</span></span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">       23726 :         return *ret;</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">          72 :     if (!ext_list)</span></span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">          72 :         return NULL;</span></span>
+<span id="L67"><span class="lineNum">      67</span>              :     /* Ideally, this would be done under a lock */</span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaUNC">           0 :     sk_X509V3_EXT_METHOD_sort(ext_list);</span></span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaUNC">           0 :     idx = sk_X509V3_EXT_METHOD_find(ext_list, &amp;tmp);</span></span>
+<span id="L70"><span class="lineNum">      70</span>              :     /* A failure to locate the item is handled by the value method */</span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaUNC">           0 :     return sk_X509V3_EXT_METHOD_value(ext_list, idx);</span></span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">       23798 : }</span></span>
+<span id="L73"><span class="lineNum">      73</span>              : </span>
+<span id="L74"><span class="lineNum">      74</span> <span class="tlaGNC">       17784 : const X509V3_EXT_METHOD *X509V3_EXT_get(const X509_EXTENSION *ext)</span></span>
+<span id="L75"><span class="lineNum">      75</span>              : {</span>
+<span id="L76"><span class="lineNum">      76</span>              :     int nid;</span>
+<span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">       17784 :     if ((nid = OBJ_obj2nid(X509_EXTENSION_get_object(ext))) == NID_undef)</span></span>
+<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">         373 :         return NULL;</span></span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">       17411 :     return X509V3_EXT_get_nid(nid);</span></span>
+<span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">       17784 : }</span></span>
+<span id="L81"><span class="lineNum">      81</span>              : </span>
+<span id="L82"><span class="lineNum">      82</span> <span class="tlaUNC">           0 : int X509V3_EXT_add_list(X509V3_EXT_METHOD *extlist)</span></span>
+<span id="L83"><span class="lineNum">      83</span>              : {</span>
+<span id="L84"><span class="lineNum">      84</span> <span class="tlaUNC">           0 :     for (; extlist-&gt;ext_nid != -1; extlist++)</span></span>
+<span id="L85"><span class="lineNum">      85</span> <span class="tlaUNC">           0 :         if (!X509V3_EXT_add(extlist))</span></span>
+<span id="L86"><span class="lineNum">      86</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L87"><span class="lineNum">      87</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L89"><span class="lineNum">      89</span>              : </span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaUNC">           0 : int X509V3_EXT_add_alias(int nid_to, int nid_from)</span></span>
+<span id="L91"><span class="lineNum">      91</span>              : {</span>
+<span id="L92"><span class="lineNum">      92</span>              :     const X509V3_EXT_METHOD *ext;</span>
+<span id="L93"><span class="lineNum">      93</span>              :     X509V3_EXT_METHOD *tmpext;</span>
+<span id="L94"><span class="lineNum">      94</span>              : </span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaUNC">           0 :     if ((ext = X509V3_EXT_get_nid(nid_from)) == NULL) {</span></span>
+<span id="L96"><span class="lineNum">      96</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_X509V3, X509V3_R_EXTENSION_NOT_FOUND);</span></span>
+<span id="L97"><span class="lineNum">      97</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L98"><span class="lineNum">      98</span>              :     }</span>
+<span id="L99"><span class="lineNum">      99</span> <span class="tlaUNC">           0 :     if ((tmpext = OPENSSL_malloc(sizeof(*tmpext))) == NULL)</span></span>
+<span id="L100"><span class="lineNum">     100</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L101"><span class="lineNum">     101</span> <span class="tlaUNC">           0 :     *tmpext = *ext;</span></span>
+<span id="L102"><span class="lineNum">     102</span> <span class="tlaUNC">           0 :     tmpext-&gt;ext_nid = nid_to;</span></span>
+<span id="L103"><span class="lineNum">     103</span> <span class="tlaUNC">           0 :     tmpext-&gt;ext_flags |= X509V3_EXT_DYNAMIC;</span></span>
+<span id="L104"><span class="lineNum">     104</span> <span class="tlaUNC">           0 :     if (!X509V3_EXT_add(tmpext)) {</span></span>
+<span id="L105"><span class="lineNum">     105</span> <span class="tlaUNC">           0 :         OPENSSL_free(tmpext);</span></span>
+<span id="L106"><span class="lineNum">     106</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L107"><span class="lineNum">     107</span>              :     }</span>
+<span id="L108"><span class="lineNum">     108</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L109"><span class="lineNum">     109</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L110"><span class="lineNum">     110</span>              : </span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaUNC">           0 : void X509V3_EXT_cleanup(void)</span></span>
+<span id="L112"><span class="lineNum">     112</span>              : {</span>
+<span id="L113"><span class="lineNum">     113</span> <span class="tlaUNC">           0 :     sk_X509V3_EXT_METHOD_pop_free(ext_list, ext_list_free);</span></span>
+<span id="L114"><span class="lineNum">     114</span> <span class="tlaUNC">           0 :     ext_list = NULL;</span></span>
+<span id="L115"><span class="lineNum">     115</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L116"><span class="lineNum">     116</span>              : </span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaUNC">           0 : static void ext_list_free(X509V3_EXT_METHOD *ext)</span></span>
+<span id="L118"><span class="lineNum">     118</span>              : {</span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaUNC">           0 :     if (ext-&gt;ext_flags &amp; X509V3_EXT_DYNAMIC)</span></span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaUNC">           0 :         OPENSSL_free(ext);</span></span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L122"><span class="lineNum">     122</span>              : </span>
+<span id="L123"><span class="lineNum">     123</span>              : /*</span>
+<span id="L124"><span class="lineNum">     124</span>              :  * Legacy function: we don't need to add standard extensions any more because</span>
+<span id="L125"><span class="lineNum">     125</span>              :  * they are now kept in ext_dat.h.</span>
+<span id="L126"><span class="lineNum">     126</span>              :  */</span>
+<span id="L127"><span class="lineNum">     127</span>              : </span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaUNC">           0 : int X509V3_add_standard_extensions(void)</span></span>
+<span id="L129"><span class="lineNum">     129</span>              : {</span>
+<span id="L130"><span class="lineNum">     130</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L131"><span class="lineNum">     131</span>              : }</span>
+<span id="L132"><span class="lineNum">     132</span>              : </span>
+<span id="L133"><span class="lineNum">     133</span> <span class="tlaGNC">        6837 : int ossl_ignored_x509_extension(const X509_EXTENSION *ex, int flags)</span></span>
+<span id="L134"><span class="lineNum">     134</span>              : {</span>
+<span id="L135"><span class="lineNum">     135</span>              :     /*</span>
+<span id="L136"><span class="lineNum">     136</span>              :      * Empty OCTET STRINGs and empty SEQUENCEs encode to just two bytes of tag</span>
+<span id="L137"><span class="lineNum">     137</span>              :      * (0x04 or 0x30) and length (0x00).  We use this fact to suppress empty</span>
+<span id="L138"><span class="lineNum">     138</span>              :      * AKID and SKID extensions that may be briefly generated when processing</span>
+<span id="L139"><span class="lineNum">     139</span>              :      * the &quot;= none&quot; value or only &quot;:nonss&quot;-qualified AKIDs when the subject is</span>
+<span id="L140"><span class="lineNum">     140</span>              :      * self-signed.</span>
+<span id="L141"><span class="lineNum">     141</span>              :      *</span>
+<span id="L142"><span class="lineNum">     142</span>              :      * The resulting extension is empty, and must not be retained, but does</span>
+<span id="L143"><span class="lineNum">     143</span>              :      * serve to drop any previous value of the same extension, when called</span>
+<span id="L144"><span class="lineNum">     144</span>              :      * via</span>
+<span id="L145"><span class="lineNum">     145</span>              :      * - X509v3_add_extensions(), or</span>
+<span id="L146"><span class="lineNum">     146</span>              :      * - either of X509V3_add1_i2d() or X509V3_EXT_add_nconf_sk(),</span>
+<span id="L147"><span class="lineNum">     147</span>              :      *   with a flags (or ctx-&gt;flags) value that allows replacement.</span>
+<span id="L148"><span class="lineNum">     148</span>              :      */</span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">        6837 :     if (ex-&gt;value.length == 2</span></span>
+<span id="L150"><span class="lineNum">     150</span> <span class="tlaGNC">        6837 :         &amp;&amp; (ex-&gt;value.data[0] == 0x30 || ex-&gt;value.data[0] == 0x04)) {</span></span>
+<span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">         594 :         ASN1_OBJECT *obj = ex-&gt;object;</span></span>
+<span id="L152"><span class="lineNum">     152</span> <span class="tlaGNC">         594 :         ASN1_OBJECT *skid = OBJ_nid2obj(NID_subject_key_identifier);</span></span>
+<span id="L153"><span class="lineNum">     153</span> <span class="tlaGNC">         594 :         ASN1_OBJECT *akid = OBJ_nid2obj(NID_authority_key_identifier);</span></span>
+<span id="L154"><span class="lineNum">     154</span>              : </span>
+<span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">         594 :         if (OBJ_cmp(obj, skid) == 0 || OBJ_cmp(obj, akid) == 0) {</span></span>
+<span id="L156"><span class="lineNum">     156</span> <span class="tlaGNC">          33 :             if ((flags &amp; X509V3_ADD_SILENT) == 0)</span></span>
+<span id="L157"><span class="lineNum">     157</span> <span class="tlaUNC">           0 :                 ERR_raise_data(ERR_LIB_X509, X509_R_INVALID_EXTENSION,</span></span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaUNC">           0 :                     &quot;Invalid empty X.509 %s extension&quot;, obj-&gt;sn);</span></span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">          33 :             return 1;</span></span>
+<span id="L160"><span class="lineNum">     160</span>              :         }</span>
+<span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">         561 :     }</span></span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">        6804 :     return 0;</span></span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">        6837 : }</span></span>
+<span id="L164"><span class="lineNum">     164</span>              : </span>
+<span id="L165"><span class="lineNum">     165</span>              : /* Return an extension internal structure */</span>
+<span id="L166"><span class="lineNum">     166</span>              : </span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">       11843 : void *X509V3_EXT_d2i(const X509_EXTENSION *ext)</span></span>
+<span id="L168"><span class="lineNum">     168</span>              : {</span>
+<span id="L169"><span class="lineNum">     169</span>              :     const X509V3_EXT_METHOD *method;</span>
+<span id="L170"><span class="lineNum">     170</span>              :     const unsigned char *p;</span>
+<span id="L171"><span class="lineNum">     171</span>              :     const ASN1_STRING *extvalue;</span>
+<span id="L172"><span class="lineNum">     172</span>              :     size_t extlen;</span>
+<span id="L173"><span class="lineNum">     173</span>              : </span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaGNC">       11843 :     if ((method = X509V3_EXT_get(ext)) == NULL)</span></span>
+<span id="L175"><span class="lineNum">     175</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L176"><span class="lineNum">     176</span> <span class="tlaGNC">       11843 :     extvalue = X509_EXTENSION_get_data(ext);</span></span>
+<span id="L177"><span class="lineNum">     177</span> <span class="tlaGNC">       11843 :     p = ASN1_STRING_get0_data(extvalue);</span></span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">       11843 :     extlen = ASN1_STRING_get_length(extvalue);</span></span>
+<span id="L179"><span class="lineNum">     179</span> <span class="tlaGNC">       11843 :     if (extlen &gt; INT_MAX)</span></span>
+<span id="L180"><span class="lineNum">     180</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L181"><span class="lineNum">     181</span> <span class="tlaGNC">       11843 :     if (method-&gt;it)</span></span>
+<span id="L182"><span class="lineNum">     182</span> <span class="tlaGNC">       11843 :         return ASN1_item_d2i(NULL, &amp;p, (int)extlen, ASN1_ITEM_ptr(method-&gt;it));</span></span>
+<span id="L183"><span class="lineNum">     183</span> <span class="tlaUNC">           0 :     return method-&gt;d2i(NULL, &amp;p, (int)extlen);</span></span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaGNC">       11843 : }</span></span>
+<span id="L185"><span class="lineNum">     185</span>              : </span>
+<span id="L186"><span class="lineNum">     186</span>              : /*-</span>
+<span id="L187"><span class="lineNum">     187</span>              :  * Get critical flag and decoded version of extension from a NID.</span>
+<span id="L188"><span class="lineNum">     188</span>              :  * The &quot;idx&quot; variable returns the last found extension and can</span>
+<span id="L189"><span class="lineNum">     189</span>              :  * be used to retrieve multiple extensions of the same NID.</span>
+<span id="L190"><span class="lineNum">     190</span>              :  * However multiple extensions with the same NID is usually</span>
+<span id="L191"><span class="lineNum">     191</span>              :  * due to a badly encoded certificate so if idx is NULL we</span>
+<span id="L192"><span class="lineNum">     192</span>              :  * choke if multiple extensions exist.</span>
+<span id="L193"><span class="lineNum">     193</span>              :  * The &quot;crit&quot; variable is set to the critical value.</span>
+<span id="L194"><span class="lineNum">     194</span>              :  * The return value is the decoded extension or NULL on</span>
+<span id="L195"><span class="lineNum">     195</span>              :  * error. The actual error can have several different causes,</span>
+<span id="L196"><span class="lineNum">     196</span>              :  * the value of *crit reflects the cause:</span>
+<span id="L197"><span class="lineNum">     197</span>              :  * &gt;= 0, extension found but not decoded (reflects critical value).</span>
+<span id="L198"><span class="lineNum">     198</span>              :  * -1 extension not found.</span>
+<span id="L199"><span class="lineNum">     199</span>              :  * -2 extension occurs more than once.</span>
+<span id="L200"><span class="lineNum">     200</span>              :  */</span>
+<span id="L201"><span class="lineNum">     201</span>              : </span>
+<span id="L202"><span class="lineNum">     202</span> <span class="tlaGNC">       41948 : void *X509V3_get_d2i(const STACK_OF(X509_EXTENSION) *x, int nid, int *crit,</span></span>
+<span id="L203"><span class="lineNum">     203</span>              :     int *idx)</span>
+<span id="L204"><span class="lineNum">     204</span>              : {</span>
+<span id="L205"><span class="lineNum">     205</span>              :     int lastpos, i, n;</span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">       41948 :     X509_EXTENSION *ex, *found_ex = NULL;</span></span>
+<span id="L207"><span class="lineNum">     207</span>              : </span>
+<span id="L208"><span class="lineNum">     208</span> <span class="tlaGNC">       41948 :     if (!x) {</span></span>
+<span id="L209"><span class="lineNum">     209</span> <span class="tlaGNC">        4517 :         if (idx)</span></span>
+<span id="L210"><span class="lineNum">     210</span> <span class="tlaUNC">           0 :             *idx = -1;</span></span>
+<span id="L211"><span class="lineNum">     211</span> <span class="tlaGNC">        4517 :         if (crit)</span></span>
+<span id="L212"><span class="lineNum">     212</span> <span class="tlaGNC">        4438 :             *crit = -1;</span></span>
+<span id="L213"><span class="lineNum">     213</span> <span class="tlaGNC">        4517 :         return NULL;</span></span>
+<span id="L214"><span class="lineNum">     214</span>              :     }</span>
+<span id="L215"><span class="lineNum">     215</span> <span class="tlaGNC">       37431 :     n = sk_X509_EXTENSION_num(x);</span></span>
+<span id="L216"><span class="lineNum">     216</span> <span class="tlaGNC">       37431 :     if (idx == NULL || *idx &lt; 0)</span></span>
+<span id="L217"><span class="lineNum">     217</span> <span class="tlaGNC">       37431 :         lastpos = 0;</span></span>
+<span id="L218"><span class="lineNum">     218</span> <span class="tlaUNC">           0 :     else if (*idx &gt;= n)</span></span>
+<span id="L219"><span class="lineNum">     219</span> <span class="tlaUNC">           0 :         lastpos = n; /* Nothing can follow *idx; also avoids *idx + 1 overflow */</span></span>
+<span id="L220"><span class="lineNum">     220</span>              :     else</span>
+<span id="L221"><span class="lineNum">     221</span> <span class="tlaUNC">           0 :         lastpos = *idx + 1;</span></span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaGNC">      194090 :     for (i = lastpos; i &lt; n; i++) {</span></span>
+<span id="L223"><span class="lineNum">     223</span> <span class="tlaGNC">      156693 :         ex = sk_X509_EXTENSION_value(x, i);</span></span>
+<span id="L224"><span class="lineNum">     224</span> <span class="tlaGNC">      156693 :         if (OBJ_obj2nid(X509_EXTENSION_get_object(ex)) == nid) {</span></span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaGNC">       11648 :             if (idx) {</span></span>
+<span id="L226"><span class="lineNum">     226</span> <span class="tlaUNC">           0 :                 *idx = i;</span></span>
+<span id="L227"><span class="lineNum">     227</span> <span class="tlaUNC">           0 :                 found_ex = ex;</span></span>
+<span id="L228"><span class="lineNum">     228</span> <span class="tlaUNC">           0 :                 break;</span></span>
+<span id="L229"><span class="lineNum">     229</span> <span class="tlaGNC">       11648 :             } else if (found_ex) {</span></span>
+<span id="L230"><span class="lineNum">     230</span>              :                 /* Found more than one */</span>
+<span id="L231"><span class="lineNum">     231</span> <span class="tlaGNC">          34 :                 if (crit)</span></span>
+<span id="L232"><span class="lineNum">     232</span> <span class="tlaGNC">          34 :                     *crit = -2;</span></span>
+<span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">          34 :                 return NULL;</span></span>
+<span id="L234"><span class="lineNum">     234</span>              :             }</span>
+<span id="L235"><span class="lineNum">     235</span> <span class="tlaGNC">       11614 :             found_ex = ex;</span></span>
+<span id="L236"><span class="lineNum">     236</span> <span class="tlaGNC">       11614 :         }</span></span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaGNC">      156659 :     }</span></span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">       37397 :     if (found_ex) {</span></span>
+<span id="L239"><span class="lineNum">     239</span>              :         /* Found it */</span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">       11580 :         if (crit)</span></span>
+<span id="L241"><span class="lineNum">     241</span> <span class="tlaGNC">       11580 :             *crit = X509_EXTENSION_get_critical(found_ex);</span></span>
+<span id="L242"><span class="lineNum">     242</span> <span class="tlaGNC">       11580 :         return X509V3_EXT_d2i(found_ex);</span></span>
+<span id="L243"><span class="lineNum">     243</span>              :     }</span>
+<span id="L244"><span class="lineNum">     244</span>              : </span>
+<span id="L245"><span class="lineNum">     245</span>              :     /* Extension not found */</span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaGNC">       25817 :     if (idx)</span></span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaUNC">           0 :         *idx = -1;</span></span>
+<span id="L248"><span class="lineNum">     248</span> <span class="tlaGNC">       25817 :     if (crit)</span></span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">       25812 :         *crit = -1;</span></span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">       25817 :     return NULL;</span></span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">       41948 : }</span></span>
+<span id="L252"><span class="lineNum">     252</span>              : </span>
+<span id="L253"><span class="lineNum">     253</span>              : /*</span>
+<span id="L254"><span class="lineNum">     254</span>              :  * This function is a general extension append, replace and delete utility.</span>
+<span id="L255"><span class="lineNum">     255</span>              :  * The precise operation is governed by the 'flags' value. The 'crit' and</span>
+<span id="L256"><span class="lineNum">     256</span>              :  * 'value' arguments (if relevant) are the extensions internal structure.</span>
+<span id="L257"><span class="lineNum">     257</span>              :  */</span>
+<span id="L258"><span class="lineNum">     258</span>              : </span>
+<span id="L259"><span class="lineNum">     259</span> <span class="tlaUNC">           0 : int X509V3_add1_i2d(STACK_OF(X509_EXTENSION) **x, int nid, void *value,</span></span>
+<span id="L260"><span class="lineNum">     260</span>              :     int crit, unsigned long flags)</span>
+<span id="L261"><span class="lineNum">     261</span>              : {</span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaUNC">           0 :     int errcode, extidx = -1;</span></span>
+<span id="L263"><span class="lineNum">     263</span> <span class="tlaUNC">           0 :     X509_EXTENSION *ext = NULL, *extmp;</span></span>
+<span id="L264"><span class="lineNum">     264</span> <span class="tlaUNC">           0 :     STACK_OF(X509_EXTENSION) *ret = NULL;</span></span>
+<span id="L265"><span class="lineNum">     265</span> <span class="tlaUNC">           0 :     unsigned long ext_op = flags &amp; X509V3_ADD_OP_MASK;</span></span>
+<span id="L266"><span class="lineNum">     266</span>              : </span>
+<span id="L267"><span class="lineNum">     267</span>              :     /*</span>
+<span id="L268"><span class="lineNum">     268</span>              :      * If appending we don't care if it exists, otherwise look for existing</span>
+<span id="L269"><span class="lineNum">     269</span>              :      * extension.</span>
+<span id="L270"><span class="lineNum">     270</span>              :      */</span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaUNC">           0 :     if (ext_op != X509V3_ADD_APPEND)</span></span>
+<span id="L272"><span class="lineNum">     272</span> <span class="tlaUNC">           0 :         extidx = X509v3_get_ext_by_NID(*x, nid, -1);</span></span>
+<span id="L273"><span class="lineNum">     273</span>              : </span>
+<span id="L274"><span class="lineNum">     274</span>              :     /* See if extension exists */</span>
+<span id="L275"><span class="lineNum">     275</span> <span class="tlaUNC">           0 :     if (extidx &gt;= 0) {</span></span>
+<span id="L276"><span class="lineNum">     276</span>              :         /* If keep existing, nothing to do */</span>
+<span id="L277"><span class="lineNum">     277</span> <span class="tlaUNC">           0 :         if (ext_op == X509V3_ADD_KEEP_EXISTING)</span></span>
+<span id="L278"><span class="lineNum">     278</span> <span class="tlaUNC">           0 :             return 1;</span></span>
+<span id="L279"><span class="lineNum">     279</span>              :         /* If default then its an error */</span>
+<span id="L280"><span class="lineNum">     280</span> <span class="tlaUNC">           0 :         if (ext_op == X509V3_ADD_DEFAULT) {</span></span>
+<span id="L281"><span class="lineNum">     281</span> <span class="tlaUNC">           0 :             errcode = X509V3_R_EXTENSION_EXISTS;</span></span>
+<span id="L282"><span class="lineNum">     282</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L283"><span class="lineNum">     283</span>              :         }</span>
+<span id="L284"><span class="lineNum">     284</span>              :         /* If delete, just delete it */</span>
+<span id="L285"><span class="lineNum">     285</span> <span class="tlaUNC">           0 :         if (ext_op == X509V3_ADD_DELETE) {</span></span>
+<span id="L286"><span class="lineNum">     286</span> <span class="tlaUNC">           0 :             extmp = sk_X509_EXTENSION_delete(*x, extidx);</span></span>
+<span id="L287"><span class="lineNum">     287</span> <span class="tlaUNC">           0 :             if (extmp == NULL)</span></span>
+<span id="L288"><span class="lineNum">     288</span> <span class="tlaUNC">           0 :                 return -1;</span></span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaUNC">           0 :             X509_EXTENSION_free(extmp);</span></span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaUNC">           0 :             return 1;</span></span>
+<span id="L291"><span class="lineNum">     291</span>              :         }</span>
+<span id="L292"><span class="lineNum">     292</span> <span class="tlaUNC">           0 :     } else {</span></span>
+<span id="L293"><span class="lineNum">     293</span>              :         /*</span>
+<span id="L294"><span class="lineNum">     294</span>              :          * If replace existing or delete, error since extension must exist</span>
+<span id="L295"><span class="lineNum">     295</span>              :          */</span>
+<span id="L296"><span class="lineNum">     296</span> <span class="tlaUNC">           0 :         if ((ext_op == X509V3_ADD_REPLACE_EXISTING) || (ext_op == X509V3_ADD_DELETE)) {</span></span>
+<span id="L297"><span class="lineNum">     297</span> <span class="tlaUNC">           0 :             errcode = X509V3_R_EXTENSION_NOT_FOUND;</span></span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L299"><span class="lineNum">     299</span>              :         }</span>
+<span id="L300"><span class="lineNum">     300</span>              :     }</span>
+<span id="L301"><span class="lineNum">     301</span>              : </span>
+<span id="L302"><span class="lineNum">     302</span>              :     /*</span>
+<span id="L303"><span class="lineNum">     303</span>              :      * If we get this far then we have to create an extension: could have</span>
+<span id="L304"><span class="lineNum">     304</span>              :      * some flags for alternative encoding schemes...</span>
+<span id="L305"><span class="lineNum">     305</span>              :      */</span>
+<span id="L306"><span class="lineNum">     306</span>              : </span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaUNC">           0 :     ext = X509V3_EXT_i2d(nid, crit, value);</span></span>
+<span id="L308"><span class="lineNum">     308</span>              : </span>
+<span id="L309"><span class="lineNum">     309</span> <span class="tlaUNC">           0 :     if (!ext) {</span></span>
+<span id="L310"><span class="lineNum">     310</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_X509V3, X509V3_R_ERROR_CREATING_EXTENSION);</span></span>
+<span id="L311"><span class="lineNum">     311</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L312"><span class="lineNum">     312</span>              :     }</span>
+<span id="L313"><span class="lineNum">     313</span>              : </span>
+<span id="L314"><span class="lineNum">     314</span>              :     /* If extension exists replace it.. */</span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaUNC">           0 :     if (extidx &gt;= 0) {</span></span>
+<span id="L316"><span class="lineNum">     316</span> <span class="tlaUNC">           0 :         extmp = sk_X509_EXTENSION_value(*x, extidx);</span></span>
+<span id="L317"><span class="lineNum">     317</span> <span class="tlaUNC">           0 :         if (ossl_ignored_x509_extension(ext, X509V3_ADD_SILENT)) {</span></span>
+<span id="L318"><span class="lineNum">     318</span> <span class="tlaUNC">           0 :             if (!sk_X509_EXTENSION_delete(*x, extidx))</span></span>
+<span id="L319"><span class="lineNum">     319</span> <span class="tlaUNC">           0 :                 return -1;</span></span>
+<span id="L320"><span class="lineNum">     320</span> <span class="tlaUNC">           0 :         } else if (!sk_X509_EXTENSION_set(*x, extidx, ext)) {</span></span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaUNC">           0 :             return -1;</span></span>
+<span id="L322"><span class="lineNum">     322</span>              :         }</span>
+<span id="L323"><span class="lineNum">     323</span> <span class="tlaUNC">           0 :         X509_EXTENSION_free(extmp);</span></span>
+<span id="L324"><span class="lineNum">     324</span> <span class="tlaUNC">           0 :         return 1;</span></span>
+<span id="L325"><span class="lineNum">     325</span>              :     }</span>
+<span id="L326"><span class="lineNum">     326</span>              : </span>
+<span id="L327"><span class="lineNum">     327</span> <span class="tlaUNC">           0 :     ret = *x;</span></span>
+<span id="L328"><span class="lineNum">     328</span> <span class="tlaUNC">           0 :     if (*x == NULL</span></span>
+<span id="L329"><span class="lineNum">     329</span> <span class="tlaUNC">           0 :         &amp;&amp; (ret = sk_X509_EXTENSION_new_null()) == NULL)</span></span>
+<span id="L330"><span class="lineNum">     330</span> <span class="tlaUNC">           0 :         goto m_fail;</span></span>
+<span id="L331"><span class="lineNum">     331</span> <span class="tlaUNC">           0 :     if (!sk_X509_EXTENSION_push(ret, ext))</span></span>
+<span id="L332"><span class="lineNum">     332</span> <span class="tlaUNC">           0 :         goto m_fail;</span></span>
+<span id="L333"><span class="lineNum">     333</span>              : </span>
+<span id="L334"><span class="lineNum">     334</span> <span class="tlaUNC">           0 :     *x = ret;</span></span>
+<span id="L335"><span class="lineNum">     335</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L336"><span class="lineNum">     336</span>              : </span>
+<span id="L337"><span class="lineNum">     337</span>              : m_fail:</span>
+<span id="L338"><span class="lineNum">     338</span>              :     /* ERR_raise(ERR_LIB_X509V3, ERR_R_CRYPTO_LIB); */</span>
+<span id="L339"><span class="lineNum">     339</span> <span class="tlaUNC">           0 :     if (ret != *x)</span></span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaUNC">           0 :         sk_X509_EXTENSION_free(ret);</span></span>
+<span id="L341"><span class="lineNum">     341</span> <span class="tlaUNC">           0 :     X509_EXTENSION_free(ext);</span></span>
+<span id="L342"><span class="lineNum">     342</span> <span class="tlaUNC">           0 :     return -1;</span></span>
+<span id="L343"><span class="lineNum">     343</span>              : </span>
+<span id="L344"><span class="lineNum">     344</span>              : err:</span>
+<span id="L345"><span class="lineNum">     345</span> <span class="tlaUNC">           0 :     if (!(flags &amp; X509V3_ADD_SILENT))</span></span>
+<span id="L346"><span class="lineNum">     346</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_X509V3, errcode);</span></span>
+<span id="L347"><span class="lineNum">     347</span> <span class="tlaUNC">           0 :     return 0;</span></span>
+<span id="L348"><span class="lineNum">     348</span> <span class="tlaUNC">           0 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

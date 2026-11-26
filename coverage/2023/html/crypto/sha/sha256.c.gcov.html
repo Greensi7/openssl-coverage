@@ -1,0 +1,501 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2023) - crypto/sha/sha256.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory crypto">crypto</a>/<a href="index.html" title="Click to go to directory sha">sha</a> - sha256.c<span style="font-size: 80%;"> (source / <a href="sha256.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2023)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryMed">87.5&nbsp;%</td>
+            <td class="headerCovTableEntry">32</td>
+            <td class="headerCovTableEntry">28</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:51:59</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryMed">80.0&nbsp;%</td>
+            <td class="headerCovTableEntry">5</td>
+            <td class="headerCovTableEntry">4</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2004-2023 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : /*</span>
+<span id="L11"><span class="lineNum">      11</span>              :  * SHA256 low level APIs are deprecated for public use, but still ok for</span>
+<span id="L12"><span class="lineNum">      12</span>              :  * internal use.</span>
+<span id="L13"><span class="lineNum">      13</span>              :  */</span>
+<span id="L14"><span class="lineNum">      14</span>              : #include &quot;internal/deprecated.h&quot;</span>
+<span id="L15"><span class="lineNum">      15</span>              : </span>
+<span id="L16"><span class="lineNum">      16</span>              : #include &lt;openssl/opensslconf.h&gt;</span>
+<span id="L17"><span class="lineNum">      17</span>              : </span>
+<span id="L18"><span class="lineNum">      18</span>              : #include &lt;stdlib.h&gt;</span>
+<span id="L19"><span class="lineNum">      19</span>              : #include &lt;string.h&gt;</span>
+<span id="L20"><span class="lineNum">      20</span>              : </span>
+<span id="L21"><span class="lineNum">      21</span>              : #include &lt;openssl/crypto.h&gt;</span>
+<span id="L22"><span class="lineNum">      22</span>              : #include &lt;openssl/sha.h&gt;</span>
+<span id="L23"><span class="lineNum">      23</span>              : #include &lt;openssl/opensslv.h&gt;</span>
+<span id="L24"><span class="lineNum">      24</span>              : #include &quot;internal/endian.h&quot;</span>
+<span id="L25"><span class="lineNum">      25</span>              : #include &quot;crypto/sha.h&quot;</span>
+<span id="L26"><span class="lineNum">      26</span>              : </span>
+<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">        2273 : int SHA224_Init(SHA256_CTX *c)</span></span>
+<span id="L28"><span class="lineNum">      28</span>              : {</span>
+<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">        2273 :     memset(c, 0, sizeof(*c));</span></span>
+<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">        2273 :     c-&gt;h[0] = 0xc1059ed8UL;</span></span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">        2273 :     c-&gt;h[1] = 0x367cd507UL;</span></span>
+<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">        2273 :     c-&gt;h[2] = 0x3070dd17UL;</span></span>
+<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">        2273 :     c-&gt;h[3] = 0xf70e5939UL;</span></span>
+<span id="L34"><span class="lineNum">      34</span> <span class="tlaGNC">        2273 :     c-&gt;h[4] = 0xffc00b31UL;</span></span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">        2273 :     c-&gt;h[5] = 0x68581511UL;</span></span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaGNC">        2273 :     c-&gt;h[6] = 0x64f98fa7UL;</span></span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">        2273 :     c-&gt;h[7] = 0xbefa4fa4UL;</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">        2273 :     c-&gt;md_len = SHA224_DIGEST_LENGTH;</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">        2273 :     return 1;</span></span>
+<span id="L40"><span class="lineNum">      40</span>              : }</span>
+<span id="L41"><span class="lineNum">      41</span>              : </span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">       64560 : int SHA256_Init(SHA256_CTX *c)</span></span>
+<span id="L43"><span class="lineNum">      43</span>              : {</span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">       64560 :     memset(c, 0, sizeof(*c));</span></span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">       64560 :     c-&gt;h[0] = 0x6a09e667UL;</span></span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">       64560 :     c-&gt;h[1] = 0xbb67ae85UL;</span></span>
+<span id="L47"><span class="lineNum">      47</span> <span class="tlaGNC">       64560 :     c-&gt;h[2] = 0x3c6ef372UL;</span></span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">       64560 :     c-&gt;h[3] = 0xa54ff53aUL;</span></span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">       64560 :     c-&gt;h[4] = 0x510e527fUL;</span></span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">       64560 :     c-&gt;h[5] = 0x9b05688cUL;</span></span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">       64560 :     c-&gt;h[6] = 0x1f83d9abUL;</span></span>
+<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">       64560 :     c-&gt;h[7] = 0x5be0cd19UL;</span></span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">       64560 :     c-&gt;md_len = SHA256_DIGEST_LENGTH;</span></span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">       64560 :     return 1;</span></span>
+<span id="L55"><span class="lineNum">      55</span>              : }</span>
+<span id="L56"><span class="lineNum">      56</span>              : </span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaUNC">           0 : int ossl_sha256_192_init(SHA256_CTX *c)</span></span>
+<span id="L58"><span class="lineNum">      58</span>              : {</span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaUNC">           0 :     SHA256_Init(c);</span></span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaUNC">           0 :     c-&gt;md_len = SHA256_192_DIGEST_LENGTH;</span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L62"><span class="lineNum">      62</span>              : }</span>
+<span id="L63"><span class="lineNum">      63</span>              : </span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">        2255 : int SHA224_Update(SHA256_CTX *c, const void *data, size_t len)</span></span>
+<span id="L65"><span class="lineNum">      65</span>              : {</span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">        2255 :     return SHA256_Update(c, data, len);</span></span>
+<span id="L67"><span class="lineNum">      67</span>              : }</span>
+<span id="L68"><span class="lineNum">      68</span>              : </span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">        2253 : int SHA224_Final(unsigned char *md, SHA256_CTX *c)</span></span>
+<span id="L70"><span class="lineNum">      70</span>              : {</span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">        2253 :     return SHA256_Final(md, c);</span></span>
+<span id="L72"><span class="lineNum">      72</span>              : }</span>
+<span id="L73"><span class="lineNum">      73</span>              : </span>
+<span id="L74"><span class="lineNum">      74</span>              : #define DATA_ORDER_IS_BIG_ENDIAN</span>
+<span id="L75"><span class="lineNum">      75</span>              : </span>
+<span id="L76"><span class="lineNum">      76</span>              : #define HASH_LONG               SHA_LONG</span>
+<span id="L77"><span class="lineNum">      77</span>              : #define HASH_CTX                SHA256_CTX</span>
+<span id="L78"><span class="lineNum">      78</span>              : #define HASH_CBLOCK             SHA_CBLOCK</span>
+<span id="L79"><span class="lineNum">      79</span>              : </span>
+<span id="L80"><span class="lineNum">      80</span>              : /*</span>
+<span id="L81"><span class="lineNum">      81</span>              :  * Note that FIPS180-2 discusses &quot;Truncation of the Hash Function Output.&quot;</span>
+<span id="L82"><span class="lineNum">      82</span>              :  * default: case below covers for it. It's not clear however if it's</span>
+<span id="L83"><span class="lineNum">      83</span>              :  * permitted to truncate to amount of bytes not divisible by 4. I bet not,</span>
+<span id="L84"><span class="lineNum">      84</span>              :  * but if it is, then default: case shall be extended. For reference.</span>
+<span id="L85"><span class="lineNum">      85</span>              :  * Idea behind separate cases for pre-defined lengths is to let the</span>
+<span id="L86"><span class="lineNum">      86</span>              :  * compiler decide if it's appropriate to unroll small loops.</span>
+<span id="L87"><span class="lineNum">      87</span>              :  */</span>
+<span id="L88"><span class="lineNum">      88</span>              : #define HASH_MAKE_STRING(c,s)   do {    \</span>
+<span id="L89"><span class="lineNum">      89</span>              :         unsigned long ll;               \</span>
+<span id="L90"><span class="lineNum">      90</span>              :         unsigned int  nn;               \</span>
+<span id="L91"><span class="lineNum">      91</span>              :         switch ((c)-&gt;md_len)            \</span>
+<span id="L92"><span class="lineNum">      92</span>              :         {   case SHA256_192_DIGEST_LENGTH: \</span>
+<span id="L93"><span class="lineNum">      93</span>              :                 for (nn=0;nn&lt;SHA256_192_DIGEST_LENGTH/4;nn++)   \</span>
+<span id="L94"><span class="lineNum">      94</span>              :                 {   ll=(c)-&gt;h[nn]; (void)HOST_l2c(ll,(s));   }  \</span>
+<span id="L95"><span class="lineNum">      95</span>              :                 break;                  \</span>
+<span id="L96"><span class="lineNum">      96</span>              :             case SHA224_DIGEST_LENGTH:  \</span>
+<span id="L97"><span class="lineNum">      97</span>              :                 for (nn=0;nn&lt;SHA224_DIGEST_LENGTH/4;nn++)       \</span>
+<span id="L98"><span class="lineNum">      98</span>              :                 {   ll=(c)-&gt;h[nn]; (void)HOST_l2c(ll,(s));   }  \</span>
+<span id="L99"><span class="lineNum">      99</span>              :                 break;                  \</span>
+<span id="L100"><span class="lineNum">     100</span>              :             case SHA256_DIGEST_LENGTH:  \</span>
+<span id="L101"><span class="lineNum">     101</span>              :                 for (nn=0;nn&lt;SHA256_DIGEST_LENGTH/4;nn++)       \</span>
+<span id="L102"><span class="lineNum">     102</span>              :                 {   ll=(c)-&gt;h[nn]; (void)HOST_l2c(ll,(s));   }  \</span>
+<span id="L103"><span class="lineNum">     103</span>              :                 break;                  \</span>
+<span id="L104"><span class="lineNum">     104</span>              :             default:                    \</span>
+<span id="L105"><span class="lineNum">     105</span>              :                 if ((c)-&gt;md_len &gt; SHA256_DIGEST_LENGTH) \</span>
+<span id="L106"><span class="lineNum">     106</span>              :                     return 0;                           \</span>
+<span id="L107"><span class="lineNum">     107</span>              :                 for (nn=0;nn&lt;(c)-&gt;md_len/4;nn++)                \</span>
+<span id="L108"><span class="lineNum">     108</span>              :                 {   ll=(c)-&gt;h[nn]; (void)HOST_l2c(ll,(s));   }  \</span>
+<span id="L109"><span class="lineNum">     109</span>              :                 break;                  \</span>
+<span id="L110"><span class="lineNum">     110</span>              :         }                               \</span>
+<span id="L111"><span class="lineNum">     111</span>              :         } while (0)</span>
+<span id="L112"><span class="lineNum">     112</span>              : </span>
+<span id="L113"><span class="lineNum">     113</span>              : #define HASH_UPDATE             SHA256_Update</span>
+<span id="L114"><span class="lineNum">     114</span>              : #define HASH_TRANSFORM          SHA256_Transform</span>
+<span id="L115"><span class="lineNum">     115</span>              : #define HASH_FINAL              SHA256_Final</span>
+<span id="L116"><span class="lineNum">     116</span>              : #define HASH_BLOCK_DATA_ORDER   sha256_block_data_order</span>
+<span id="L117"><span class="lineNum">     117</span>              : #ifndef SHA256_ASM</span>
+<span id="L118"><span class="lineNum">     118</span>              : static</span>
+<span id="L119"><span class="lineNum">     119</span>              : #else</span>
+<span id="L120"><span class="lineNum">     120</span>              : # ifdef INCLUDE_C_SHA256</span>
+<span id="L121"><span class="lineNum">     121</span>              : void sha256_block_data_order_c(SHA256_CTX *ctx, const void *in, size_t num);</span>
+<span id="L122"><span class="lineNum">     122</span>              : # endif /* INCLUDE_C_SHA256 */</span>
+<span id="L123"><span class="lineNum">     123</span>              : #endif /* SHA256_ASM */</span>
+<span id="L124"><span class="lineNum">     124</span>              : void sha256_block_data_order(SHA256_CTX *ctx, const void *in, size_t num);</span>
+<span id="L125"><span class="lineNum">     125</span>              : </span>
+<span id="L126"><span class="lineNum">     126</span>              : #include &quot;crypto/md32_common.h&quot;</span>
+<span id="L127"><span class="lineNum">     127</span>              : </span>
+<span id="L128"><span class="lineNum">     128</span>              : #if !defined(SHA256_ASM) || defined(INCLUDE_C_SHA256)</span>
+<span id="L129"><span class="lineNum">     129</span>              : static const SHA_LONG K256[64] = {</span>
+<span id="L130"><span class="lineNum">     130</span>              :     0x428a2f98UL, 0x71374491UL, 0xb5c0fbcfUL, 0xe9b5dba5UL,</span>
+<span id="L131"><span class="lineNum">     131</span>              :     0x3956c25bUL, 0x59f111f1UL, 0x923f82a4UL, 0xab1c5ed5UL,</span>
+<span id="L132"><span class="lineNum">     132</span>              :     0xd807aa98UL, 0x12835b01UL, 0x243185beUL, 0x550c7dc3UL,</span>
+<span id="L133"><span class="lineNum">     133</span>              :     0x72be5d74UL, 0x80deb1feUL, 0x9bdc06a7UL, 0xc19bf174UL,</span>
+<span id="L134"><span class="lineNum">     134</span>              :     0xe49b69c1UL, 0xefbe4786UL, 0x0fc19dc6UL, 0x240ca1ccUL,</span>
+<span id="L135"><span class="lineNum">     135</span>              :     0x2de92c6fUL, 0x4a7484aaUL, 0x5cb0a9dcUL, 0x76f988daUL,</span>
+<span id="L136"><span class="lineNum">     136</span>              :     0x983e5152UL, 0xa831c66dUL, 0xb00327c8UL, 0xbf597fc7UL,</span>
+<span id="L137"><span class="lineNum">     137</span>              :     0xc6e00bf3UL, 0xd5a79147UL, 0x06ca6351UL, 0x14292967UL,</span>
+<span id="L138"><span class="lineNum">     138</span>              :     0x27b70a85UL, 0x2e1b2138UL, 0x4d2c6dfcUL, 0x53380d13UL,</span>
+<span id="L139"><span class="lineNum">     139</span>              :     0x650a7354UL, 0x766a0abbUL, 0x81c2c92eUL, 0x92722c85UL,</span>
+<span id="L140"><span class="lineNum">     140</span>              :     0xa2bfe8a1UL, 0xa81a664bUL, 0xc24b8b70UL, 0xc76c51a3UL,</span>
+<span id="L141"><span class="lineNum">     141</span>              :     0xd192e819UL, 0xd6990624UL, 0xf40e3585UL, 0x106aa070UL,</span>
+<span id="L142"><span class="lineNum">     142</span>              :     0x19a4c116UL, 0x1e376c08UL, 0x2748774cUL, 0x34b0bcb5UL,</span>
+<span id="L143"><span class="lineNum">     143</span>              :     0x391c0cb3UL, 0x4ed8aa4aUL, 0x5b9cca4fUL, 0x682e6ff3UL,</span>
+<span id="L144"><span class="lineNum">     144</span>              :     0x748f82eeUL, 0x78a5636fUL, 0x84c87814UL, 0x8cc70208UL,</span>
+<span id="L145"><span class="lineNum">     145</span>              :     0x90befffaUL, 0xa4506cebUL, 0xbef9a3f7UL, 0xc67178f2UL</span>
+<span id="L146"><span class="lineNum">     146</span>              : };</span>
+<span id="L147"><span class="lineNum">     147</span>              : </span>
+<span id="L148"><span class="lineNum">     148</span>              : # ifndef PEDANTIC</span>
+<span id="L149"><span class="lineNum">     149</span>              : #  if defined(__GNUC__) &amp;&amp; __GNUC__&gt;=2 &amp;&amp; \</span>
+<span id="L150"><span class="lineNum">     150</span>              :       !defined(OPENSSL_NO_ASM) &amp;&amp; !defined(OPENSSL_NO_INLINE_ASM)</span>
+<span id="L151"><span class="lineNum">     151</span>              : #   if defined(__riscv_zknh)</span>
+<span id="L152"><span class="lineNum">     152</span>              : #    define Sigma0(x) ({ MD32_REG_T ret;            \</span>
+<span id="L153"><span class="lineNum">     153</span>              :                         asm (&quot;sha256sum0 %0, %1&quot;    \</span>
+<span id="L154"><span class="lineNum">     154</span>              :                         : &quot;=r&quot;(ret)                 \</span>
+<span id="L155"><span class="lineNum">     155</span>              :                         : &quot;r&quot;(x)); ret;             })</span>
+<span id="L156"><span class="lineNum">     156</span>              : #    define Sigma1(x) ({ MD32_REG_T ret;            \</span>
+<span id="L157"><span class="lineNum">     157</span>              :                         asm (&quot;sha256sum1 %0, %1&quot;    \</span>
+<span id="L158"><span class="lineNum">     158</span>              :                         : &quot;=r&quot;(ret)                 \</span>
+<span id="L159"><span class="lineNum">     159</span>              :                         : &quot;r&quot;(x)); ret;             })</span>
+<span id="L160"><span class="lineNum">     160</span>              : #    define sigma0(x) ({ MD32_REG_T ret;            \</span>
+<span id="L161"><span class="lineNum">     161</span>              :                         asm (&quot;sha256sig0 %0, %1&quot;    \</span>
+<span id="L162"><span class="lineNum">     162</span>              :                         : &quot;=r&quot;(ret)                 \</span>
+<span id="L163"><span class="lineNum">     163</span>              :                         : &quot;r&quot;(x)); ret;             })</span>
+<span id="L164"><span class="lineNum">     164</span>              : #    define sigma1(x) ({ MD32_REG_T ret;            \</span>
+<span id="L165"><span class="lineNum">     165</span>              :                         asm (&quot;sha256sig1 %0, %1&quot;    \</span>
+<span id="L166"><span class="lineNum">     166</span>              :                         : &quot;=r&quot;(ret)                 \</span>
+<span id="L167"><span class="lineNum">     167</span>              :                         : &quot;r&quot;(x)); ret;             })</span>
+<span id="L168"><span class="lineNum">     168</span>              : #   endif</span>
+<span id="L169"><span class="lineNum">     169</span>              : #   if defined(__riscv_zbt) || defined(__riscv_zpn)</span>
+<span id="L170"><span class="lineNum">     170</span>              : #    define Ch(x,y,z) ({  MD32_REG_T ret;                           \</span>
+<span id="L171"><span class="lineNum">     171</span>              :                         asm (&quot;.insn r4 0x33, 1, 0x3, %0, %2, %1, %3&quot;\</span>
+<span id="L172"><span class="lineNum">     172</span>              :                         : &quot;=r&quot;(ret)                                 \</span>
+<span id="L173"><span class="lineNum">     173</span>              :                         : &quot;r&quot;(x), &quot;r&quot;(y), &quot;r&quot;(z)); ret;             })</span>
+<span id="L174"><span class="lineNum">     174</span>              : #    define Maj(x,y,z) ({ MD32_REG_T ret;                           \</span>
+<span id="L175"><span class="lineNum">     175</span>              :                         asm (&quot;.insn r4 0x33, 1, 0x3, %0, %2, %1, %3&quot;\</span>
+<span id="L176"><span class="lineNum">     176</span>              :                         : &quot;=r&quot;(ret)                                 \</span>
+<span id="L177"><span class="lineNum">     177</span>              :                         : &quot;r&quot;(x^z), &quot;r&quot;(y), &quot;r&quot;(x)); ret;           })</span>
+<span id="L178"><span class="lineNum">     178</span>              : #   endif</span>
+<span id="L179"><span class="lineNum">     179</span>              : #  endif</span>
+<span id="L180"><span class="lineNum">     180</span>              : # endif</span>
+<span id="L181"><span class="lineNum">     181</span>              : </span>
+<span id="L182"><span class="lineNum">     182</span>              : /*</span>
+<span id="L183"><span class="lineNum">     183</span>              :  * FIPS specification refers to right rotations, while our ROTATE macro</span>
+<span id="L184"><span class="lineNum">     184</span>              :  * is left one. This is why you might notice that rotation coefficients</span>
+<span id="L185"><span class="lineNum">     185</span>              :  * differ from those observed in FIPS document by 32-N...</span>
+<span id="L186"><span class="lineNum">     186</span>              :  */</span>
+<span id="L187"><span class="lineNum">     187</span>              : # ifndef Sigma0</span>
+<span id="L188"><span class="lineNum">     188</span>              : #  define Sigma0(x)       (ROTATE((x),30) ^ ROTATE((x),19) ^ ROTATE((x),10))</span>
+<span id="L189"><span class="lineNum">     189</span>              : # endif</span>
+<span id="L190"><span class="lineNum">     190</span>              : # ifndef Sigma1</span>
+<span id="L191"><span class="lineNum">     191</span>              : #  define Sigma1(x)       (ROTATE((x),26) ^ ROTATE((x),21) ^ ROTATE((x),7))</span>
+<span id="L192"><span class="lineNum">     192</span>              : # endif</span>
+<span id="L193"><span class="lineNum">     193</span>              : # ifndef sigma0</span>
+<span id="L194"><span class="lineNum">     194</span>              : #  define sigma0(x)       (ROTATE((x),25) ^ ROTATE((x),14) ^ ((x)&gt;&gt;3))</span>
+<span id="L195"><span class="lineNum">     195</span>              : # endif</span>
+<span id="L196"><span class="lineNum">     196</span>              : # ifndef sigma1</span>
+<span id="L197"><span class="lineNum">     197</span>              : #  define sigma1(x)       (ROTATE((x),15) ^ ROTATE((x),13) ^ ((x)&gt;&gt;10))</span>
+<span id="L198"><span class="lineNum">     198</span>              : # endif</span>
+<span id="L199"><span class="lineNum">     199</span>              : # ifndef Ch</span>
+<span id="L200"><span class="lineNum">     200</span>              : #  define Ch(x,y,z)       (((x) &amp; (y)) ^ ((~(x)) &amp; (z)))</span>
+<span id="L201"><span class="lineNum">     201</span>              : # endif</span>
+<span id="L202"><span class="lineNum">     202</span>              : # ifndef Maj</span>
+<span id="L203"><span class="lineNum">     203</span>              : #  define Maj(x,y,z)      (((x) &amp; (y)) ^ ((x) &amp; (z)) ^ ((y) &amp; (z)))</span>
+<span id="L204"><span class="lineNum">     204</span>              : # endif</span>
+<span id="L205"><span class="lineNum">     205</span>              : </span>
+<span id="L206"><span class="lineNum">     206</span>              : # ifdef OPENSSL_SMALL_FOOTPRINT</span>
+<span id="L207"><span class="lineNum">     207</span>              : </span>
+<span id="L208"><span class="lineNum">     208</span>              : static void sha256_block_data_order(SHA256_CTX *ctx, const void *in,</span>
+<span id="L209"><span class="lineNum">     209</span>              :                                     size_t num)</span>
+<span id="L210"><span class="lineNum">     210</span>              : {</span>
+<span id="L211"><span class="lineNum">     211</span>              :     unsigned MD32_REG_T a, b, c, d, e, f, g, h, s0, s1, T1, T2;</span>
+<span id="L212"><span class="lineNum">     212</span>              :     SHA_LONG X[16], l;</span>
+<span id="L213"><span class="lineNum">     213</span>              :     int i;</span>
+<span id="L214"><span class="lineNum">     214</span>              :     const unsigned char *data = in;</span>
+<span id="L215"><span class="lineNum">     215</span>              : </span>
+<span id="L216"><span class="lineNum">     216</span>              :     while (num--) {</span>
+<span id="L217"><span class="lineNum">     217</span>              : </span>
+<span id="L218"><span class="lineNum">     218</span>              :         a = ctx-&gt;h[0];</span>
+<span id="L219"><span class="lineNum">     219</span>              :         b = ctx-&gt;h[1];</span>
+<span id="L220"><span class="lineNum">     220</span>              :         c = ctx-&gt;h[2];</span>
+<span id="L221"><span class="lineNum">     221</span>              :         d = ctx-&gt;h[3];</span>
+<span id="L222"><span class="lineNum">     222</span>              :         e = ctx-&gt;h[4];</span>
+<span id="L223"><span class="lineNum">     223</span>              :         f = ctx-&gt;h[5];</span>
+<span id="L224"><span class="lineNum">     224</span>              :         g = ctx-&gt;h[6];</span>
+<span id="L225"><span class="lineNum">     225</span>              :         h = ctx-&gt;h[7];</span>
+<span id="L226"><span class="lineNum">     226</span>              : </span>
+<span id="L227"><span class="lineNum">     227</span>              :         for (i = 0; i &lt; 16; i++) {</span>
+<span id="L228"><span class="lineNum">     228</span>              :             (void)HOST_c2l(data, l);</span>
+<span id="L229"><span class="lineNum">     229</span>              :             T1 = X[i] = l;</span>
+<span id="L230"><span class="lineNum">     230</span>              :             T1 += h + Sigma1(e) + Ch(e, f, g) + K256[i];</span>
+<span id="L231"><span class="lineNum">     231</span>              :             T2 = Sigma0(a) + Maj(a, b, c);</span>
+<span id="L232"><span class="lineNum">     232</span>              :             h = g;</span>
+<span id="L233"><span class="lineNum">     233</span>              :             g = f;</span>
+<span id="L234"><span class="lineNum">     234</span>              :             f = e;</span>
+<span id="L235"><span class="lineNum">     235</span>              :             e = d + T1;</span>
+<span id="L236"><span class="lineNum">     236</span>              :             d = c;</span>
+<span id="L237"><span class="lineNum">     237</span>              :             c = b;</span>
+<span id="L238"><span class="lineNum">     238</span>              :             b = a;</span>
+<span id="L239"><span class="lineNum">     239</span>              :             a = T1 + T2;</span>
+<span id="L240"><span class="lineNum">     240</span>              :         }</span>
+<span id="L241"><span class="lineNum">     241</span>              : </span>
+<span id="L242"><span class="lineNum">     242</span>              :         for (; i &lt; 64; i++) {</span>
+<span id="L243"><span class="lineNum">     243</span>              :             s0 = X[(i + 1) &amp; 0x0f];</span>
+<span id="L244"><span class="lineNum">     244</span>              :             s0 = sigma0(s0);</span>
+<span id="L245"><span class="lineNum">     245</span>              :             s1 = X[(i + 14) &amp; 0x0f];</span>
+<span id="L246"><span class="lineNum">     246</span>              :             s1 = sigma1(s1);</span>
+<span id="L247"><span class="lineNum">     247</span>              : </span>
+<span id="L248"><span class="lineNum">     248</span>              :             T1 = X[i &amp; 0xf] += s0 + s1 + X[(i + 9) &amp; 0xf];</span>
+<span id="L249"><span class="lineNum">     249</span>              :             T1 += h + Sigma1(e) + Ch(e, f, g) + K256[i];</span>
+<span id="L250"><span class="lineNum">     250</span>              :             T2 = Sigma0(a) + Maj(a, b, c);</span>
+<span id="L251"><span class="lineNum">     251</span>              :             h = g;</span>
+<span id="L252"><span class="lineNum">     252</span>              :             g = f;</span>
+<span id="L253"><span class="lineNum">     253</span>              :             f = e;</span>
+<span id="L254"><span class="lineNum">     254</span>              :             e = d + T1;</span>
+<span id="L255"><span class="lineNum">     255</span>              :             d = c;</span>
+<span id="L256"><span class="lineNum">     256</span>              :             c = b;</span>
+<span id="L257"><span class="lineNum">     257</span>              :             b = a;</span>
+<span id="L258"><span class="lineNum">     258</span>              :             a = T1 + T2;</span>
+<span id="L259"><span class="lineNum">     259</span>              :         }</span>
+<span id="L260"><span class="lineNum">     260</span>              : </span>
+<span id="L261"><span class="lineNum">     261</span>              :         ctx-&gt;h[0] += a;</span>
+<span id="L262"><span class="lineNum">     262</span>              :         ctx-&gt;h[1] += b;</span>
+<span id="L263"><span class="lineNum">     263</span>              :         ctx-&gt;h[2] += c;</span>
+<span id="L264"><span class="lineNum">     264</span>              :         ctx-&gt;h[3] += d;</span>
+<span id="L265"><span class="lineNum">     265</span>              :         ctx-&gt;h[4] += e;</span>
+<span id="L266"><span class="lineNum">     266</span>              :         ctx-&gt;h[5] += f;</span>
+<span id="L267"><span class="lineNum">     267</span>              :         ctx-&gt;h[6] += g;</span>
+<span id="L268"><span class="lineNum">     268</span>              :         ctx-&gt;h[7] += h;</span>
+<span id="L269"><span class="lineNum">     269</span>              : </span>
+<span id="L270"><span class="lineNum">     270</span>              :     }</span>
+<span id="L271"><span class="lineNum">     271</span>              : }</span>
+<span id="L272"><span class="lineNum">     272</span>              : </span>
+<span id="L273"><span class="lineNum">     273</span>              : # else</span>
+<span id="L274"><span class="lineNum">     274</span>              : </span>
+<span id="L275"><span class="lineNum">     275</span>              : #  define ROUND_00_15(i,a,b,c,d,e,f,g,h)          do {    \</span>
+<span id="L276"><span class="lineNum">     276</span>              :         T1 += h + Sigma1(e) + Ch(e,f,g) + K256[i];      \</span>
+<span id="L277"><span class="lineNum">     277</span>              :         h = Sigma0(a) + Maj(a,b,c);                     \</span>
+<span id="L278"><span class="lineNum">     278</span>              :         d += T1;        h += T1;                } while (0)</span>
+<span id="L279"><span class="lineNum">     279</span>              : </span>
+<span id="L280"><span class="lineNum">     280</span>              : #  define ROUND_16_63(i,a,b,c,d,e,f,g,h,X)        do {    \</span>
+<span id="L281"><span class="lineNum">     281</span>              :         s0 = X[(i+1)&amp;0x0f];     s0 = sigma0(s0);        \</span>
+<span id="L282"><span class="lineNum">     282</span>              :         s1 = X[(i+14)&amp;0x0f];    s1 = sigma1(s1);        \</span>
+<span id="L283"><span class="lineNum">     283</span>              :         T1 = X[(i)&amp;0x0f] += s0 + s1 + X[(i+9)&amp;0x0f];    \</span>
+<span id="L284"><span class="lineNum">     284</span>              :         ROUND_00_15(i,a,b,c,d,e,f,g,h);         } while (0)</span>
+<span id="L285"><span class="lineNum">     285</span>              : </span>
+<span id="L286"><span class="lineNum">     286</span>              : #ifdef INCLUDE_C_SHA256</span>
+<span id="L287"><span class="lineNum">     287</span>              : void sha256_block_data_order_c(SHA256_CTX *ctx, const void *in, size_t num)</span>
+<span id="L288"><span class="lineNum">     288</span>              : #else</span>
+<span id="L289"><span class="lineNum">     289</span>              : static void sha256_block_data_order(SHA256_CTX *ctx, const void *in,</span>
+<span id="L290"><span class="lineNum">     290</span>              :                                     size_t num)</span>
+<span id="L291"><span class="lineNum">     291</span>              : #endif</span>
+<span id="L292"><span class="lineNum">     292</span>              : {</span>
+<span id="L293"><span class="lineNum">     293</span>              :     unsigned MD32_REG_T a, b, c, d, e, f, g, h, s0, s1, T1;</span>
+<span id="L294"><span class="lineNum">     294</span>              :     SHA_LONG X[16];</span>
+<span id="L295"><span class="lineNum">     295</span>              :     int i;</span>
+<span id="L296"><span class="lineNum">     296</span>              :     const unsigned char *data = in;</span>
+<span id="L297"><span class="lineNum">     297</span>              :     DECLARE_IS_ENDIAN;</span>
+<span id="L298"><span class="lineNum">     298</span>              : </span>
+<span id="L299"><span class="lineNum">     299</span>              :     while (num--) {</span>
+<span id="L300"><span class="lineNum">     300</span>              : </span>
+<span id="L301"><span class="lineNum">     301</span>              :         a = ctx-&gt;h[0];</span>
+<span id="L302"><span class="lineNum">     302</span>              :         b = ctx-&gt;h[1];</span>
+<span id="L303"><span class="lineNum">     303</span>              :         c = ctx-&gt;h[2];</span>
+<span id="L304"><span class="lineNum">     304</span>              :         d = ctx-&gt;h[3];</span>
+<span id="L305"><span class="lineNum">     305</span>              :         e = ctx-&gt;h[4];</span>
+<span id="L306"><span class="lineNum">     306</span>              :         f = ctx-&gt;h[5];</span>
+<span id="L307"><span class="lineNum">     307</span>              :         g = ctx-&gt;h[6];</span>
+<span id="L308"><span class="lineNum">     308</span>              :         h = ctx-&gt;h[7];</span>
+<span id="L309"><span class="lineNum">     309</span>              : </span>
+<span id="L310"><span class="lineNum">     310</span>              :         if (!IS_LITTLE_ENDIAN &amp;&amp; sizeof(SHA_LONG) == 4</span>
+<span id="L311"><span class="lineNum">     311</span>              :             &amp;&amp; ((size_t)in % 4) == 0) {</span>
+<span id="L312"><span class="lineNum">     312</span>              :             const SHA_LONG *W = (const SHA_LONG *)data;</span>
+<span id="L313"><span class="lineNum">     313</span>              : </span>
+<span id="L314"><span class="lineNum">     314</span>              :             T1 = X[0] = W[0];</span>
+<span id="L315"><span class="lineNum">     315</span>              :             ROUND_00_15(0, a, b, c, d, e, f, g, h);</span>
+<span id="L316"><span class="lineNum">     316</span>              :             T1 = X[1] = W[1];</span>
+<span id="L317"><span class="lineNum">     317</span>              :             ROUND_00_15(1, h, a, b, c, d, e, f, g);</span>
+<span id="L318"><span class="lineNum">     318</span>              :             T1 = X[2] = W[2];</span>
+<span id="L319"><span class="lineNum">     319</span>              :             ROUND_00_15(2, g, h, a, b, c, d, e, f);</span>
+<span id="L320"><span class="lineNum">     320</span>              :             T1 = X[3] = W[3];</span>
+<span id="L321"><span class="lineNum">     321</span>              :             ROUND_00_15(3, f, g, h, a, b, c, d, e);</span>
+<span id="L322"><span class="lineNum">     322</span>              :             T1 = X[4] = W[4];</span>
+<span id="L323"><span class="lineNum">     323</span>              :             ROUND_00_15(4, e, f, g, h, a, b, c, d);</span>
+<span id="L324"><span class="lineNum">     324</span>              :             T1 = X[5] = W[5];</span>
+<span id="L325"><span class="lineNum">     325</span>              :             ROUND_00_15(5, d, e, f, g, h, a, b, c);</span>
+<span id="L326"><span class="lineNum">     326</span>              :             T1 = X[6] = W[6];</span>
+<span id="L327"><span class="lineNum">     327</span>              :             ROUND_00_15(6, c, d, e, f, g, h, a, b);</span>
+<span id="L328"><span class="lineNum">     328</span>              :             T1 = X[7] = W[7];</span>
+<span id="L329"><span class="lineNum">     329</span>              :             ROUND_00_15(7, b, c, d, e, f, g, h, a);</span>
+<span id="L330"><span class="lineNum">     330</span>              :             T1 = X[8] = W[8];</span>
+<span id="L331"><span class="lineNum">     331</span>              :             ROUND_00_15(8, a, b, c, d, e, f, g, h);</span>
+<span id="L332"><span class="lineNum">     332</span>              :             T1 = X[9] = W[9];</span>
+<span id="L333"><span class="lineNum">     333</span>              :             ROUND_00_15(9, h, a, b, c, d, e, f, g);</span>
+<span id="L334"><span class="lineNum">     334</span>              :             T1 = X[10] = W[10];</span>
+<span id="L335"><span class="lineNum">     335</span>              :             ROUND_00_15(10, g, h, a, b, c, d, e, f);</span>
+<span id="L336"><span class="lineNum">     336</span>              :             T1 = X[11] = W[11];</span>
+<span id="L337"><span class="lineNum">     337</span>              :             ROUND_00_15(11, f, g, h, a, b, c, d, e);</span>
+<span id="L338"><span class="lineNum">     338</span>              :             T1 = X[12] = W[12];</span>
+<span id="L339"><span class="lineNum">     339</span>              :             ROUND_00_15(12, e, f, g, h, a, b, c, d);</span>
+<span id="L340"><span class="lineNum">     340</span>              :             T1 = X[13] = W[13];</span>
+<span id="L341"><span class="lineNum">     341</span>              :             ROUND_00_15(13, d, e, f, g, h, a, b, c);</span>
+<span id="L342"><span class="lineNum">     342</span>              :             T1 = X[14] = W[14];</span>
+<span id="L343"><span class="lineNum">     343</span>              :             ROUND_00_15(14, c, d, e, f, g, h, a, b);</span>
+<span id="L344"><span class="lineNum">     344</span>              :             T1 = X[15] = W[15];</span>
+<span id="L345"><span class="lineNum">     345</span>              :             ROUND_00_15(15, b, c, d, e, f, g, h, a);</span>
+<span id="L346"><span class="lineNum">     346</span>              : </span>
+<span id="L347"><span class="lineNum">     347</span>              :             data += SHA256_CBLOCK;</span>
+<span id="L348"><span class="lineNum">     348</span>              :         } else {</span>
+<span id="L349"><span class="lineNum">     349</span>              :             SHA_LONG l;</span>
+<span id="L350"><span class="lineNum">     350</span>              : </span>
+<span id="L351"><span class="lineNum">     351</span>              :             (void)HOST_c2l(data, l);</span>
+<span id="L352"><span class="lineNum">     352</span>              :             T1 = X[0] = l;</span>
+<span id="L353"><span class="lineNum">     353</span>              :             ROUND_00_15(0, a, b, c, d, e, f, g, h);</span>
+<span id="L354"><span class="lineNum">     354</span>              :             (void)HOST_c2l(data, l);</span>
+<span id="L355"><span class="lineNum">     355</span>              :             T1 = X[1] = l;</span>
+<span id="L356"><span class="lineNum">     356</span>              :             ROUND_00_15(1, h, a, b, c, d, e, f, g);</span>
+<span id="L357"><span class="lineNum">     357</span>              :             (void)HOST_c2l(data, l);</span>
+<span id="L358"><span class="lineNum">     358</span>              :             T1 = X[2] = l;</span>
+<span id="L359"><span class="lineNum">     359</span>              :             ROUND_00_15(2, g, h, a, b, c, d, e, f);</span>
+<span id="L360"><span class="lineNum">     360</span>              :             (void)HOST_c2l(data, l);</span>
+<span id="L361"><span class="lineNum">     361</span>              :             T1 = X[3] = l;</span>
+<span id="L362"><span class="lineNum">     362</span>              :             ROUND_00_15(3, f, g, h, a, b, c, d, e);</span>
+<span id="L363"><span class="lineNum">     363</span>              :             (void)HOST_c2l(data, l);</span>
+<span id="L364"><span class="lineNum">     364</span>              :             T1 = X[4] = l;</span>
+<span id="L365"><span class="lineNum">     365</span>              :             ROUND_00_15(4, e, f, g, h, a, b, c, d);</span>
+<span id="L366"><span class="lineNum">     366</span>              :             (void)HOST_c2l(data, l);</span>
+<span id="L367"><span class="lineNum">     367</span>              :             T1 = X[5] = l;</span>
+<span id="L368"><span class="lineNum">     368</span>              :             ROUND_00_15(5, d, e, f, g, h, a, b, c);</span>
+<span id="L369"><span class="lineNum">     369</span>              :             (void)HOST_c2l(data, l);</span>
+<span id="L370"><span class="lineNum">     370</span>              :             T1 = X[6] = l;</span>
+<span id="L371"><span class="lineNum">     371</span>              :             ROUND_00_15(6, c, d, e, f, g, h, a, b);</span>
+<span id="L372"><span class="lineNum">     372</span>              :             (void)HOST_c2l(data, l);</span>
+<span id="L373"><span class="lineNum">     373</span>              :             T1 = X[7] = l;</span>
+<span id="L374"><span class="lineNum">     374</span>              :             ROUND_00_15(7, b, c, d, e, f, g, h, a);</span>
+<span id="L375"><span class="lineNum">     375</span>              :             (void)HOST_c2l(data, l);</span>
+<span id="L376"><span class="lineNum">     376</span>              :             T1 = X[8] = l;</span>
+<span id="L377"><span class="lineNum">     377</span>              :             ROUND_00_15(8, a, b, c, d, e, f, g, h);</span>
+<span id="L378"><span class="lineNum">     378</span>              :             (void)HOST_c2l(data, l);</span>
+<span id="L379"><span class="lineNum">     379</span>              :             T1 = X[9] = l;</span>
+<span id="L380"><span class="lineNum">     380</span>              :             ROUND_00_15(9, h, a, b, c, d, e, f, g);</span>
+<span id="L381"><span class="lineNum">     381</span>              :             (void)HOST_c2l(data, l);</span>
+<span id="L382"><span class="lineNum">     382</span>              :             T1 = X[10] = l;</span>
+<span id="L383"><span class="lineNum">     383</span>              :             ROUND_00_15(10, g, h, a, b, c, d, e, f);</span>
+<span id="L384"><span class="lineNum">     384</span>              :             (void)HOST_c2l(data, l);</span>
+<span id="L385"><span class="lineNum">     385</span>              :             T1 = X[11] = l;</span>
+<span id="L386"><span class="lineNum">     386</span>              :             ROUND_00_15(11, f, g, h, a, b, c, d, e);</span>
+<span id="L387"><span class="lineNum">     387</span>              :             (void)HOST_c2l(data, l);</span>
+<span id="L388"><span class="lineNum">     388</span>              :             T1 = X[12] = l;</span>
+<span id="L389"><span class="lineNum">     389</span>              :             ROUND_00_15(12, e, f, g, h, a, b, c, d);</span>
+<span id="L390"><span class="lineNum">     390</span>              :             (void)HOST_c2l(data, l);</span>
+<span id="L391"><span class="lineNum">     391</span>              :             T1 = X[13] = l;</span>
+<span id="L392"><span class="lineNum">     392</span>              :             ROUND_00_15(13, d, e, f, g, h, a, b, c);</span>
+<span id="L393"><span class="lineNum">     393</span>              :             (void)HOST_c2l(data, l);</span>
+<span id="L394"><span class="lineNum">     394</span>              :             T1 = X[14] = l;</span>
+<span id="L395"><span class="lineNum">     395</span>              :             ROUND_00_15(14, c, d, e, f, g, h, a, b);</span>
+<span id="L396"><span class="lineNum">     396</span>              :             (void)HOST_c2l(data, l);</span>
+<span id="L397"><span class="lineNum">     397</span>              :             T1 = X[15] = l;</span>
+<span id="L398"><span class="lineNum">     398</span>              :             ROUND_00_15(15, b, c, d, e, f, g, h, a);</span>
+<span id="L399"><span class="lineNum">     399</span>              :         }</span>
+<span id="L400"><span class="lineNum">     400</span>              : </span>
+<span id="L401"><span class="lineNum">     401</span>              :         for (i = 16; i &lt; 64; i += 8) {</span>
+<span id="L402"><span class="lineNum">     402</span>              :             ROUND_16_63(i + 0, a, b, c, d, e, f, g, h, X);</span>
+<span id="L403"><span class="lineNum">     403</span>              :             ROUND_16_63(i + 1, h, a, b, c, d, e, f, g, X);</span>
+<span id="L404"><span class="lineNum">     404</span>              :             ROUND_16_63(i + 2, g, h, a, b, c, d, e, f, X);</span>
+<span id="L405"><span class="lineNum">     405</span>              :             ROUND_16_63(i + 3, f, g, h, a, b, c, d, e, X);</span>
+<span id="L406"><span class="lineNum">     406</span>              :             ROUND_16_63(i + 4, e, f, g, h, a, b, c, d, X);</span>
+<span id="L407"><span class="lineNum">     407</span>              :             ROUND_16_63(i + 5, d, e, f, g, h, a, b, c, X);</span>
+<span id="L408"><span class="lineNum">     408</span>              :             ROUND_16_63(i + 6, c, d, e, f, g, h, a, b, X);</span>
+<span id="L409"><span class="lineNum">     409</span>              :             ROUND_16_63(i + 7, b, c, d, e, f, g, h, a, X);</span>
+<span id="L410"><span class="lineNum">     410</span>              :         }</span>
+<span id="L411"><span class="lineNum">     411</span>              : </span>
+<span id="L412"><span class="lineNum">     412</span>              :         ctx-&gt;h[0] += a;</span>
+<span id="L413"><span class="lineNum">     413</span>              :         ctx-&gt;h[1] += b;</span>
+<span id="L414"><span class="lineNum">     414</span>              :         ctx-&gt;h[2] += c;</span>
+<span id="L415"><span class="lineNum">     415</span>              :         ctx-&gt;h[3] += d;</span>
+<span id="L416"><span class="lineNum">     416</span>              :         ctx-&gt;h[4] += e;</span>
+<span id="L417"><span class="lineNum">     417</span>              :         ctx-&gt;h[5] += f;</span>
+<span id="L418"><span class="lineNum">     418</span>              :         ctx-&gt;h[6] += g;</span>
+<span id="L419"><span class="lineNum">     419</span>              :         ctx-&gt;h[7] += h;</span>
+<span id="L420"><span class="lineNum">     420</span>              : </span>
+<span id="L421"><span class="lineNum">     421</span>              :     }</span>
+<span id="L422"><span class="lineNum">     422</span>              : }</span>
+<span id="L423"><span class="lineNum">     423</span>              : </span>
+<span id="L424"><span class="lineNum">     424</span>              : # endif</span>
+<span id="L425"><span class="lineNum">     425</span>              : #endif                         /* SHA256_ASM */</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

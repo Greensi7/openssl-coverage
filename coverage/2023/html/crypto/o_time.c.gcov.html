@@ -1,0 +1,276 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2023) - crypto/o_time.c</title>
+  <link rel="stylesheet" type="text/css" href="../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory crypto">crypto</a> - o_time.c<span style="font-size: 80%;"> (source / <a href="o_time.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2023)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">96.4&nbsp;%</td>
+            <td class="headerCovTableEntry">83</td>
+            <td class="headerCovTableEntry">80</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:51:59</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">6</td>
+            <td class="headerCovTableEntry">6</td>
+          </tr>
+                  <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2001-2021 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &lt;openssl/e_os2.h&gt;</span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &lt;string.h&gt;</span>
+<span id="L12"><span class="lineNum">      12</span>              : #include &lt;openssl/crypto.h&gt;</span>
+<span id="L13"><span class="lineNum">      13</span>              : </span>
+<span id="L14"><span class="lineNum">      14</span> <span class="tlaGNC">        2363 : struct tm *OPENSSL_gmtime(const time_t *timer, struct tm *result)</span></span>
+<span id="L15"><span class="lineNum">      15</span>              : {</span>
+<span id="L16"><span class="lineNum">      16</span> <span class="tlaGNC">        2363 :     struct tm *ts = NULL;</span></span>
+<span id="L17"><span class="lineNum">      17</span>              : </span>
+<span id="L18"><span class="lineNum">      18</span>              : #if defined(OPENSSL_THREADS) &amp;&amp; defined(OPENSSL_SYS_VMS)</span>
+<span id="L19"><span class="lineNum">      19</span>              :     {</span>
+<span id="L20"><span class="lineNum">      20</span>              :         /*</span>
+<span id="L21"><span class="lineNum">      21</span>              :          * On VMS, gmtime_r() takes a 32-bit pointer as second argument.</span>
+<span id="L22"><span class="lineNum">      22</span>              :          * Since we can't know that |result| is in a space that can easily</span>
+<span id="L23"><span class="lineNum">      23</span>              :          * translate to a 32-bit pointer, we must store temporarily on stack</span>
+<span id="L24"><span class="lineNum">      24</span>              :          * and copy the result.  The stack is always reachable with 32-bit</span>
+<span id="L25"><span class="lineNum">      25</span>              :          * pointers.</span>
+<span id="L26"><span class="lineNum">      26</span>              :          */</span>
+<span id="L27"><span class="lineNum">      27</span>              : #if defined(OPENSSL_SYS_VMS) &amp;&amp; __INITIAL_POINTER_SIZE</span>
+<span id="L28"><span class="lineNum">      28</span>              : # pragma pointer_size save</span>
+<span id="L29"><span class="lineNum">      29</span>              : # pragma pointer_size 32</span>
+<span id="L30"><span class="lineNum">      30</span>              : #endif</span>
+<span id="L31"><span class="lineNum">      31</span>              :         struct tm data, *ts2 = &amp;data;</span>
+<span id="L32"><span class="lineNum">      32</span>              : #if defined OPENSSL_SYS_VMS &amp;&amp; __INITIAL_POINTER_SIZE</span>
+<span id="L33"><span class="lineNum">      33</span>              : # pragma pointer_size restore</span>
+<span id="L34"><span class="lineNum">      34</span>              : #endif</span>
+<span id="L35"><span class="lineNum">      35</span>              :         if (gmtime_r(timer, ts2) == NULL)</span>
+<span id="L36"><span class="lineNum">      36</span>              :             return NULL;</span>
+<span id="L37"><span class="lineNum">      37</span>              :         memcpy(result, ts2, sizeof(struct tm));</span>
+<span id="L38"><span class="lineNum">      38</span>              :         ts = result;</span>
+<span id="L39"><span class="lineNum">      39</span>              :     }</span>
+<span id="L40"><span class="lineNum">      40</span>              : #elif defined(OPENSSL_THREADS) &amp;&amp; !defined(OPENSSL_SYS_WIN32) &amp;&amp; !defined(OPENSSL_SYS_MACOSX)</span>
+<span id="L41"><span class="lineNum">      41</span>              :     if (gmtime_r(timer, result) == NULL)</span>
+<span id="L42"><span class="lineNum">      42</span>              :         return NULL;</span>
+<span id="L43"><span class="lineNum">      43</span>              :     ts = result;</span>
+<span id="L44"><span class="lineNum">      44</span>              : #elif defined (OPENSSL_SYS_WINDOWS) &amp;&amp; defined(_MSC_VER) &amp;&amp; _MSC_VER &gt;= 1400 &amp;&amp; !defined(_WIN32_WCE)</span>
+<span id="L45"><span class="lineNum">      45</span>              :     if (gmtime_s(result, timer))</span>
+<span id="L46"><span class="lineNum">      46</span>              :         return NULL;</span>
+<span id="L47"><span class="lineNum">      47</span>              :     ts = result;</span>
+<span id="L48"><span class="lineNum">      48</span>              : #else</span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">        2363 :     ts = gmtime(timer);</span></span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">        2363 :     if (ts == NULL)</span></span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L52"><span class="lineNum">      52</span>              : </span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">        2363 :     memcpy(result, ts, sizeof(struct tm));</span></span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">        2363 :     ts = result;</span></span>
+<span id="L55"><span class="lineNum">      55</span>              : #endif</span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">        2363 :     return ts;</span></span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">        2363 : }</span></span>
+<span id="L58"><span class="lineNum">      58</span>              : </span>
+<span id="L59"><span class="lineNum">      59</span>              : /*</span>
+<span id="L60"><span class="lineNum">      60</span>              :  * Take a tm structure and add an offset to it. This avoids any OS issues</span>
+<span id="L61"><span class="lineNum">      61</span>              :  * with restricted date types and overflows which cause the year 2038</span>
+<span id="L62"><span class="lineNum">      62</span>              :  * problem.</span>
+<span id="L63"><span class="lineNum">      63</span>              :  */</span>
+<span id="L64"><span class="lineNum">      64</span>              : </span>
+<span id="L65"><span class="lineNum">      65</span>              : #define SECS_PER_DAY (24 * 60 * 60)</span>
+<span id="L66"><span class="lineNum">      66</span>              : </span>
+<span id="L67"><span class="lineNum">      67</span>              : static long date_to_julian(int y, int m, int d);</span>
+<span id="L68"><span class="lineNum">      68</span>              : static void julian_to_date(long jd, int *y, int *m, int *d);</span>
+<span id="L69"><span class="lineNum">      69</span>              : static int julian_adj(const struct tm *tm, int off_day, long offset_sec,</span>
+<span id="L70"><span class="lineNum">      70</span>              :                       long *pday, int *psec);</span>
+<span id="L71"><span class="lineNum">      71</span>              : </span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">        1409 : int OPENSSL_gmtime_adj(struct tm *tm, int off_day, long offset_sec)</span></span>
+<span id="L73"><span class="lineNum">      73</span>              : {</span>
+<span id="L74"><span class="lineNum">      74</span>              :     int time_sec, time_year, time_month, time_day;</span>
+<span id="L75"><span class="lineNum">      75</span>              :     long time_jd;</span>
+<span id="L76"><span class="lineNum">      76</span>              : </span>
+<span id="L77"><span class="lineNum">      77</span>              :     /* Convert time and offset into Julian day and seconds */</span>
+<span id="L78"><span class="lineNum">      78</span> <span class="tlaGNC">        1409 :     if (!julian_adj(tm, off_day, offset_sec, &amp;time_jd, &amp;time_sec))</span></span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">          88 :         return 0;</span></span>
+<span id="L80"><span class="lineNum">      80</span>              : </span>
+<span id="L81"><span class="lineNum">      81</span>              :     /* Convert Julian day back to date */</span>
+<span id="L82"><span class="lineNum">      82</span>              : </span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaGNC">        1321 :     julian_to_date(time_jd, &amp;time_year, &amp;time_month, &amp;time_day);</span></span>
+<span id="L84"><span class="lineNum">      84</span>              : </span>
+<span id="L85"><span class="lineNum">      85</span> <span class="tlaGNC">        1321 :     if (time_year &lt; 1900 || time_year &gt; 9999)</span></span>
+<span id="L86"><span class="lineNum">      86</span> <span class="tlaGNC">         167 :         return 0;</span></span>
+<span id="L87"><span class="lineNum">      87</span>              : </span>
+<span id="L88"><span class="lineNum">      88</span>              :     /* Update tm structure */</span>
+<span id="L89"><span class="lineNum">      89</span>              : </span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaGNC">        1154 :     tm-&gt;tm_year = time_year - 1900;</span></span>
+<span id="L91"><span class="lineNum">      91</span> <span class="tlaGNC">        1154 :     tm-&gt;tm_mon = time_month - 1;</span></span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">        1154 :     tm-&gt;tm_mday = time_day;</span></span>
+<span id="L93"><span class="lineNum">      93</span>              : </span>
+<span id="L94"><span class="lineNum">      94</span> <span class="tlaGNC">        1154 :     tm-&gt;tm_hour = time_sec / 3600;</span></span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">        1154 :     tm-&gt;tm_min = (time_sec / 60) % 60;</span></span>
+<span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">        1154 :     tm-&gt;tm_sec = time_sec % 60;</span></span>
+<span id="L97"><span class="lineNum">      97</span>              : </span>
+<span id="L98"><span class="lineNum">      98</span> <span class="tlaGNC">        1154 :     return 1;</span></span>
+<span id="L99"><span class="lineNum">      99</span>              : </span>
+<span id="L100"><span class="lineNum">     100</span> <span class="tlaGNC">        1409 : }</span></span>
+<span id="L101"><span class="lineNum">     101</span>              : </span>
+<span id="L102"><span class="lineNum">     102</span> <span class="tlaGNC">          14 : int OPENSSL_gmtime_diff(int *pday, int *psec,</span></span>
+<span id="L103"><span class="lineNum">     103</span>              :                         const struct tm *from, const struct tm *to)</span>
+<span id="L104"><span class="lineNum">     104</span>              : {</span>
+<span id="L105"><span class="lineNum">     105</span>              :     int from_sec, to_sec, diff_sec;</span>
+<span id="L106"><span class="lineNum">     106</span>              :     long from_jd, to_jd, diff_day;</span>
+<span id="L107"><span class="lineNum">     107</span> <span class="tlaGNC">          14 :     if (!julian_adj(from, 0, 0, &amp;from_jd, &amp;from_sec))</span></span>
+<span id="L108"><span class="lineNum">     108</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">          14 :     if (!julian_adj(to, 0, 0, &amp;to_jd, &amp;to_sec))</span></span>
+<span id="L110"><span class="lineNum">     110</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">          14 :     diff_day = to_jd - from_jd;</span></span>
+<span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">          14 :     diff_sec = to_sec - from_sec;</span></span>
+<span id="L113"><span class="lineNum">     113</span>              :     /* Adjust differences so both positive or both negative */</span>
+<span id="L114"><span class="lineNum">     114</span> <span class="tlaGNC">          14 :     if (diff_day &gt; 0 &amp;&amp; diff_sec &lt; 0) {</span></span>
+<span id="L115"><span class="lineNum">     115</span> <span class="tlaGNC">           1 :         diff_day--;</span></span>
+<span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">           1 :         diff_sec += SECS_PER_DAY;</span></span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">           1 :     }</span></span>
+<span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">          14 :     if (diff_day &lt; 0 &amp;&amp; diff_sec &gt; 0) {</span></span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">           1 :         diff_day++;</span></span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">           1 :         diff_sec -= SECS_PER_DAY;</span></span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">           1 :     }</span></span>
+<span id="L122"><span class="lineNum">     122</span>              : </span>
+<span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">          14 :     if (pday)</span></span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">          14 :         *pday = (int)diff_day;</span></span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">          14 :     if (psec)</span></span>
+<span id="L126"><span class="lineNum">     126</span> <span class="tlaGNC">          14 :         *psec = diff_sec;</span></span>
+<span id="L127"><span class="lineNum">     127</span>              : </span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaGNC">          14 :     return 1;</span></span>
+<span id="L129"><span class="lineNum">     129</span>              : </span>
+<span id="L130"><span class="lineNum">     130</span> <span class="tlaGNC">          14 : }</span></span>
+<span id="L131"><span class="lineNum">     131</span>              : </span>
+<span id="L132"><span class="lineNum">     132</span>              : /* Convert tm structure and offset into julian day and seconds */</span>
+<span id="L133"><span class="lineNum">     133</span> <span class="tlaGNC">        1437 : static int julian_adj(const struct tm *tm, int off_day, long offset_sec,</span></span>
+<span id="L134"><span class="lineNum">     134</span>              :                       long *pday, int *psec)</span>
+<span id="L135"><span class="lineNum">     135</span>              : {</span>
+<span id="L136"><span class="lineNum">     136</span>              :     int offset_hms;</span>
+<span id="L137"><span class="lineNum">     137</span>              :     long offset_day, time_jd;</span>
+<span id="L138"><span class="lineNum">     138</span>              :     int time_year, time_month, time_day;</span>
+<span id="L139"><span class="lineNum">     139</span>              :     /* split offset into days and day seconds */</span>
+<span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">        1437 :     offset_day = offset_sec / SECS_PER_DAY;</span></span>
+<span id="L141"><span class="lineNum">     141</span>              :     /* Avoid sign issues with % operator */</span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">        1437 :     offset_hms = offset_sec - (offset_day * SECS_PER_DAY);</span></span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">        1437 :     offset_day += off_day;</span></span>
+<span id="L144"><span class="lineNum">     144</span>              :     /* Add current time seconds to offset */</span>
+<span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">        1437 :     offset_hms += tm-&gt;tm_hour * 3600 + tm-&gt;tm_min * 60 + tm-&gt;tm_sec;</span></span>
+<span id="L146"><span class="lineNum">     146</span>              :     /* Adjust day seconds if overflow */</span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">        1437 :     if (offset_hms &gt;= SECS_PER_DAY) {</span></span>
+<span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">         286 :         offset_day++;</span></span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">         286 :         offset_hms -= SECS_PER_DAY;</span></span>
+<span id="L150"><span class="lineNum">     150</span> <span class="tlaGNC">        1437 :     } else if (offset_hms &lt; 0) {</span></span>
+<span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">         197 :         offset_day--;</span></span>
+<span id="L152"><span class="lineNum">     152</span> <span class="tlaGNC">         197 :         offset_hms += SECS_PER_DAY;</span></span>
+<span id="L153"><span class="lineNum">     153</span> <span class="tlaGNC">         197 :     }</span></span>
+<span id="L154"><span class="lineNum">     154</span>              : </span>
+<span id="L155"><span class="lineNum">     155</span>              :     /*</span>
+<span id="L156"><span class="lineNum">     156</span>              :      * Convert date of time structure into a Julian day number.</span>
+<span id="L157"><span class="lineNum">     157</span>              :      */</span>
+<span id="L158"><span class="lineNum">     158</span>              : </span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">        1437 :     time_year = tm-&gt;tm_year + 1900;</span></span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">        1437 :     time_month = tm-&gt;tm_mon + 1;</span></span>
+<span id="L161"><span class="lineNum">     161</span> <span class="tlaGNC">        1437 :     time_day = tm-&gt;tm_mday;</span></span>
+<span id="L162"><span class="lineNum">     162</span>              : </span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">        1437 :     time_jd = date_to_julian(time_year, time_month, time_day);</span></span>
+<span id="L164"><span class="lineNum">     164</span>              : </span>
+<span id="L165"><span class="lineNum">     165</span>              :     /* Work out Julian day of new date */</span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">        1437 :     time_jd += offset_day;</span></span>
+<span id="L167"><span class="lineNum">     167</span>              : </span>
+<span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">        1437 :     if (time_jd &lt; 0)</span></span>
+<span id="L169"><span class="lineNum">     169</span> <span class="tlaGNC">          88 :         return 0;</span></span>
+<span id="L170"><span class="lineNum">     170</span>              : </span>
+<span id="L171"><span class="lineNum">     171</span> <span class="tlaGNC">        1349 :     *pday = time_jd;</span></span>
+<span id="L172"><span class="lineNum">     172</span> <span class="tlaGNC">        1349 :     *psec = offset_hms;</span></span>
+<span id="L173"><span class="lineNum">     173</span> <span class="tlaGNC">        1349 :     return 1;</span></span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaGNC">        1437 : }</span></span>
+<span id="L175"><span class="lineNum">     175</span>              : </span>
+<span id="L176"><span class="lineNum">     176</span>              : /*</span>
+<span id="L177"><span class="lineNum">     177</span>              :  * Convert date to and from julian day Uses Fliegel &amp; Van Flandern algorithm</span>
+<span id="L178"><span class="lineNum">     178</span>              :  */</span>
+<span id="L179"><span class="lineNum">     179</span> <span class="tlaGNC">        1437 : static long date_to_julian(int y, int m, int d)</span></span>
+<span id="L180"><span class="lineNum">     180</span>              : {</span>
+<span id="L181"><span class="lineNum">     181</span> <span class="tlaGNC">        4311 :     return (1461 * (y + 4800 + (m - 14) / 12)) / 4 +</span></span>
+<span id="L182"><span class="lineNum">     182</span> <span class="tlaGNC">        2874 :         (367 * (m - 2 - 12 * ((m - 14) / 12))) / 12 -</span></span>
+<span id="L183"><span class="lineNum">     183</span> <span class="tlaGNC">        2874 :         (3 * ((y + 4900 + (m - 14) / 12) / 100)) / 4 + d - 32075;</span></span>
+<span id="L184"><span class="lineNum">     184</span>              : }</span>
+<span id="L185"><span class="lineNum">     185</span>              : </span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaGNC">        1321 : static void julian_to_date(long jd, int *y, int *m, int *d)</span></span>
+<span id="L187"><span class="lineNum">     187</span>              : {</span>
+<span id="L188"><span class="lineNum">     188</span> <span class="tlaGNC">        1321 :     long L = jd + 68569;</span></span>
+<span id="L189"><span class="lineNum">     189</span> <span class="tlaGNC">        1321 :     long n = (4 * L) / 146097;</span></span>
+<span id="L190"><span class="lineNum">     190</span>              :     long i, j;</span>
+<span id="L191"><span class="lineNum">     191</span>              : </span>
+<span id="L192"><span class="lineNum">     192</span> <span class="tlaGNC">        1321 :     L = L - (146097 * n + 3) / 4;</span></span>
+<span id="L193"><span class="lineNum">     193</span> <span class="tlaGNC">        1321 :     i = (4000 * (L + 1)) / 1461001;</span></span>
+<span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">        1321 :     L = L - (1461 * i) / 4 + 31;</span></span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaGNC">        1321 :     j = (80 * L) / 2447;</span></span>
+<span id="L196"><span class="lineNum">     196</span> <span class="tlaGNC">        1321 :     *d = L - (2447 * j) / 80;</span></span>
+<span id="L197"><span class="lineNum">     197</span> <span class="tlaGNC">        1321 :     L = j / 11;</span></span>
+<span id="L198"><span class="lineNum">     198</span> <span class="tlaGNC">        1321 :     *m = j + 2 - (12 * L);</span></span>
+<span id="L199"><span class="lineNum">     199</span> <span class="tlaGNC">        1321 :     *y = 100 * (n - 49) + i + L;</span></span>
+<span id="L200"><span class="lineNum">     200</span> <span class="tlaGNC">        1321 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

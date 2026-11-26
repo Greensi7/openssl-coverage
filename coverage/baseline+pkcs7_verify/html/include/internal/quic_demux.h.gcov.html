@@ -1,0 +1,347 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+pkcs7_verify) - include/internal/quic_demux.h</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory include">include</a>/<a href="index.html" title="Click to go to directory internal">internal</a> - quic_demux.h<span style="font-size: 80%;"> (source / <a href="quic_demux.h.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+pkcs7_verify)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">2</td>
+            <td class="headerCovTableEntry">2</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:07:11</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">1</td>
+            <td class="headerCovTableEntry">1</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2022-2026 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #ifndef OSSL_QUIC_DEMUX_H</span>
+<span id="L11"><span class="lineNum">      11</span>              : #define OSSL_QUIC_DEMUX_H</span>
+<span id="L12"><span class="lineNum">      12</span>              : </span>
+<span id="L13"><span class="lineNum">      13</span>              : #include &lt;openssl/ssl.h&gt;</span>
+<span id="L14"><span class="lineNum">      14</span>              : #include &quot;internal/quic_types.h&quot;</span>
+<span id="L15"><span class="lineNum">      15</span>              : #include &quot;internal/quic_predef.h&quot;</span>
+<span id="L16"><span class="lineNum">      16</span>              : #include &quot;internal/bio_addr.h&quot;</span>
+<span id="L17"><span class="lineNum">      17</span>              : #include &quot;internal/time.h&quot;</span>
+<span id="L18"><span class="lineNum">      18</span>              : #include &quot;internal/list.h&quot;</span>
+<span id="L19"><span class="lineNum">      19</span>              : #include &quot;internal/dgram_demux.h&quot;</span>
+<span id="L20"><span class="lineNum">      20</span>              : </span>
+<span id="L21"><span class="lineNum">      21</span>              : #ifndef OPENSSL_NO_QUIC</span>
+<span id="L22"><span class="lineNum">      22</span>              : </span>
+<span id="L23"><span class="lineNum">      23</span>              : /*</span>
+<span id="L24"><span class="lineNum">      24</span>              :  * QUIC Demuxer</span>
+<span id="L25"><span class="lineNum">      25</span>              :  * ============</span>
+<span id="L26"><span class="lineNum">      26</span>              :  *</span>
+<span id="L27"><span class="lineNum">      27</span>              :  * The QUIC connection demuxer is the entity responsible for receiving datagrams</span>
+<span id="L28"><span class="lineNum">      28</span>              :  * from the network via a datagram BIO. It parses the headers of the first</span>
+<span id="L29"><span class="lineNum">      29</span>              :  * packet in the datagram to determine that packet's DCID and hands off</span>
+<span id="L30"><span class="lineNum">      30</span>              :  * processing of the entire datagram to a single callback function which can</span>
+<span id="L31"><span class="lineNum">      31</span>              :  * decide how to handle and route the datagram, for example by looking up</span>
+<span id="L32"><span class="lineNum">      32</span>              :  * a QRX instance and injecting the URXE into that QRX.</span>
+<span id="L33"><span class="lineNum">      33</span>              :  *</span>
+<span id="L34"><span class="lineNum">      34</span>              :  * A QRX will typically be instantiated per QUIC connection and contains the</span>
+<span id="L35"><span class="lineNum">      35</span>              :  * cryptographic resources needed to decrypt QUIC packets for that connection.</span>
+<span id="L36"><span class="lineNum">      36</span>              :  * However, it is up to the callback function to handle routing, for example by</span>
+<span id="L37"><span class="lineNum">      37</span>              :  * consulting a LCIDM instance. Thus the demuxer has no specific knowledge of</span>
+<span id="L38"><span class="lineNum">      38</span>              :  * any QRX and is not coupled to it. All CID knowledge is also externalised into</span>
+<span id="L39"><span class="lineNum">      39</span>              :  * a LCIDM or other CID state tracking object, without the DEMUX being coupled</span>
+<span id="L40"><span class="lineNum">      40</span>              :  * to any particular DCID resolution mechanism.</span>
+<span id="L41"><span class="lineNum">      41</span>              :  *</span>
+<span id="L42"><span class="lineNum">      42</span>              :  * URX Queue</span>
+<span id="L43"><span class="lineNum">      43</span>              :  * ---------</span>
+<span id="L44"><span class="lineNum">      44</span>              :  *</span>
+<span id="L45"><span class="lineNum">      45</span>              :  * Since the demuxer must handle the initial reception of datagrams from the OS,</span>
+<span id="L46"><span class="lineNum">      46</span>              :  * RX queue management for new, unprocessed datagrams is also handled by the</span>
+<span id="L47"><span class="lineNum">      47</span>              :  * demuxer.</span>
+<span id="L48"><span class="lineNum">      48</span>              :  *</span>
+<span id="L49"><span class="lineNum">      49</span>              :  * The demuxer maintains a queue of Unprocessed RX Entries (URXEs), which store</span>
+<span id="L50"><span class="lineNum">      50</span>              :  * unprocessed (i.e., encrypted, unvalidated) data received from the network.</span>
+<span id="L51"><span class="lineNum">      51</span>              :  * The URXE queue is designed to allow multiple datagrams to be received in a</span>
+<span id="L52"><span class="lineNum">      52</span>              :  * single call to BIO_recvmmsg, where supported.</span>
+<span id="L53"><span class="lineNum">      53</span>              :  *</span>
+<span id="L54"><span class="lineNum">      54</span>              :  * One URXE is used per received datagram. Each datagram may contain multiple</span>
+<span id="L55"><span class="lineNum">      55</span>              :  * packets, however, this is not the demuxer's concern. QUIC prohibits different</span>
+<span id="L56"><span class="lineNum">      56</span>              :  * packets in the same datagram from containing different DCIDs; the demuxer</span>
+<span id="L57"><span class="lineNum">      57</span>              :  * only considers the DCID of the first packet in a datagram when deciding how</span>
+<span id="L58"><span class="lineNum">      58</span>              :  * to route a received datagram, and it is the responsibility of the QRX to</span>
+<span id="L59"><span class="lineNum">      59</span>              :  * enforce this rule. Packets other than the first packet in a datagram are not</span>
+<span id="L60"><span class="lineNum">      60</span>              :  * examined by the demuxer, and the demuxer does not perform validation of</span>
+<span id="L61"><span class="lineNum">      61</span>              :  * packet headers other than to the minimum extent necessary to extract the</span>
+<span id="L62"><span class="lineNum">      62</span>              :  * DCID; further parsing and validation of packet headers is the responsibility</span>
+<span id="L63"><span class="lineNum">      63</span>              :  * of the QRX.</span>
+<span id="L64"><span class="lineNum">      64</span>              :  *</span>
+<span id="L65"><span class="lineNum">      65</span>              :  * Rather than defining an opaque interface, the URXE structure internals</span>
+<span id="L66"><span class="lineNum">      66</span>              :  * are exposed. Since the demuxer is only exposed to other parts of the QUIC</span>
+<span id="L67"><span class="lineNum">      67</span>              :  * implementation internals, this poses no problem, and has a number of</span>
+<span id="L68"><span class="lineNum">      68</span>              :  * advantages:</span>
+<span id="L69"><span class="lineNum">      69</span>              :  *</span>
+<span id="L70"><span class="lineNum">      70</span>              :  *   - Fields in the URXE can be allocated to support requirements in other</span>
+<span id="L71"><span class="lineNum">      71</span>              :  *     components, like the QRX, which would otherwise have to allocate extra</span>
+<span id="L72"><span class="lineNum">      72</span>              :  *     memory corresponding to each URXE.</span>
+<span id="L73"><span class="lineNum">      73</span>              :  *</span>
+<span id="L74"><span class="lineNum">      74</span>              :  *   - Other components, like the QRX, can keep the URXE in queues of its own</span>
+<span id="L75"><span class="lineNum">      75</span>              :  *     when it is not being managed by the demuxer.</span>
+<span id="L76"><span class="lineNum">      76</span>              :  *</span>
+<span id="L77"><span class="lineNum">      77</span>              :  * URX Queue Structure</span>
+<span id="L78"><span class="lineNum">      78</span>              :  * -------------------</span>
+<span id="L79"><span class="lineNum">      79</span>              :  *</span>
+<span id="L80"><span class="lineNum">      80</span>              :  * The URXE queue is maintained as a simple doubly-linked list. URXE entries are</span>
+<span id="L81"><span class="lineNum">      81</span>              :  * moved between different lists in their lifecycle (for example, from a free</span>
+<span id="L82"><span class="lineNum">      82</span>              :  * list to a pending list and vice versa). The buffer into which datagrams are</span>
+<span id="L83"><span class="lineNum">      83</span>              :  * received immediately follows this URXE header structure and is part of the</span>
+<span id="L84"><span class="lineNum">      84</span>              :  * same allocation.</span>
+<span id="L85"><span class="lineNum">      85</span>              :  */</span>
+<span id="L86"><span class="lineNum">      86</span>              : </span>
+<span id="L87"><span class="lineNum">      87</span>              : /* Maximum number of packets we allow to exist in one datagram. */</span>
+<span id="L88"><span class="lineNum">      88</span>              : #define QUIC_MAX_PKT_PER_URXE (sizeof(uint64_t) * 8)</span>
+<span id="L89"><span class="lineNum">      89</span>              : </span>
+<span id="L90"><span class="lineNum">      90</span>              : /*</span>
+<span id="L91"><span class="lineNum">      91</span>              :  * QUIC_URXE is a typedef to DGRAM_URXE. The DGRAM_URXE structure includes</span>
+<span id="L92"><span class="lineNum">      92</span>              :  * QUIC-specific fields (processed, hpr_removed, deferred) that are used by</span>
+<span id="L93"><span class="lineNum">      93</span>              :  * the QRX but ignored by DTLS. This allows list and demuxer operations to</span>
+<span id="L94"><span class="lineNum">      94</span>              :  * be shared.</span>
+<span id="L95"><span class="lineNum">      95</span>              :  */</span>
+<span id="L96"><span class="lineNum">      96</span>              : typedef DGRAM_URXE QUIC_URXE;</span>
+<span id="L97"><span class="lineNum">      97</span>              : typedef DGRAM_URXE_LIST QUIC_URXE_LIST;</span>
+<span id="L98"><span class="lineNum">      98</span>              : </span>
+<span id="L99"><span class="lineNum">      99</span>              : /* Accessors for URXE buffer. */</span>
+<span id="L100"><span class="lineNum">     100</span>              : static ossl_unused ossl_inline unsigned char *</span>
+<span id="L101"><span class="lineNum">     101</span> <span class="tlaGNC">        3568 : ossl_quic_urxe_data(const QUIC_URXE *e)</span></span>
+<span id="L102"><span class="lineNum">     102</span>              : {</span>
+<span id="L103"><span class="lineNum">     103</span> <span class="tlaGNC">        3568 :     return (unsigned char *)&amp;e[1];</span></span>
+<span id="L104"><span class="lineNum">     104</span>              : }</span>
+<span id="L105"><span class="lineNum">     105</span>              : </span>
+<span id="L106"><span class="lineNum">     106</span>              : static ossl_unused ossl_inline unsigned char *</span>
+<span id="L107"><span class="lineNum">     107</span>              : ossl_quic_urxe_data_end(const QUIC_URXE *e)</span>
+<span id="L108"><span class="lineNum">     108</span>              : {</span>
+<span id="L109"><span class="lineNum">     109</span>              :     return ossl_quic_urxe_data(e) + e-&gt;data_len;</span>
+<span id="L110"><span class="lineNum">     110</span>              : }</span>
+<span id="L111"><span class="lineNum">     111</span>              : </span>
+<span id="L112"><span class="lineNum">     112</span>              : /*</span>
+<span id="L113"><span class="lineNum">     113</span>              :  * List management helpers. These delegate to the DGRAM_URXE list functions.</span>
+<span id="L114"><span class="lineNum">     114</span>              :  */</span>
+<span id="L115"><span class="lineNum">     115</span>              : static ossl_unused ossl_inline void</span>
+<span id="L116"><span class="lineNum">     116</span>              : ossl_quic_urxe_remove(QUIC_URXE_LIST *l, QUIC_URXE *e)</span>
+<span id="L117"><span class="lineNum">     117</span>              : {</span>
+<span id="L118"><span class="lineNum">     118</span>              :     ossl_dgram_urxe_remove(l, e);</span>
+<span id="L119"><span class="lineNum">     119</span>              : }</span>
+<span id="L120"><span class="lineNum">     120</span>              : </span>
+<span id="L121"><span class="lineNum">     121</span>              : static ossl_unused ossl_inline void</span>
+<span id="L122"><span class="lineNum">     122</span>              : ossl_quic_urxe_insert_head(QUIC_URXE_LIST *l, QUIC_URXE *e)</span>
+<span id="L123"><span class="lineNum">     123</span>              : {</span>
+<span id="L124"><span class="lineNum">     124</span>              :     ossl_dgram_urxe_insert_head(l, e);</span>
+<span id="L125"><span class="lineNum">     125</span>              : }</span>
+<span id="L126"><span class="lineNum">     126</span>              : </span>
+<span id="L127"><span class="lineNum">     127</span>              : static ossl_unused ossl_inline void</span>
+<span id="L128"><span class="lineNum">     128</span>              : ossl_quic_urxe_insert_tail(QUIC_URXE_LIST *l, QUIC_URXE *e)</span>
+<span id="L129"><span class="lineNum">     129</span>              : {</span>
+<span id="L130"><span class="lineNum">     130</span>              :     ossl_dgram_urxe_insert_tail(l, e);</span>
+<span id="L131"><span class="lineNum">     131</span>              : }</span>
+<span id="L132"><span class="lineNum">     132</span>              : </span>
+<span id="L133"><span class="lineNum">     133</span>              : /*</span>
+<span id="L134"><span class="lineNum">     134</span>              :  * Called when a datagram is received for a given connection ID.</span>
+<span id="L135"><span class="lineNum">     135</span>              :  *</span>
+<span id="L136"><span class="lineNum">     136</span>              :  * e is a URXE containing the datagram payload. It is permissible for the callee</span>
+<span id="L137"><span class="lineNum">     137</span>              :  * to mutate this buffer; once the demuxer calls this callback, it will never</span>
+<span id="L138"><span class="lineNum">     138</span>              :  * read the buffer again.</span>
+<span id="L139"><span class="lineNum">     139</span>              :  *</span>
+<span id="L140"><span class="lineNum">     140</span>              :  * If a DCID was identified for the datagram, dcid is non-NULL; otherwise</span>
+<span id="L141"><span class="lineNum">     141</span>              :  * it is NULL.</span>
+<span id="L142"><span class="lineNum">     142</span>              :  *</span>
+<span id="L143"><span class="lineNum">     143</span>              :  * The callee must arrange for ossl_quic_demux_release_urxe or</span>
+<span id="L144"><span class="lineNum">     144</span>              :  * ossl_quic_demux_reinject_urxe to be called on the URXE at some point in the</span>
+<span id="L145"><span class="lineNum">     145</span>              :  * future (this need not be before the callback returns).</span>
+<span id="L146"><span class="lineNum">     146</span>              :  *</span>
+<span id="L147"><span class="lineNum">     147</span>              :  * At the time the callback is made, the URXE will not be in any queue,</span>
+<span id="L148"><span class="lineNum">     148</span>              :  * therefore the callee can use the prev and next fields as it wishes.</span>
+<span id="L149"><span class="lineNum">     149</span>              :  */</span>
+<span id="L150"><span class="lineNum">     150</span>              : typedef void(ossl_quic_demux_cb_fn)(QUIC_URXE *e, void *arg,</span>
+<span id="L151"><span class="lineNum">     151</span>              :     const QUIC_CONN_ID *dcid);</span>
+<span id="L152"><span class="lineNum">     152</span>              : </span>
+<span id="L153"><span class="lineNum">     153</span>              : /*</span>
+<span id="L154"><span class="lineNum">     154</span>              :  * Creates a new demuxer. The given BIO is used to receive datagrams from the</span>
+<span id="L155"><span class="lineNum">     155</span>              :  * network using BIO_recvmmsg. short_conn_id_len is the length of destination</span>
+<span id="L156"><span class="lineNum">     156</span>              :  * connection IDs used in RX'd packets; it must have the same value for all</span>
+<span id="L157"><span class="lineNum">     157</span>              :  * connections used on a socket. default_urxe_alloc_len is the buffer size to</span>
+<span id="L158"><span class="lineNum">     158</span>              :  * receive datagrams into; it should be a value large enough to contain any</span>
+<span id="L159"><span class="lineNum">     159</span>              :  * received datagram according to local MTUs, etc.</span>
+<span id="L160"><span class="lineNum">     160</span>              :  *</span>
+<span id="L161"><span class="lineNum">     161</span>              :  * now is an optional function used to determine the time a datagram was</span>
+<span id="L162"><span class="lineNum">     162</span>              :  * received. now_arg is an opaque argument passed to the function. If now is</span>
+<span id="L163"><span class="lineNum">     163</span>              :  * NULL, ossl_time_zero() is used as the datagram reception time.</span>
+<span id="L164"><span class="lineNum">     164</span>              :  */</span>
+<span id="L165"><span class="lineNum">     165</span>              : QUIC_DEMUX *ossl_quic_demux_new(BIO *net_bio,</span>
+<span id="L166"><span class="lineNum">     166</span>              :     size_t short_conn_id_len,</span>
+<span id="L167"><span class="lineNum">     167</span>              :     OSSL_TIME (*now)(void *arg),</span>
+<span id="L168"><span class="lineNum">     168</span>              :     void *now_arg);</span>
+<span id="L169"><span class="lineNum">     169</span>              : </span>
+<span id="L170"><span class="lineNum">     170</span>              : /*</span>
+<span id="L171"><span class="lineNum">     171</span>              :  * Destroy a demuxer. All URXEs must have been released back to the demuxer</span>
+<span id="L172"><span class="lineNum">     172</span>              :  * before calling this. No-op if demux is NULL.</span>
+<span id="L173"><span class="lineNum">     173</span>              :  */</span>
+<span id="L174"><span class="lineNum">     174</span>              : void ossl_quic_demux_free(QUIC_DEMUX *demux);</span>
+<span id="L175"><span class="lineNum">     175</span>              : </span>
+<span id="L176"><span class="lineNum">     176</span>              : /*</span>
+<span id="L177"><span class="lineNum">     177</span>              :  * Changes the BIO which the demuxer reads from. This also sets the MTU if the</span>
+<span id="L178"><span class="lineNum">     178</span>              :  * BIO supports querying the MTU.</span>
+<span id="L179"><span class="lineNum">     179</span>              :  */</span>
+<span id="L180"><span class="lineNum">     180</span>              : void ossl_quic_demux_set_bio(QUIC_DEMUX *demux, BIO *net_bio);</span>
+<span id="L181"><span class="lineNum">     181</span>              : </span>
+<span id="L182"><span class="lineNum">     182</span>              : /*</span>
+<span id="L183"><span class="lineNum">     183</span>              :  * Changes the MTU in bytes we use to receive datagrams.</span>
+<span id="L184"><span class="lineNum">     184</span>              :  */</span>
+<span id="L185"><span class="lineNum">     185</span>              : int ossl_quic_demux_set_mtu(QUIC_DEMUX *demux, unsigned int mtu);</span>
+<span id="L186"><span class="lineNum">     186</span>              : </span>
+<span id="L187"><span class="lineNum">     187</span>              : /*</span>
+<span id="L188"><span class="lineNum">     188</span>              :  * Set the default packet handler. This is used for incoming packets which don't</span>
+<span id="L189"><span class="lineNum">     189</span>              :  * match a registered DCID. This is only needed for servers. If a default packet</span>
+<span id="L190"><span class="lineNum">     190</span>              :  * handler is not set, a packet which doesn't match a registered DCID is</span>
+<span id="L191"><span class="lineNum">     191</span>              :  * silently dropped. A default packet handler may be unset by passing NULL.</span>
+<span id="L192"><span class="lineNum">     192</span>              :  *</span>
+<span id="L193"><span class="lineNum">     193</span>              :  * The handler is responsible for ensuring that ossl_quic_demux_reinject_urxe or</span>
+<span id="L194"><span class="lineNum">     194</span>              :  * ossl_quic_demux_release_urxe is called on the passed packet at some point in</span>
+<span id="L195"><span class="lineNum">     195</span>              :  * the future, which may or may not be before the handler returns.</span>
+<span id="L196"><span class="lineNum">     196</span>              :  */</span>
+<span id="L197"><span class="lineNum">     197</span>              : void ossl_quic_demux_set_default_handler(QUIC_DEMUX *demux,</span>
+<span id="L198"><span class="lineNum">     198</span>              :     ossl_quic_demux_cb_fn *cb,</span>
+<span id="L199"><span class="lineNum">     199</span>              :     void *cb_arg);</span>
+<span id="L200"><span class="lineNum">     200</span>              : </span>
+<span id="L201"><span class="lineNum">     201</span>              : /*</span>
+<span id="L202"><span class="lineNum">     202</span>              :  * Releases a URXE back to the demuxer. No reference must be made to the URXE or</span>
+<span id="L203"><span class="lineNum">     203</span>              :  * its buffer after calling this function. The URXE must not be in any queue;</span>
+<span id="L204"><span class="lineNum">     204</span>              :  * that is, its prev and next pointers must be NULL.</span>
+<span id="L205"><span class="lineNum">     205</span>              :  */</span>
+<span id="L206"><span class="lineNum">     206</span>              : void ossl_quic_demux_release_urxe(QUIC_DEMUX *demux,</span>
+<span id="L207"><span class="lineNum">     207</span>              :     QUIC_URXE *e);</span>
+<span id="L208"><span class="lineNum">     208</span>              : </span>
+<span id="L209"><span class="lineNum">     209</span>              : /*</span>
+<span id="L210"><span class="lineNum">     210</span>              :  * Reinjects a URXE which was issued to a registered DCID callback or the</span>
+<span id="L211"><span class="lineNum">     211</span>              :  * default packet handler callback back into the pending queue. This is useful</span>
+<span id="L212"><span class="lineNum">     212</span>              :  * when a packet has been handled by the default packet handler callback such</span>
+<span id="L213"><span class="lineNum">     213</span>              :  * that a DCID has now been registered and can be dispatched normally by DCID.</span>
+<span id="L214"><span class="lineNum">     214</span>              :  * Once this has been called, the caller must not touch the URXE anymore and</span>
+<span id="L215"><span class="lineNum">     215</span>              :  * must not also call ossl_quic_demux_release_urxe().</span>
+<span id="L216"><span class="lineNum">     216</span>              :  *</span>
+<span id="L217"><span class="lineNum">     217</span>              :  * The URXE is reinjected at the head of the queue, so it will be reprocessed</span>
+<span id="L218"><span class="lineNum">     218</span>              :  * immediately.</span>
+<span id="L219"><span class="lineNum">     219</span>              :  */</span>
+<span id="L220"><span class="lineNum">     220</span>              : void ossl_quic_demux_reinject_urxe(QUIC_DEMUX *demux,</span>
+<span id="L221"><span class="lineNum">     221</span>              :     QUIC_URXE *e);</span>
+<span id="L222"><span class="lineNum">     222</span>              : </span>
+<span id="L223"><span class="lineNum">     223</span>              : /*</span>
+<span id="L224"><span class="lineNum">     224</span>              :  * Process any unprocessed RX'd datagrams, by calling registered callbacks by</span>
+<span id="L225"><span class="lineNum">     225</span>              :  * connection ID, reading more datagrams from the BIO if necessary.</span>
+<span id="L226"><span class="lineNum">     226</span>              :  *</span>
+<span id="L227"><span class="lineNum">     227</span>              :  * Returns one of the following values:</span>
+<span id="L228"><span class="lineNum">     228</span>              :  *</span>
+<span id="L229"><span class="lineNum">     229</span>              :  *     QUIC_DEMUX_PUMP_RES_OK</span>
+<span id="L230"><span class="lineNum">     230</span>              :  *         At least one incoming datagram was processed.</span>
+<span id="L231"><span class="lineNum">     231</span>              :  *</span>
+<span id="L232"><span class="lineNum">     232</span>              :  *     QUIC_DEMUX_PUMP_RES_TRANSIENT_FAIL</span>
+<span id="L233"><span class="lineNum">     233</span>              :  *         No more incoming datagrams are currently available.</span>
+<span id="L234"><span class="lineNum">     234</span>              :  *         Call again later.</span>
+<span id="L235"><span class="lineNum">     235</span>              :  *</span>
+<span id="L236"><span class="lineNum">     236</span>              :  *     QUIC_DEMUX_PUMP_RES_PERMANENT_FAIL</span>
+<span id="L237"><span class="lineNum">     237</span>              :  *         Either the network read BIO has failed in a non-transient fashion, or</span>
+<span id="L238"><span class="lineNum">     238</span>              :  *         the QUIC implementation has encountered an internal state, assertion</span>
+<span id="L239"><span class="lineNum">     239</span>              :  *         or allocation error. The caller should tear down the connection</span>
+<span id="L240"><span class="lineNum">     240</span>              :  *         similarly to in the case of a protocol violation.</span>
+<span id="L241"><span class="lineNum">     241</span>              :  *</span>
+<span id="L242"><span class="lineNum">     242</span>              :  */</span>
+<span id="L243"><span class="lineNum">     243</span>              : #define QUIC_DEMUX_PUMP_RES_OK 1</span>
+<span id="L244"><span class="lineNum">     244</span>              : #define QUIC_DEMUX_PUMP_RES_TRANSIENT_FAIL (-1)</span>
+<span id="L245"><span class="lineNum">     245</span>              : #define QUIC_DEMUX_PUMP_RES_PERMANENT_FAIL (-2)</span>
+<span id="L246"><span class="lineNum">     246</span>              : </span>
+<span id="L247"><span class="lineNum">     247</span>              : int ossl_quic_demux_pump(QUIC_DEMUX *demux);</span>
+<span id="L248"><span class="lineNum">     248</span>              : </span>
+<span id="L249"><span class="lineNum">     249</span>              : /*</span>
+<span id="L250"><span class="lineNum">     250</span>              :  * Artificially inject a packet into the demuxer for testing purposes. The</span>
+<span id="L251"><span class="lineNum">     251</span>              :  * buffer must not exceed the URXE size being used by the demuxer.</span>
+<span id="L252"><span class="lineNum">     252</span>              :  *</span>
+<span id="L253"><span class="lineNum">     253</span>              :  * If peer or local are NULL, their respective fields are zeroed in the injected</span>
+<span id="L254"><span class="lineNum">     254</span>              :  * URXE.</span>
+<span id="L255"><span class="lineNum">     255</span>              :  *</span>
+<span id="L256"><span class="lineNum">     256</span>              :  * Returns 1 on success or 0 on failure.</span>
+<span id="L257"><span class="lineNum">     257</span>              :  */</span>
+<span id="L258"><span class="lineNum">     258</span>              : int ossl_quic_demux_inject(QUIC_DEMUX *demux,</span>
+<span id="L259"><span class="lineNum">     259</span>              :     const unsigned char *buf,</span>
+<span id="L260"><span class="lineNum">     260</span>              :     size_t buf_len,</span>
+<span id="L261"><span class="lineNum">     261</span>              :     const BIO_ADDR *peer,</span>
+<span id="L262"><span class="lineNum">     262</span>              :     const BIO_ADDR *local);</span>
+<span id="L263"><span class="lineNum">     263</span>              : </span>
+<span id="L264"><span class="lineNum">     264</span>              : /*</span>
+<span id="L265"><span class="lineNum">     265</span>              :  * Returns 1 if there are any pending URXEs.</span>
+<span id="L266"><span class="lineNum">     266</span>              :  */</span>
+<span id="L267"><span class="lineNum">     267</span>              : int ossl_quic_demux_has_pending(const QUIC_DEMUX *demux);</span>
+<span id="L268"><span class="lineNum">     268</span>              : </span>
+<span id="L269"><span class="lineNum">     269</span>              : #endif</span>
+<span id="L270"><span class="lineNum">     270</span>              : </span>
+<span id="L271"><span class="lineNum">     271</span>              : #endif</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

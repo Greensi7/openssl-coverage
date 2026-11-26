@@ -1,0 +1,139 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2023) - crypto/evp/dh_support.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory crypto">crypto</a>/<a href="index.html" title="Click to go to directory evp">evp</a> - dh_support.c<span style="font-size: 80%;"> (source / <a href="dh_support.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2023)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">0.0&nbsp;%</td>
+            <td class="headerCovTableEntry">16</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:51:59</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">0.0&nbsp;%</td>
+            <td class="headerCovTableEntry">2</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2020-2021 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &lt;string.h&gt; /* strcmp */</span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &lt;openssl/dh.h&gt;</span>
+<span id="L12"><span class="lineNum">      12</span>              : #include &quot;internal/nelem.h&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>              : #include &quot;crypto/dh.h&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>              : </span>
+<span id="L15"><span class="lineNum">      15</span>              : typedef struct dh_name2id_st{</span>
+<span id="L16"><span class="lineNum">      16</span>              :     const char *name;</span>
+<span id="L17"><span class="lineNum">      17</span>              :     int id;</span>
+<span id="L18"><span class="lineNum">      18</span>              :     int type;</span>
+<span id="L19"><span class="lineNum">      19</span>              : } DH_GENTYPE_NAME2ID;</span>
+<span id="L20"><span class="lineNum">      20</span>              : </span>
+<span id="L21"><span class="lineNum">      21</span>              : /* Indicates that the paramgen_type can be used for either DH or DHX */</span>
+<span id="L22"><span class="lineNum">      22</span>              : #define TYPE_ANY -1</span>
+<span id="L23"><span class="lineNum">      23</span>              : #ifndef OPENSSL_NO_DH</span>
+<span id="L24"><span class="lineNum">      24</span>              : # define TYPE_DH    DH_FLAG_TYPE_DH</span>
+<span id="L25"><span class="lineNum">      25</span>              : # define TYPE_DHX   DH_FLAG_TYPE_DHX</span>
+<span id="L26"><span class="lineNum">      26</span>              : #else</span>
+<span id="L27"><span class="lineNum">      27</span>              : # define TYPE_DH    0</span>
+<span id="L28"><span class="lineNum">      28</span>              : # define TYPE_DHX   0</span>
+<span id="L29"><span class="lineNum">      29</span>              : #endif</span>
+<span id="L30"><span class="lineNum">      30</span>              : </span>
+<span id="L31"><span class="lineNum">      31</span>              : static const DH_GENTYPE_NAME2ID dhtype2id[] =</span>
+<span id="L32"><span class="lineNum">      32</span>              : {</span>
+<span id="L33"><span class="lineNum">      33</span>              :     { &quot;group&quot;, DH_PARAMGEN_TYPE_GROUP, TYPE_ANY },</span>
+<span id="L34"><span class="lineNum">      34</span>              :     { &quot;generator&quot;, DH_PARAMGEN_TYPE_GENERATOR, TYPE_DH },</span>
+<span id="L35"><span class="lineNum">      35</span>              :     { &quot;fips186_4&quot;, DH_PARAMGEN_TYPE_FIPS_186_4, TYPE_DHX },</span>
+<span id="L36"><span class="lineNum">      36</span>              :     { &quot;fips186_2&quot;, DH_PARAMGEN_TYPE_FIPS_186_2, TYPE_DHX },</span>
+<span id="L37"><span class="lineNum">      37</span>              : };</span>
+<span id="L38"><span class="lineNum">      38</span>              : </span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaUNC">           0 : const char *ossl_dh_gen_type_id2name(int id)</span></span>
+<span id="L40"><span class="lineNum">      40</span>              : {</span>
+<span id="L41"><span class="lineNum">      41</span>              :     size_t i;</span>
+<span id="L42"><span class="lineNum">      42</span>              : </span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaUNC">           0 :     for (i = 0; i &lt; OSSL_NELEM(dhtype2id); ++i) {</span></span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaUNC">           0 :         if (dhtype2id[i].id == id)</span></span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaUNC">           0 :             return dhtype2id[i].name;</span></span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L47"><span class="lineNum">      47</span> <span class="tlaUNC">           0 :     return NULL;</span></span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L49"><span class="lineNum">      49</span>              : </span>
+<span id="L50"><span class="lineNum">      50</span>              : #ifndef OPENSSL_NO_DH</span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaUNC">           0 : int ossl_dh_gen_type_name2id(const char *name, int type)</span></span>
+<span id="L52"><span class="lineNum">      52</span>              : {</span>
+<span id="L53"><span class="lineNum">      53</span>              :     size_t i;</span>
+<span id="L54"><span class="lineNum">      54</span>              : </span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaUNC">           0 :     for (i = 0; i &lt; OSSL_NELEM(dhtype2id); ++i) {</span></span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaUNC">           0 :         if ((dhtype2id[i].type == TYPE_ANY</span></span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaUNC">           0 :              || type == dhtype2id[i].type)</span></span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaUNC">           0 :             &amp;&amp; strcmp(dhtype2id[i].name, name) == 0)</span></span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaUNC">           0 :             return dhtype2id[i].id;</span></span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaUNC">           0 :     return -1;</span></span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L63"><span class="lineNum">      63</span>              : #endif</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

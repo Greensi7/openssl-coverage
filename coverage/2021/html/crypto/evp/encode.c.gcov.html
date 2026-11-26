@@ -1,0 +1,554 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2021) - crypto/evp/encode.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory crypto">crypto</a>/<a href="index.html" title="Click to go to directory evp">evp</a> - encode.c<span style="font-size: 80%;"> (source / <a href="encode.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2021)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">38.5&nbsp;%</td>
+            <td class="headerCovTableEntry">221</td>
+            <td class="headerCovTableEntry">85</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:57:45</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">43.8&nbsp;%</td>
+            <td class="headerCovTableEntry">16</td>
+            <td class="headerCovTableEntry">7</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 1995-2020 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &lt;stdio.h&gt;</span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &lt;limits.h&gt;</span>
+<span id="L12"><span class="lineNum">      12</span>              : #include &quot;internal/cryptlib.h&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>              : #include &lt;openssl/evp.h&gt;</span>
+<span id="L14"><span class="lineNum">      14</span>              : #include &quot;crypto/evp.h&quot;</span>
+<span id="L15"><span class="lineNum">      15</span>              : #include &quot;evp_local.h&quot;</span>
+<span id="L16"><span class="lineNum">      16</span>              : </span>
+<span id="L17"><span class="lineNum">      17</span>              : static unsigned char conv_ascii2bin(unsigned char a,</span>
+<span id="L18"><span class="lineNum">      18</span>              :                                     const unsigned char *table);</span>
+<span id="L19"><span class="lineNum">      19</span>              : static int evp_encodeblock_int(EVP_ENCODE_CTX *ctx, unsigned char *t,</span>
+<span id="L20"><span class="lineNum">      20</span>              :                                const unsigned char *f, int dlen);</span>
+<span id="L21"><span class="lineNum">      21</span>              : static int evp_decodeblock_int(EVP_ENCODE_CTX *ctx, unsigned char *t,</span>
+<span id="L22"><span class="lineNum">      22</span>              :                                const unsigned char *f, int n);</span>
+<span id="L23"><span class="lineNum">      23</span>              : </span>
+<span id="L24"><span class="lineNum">      24</span>              : #ifndef CHARSET_EBCDIC</span>
+<span id="L25"><span class="lineNum">      25</span>              : # define conv_bin2ascii(a, table)       ((table)[(a)&amp;0x3f])</span>
+<span id="L26"><span class="lineNum">      26</span>              : #else</span>
+<span id="L27"><span class="lineNum">      27</span>              : /*</span>
+<span id="L28"><span class="lineNum">      28</span>              :  * We assume that PEM encoded files are EBCDIC files (i.e., printable text</span>
+<span id="L29"><span class="lineNum">      29</span>              :  * files). Convert them here while decoding. When encoding, output is EBCDIC</span>
+<span id="L30"><span class="lineNum">      30</span>              :  * (text) format again. (No need for conversion in the conv_bin2ascii macro,</span>
+<span id="L31"><span class="lineNum">      31</span>              :  * as the underlying textstring data_bin2ascii[] is already EBCDIC)</span>
+<span id="L32"><span class="lineNum">      32</span>              :  */</span>
+<span id="L33"><span class="lineNum">      33</span>              : # define conv_bin2ascii(a, table)       ((table)[(a)&amp;0x3f])</span>
+<span id="L34"><span class="lineNum">      34</span>              : #endif</span>
+<span id="L35"><span class="lineNum">      35</span>              : </span>
+<span id="L36"><span class="lineNum">      36</span>              : /*-</span>
+<span id="L37"><span class="lineNum">      37</span>              :  * 64 char lines</span>
+<span id="L38"><span class="lineNum">      38</span>              :  * pad input with 0</span>
+<span id="L39"><span class="lineNum">      39</span>              :  * left over chars are set to =</span>
+<span id="L40"><span class="lineNum">      40</span>              :  * 1 byte  =&gt; xx==</span>
+<span id="L41"><span class="lineNum">      41</span>              :  * 2 bytes =&gt; xxx=</span>
+<span id="L42"><span class="lineNum">      42</span>              :  * 3 bytes =&gt; xxxx</span>
+<span id="L43"><span class="lineNum">      43</span>              :  */</span>
+<span id="L44"><span class="lineNum">      44</span>              : #define BIN_PER_LINE    (64/4*3)</span>
+<span id="L45"><span class="lineNum">      45</span>              : #define CHUNKS_PER_LINE (64/4)</span>
+<span id="L46"><span class="lineNum">      46</span>              : #define CHAR_PER_LINE   (64+1)</span>
+<span id="L47"><span class="lineNum">      47</span>              : </span>
+<span id="L48"><span class="lineNum">      48</span>              : static const unsigned char data_bin2ascii[65] =</span>
+<span id="L49"><span class="lineNum">      49</span>              :     &quot;ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/&quot;;</span>
+<span id="L50"><span class="lineNum">      50</span>              : </span>
+<span id="L51"><span class="lineNum">      51</span>              : /* SRP uses a different base64 alphabet */</span>
+<span id="L52"><span class="lineNum">      52</span>              : static const unsigned char srpdata_bin2ascii[65] =</span>
+<span id="L53"><span class="lineNum">      53</span>              :     &quot;0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz./&quot;;</span>
+<span id="L54"><span class="lineNum">      54</span>              : </span>
+<span id="L55"><span class="lineNum">      55</span>              : </span>
+<span id="L56"><span class="lineNum">      56</span>              : /*-</span>
+<span id="L57"><span class="lineNum">      57</span>              :  * 0xF0 is a EOLN</span>
+<span id="L58"><span class="lineNum">      58</span>              :  * 0xF1 is ignore but next needs to be 0xF0 (for \r\n processing).</span>
+<span id="L59"><span class="lineNum">      59</span>              :  * 0xF2 is EOF</span>
+<span id="L60"><span class="lineNum">      60</span>              :  * 0xE0 is ignore at start of line.</span>
+<span id="L61"><span class="lineNum">      61</span>              :  * 0xFF is error</span>
+<span id="L62"><span class="lineNum">      62</span>              :  */</span>
+<span id="L63"><span class="lineNum">      63</span>              : </span>
+<span id="L64"><span class="lineNum">      64</span>              : #define B64_EOLN                0xF0</span>
+<span id="L65"><span class="lineNum">      65</span>              : #define B64_CR                  0xF1</span>
+<span id="L66"><span class="lineNum">      66</span>              : #define B64_EOF                 0xF2</span>
+<span id="L67"><span class="lineNum">      67</span>              : #define B64_WS                  0xE0</span>
+<span id="L68"><span class="lineNum">      68</span>              : #define B64_ERROR               0xFF</span>
+<span id="L69"><span class="lineNum">      69</span>              : #define B64_NOT_BASE64(a)       (((a)|0x13) == 0xF3)</span>
+<span id="L70"><span class="lineNum">      70</span>              : #define B64_BASE64(a)           (!B64_NOT_BASE64(a))</span>
+<span id="L71"><span class="lineNum">      71</span>              : </span>
+<span id="L72"><span class="lineNum">      72</span>              : static const unsigned char data_ascii2bin[128] = {</span>
+<span id="L73"><span class="lineNum">      73</span>              :     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,</span>
+<span id="L74"><span class="lineNum">      74</span>              :     0xFF, 0xE0, 0xF0, 0xFF, 0xFF, 0xF1, 0xFF, 0xFF,</span>
+<span id="L75"><span class="lineNum">      75</span>              :     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,</span>
+<span id="L76"><span class="lineNum">      76</span>              :     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,</span>
+<span id="L77"><span class="lineNum">      77</span>              :     0xE0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,</span>
+<span id="L78"><span class="lineNum">      78</span>              :     0xFF, 0xFF, 0xFF, 0x3E, 0xFF, 0xF2, 0xFF, 0x3F,</span>
+<span id="L79"><span class="lineNum">      79</span>              :     0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3A, 0x3B,</span>
+<span id="L80"><span class="lineNum">      80</span>              :     0x3C, 0x3D, 0xFF, 0xFF, 0xFF, 0x00, 0xFF, 0xFF,</span>
+<span id="L81"><span class="lineNum">      81</span>              :     0xFF, 0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06,</span>
+<span id="L82"><span class="lineNum">      82</span>              :     0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E,</span>
+<span id="L83"><span class="lineNum">      83</span>              :     0x0F, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16,</span>
+<span id="L84"><span class="lineNum">      84</span>              :     0x17, 0x18, 0x19, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,</span>
+<span id="L85"><span class="lineNum">      85</span>              :     0xFF, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20,</span>
+<span id="L86"><span class="lineNum">      86</span>              :     0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28,</span>
+<span id="L87"><span class="lineNum">      87</span>              :     0x29, 0x2A, 0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30,</span>
+<span id="L88"><span class="lineNum">      88</span>              :     0x31, 0x32, 0x33, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,</span>
+<span id="L89"><span class="lineNum">      89</span>              : };</span>
+<span id="L90"><span class="lineNum">      90</span>              : </span>
+<span id="L91"><span class="lineNum">      91</span>              : static const unsigned char srpdata_ascii2bin[128] = {</span>
+<span id="L92"><span class="lineNum">      92</span>              :     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,</span>
+<span id="L93"><span class="lineNum">      93</span>              :     0xFF, 0xE0, 0xF0, 0xFF, 0xFF, 0xF1, 0xFF, 0xFF,</span>
+<span id="L94"><span class="lineNum">      94</span>              :     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,</span>
+<span id="L95"><span class="lineNum">      95</span>              :     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,</span>
+<span id="L96"><span class="lineNum">      96</span>              :     0xE0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,</span>
+<span id="L97"><span class="lineNum">      97</span>              :     0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xF2, 0x3E, 0x3F,</span>
+<span id="L98"><span class="lineNum">      98</span>              :     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07,</span>
+<span id="L99"><span class="lineNum">      99</span>              :     0x08, 0x09, 0xFF, 0xFF, 0xFF, 0x00, 0xFF, 0xFF,</span>
+<span id="L100"><span class="lineNum">     100</span>              :     0xFF, 0x0A, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10,</span>
+<span id="L101"><span class="lineNum">     101</span>              :     0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17, 0x18,</span>
+<span id="L102"><span class="lineNum">     102</span>              :     0x19, 0x1A, 0x1B, 0x1C, 0x1D, 0x1E, 0x1F, 0x20,</span>
+<span id="L103"><span class="lineNum">     103</span>              :     0x21, 0x22, 0x23, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,</span>
+<span id="L104"><span class="lineNum">     104</span>              :     0xFF, 0x24, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2A,</span>
+<span id="L105"><span class="lineNum">     105</span>              :     0x2B, 0x2C, 0x2D, 0x2E, 0x2F, 0x30, 0x31, 0x32,</span>
+<span id="L106"><span class="lineNum">     106</span>              :     0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3A,</span>
+<span id="L107"><span class="lineNum">     107</span>              :     0x3B, 0x3C, 0x3D, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,</span>
+<span id="L108"><span class="lineNum">     108</span>              : };</span>
+<span id="L109"><span class="lineNum">     109</span>              : </span>
+<span id="L110"><span class="lineNum">     110</span>              : #ifndef CHARSET_EBCDIC</span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">     7946012 : static unsigned char conv_ascii2bin(unsigned char a, const unsigned char *table)</span></span>
+<span id="L112"><span class="lineNum">     112</span>              : {</span>
+<span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">     7946012 :     if (a &amp; 0x80)</span></span>
+<span id="L114"><span class="lineNum">     114</span> <span class="tlaUNC">           0 :         return B64_ERROR;</span></span>
+<span id="L115"><span class="lineNum">     115</span> <span class="tlaGNC">     7946012 :     return table[a];</span></span>
+<span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">     7946012 : }</span></span>
+<span id="L117"><span class="lineNum">     117</span>              : #else</span>
+<span id="L118"><span class="lineNum">     118</span>              : static unsigned char conv_ascii2bin(unsigned char a, const unsigned char *table)</span>
+<span id="L119"><span class="lineNum">     119</span>              : {</span>
+<span id="L120"><span class="lineNum">     120</span>              :     a = os_toascii[a];</span>
+<span id="L121"><span class="lineNum">     121</span>              :     if (a &amp; 0x80)</span>
+<span id="L122"><span class="lineNum">     122</span>              :         return B64_ERROR;</span>
+<span id="L123"><span class="lineNum">     123</span>              :     return table[a];</span>
+<span id="L124"><span class="lineNum">     124</span>              : }</span>
+<span id="L125"><span class="lineNum">     125</span>              : #endif</span>
+<span id="L126"><span class="lineNum">     126</span>              : </span>
+<span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">        7204 : EVP_ENCODE_CTX *EVP_ENCODE_CTX_new(void)</span></span>
+<span id="L128"><span class="lineNum">     128</span>              : {</span>
+<span id="L129"><span class="lineNum">     129</span> <span class="tlaGNC">        7204 :     return OPENSSL_zalloc(sizeof(EVP_ENCODE_CTX));</span></span>
+<span id="L130"><span class="lineNum">     130</span>              : }</span>
+<span id="L131"><span class="lineNum">     131</span>              : </span>
+<span id="L132"><span class="lineNum">     132</span> <span class="tlaGNC">        7204 : void EVP_ENCODE_CTX_free(EVP_ENCODE_CTX *ctx)</span></span>
+<span id="L133"><span class="lineNum">     133</span>              : {</span>
+<span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">        7204 :     OPENSSL_free(ctx);</span></span>
+<span id="L135"><span class="lineNum">     135</span> <span class="tlaGNC">        7204 : }</span></span>
+<span id="L136"><span class="lineNum">     136</span>              : </span>
+<span id="L137"><span class="lineNum">     137</span> <span class="tlaUNC">           0 : int EVP_ENCODE_CTX_copy(EVP_ENCODE_CTX *dctx, const EVP_ENCODE_CTX *sctx)</span></span>
+<span id="L138"><span class="lineNum">     138</span>              : {</span>
+<span id="L139"><span class="lineNum">     139</span> <span class="tlaUNC">           0 :     memcpy(dctx, sctx, sizeof(EVP_ENCODE_CTX));</span></span>
+<span id="L140"><span class="lineNum">     140</span>              : </span>
+<span id="L141"><span class="lineNum">     141</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L142"><span class="lineNum">     142</span>              : }</span>
+<span id="L143"><span class="lineNum">     143</span>              : </span>
+<span id="L144"><span class="lineNum">     144</span> <span class="tlaUNC">           0 : int EVP_ENCODE_CTX_num(EVP_ENCODE_CTX *ctx)</span></span>
+<span id="L145"><span class="lineNum">     145</span>              : {</span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaUNC">           0 :     return ctx-&gt;num;</span></span>
+<span id="L147"><span class="lineNum">     147</span>              : }</span>
+<span id="L148"><span class="lineNum">     148</span>              : </span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaUNC">           0 : void evp_encode_ctx_set_flags(EVP_ENCODE_CTX *ctx, unsigned int flags)</span></span>
+<span id="L150"><span class="lineNum">     150</span>              : {</span>
+<span id="L151"><span class="lineNum">     151</span> <span class="tlaUNC">           0 :     ctx-&gt;flags = flags;</span></span>
+<span id="L152"><span class="lineNum">     152</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L153"><span class="lineNum">     153</span>              : </span>
+<span id="L154"><span class="lineNum">     154</span> <span class="tlaUNC">           0 : void EVP_EncodeInit(EVP_ENCODE_CTX *ctx)</span></span>
+<span id="L155"><span class="lineNum">     155</span>              : {</span>
+<span id="L156"><span class="lineNum">     156</span> <span class="tlaUNC">           0 :     ctx-&gt;length = 48;</span></span>
+<span id="L157"><span class="lineNum">     157</span> <span class="tlaUNC">           0 :     ctx-&gt;num = 0;</span></span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaUNC">           0 :     ctx-&gt;line_num = 0;</span></span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaUNC">           0 :     ctx-&gt;flags = 0;</span></span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L161"><span class="lineNum">     161</span>              : </span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaUNC">           0 : int EVP_EncodeUpdate(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl,</span></span>
+<span id="L163"><span class="lineNum">     163</span>              :                       const unsigned char *in, int inl)</span>
+<span id="L164"><span class="lineNum">     164</span>              : {</span>
+<span id="L165"><span class="lineNum">     165</span>              :     int i, j;</span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaUNC">           0 :     size_t total = 0;</span></span>
+<span id="L167"><span class="lineNum">     167</span>              : </span>
+<span id="L168"><span class="lineNum">     168</span> <span class="tlaUNC">           0 :     *outl = 0;</span></span>
+<span id="L169"><span class="lineNum">     169</span> <span class="tlaUNC">           0 :     if (inl &lt;= 0)</span></span>
+<span id="L170"><span class="lineNum">     170</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L171"><span class="lineNum">     171</span> <span class="tlaUNC">           0 :     OPENSSL_assert(ctx-&gt;length &lt;= (int)sizeof(ctx-&gt;enc_data));</span></span>
+<span id="L172"><span class="lineNum">     172</span> <span class="tlaUNC">           0 :     if (ctx-&gt;length - ctx-&gt;num &gt; inl) {</span></span>
+<span id="L173"><span class="lineNum">     173</span> <span class="tlaUNC">           0 :         memcpy(&amp;(ctx-&gt;enc_data[ctx-&gt;num]), in, inl);</span></span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaUNC">           0 :         ctx-&gt;num += inl;</span></span>
+<span id="L175"><span class="lineNum">     175</span> <span class="tlaUNC">           0 :         return 1;</span></span>
+<span id="L176"><span class="lineNum">     176</span>              :     }</span>
+<span id="L177"><span class="lineNum">     177</span> <span class="tlaUNC">           0 :     if (ctx-&gt;num != 0) {</span></span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaUNC">           0 :         i = ctx-&gt;length - ctx-&gt;num;</span></span>
+<span id="L179"><span class="lineNum">     179</span> <span class="tlaUNC">           0 :         memcpy(&amp;(ctx-&gt;enc_data[ctx-&gt;num]), in, i);</span></span>
+<span id="L180"><span class="lineNum">     180</span> <span class="tlaUNC">           0 :         in += i;</span></span>
+<span id="L181"><span class="lineNum">     181</span> <span class="tlaUNC">           0 :         inl -= i;</span></span>
+<span id="L182"><span class="lineNum">     182</span> <span class="tlaUNC">           0 :         j = evp_encodeblock_int(ctx, out, ctx-&gt;enc_data, ctx-&gt;length);</span></span>
+<span id="L183"><span class="lineNum">     183</span> <span class="tlaUNC">           0 :         ctx-&gt;num = 0;</span></span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaUNC">           0 :         out += j;</span></span>
+<span id="L185"><span class="lineNum">     185</span> <span class="tlaUNC">           0 :         total = j;</span></span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaUNC">           0 :         if ((ctx-&gt;flags &amp; EVP_ENCODE_CTX_NO_NEWLINES) == 0) {</span></span>
+<span id="L187"><span class="lineNum">     187</span> <span class="tlaUNC">           0 :             *(out++) = '\n';</span></span>
+<span id="L188"><span class="lineNum">     188</span> <span class="tlaUNC">           0 :             total++;</span></span>
+<span id="L189"><span class="lineNum">     189</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L190"><span class="lineNum">     190</span> <span class="tlaUNC">           0 :         *out = '\0';</span></span>
+<span id="L191"><span class="lineNum">     191</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L192"><span class="lineNum">     192</span> <span class="tlaUNC">           0 :     while (inl &gt;= ctx-&gt;length &amp;&amp; total &lt;= INT_MAX) {</span></span>
+<span id="L193"><span class="lineNum">     193</span> <span class="tlaUNC">           0 :         j = evp_encodeblock_int(ctx, out, in, ctx-&gt;length);</span></span>
+<span id="L194"><span class="lineNum">     194</span> <span class="tlaUNC">           0 :         in += ctx-&gt;length;</span></span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaUNC">           0 :         inl -= ctx-&gt;length;</span></span>
+<span id="L196"><span class="lineNum">     196</span> <span class="tlaUNC">           0 :         out += j;</span></span>
+<span id="L197"><span class="lineNum">     197</span> <span class="tlaUNC">           0 :         total += j;</span></span>
+<span id="L198"><span class="lineNum">     198</span> <span class="tlaUNC">           0 :         if ((ctx-&gt;flags &amp; EVP_ENCODE_CTX_NO_NEWLINES) == 0) {</span></span>
+<span id="L199"><span class="lineNum">     199</span> <span class="tlaUNC">           0 :             *(out++) = '\n';</span></span>
+<span id="L200"><span class="lineNum">     200</span> <span class="tlaUNC">           0 :             total++;</span></span>
+<span id="L201"><span class="lineNum">     201</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L202"><span class="lineNum">     202</span> <span class="tlaUNC">           0 :         *out = '\0';</span></span>
+<span id="L203"><span class="lineNum">     203</span>              :     }</span>
+<span id="L204"><span class="lineNum">     204</span> <span class="tlaUNC">           0 :     if (total &gt; INT_MAX) {</span></span>
+<span id="L205"><span class="lineNum">     205</span>              :         /* Too much output data! */</span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaUNC">           0 :         *outl = 0;</span></span>
+<span id="L207"><span class="lineNum">     207</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L208"><span class="lineNum">     208</span>              :     }</span>
+<span id="L209"><span class="lineNum">     209</span> <span class="tlaUNC">           0 :     if (inl != 0)</span></span>
+<span id="L210"><span class="lineNum">     210</span> <span class="tlaUNC">           0 :         memcpy(&amp;(ctx-&gt;enc_data[0]), in, inl);</span></span>
+<span id="L211"><span class="lineNum">     211</span> <span class="tlaUNC">           0 :     ctx-&gt;num = inl;</span></span>
+<span id="L212"><span class="lineNum">     212</span> <span class="tlaUNC">           0 :     *outl = total;</span></span>
+<span id="L213"><span class="lineNum">     213</span>              : </span>
+<span id="L214"><span class="lineNum">     214</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L215"><span class="lineNum">     215</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L216"><span class="lineNum">     216</span>              : </span>
+<span id="L217"><span class="lineNum">     217</span> <span class="tlaUNC">           0 : void EVP_EncodeFinal(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl)</span></span>
+<span id="L218"><span class="lineNum">     218</span>              : {</span>
+<span id="L219"><span class="lineNum">     219</span> <span class="tlaUNC">           0 :     unsigned int ret = 0;</span></span>
+<span id="L220"><span class="lineNum">     220</span>              : </span>
+<span id="L221"><span class="lineNum">     221</span> <span class="tlaUNC">           0 :     if (ctx-&gt;num != 0) {</span></span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaUNC">           0 :         ret = evp_encodeblock_int(ctx, out, ctx-&gt;enc_data, ctx-&gt;num);</span></span>
+<span id="L223"><span class="lineNum">     223</span> <span class="tlaUNC">           0 :         if ((ctx-&gt;flags &amp; EVP_ENCODE_CTX_NO_NEWLINES) == 0)</span></span>
+<span id="L224"><span class="lineNum">     224</span> <span class="tlaUNC">           0 :             out[ret++] = '\n';</span></span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaUNC">           0 :         out[ret] = '\0';</span></span>
+<span id="L226"><span class="lineNum">     226</span> <span class="tlaUNC">           0 :         ctx-&gt;num = 0;</span></span>
+<span id="L227"><span class="lineNum">     227</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L228"><span class="lineNum">     228</span> <span class="tlaUNC">           0 :     *outl = ret;</span></span>
+<span id="L229"><span class="lineNum">     229</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L230"><span class="lineNum">     230</span>              : </span>
+<span id="L231"><span class="lineNum">     231</span> <span class="tlaUNC">           0 : static int evp_encodeblock_int(EVP_ENCODE_CTX *ctx, unsigned char *t,</span></span>
+<span id="L232"><span class="lineNum">     232</span>              :                                const unsigned char *f, int dlen)</span>
+<span id="L233"><span class="lineNum">     233</span>              : {</span>
+<span id="L234"><span class="lineNum">     234</span> <span class="tlaUNC">           0 :     int i, ret = 0;</span></span>
+<span id="L235"><span class="lineNum">     235</span>              :     unsigned long l;</span>
+<span id="L236"><span class="lineNum">     236</span>              :     const unsigned char *table;</span>
+<span id="L237"><span class="lineNum">     237</span>              : </span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaUNC">           0 :     if (ctx != NULL &amp;&amp; (ctx-&gt;flags &amp; EVP_ENCODE_CTX_USE_SRP_ALPHABET) != 0)</span></span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaUNC">           0 :         table = srpdata_bin2ascii;</span></span>
+<span id="L240"><span class="lineNum">     240</span>              :     else</span>
+<span id="L241"><span class="lineNum">     241</span> <span class="tlaUNC">           0 :         table = data_bin2ascii;</span></span>
+<span id="L242"><span class="lineNum">     242</span>              : </span>
+<span id="L243"><span class="lineNum">     243</span> <span class="tlaUNC">           0 :     for (i = dlen; i &gt; 0; i -= 3) {</span></span>
+<span id="L244"><span class="lineNum">     244</span> <span class="tlaUNC">           0 :         if (i &gt;= 3) {</span></span>
+<span id="L245"><span class="lineNum">     245</span> <span class="tlaUNC">           0 :             l = (((unsigned long)f[0]) &lt;&lt; 16L) |</span></span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaUNC">           0 :                 (((unsigned long)f[1]) &lt;&lt; 8L) | f[2];</span></span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaUNC">           0 :             *(t++) = conv_bin2ascii(l &gt;&gt; 18L, table);</span></span>
+<span id="L248"><span class="lineNum">     248</span> <span class="tlaUNC">           0 :             *(t++) = conv_bin2ascii(l &gt;&gt; 12L, table);</span></span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaUNC">           0 :             *(t++) = conv_bin2ascii(l &gt;&gt; 6L, table);</span></span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaUNC">           0 :             *(t++) = conv_bin2ascii(l, table);</span></span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaUNC">           0 :         } else {</span></span>
+<span id="L252"><span class="lineNum">     252</span> <span class="tlaUNC">           0 :             l = ((unsigned long)f[0]) &lt;&lt; 16L;</span></span>
+<span id="L253"><span class="lineNum">     253</span> <span class="tlaUNC">           0 :             if (i == 2)</span></span>
+<span id="L254"><span class="lineNum">     254</span> <span class="tlaUNC">           0 :                 l |= ((unsigned long)f[1] &lt;&lt; 8L);</span></span>
+<span id="L255"><span class="lineNum">     255</span>              : </span>
+<span id="L256"><span class="lineNum">     256</span> <span class="tlaUNC">           0 :             *(t++) = conv_bin2ascii(l &gt;&gt; 18L, table);</span></span>
+<span id="L257"><span class="lineNum">     257</span> <span class="tlaUNC">           0 :             *(t++) = conv_bin2ascii(l &gt;&gt; 12L, table);</span></span>
+<span id="L258"><span class="lineNum">     258</span> <span class="tlaUNC">           0 :             *(t++) = (i == 1) ? '=' : conv_bin2ascii(l &gt;&gt; 6L, table);</span></span>
+<span id="L259"><span class="lineNum">     259</span> <span class="tlaUNC">           0 :             *(t++) = '=';</span></span>
+<span id="L260"><span class="lineNum">     260</span>              :         }</span>
+<span id="L261"><span class="lineNum">     261</span> <span class="tlaUNC">           0 :         ret += 4;</span></span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaUNC">           0 :         f += 3;</span></span>
+<span id="L263"><span class="lineNum">     263</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L264"><span class="lineNum">     264</span>              : </span>
+<span id="L265"><span class="lineNum">     265</span> <span class="tlaUNC">           0 :     *t = '\0';</span></span>
+<span id="L266"><span class="lineNum">     266</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L267"><span class="lineNum">     267</span>              : }</span>
+<span id="L268"><span class="lineNum">     268</span>              : </span>
+<span id="L269"><span class="lineNum">     269</span> <span class="tlaUNC">           0 : int EVP_EncodeBlock(unsigned char *t, const unsigned char *f, int dlen)</span></span>
+<span id="L270"><span class="lineNum">     270</span>              : {</span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaUNC">           0 :     return evp_encodeblock_int(NULL, t, f, dlen);</span></span>
+<span id="L272"><span class="lineNum">     272</span>              : }</span>
+<span id="L273"><span class="lineNum">     273</span>              : </span>
+<span id="L274"><span class="lineNum">     274</span> <span class="tlaGNC">        7204 : void EVP_DecodeInit(EVP_ENCODE_CTX *ctx)</span></span>
+<span id="L275"><span class="lineNum">     275</span>              : {</span>
+<span id="L276"><span class="lineNum">     276</span>              :     /* Only ctx-&gt;num and ctx-&gt;flags are used during decoding. */</span>
+<span id="L277"><span class="lineNum">     277</span> <span class="tlaGNC">        7204 :     ctx-&gt;num = 0;</span></span>
+<span id="L278"><span class="lineNum">     278</span> <span class="tlaGNC">        7204 :     ctx-&gt;length = 0;</span></span>
+<span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">        7204 :     ctx-&gt;line_num = 0;</span></span>
+<span id="L280"><span class="lineNum">     280</span> <span class="tlaGNC">        7204 :     ctx-&gt;flags = 0;</span></span>
+<span id="L281"><span class="lineNum">     281</span> <span class="tlaGNC">        7204 : }</span></span>
+<span id="L282"><span class="lineNum">     282</span>              : </span>
+<span id="L283"><span class="lineNum">     283</span>              : /*-</span>
+<span id="L284"><span class="lineNum">     284</span>              :  * -1 for error</span>
+<span id="L285"><span class="lineNum">     285</span>              :  *  0 for last line</span>
+<span id="L286"><span class="lineNum">     286</span>              :  *  1 for full line</span>
+<span id="L287"><span class="lineNum">     287</span>              :  *</span>
+<span id="L288"><span class="lineNum">     288</span>              :  * Note: even though EVP_DecodeUpdate attempts to detect and report end of</span>
+<span id="L289"><span class="lineNum">     289</span>              :  * content, the context doesn't currently remember it and will accept more data</span>
+<span id="L290"><span class="lineNum">     290</span>              :  * in the next call. Therefore, the caller is responsible for checking and</span>
+<span id="L291"><span class="lineNum">     291</span>              :  * rejecting a 0 return value in the middle of content.</span>
+<span id="L292"><span class="lineNum">     292</span>              :  *</span>
+<span id="L293"><span class="lineNum">     293</span>              :  * Note: even though EVP_DecodeUpdate has historically tried to detect end of</span>
+<span id="L294"><span class="lineNum">     294</span>              :  * content based on line length, this has never worked properly. Therefore,</span>
+<span id="L295"><span class="lineNum">     295</span>              :  * we now return 0 when one of the following is true:</span>
+<span id="L296"><span class="lineNum">     296</span>              :  *   - Padding or B64_EOF was detected and the last block is complete.</span>
+<span id="L297"><span class="lineNum">     297</span>              :  *   - Input has zero-length.</span>
+<span id="L298"><span class="lineNum">     298</span>              :  * -1 is returned if:</span>
+<span id="L299"><span class="lineNum">     299</span>              :  *   - Invalid characters are detected.</span>
+<span id="L300"><span class="lineNum">     300</span>              :  *   - There is extra trailing padding, or data after padding.</span>
+<span id="L301"><span class="lineNum">     301</span>              :  *   - B64_EOF is detected after an incomplete base64 block.</span>
+<span id="L302"><span class="lineNum">     302</span>              :  */</span>
+<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">        7204 : int EVP_DecodeUpdate(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl,</span></span>
+<span id="L304"><span class="lineNum">     304</span>              :                      const unsigned char *in, int inl)</span>
+<span id="L305"><span class="lineNum">     305</span>              : {</span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">        7204 :     int seof = 0, eof = 0, rv = -1, ret = 0, i, v, tmp, n, decoded_len;</span></span>
+<span id="L307"><span class="lineNum">     307</span>              :     unsigned char *d;</span>
+<span id="L308"><span class="lineNum">     308</span>              :     const unsigned char *table;</span>
+<span id="L309"><span class="lineNum">     309</span>              : </span>
+<span id="L310"><span class="lineNum">     310</span> <span class="tlaGNC">        7204 :     n = ctx-&gt;num;</span></span>
+<span id="L311"><span class="lineNum">     311</span> <span class="tlaGNC">        7204 :     d = ctx-&gt;enc_data;</span></span>
+<span id="L312"><span class="lineNum">     312</span>              : </span>
+<span id="L313"><span class="lineNum">     313</span> <span class="tlaGNC">        7204 :     if (n &gt; 0 &amp;&amp; d[n - 1] == '=') {</span></span>
+<span id="L314"><span class="lineNum">     314</span> <span class="tlaUNC">           0 :         eof++;</span></span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaUNC">           0 :         if (n &gt; 1 &amp;&amp; d[n - 2] == '=')</span></span>
+<span id="L316"><span class="lineNum">     316</span> <span class="tlaUNC">           0 :             eof++;</span></span>
+<span id="L317"><span class="lineNum">     317</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L318"><span class="lineNum">     318</span>              : </span>
+<span id="L319"><span class="lineNum">     319</span>              :      /* Legacy behaviour: an empty input chunk signals end of input. */</span>
+<span id="L320"><span class="lineNum">     320</span> <span class="tlaGNC">        7204 :     if (inl == 0) {</span></span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaUNC">           0 :         rv = 0;</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaUNC">           0 :         goto end;</span></span>
+<span id="L323"><span class="lineNum">     323</span>              :     }</span>
+<span id="L324"><span class="lineNum">     324</span>              : </span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">        7204 :     if ((ctx-&gt;flags &amp; EVP_ENCODE_CTX_USE_SRP_ALPHABET) != 0)</span></span>
+<span id="L326"><span class="lineNum">     326</span> <span class="tlaUNC">           0 :         table = srpdata_ascii2bin;</span></span>
+<span id="L327"><span class="lineNum">     327</span>              :     else</span>
+<span id="L328"><span class="lineNum">     328</span> <span class="tlaGNC">        7204 :         table = data_ascii2bin;</span></span>
+<span id="L329"><span class="lineNum">     329</span>              : </span>
+<span id="L330"><span class="lineNum">     330</span> <span class="tlaGNC">     3947792 :     for (i = 0; i &lt; inl; i++) {</span></span>
+<span id="L331"><span class="lineNum">     331</span> <span class="tlaGNC">     3940588 :         tmp = *(in++);</span></span>
+<span id="L332"><span class="lineNum">     332</span> <span class="tlaGNC">     3940588 :         v = conv_ascii2bin(tmp, table);</span></span>
+<span id="L333"><span class="lineNum">     333</span> <span class="tlaGNC">     3940588 :         if (v == B64_ERROR) {</span></span>
+<span id="L334"><span class="lineNum">     334</span> <span class="tlaUNC">           0 :             rv = -1;</span></span>
+<span id="L335"><span class="lineNum">     335</span> <span class="tlaUNC">           0 :             goto end;</span></span>
+<span id="L336"><span class="lineNum">     336</span>              :         }</span>
+<span id="L337"><span class="lineNum">     337</span>              : </span>
+<span id="L338"><span class="lineNum">     338</span> <span class="tlaGNC">     3940588 :         if (tmp == '=') {</span></span>
+<span id="L339"><span class="lineNum">     339</span> <span class="tlaGNC">       10806 :             eof++;</span></span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">     3940588 :         } else if (eof &gt; 0 &amp;&amp; B64_BASE64(v)) {</span></span>
+<span id="L341"><span class="lineNum">     341</span>              :             /* More data after padding. */</span>
+<span id="L342"><span class="lineNum">     342</span> <span class="tlaUNC">           0 :             rv = -1;</span></span>
+<span id="L343"><span class="lineNum">     343</span> <span class="tlaUNC">           0 :             goto end;</span></span>
+<span id="L344"><span class="lineNum">     344</span>              :         }</span>
+<span id="L345"><span class="lineNum">     345</span>              : </span>
+<span id="L346"><span class="lineNum">     346</span> <span class="tlaGNC">     3940588 :         if (eof &gt; 2) {</span></span>
+<span id="L347"><span class="lineNum">     347</span> <span class="tlaUNC">           0 :             rv = -1;</span></span>
+<span id="L348"><span class="lineNum">     348</span> <span class="tlaUNC">           0 :             goto end;</span></span>
+<span id="L349"><span class="lineNum">     349</span>              :         }</span>
+<span id="L350"><span class="lineNum">     350</span>              : </span>
+<span id="L351"><span class="lineNum">     351</span> <span class="tlaGNC">     3940588 :         if (v == B64_EOF) {</span></span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaUNC">           0 :             seof = 1;</span></span>
+<span id="L353"><span class="lineNum">     353</span> <span class="tlaUNC">           0 :             goto tail;</span></span>
+<span id="L354"><span class="lineNum">     354</span>              :         }</span>
+<span id="L355"><span class="lineNum">     355</span>              : </span>
+<span id="L356"><span class="lineNum">     356</span>              :         /* Only save valid base64 characters. */</span>
+<span id="L357"><span class="lineNum">     357</span> <span class="tlaGNC">     3940588 :         if (B64_BASE64(v)) {</span></span>
+<span id="L358"><span class="lineNum">     358</span> <span class="tlaGNC">     3875752 :             if (n &gt;= 64) {</span></span>
+<span id="L359"><span class="lineNum">     359</span>              :                 /*</span>
+<span id="L360"><span class="lineNum">     360</span>              :                  * We increment n once per loop, and empty the buffer as soon as</span>
+<span id="L361"><span class="lineNum">     361</span>              :                  * we reach 64 characters, so this can only happen if someone's</span>
+<span id="L362"><span class="lineNum">     362</span>              :                  * manually messed with the ctx. Refuse to write any more data.</span>
+<span id="L363"><span class="lineNum">     363</span>              :                  */</span>
+<span id="L364"><span class="lineNum">     364</span> <span class="tlaUNC">           0 :                 rv = -1;</span></span>
+<span id="L365"><span class="lineNum">     365</span> <span class="tlaUNC">           0 :                 goto end;</span></span>
+<span id="L366"><span class="lineNum">     366</span>              :             }</span>
+<span id="L367"><span class="lineNum">     367</span> <span class="tlaGNC">     3875752 :             OPENSSL_assert(n &lt; (int)sizeof(ctx-&gt;enc_data));</span></span>
+<span id="L368"><span class="lineNum">     368</span> <span class="tlaGNC">     3875752 :             d[n++] = tmp;</span></span>
+<span id="L369"><span class="lineNum">     369</span> <span class="tlaGNC">     3875752 :         }</span></span>
+<span id="L370"><span class="lineNum">     370</span>              : </span>
+<span id="L371"><span class="lineNum">     371</span> <span class="tlaGNC">     3940588 :         if (n == 64) {</span></span>
+<span id="L372"><span class="lineNum">     372</span> <span class="tlaGNC">       57632 :             decoded_len = evp_decodeblock_int(ctx, out, d, n);</span></span>
+<span id="L373"><span class="lineNum">     373</span> <span class="tlaGNC">       57632 :             n = 0;</span></span>
+<span id="L374"><span class="lineNum">     374</span> <span class="tlaGNC">       57632 :             if (decoded_len &lt; 0 || eof &gt; decoded_len) {</span></span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaUNC">           0 :                 rv = -1;</span></span>
+<span id="L376"><span class="lineNum">     376</span> <span class="tlaUNC">           0 :                 goto end;</span></span>
+<span id="L377"><span class="lineNum">     377</span>              :             }</span>
+<span id="L378"><span class="lineNum">     378</span> <span class="tlaGNC">       57632 :             ret += decoded_len - eof;</span></span>
+<span id="L379"><span class="lineNum">     379</span> <span class="tlaGNC">       57632 :             out += decoded_len - eof;</span></span>
+<span id="L380"><span class="lineNum">     380</span> <span class="tlaGNC">       57632 :         }</span></span>
+<span id="L381"><span class="lineNum">     381</span> <span class="tlaGNC">     3947792 :     }</span></span>
+<span id="L382"><span class="lineNum">     382</span>              : </span>
+<span id="L383"><span class="lineNum">     383</span>              :     /*</span>
+<span id="L384"><span class="lineNum">     384</span>              :      * Legacy behaviour: if the current line is a full base64-block (i.e., has</span>
+<span id="L385"><span class="lineNum">     385</span>              :      * 0 mod 4 base64 characters), it is processed immediately. We keep this</span>
+<span id="L386"><span class="lineNum">     386</span>              :      * behaviour as applications may not be calling EVP_DecodeFinal properly.</span>
+<span id="L387"><span class="lineNum">     387</span>              :      */</span>
+<span id="L388"><span class="lineNum">     388</span>              : tail:</span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaGNC">        7204 :     if (n &gt; 0) {</span></span>
+<span id="L390"><span class="lineNum">     390</span> <span class="tlaGNC">        7204 :         if ((n &amp; 3) == 0) {</span></span>
+<span id="L391"><span class="lineNum">     391</span> <span class="tlaGNC">        7204 :             decoded_len = evp_decodeblock_int(ctx, out, d, n);</span></span>
+<span id="L392"><span class="lineNum">     392</span> <span class="tlaGNC">        7204 :             n = 0;</span></span>
+<span id="L393"><span class="lineNum">     393</span> <span class="tlaGNC">        7204 :             if (decoded_len &lt; 0 || eof &gt; decoded_len) {</span></span>
+<span id="L394"><span class="lineNum">     394</span> <span class="tlaUNC">           0 :                 rv = -1;</span></span>
+<span id="L395"><span class="lineNum">     395</span> <span class="tlaUNC">           0 :                 goto end;</span></span>
+<span id="L396"><span class="lineNum">     396</span>              :             }</span>
+<span id="L397"><span class="lineNum">     397</span> <span class="tlaGNC">        7204 :             ret += (decoded_len - eof);</span></span>
+<span id="L398"><span class="lineNum">     398</span> <span class="tlaGNC">        7204 :         } else if (seof) {</span></span>
+<span id="L399"><span class="lineNum">     399</span>              :             /* EOF in the middle of a base64 block. */</span>
+<span id="L400"><span class="lineNum">     400</span> <span class="tlaUNC">           0 :             rv = -1;</span></span>
+<span id="L401"><span class="lineNum">     401</span> <span class="tlaUNC">           0 :             goto end;</span></span>
+<span id="L402"><span class="lineNum">     402</span>              :         }</span>
+<span id="L403"><span class="lineNum">     403</span> <span class="tlaGNC">        7204 :     }</span></span>
+<span id="L404"><span class="lineNum">     404</span>              : </span>
+<span id="L405"><span class="lineNum">     405</span> <span class="tlaGNC">        7204 :     rv = seof || (n == 0 &amp;&amp; eof) ? 0 : 1;</span></span>
+<span id="L406"><span class="lineNum">     406</span>              : end:</span>
+<span id="L407"><span class="lineNum">     407</span>              :     /* Legacy behaviour. This should probably rather be zeroed on error. */</span>
+<span id="L408"><span class="lineNum">     408</span> <span class="tlaGNC">        7204 :     *outl = ret;</span></span>
+<span id="L409"><span class="lineNum">     409</span> <span class="tlaGNC">        7204 :     ctx-&gt;num = n;</span></span>
+<span id="L410"><span class="lineNum">     410</span> <span class="tlaGNC">        7204 :     return rv;</span></span>
+<span id="L411"><span class="lineNum">     411</span>              : }</span>
+<span id="L412"><span class="lineNum">     412</span>              : </span>
+<span id="L413"><span class="lineNum">     413</span> <span class="tlaGNC">       64836 : static int evp_decodeblock_int(EVP_ENCODE_CTX *ctx, unsigned char *t,</span></span>
+<span id="L414"><span class="lineNum">     414</span>              :                                const unsigned char *f, int n)</span>
+<span id="L415"><span class="lineNum">     415</span>              : {</span>
+<span id="L416"><span class="lineNum">     416</span> <span class="tlaGNC">       64836 :     int i, ret = 0, a, b, c, d;</span></span>
+<span id="L417"><span class="lineNum">     417</span>              :     unsigned long l;</span>
+<span id="L418"><span class="lineNum">     418</span>              :     const unsigned char *table;</span>
+<span id="L419"><span class="lineNum">     419</span>              : </span>
+<span id="L420"><span class="lineNum">     420</span> <span class="tlaGNC">       64836 :     if (ctx != NULL &amp;&amp; (ctx-&gt;flags &amp; EVP_ENCODE_CTX_USE_SRP_ALPHABET) != 0)</span></span>
+<span id="L421"><span class="lineNum">     421</span> <span class="tlaUNC">           0 :         table = srpdata_ascii2bin;</span></span>
+<span id="L422"><span class="lineNum">     422</span>              :     else</span>
+<span id="L423"><span class="lineNum">     423</span> <span class="tlaGNC">       64836 :         table = data_ascii2bin;</span></span>
+<span id="L424"><span class="lineNum">     424</span>              : </span>
+<span id="L425"><span class="lineNum">     425</span>              :     /* trim whitespace from the start of the line. */</span>
+<span id="L426"><span class="lineNum">     426</span> <span class="tlaGNC">       64836 :     while ((n &gt; 0) &amp;&amp; (conv_ascii2bin(*f, table) == B64_WS)) {</span></span>
+<span id="L427"><span class="lineNum">     427</span> <span class="tlaUNC">           0 :         f++;</span></span>
+<span id="L428"><span class="lineNum">     428</span> <span class="tlaUNC">           0 :         n--;</span></span>
+<span id="L429"><span class="lineNum">     429</span>              :     }</span>
+<span id="L430"><span class="lineNum">     430</span>              : </span>
+<span id="L431"><span class="lineNum">     431</span>              :     /*</span>
+<span id="L432"><span class="lineNum">     432</span>              :      * strip off stuff at the end of the line ascii2bin values B64_WS,</span>
+<span id="L433"><span class="lineNum">     433</span>              :      * B64_EOLN, B64_EOLN and B64_EOF</span>
+<span id="L434"><span class="lineNum">     434</span>              :      */</span>
+<span id="L435"><span class="lineNum">     435</span> <span class="tlaGNC">       64836 :     while ((n &gt; 3) &amp;&amp; (B64_NOT_BASE64(conv_ascii2bin(f[n - 1], table))))</span></span>
+<span id="L436"><span class="lineNum">     436</span> <span class="tlaUNC">           0 :         n--;</span></span>
+<span id="L437"><span class="lineNum">     437</span>              : </span>
+<span id="L438"><span class="lineNum">     438</span> <span class="tlaGNC">       64836 :     if (n % 4 != 0)</span></span>
+<span id="L439"><span class="lineNum">     439</span> <span class="tlaUNC">           0 :         return -1;</span></span>
+<span id="L440"><span class="lineNum">     440</span>              : </span>
+<span id="L441"><span class="lineNum">     441</span> <span class="tlaGNC">     1033774 :     for (i = 0; i &lt; n; i += 4) {</span></span>
+<span id="L442"><span class="lineNum">     442</span> <span class="tlaGNC">      968938 :         a = conv_ascii2bin(*(f++), table);</span></span>
+<span id="L443"><span class="lineNum">     443</span> <span class="tlaGNC">      968938 :         b = conv_ascii2bin(*(f++), table);</span></span>
+<span id="L444"><span class="lineNum">     444</span> <span class="tlaGNC">      968938 :         c = conv_ascii2bin(*(f++), table);</span></span>
+<span id="L445"><span class="lineNum">     445</span> <span class="tlaGNC">      968938 :         d = conv_ascii2bin(*(f++), table);</span></span>
+<span id="L446"><span class="lineNum">     446</span> <span class="tlaGNC">      968938 :         if ((a &amp; 0x80) || (b &amp; 0x80) || (c &amp; 0x80) || (d &amp; 0x80))</span></span>
+<span id="L447"><span class="lineNum">     447</span> <span class="tlaUNC">           0 :             return -1;</span></span>
+<span id="L448"><span class="lineNum">     448</span> <span class="tlaGNC">     2906814 :         l = ((((unsigned long)a) &lt;&lt; 18L) |</span></span>
+<span id="L449"><span class="lineNum">     449</span> <span class="tlaGNC">     1937876 :              (((unsigned long)b) &lt;&lt; 12L) |</span></span>
+<span id="L450"><span class="lineNum">     450</span> <span class="tlaGNC">     1937876 :              (((unsigned long)c) &lt;&lt; 6L) | (((unsigned long)d)));</span></span>
+<span id="L451"><span class="lineNum">     451</span> <span class="tlaGNC">      968938 :         *(t++) = (unsigned char)(l &gt;&gt; 16L) &amp; 0xff;</span></span>
+<span id="L452"><span class="lineNum">     452</span> <span class="tlaGNC">      968938 :         *(t++) = (unsigned char)(l &gt;&gt; 8L) &amp; 0xff;</span></span>
+<span id="L453"><span class="lineNum">     453</span> <span class="tlaGNC">      968938 :         *(t++) = (unsigned char)(l) &amp; 0xff;</span></span>
+<span id="L454"><span class="lineNum">     454</span> <span class="tlaGNC">      968938 :         ret += 3;</span></span>
+<span id="L455"><span class="lineNum">     455</span> <span class="tlaGNC">      968938 :     }</span></span>
+<span id="L456"><span class="lineNum">     456</span> <span class="tlaGNC">       64836 :     return ret;</span></span>
+<span id="L457"><span class="lineNum">     457</span> <span class="tlaGNC">       64836 : }</span></span>
+<span id="L458"><span class="lineNum">     458</span>              : </span>
+<span id="L459"><span class="lineNum">     459</span> <span class="tlaUNC">           0 : int EVP_DecodeBlock(unsigned char *t, const unsigned char *f, int n)</span></span>
+<span id="L460"><span class="lineNum">     460</span>              : {</span>
+<span id="L461"><span class="lineNum">     461</span> <span class="tlaUNC">           0 :     return evp_decodeblock_int(NULL, t, f, n);</span></span>
+<span id="L462"><span class="lineNum">     462</span>              : }</span>
+<span id="L463"><span class="lineNum">     463</span>              : </span>
+<span id="L464"><span class="lineNum">     464</span> <span class="tlaGNC">        7204 : int EVP_DecodeFinal(EVP_ENCODE_CTX *ctx, unsigned char *out, int *outl)</span></span>
+<span id="L465"><span class="lineNum">     465</span>              : {</span>
+<span id="L466"><span class="lineNum">     466</span>              :     int i;</span>
+<span id="L467"><span class="lineNum">     467</span>              : </span>
+<span id="L468"><span class="lineNum">     468</span> <span class="tlaGNC">        7204 :     *outl = 0;</span></span>
+<span id="L469"><span class="lineNum">     469</span> <span class="tlaGNC">        7204 :     if (ctx-&gt;num != 0) {</span></span>
+<span id="L470"><span class="lineNum">     470</span> <span class="tlaUNC">           0 :         i = evp_decodeblock_int(ctx, out, ctx-&gt;enc_data, ctx-&gt;num);</span></span>
+<span id="L471"><span class="lineNum">     471</span> <span class="tlaUNC">           0 :         if (i &lt; 0)</span></span>
+<span id="L472"><span class="lineNum">     472</span> <span class="tlaUNC">           0 :             return -1;</span></span>
+<span id="L473"><span class="lineNum">     473</span> <span class="tlaUNC">           0 :         ctx-&gt;num = 0;</span></span>
+<span id="L474"><span class="lineNum">     474</span> <span class="tlaUNC">           0 :         *outl = i;</span></span>
+<span id="L475"><span class="lineNum">     475</span> <span class="tlaUNC">           0 :         return 1;</span></span>
+<span id="L476"><span class="lineNum">     476</span>              :     } else</span>
+<span id="L477"><span class="lineNum">     477</span> <span class="tlaGNC">        7204 :         return 1;</span></span>
+<span id="L478"><span class="lineNum">     478</span> <span class="tlaGNC">        7204 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

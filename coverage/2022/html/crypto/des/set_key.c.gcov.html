@@ -1,0 +1,470 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2022) - crypto/des/set_key.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory crypto">crypto</a>/<a href="index.html" title="Click to go to directory des">des</a> - set_key.c<span style="font-size: 80%;"> (source / <a href="set_key.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2022)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">49.4&nbsp;%</td>
+            <td class="headerCovTableEntry">77</td>
+            <td class="headerCovTableEntry">38</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:54:39</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">14.3&nbsp;%</td>
+            <td class="headerCovTableEntry">7</td>
+            <td class="headerCovTableEntry">1</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 1995-2020 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : /*-</span>
+<span id="L11"><span class="lineNum">      11</span>              :  * set_key.c v 1.4 eay 24/9/91</span>
+<span id="L12"><span class="lineNum">      12</span>              :  * 1.4 Speed up by 400% :-)</span>
+<span id="L13"><span class="lineNum">      13</span>              :  * 1.3 added register declarations.</span>
+<span id="L14"><span class="lineNum">      14</span>              :  * 1.2 unrolled make_key_sched a bit more</span>
+<span id="L15"><span class="lineNum">      15</span>              :  * 1.1 added norm_expand_bits</span>
+<span id="L16"><span class="lineNum">      16</span>              :  * 1.0 First working version</span>
+<span id="L17"><span class="lineNum">      17</span>              :  */</span>
+<span id="L18"><span class="lineNum">      18</span>              : </span>
+<span id="L19"><span class="lineNum">      19</span>              : /*</span>
+<span id="L20"><span class="lineNum">      20</span>              :  * DES low level APIs are deprecated for public use, but still ok for internal</span>
+<span id="L21"><span class="lineNum">      21</span>              :  * use.</span>
+<span id="L22"><span class="lineNum">      22</span>              :  */</span>
+<span id="L23"><span class="lineNum">      23</span>              : #include &quot;internal/deprecated.h&quot;</span>
+<span id="L24"><span class="lineNum">      24</span>              : </span>
+<span id="L25"><span class="lineNum">      25</span>              : #include &lt;openssl/crypto.h&gt;</span>
+<span id="L26"><span class="lineNum">      26</span>              : #include &quot;internal/constant_time.h&quot;</span>
+<span id="L27"><span class="lineNum">      27</span>              : #include &quot;internal/nelem.h&quot;</span>
+<span id="L28"><span class="lineNum">      28</span>              : #include &quot;des_local.h&quot;</span>
+<span id="L29"><span class="lineNum">      29</span>              : </span>
+<span id="L30"><span class="lineNum">      30</span>              : static const unsigned char odd_parity[256] = {</span>
+<span id="L31"><span class="lineNum">      31</span>              :     1, 1, 2, 2, 4, 4, 7, 7, 8, 8, 11, 11, 13, 13, 14, 14,</span>
+<span id="L32"><span class="lineNum">      32</span>              :     16, 16, 19, 19, 21, 21, 22, 22, 25, 25, 26, 26, 28, 28, 31, 31,</span>
+<span id="L33"><span class="lineNum">      33</span>              :     32, 32, 35, 35, 37, 37, 38, 38, 41, 41, 42, 42, 44, 44, 47, 47,</span>
+<span id="L34"><span class="lineNum">      34</span>              :     49, 49, 50, 50, 52, 52, 55, 55, 56, 56, 59, 59, 61, 61, 62, 62,</span>
+<span id="L35"><span class="lineNum">      35</span>              :     64, 64, 67, 67, 69, 69, 70, 70, 73, 73, 74, 74, 76, 76, 79, 79,</span>
+<span id="L36"><span class="lineNum">      36</span>              :     81, 81, 82, 82, 84, 84, 87, 87, 88, 88, 91, 91, 93, 93, 94, 94,</span>
+<span id="L37"><span class="lineNum">      37</span>              :     97, 97, 98, 98, 100, 100, 103, 103, 104, 104, 107, 107, 109, 109, 110,</span>
+<span id="L38"><span class="lineNum">      38</span>              :     110,</span>
+<span id="L39"><span class="lineNum">      39</span>              :     112, 112, 115, 115, 117, 117, 118, 118, 121, 121, 122, 122, 124, 124, 127,</span>
+<span id="L40"><span class="lineNum">      40</span>              :     127,</span>
+<span id="L41"><span class="lineNum">      41</span>              :     128, 128, 131, 131, 133, 133, 134, 134, 137, 137, 138, 138, 140, 140, 143,</span>
+<span id="L42"><span class="lineNum">      42</span>              :     143,</span>
+<span id="L43"><span class="lineNum">      43</span>              :     145, 145, 146, 146, 148, 148, 151, 151, 152, 152, 155, 155, 157, 157, 158,</span>
+<span id="L44"><span class="lineNum">      44</span>              :     158,</span>
+<span id="L45"><span class="lineNum">      45</span>              :     161, 161, 162, 162, 164, 164, 167, 167, 168, 168, 171, 171, 173, 173, 174,</span>
+<span id="L46"><span class="lineNum">      46</span>              :     174,</span>
+<span id="L47"><span class="lineNum">      47</span>              :     176, 176, 179, 179, 181, 181, 182, 182, 185, 185, 186, 186, 188, 188, 191,</span>
+<span id="L48"><span class="lineNum">      48</span>              :     191,</span>
+<span id="L49"><span class="lineNum">      49</span>              :     193, 193, 194, 194, 196, 196, 199, 199, 200, 200, 203, 203, 205, 205, 206,</span>
+<span id="L50"><span class="lineNum">      50</span>              :     206,</span>
+<span id="L51"><span class="lineNum">      51</span>              :     208, 208, 211, 211, 213, 213, 214, 214, 217, 217, 218, 218, 220, 220, 223,</span>
+<span id="L52"><span class="lineNum">      52</span>              :     223,</span>
+<span id="L53"><span class="lineNum">      53</span>              :     224, 224, 227, 227, 229, 229, 230, 230, 233, 233, 234, 234, 236, 236, 239,</span>
+<span id="L54"><span class="lineNum">      54</span>              :     239,</span>
+<span id="L55"><span class="lineNum">      55</span>              :     241, 241, 242, 242, 244, 244, 247, 247, 248, 248, 251, 251, 253, 253, 254,</span>
+<span id="L56"><span class="lineNum">      56</span>              :     254</span>
+<span id="L57"><span class="lineNum">      57</span>              : };</span>
+<span id="L58"><span class="lineNum">      58</span>              : </span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaUNC">           0 : void DES_set_odd_parity(DES_cblock *key)</span></span>
+<span id="L60"><span class="lineNum">      60</span>              : {</span>
+<span id="L61"><span class="lineNum">      61</span>              :     unsigned int i;</span>
+<span id="L62"><span class="lineNum">      62</span>              : </span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaUNC">           0 :     for (i = 0; i &lt; DES_KEY_SZ; i++)</span></span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaUNC">           0 :         (*key)[i] = odd_parity[(*key)[i]];</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L66"><span class="lineNum">      66</span>              : </span>
+<span id="L67"><span class="lineNum">      67</span>              : /*</span>
+<span id="L68"><span class="lineNum">      68</span>              :  * Check that a key has the correct parity.</span>
+<span id="L69"><span class="lineNum">      69</span>              :  * Return 1 if parity is okay and 0 if not.</span>
+<span id="L70"><span class="lineNum">      70</span>              :  */</span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaUNC">           0 : int DES_check_key_parity(const_DES_cblock *key)</span></span>
+<span id="L72"><span class="lineNum">      72</span>              : {</span>
+<span id="L73"><span class="lineNum">      73</span>              :     unsigned int i;</span>
+<span id="L74"><span class="lineNum">      74</span> <span class="tlaUNC">           0 :     unsigned char res = 0377, b;</span></span>
+<span id="L75"><span class="lineNum">      75</span>              : </span>
+<span id="L76"><span class="lineNum">      76</span> <span class="tlaUNC">           0 :     for (i = 0; i &lt; DES_KEY_SZ; i++) {</span></span>
+<span id="L77"><span class="lineNum">      77</span> <span class="tlaUNC">           0 :         b = (*key)[i];</span></span>
+<span id="L78"><span class="lineNum">      78</span> <span class="tlaUNC">           0 :         b ^= b &gt;&gt; 4;</span></span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaUNC">           0 :         b ^= b &gt;&gt; 2;</span></span>
+<span id="L80"><span class="lineNum">      80</span> <span class="tlaUNC">           0 :         b ^= b &gt;&gt; 1;</span></span>
+<span id="L81"><span class="lineNum">      81</span> <span class="tlaUNC">           0 :         res &amp;= constant_time_eq_8(b &amp; 1, 1);</span></span>
+<span id="L82"><span class="lineNum">      82</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaUNC">           0 :     return (int)(res &amp; 1);</span></span>
+<span id="L84"><span class="lineNum">      84</span>              : }</span>
+<span id="L85"><span class="lineNum">      85</span>              : </span>
+<span id="L86"><span class="lineNum">      86</span>              : /*-</span>
+<span id="L87"><span class="lineNum">      87</span>              :  * Weak and semi weak keys as taken from</span>
+<span id="L88"><span class="lineNum">      88</span>              :  * %A D.W. Davies</span>
+<span id="L89"><span class="lineNum">      89</span>              :  * %A W.L. Price</span>
+<span id="L90"><span class="lineNum">      90</span>              :  * %T Security for Computer Networks</span>
+<span id="L91"><span class="lineNum">      91</span>              :  * %I John Wiley &amp; Sons</span>
+<span id="L92"><span class="lineNum">      92</span>              :  * %D 1984</span>
+<span id="L93"><span class="lineNum">      93</span>              :  */</span>
+<span id="L94"><span class="lineNum">      94</span>              : static const DES_cblock weak_keys[] = {</span>
+<span id="L95"><span class="lineNum">      95</span>              :     /* weak keys */</span>
+<span id="L96"><span class="lineNum">      96</span>              :     {0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01},</span>
+<span id="L97"><span class="lineNum">      97</span>              :     {0xFE, 0xFE, 0xFE, 0xFE, 0xFE, 0xFE, 0xFE, 0xFE},</span>
+<span id="L98"><span class="lineNum">      98</span>              :     {0x1F, 0x1F, 0x1F, 0x1F, 0x0E, 0x0E, 0x0E, 0x0E},</span>
+<span id="L99"><span class="lineNum">      99</span>              :     {0xE0, 0xE0, 0xE0, 0xE0, 0xF1, 0xF1, 0xF1, 0xF1},</span>
+<span id="L100"><span class="lineNum">     100</span>              :     /* semi-weak keys */</span>
+<span id="L101"><span class="lineNum">     101</span>              :     {0x01, 0xFE, 0x01, 0xFE, 0x01, 0xFE, 0x01, 0xFE},</span>
+<span id="L102"><span class="lineNum">     102</span>              :     {0xFE, 0x01, 0xFE, 0x01, 0xFE, 0x01, 0xFE, 0x01},</span>
+<span id="L103"><span class="lineNum">     103</span>              :     {0x1F, 0xE0, 0x1F, 0xE0, 0x0E, 0xF1, 0x0E, 0xF1},</span>
+<span id="L104"><span class="lineNum">     104</span>              :     {0xE0, 0x1F, 0xE0, 0x1F, 0xF1, 0x0E, 0xF1, 0x0E},</span>
+<span id="L105"><span class="lineNum">     105</span>              :     {0x01, 0xE0, 0x01, 0xE0, 0x01, 0xF1, 0x01, 0xF1},</span>
+<span id="L106"><span class="lineNum">     106</span>              :     {0xE0, 0x01, 0xE0, 0x01, 0xF1, 0x01, 0xF1, 0x01},</span>
+<span id="L107"><span class="lineNum">     107</span>              :     {0x1F, 0xFE, 0x1F, 0xFE, 0x0E, 0xFE, 0x0E, 0xFE},</span>
+<span id="L108"><span class="lineNum">     108</span>              :     {0xFE, 0x1F, 0xFE, 0x1F, 0xFE, 0x0E, 0xFE, 0x0E},</span>
+<span id="L109"><span class="lineNum">     109</span>              :     {0x01, 0x1F, 0x01, 0x1F, 0x01, 0x0E, 0x01, 0x0E},</span>
+<span id="L110"><span class="lineNum">     110</span>              :     {0x1F, 0x01, 0x1F, 0x01, 0x0E, 0x01, 0x0E, 0x01},</span>
+<span id="L111"><span class="lineNum">     111</span>              :     {0xE0, 0xFE, 0xE0, 0xFE, 0xF1, 0xFE, 0xF1, 0xFE},</span>
+<span id="L112"><span class="lineNum">     112</span>              :     {0xFE, 0xE0, 0xFE, 0xE0, 0xFE, 0xF1, 0xFE, 0xF1}</span>
+<span id="L113"><span class="lineNum">     113</span>              : };</span>
+<span id="L114"><span class="lineNum">     114</span>              : </span>
+<span id="L115"><span class="lineNum">     115</span>              : /*</span>
+<span id="L116"><span class="lineNum">     116</span>              :  * Check for weak keys.</span>
+<span id="L117"><span class="lineNum">     117</span>              :  * Return 1 if the key is weak and 0 otherwise.</span>
+<span id="L118"><span class="lineNum">     118</span>              :  */</span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaUNC">           0 : int DES_is_weak_key(const_DES_cblock *key)</span></span>
+<span id="L120"><span class="lineNum">     120</span>              : {</span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaUNC">           0 :     unsigned int i, res = 0;</span></span>
+<span id="L122"><span class="lineNum">     122</span>              :     int j;</span>
+<span id="L123"><span class="lineNum">     123</span>              : </span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaUNC">           0 :     for (i = 0; i &lt; OSSL_NELEM(weak_keys); i++) {</span></span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaUNC">           0 :         j = CRYPTO_memcmp(weak_keys[i], key, sizeof(DES_cblock));</span></span>
+<span id="L126"><span class="lineNum">     126</span> <span class="tlaUNC">           0 :         res |= constant_time_is_zero((unsigned int)j);</span></span>
+<span id="L127"><span class="lineNum">     127</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaUNC">           0 :     return (int)(res &amp; 1);</span></span>
+<span id="L129"><span class="lineNum">     129</span>              : }</span>
+<span id="L130"><span class="lineNum">     130</span>              : </span>
+<span id="L131"><span class="lineNum">     131</span>              : /*-</span>
+<span id="L132"><span class="lineNum">     132</span>              :  * NOW DEFINED IN des_local.h</span>
+<span id="L133"><span class="lineNum">     133</span>              :  * See ecb_encrypt.c for a pseudo description of these macros.</span>
+<span id="L134"><span class="lineNum">     134</span>              :  * #define PERM_OP(a,b,t,n,m) ((t)=((((a)&gt;&gt;(n))^(b))&amp;(m)),\</span>
+<span id="L135"><span class="lineNum">     135</span>              :  *      (b)^=(t),\</span>
+<span id="L136"><span class="lineNum">     136</span>              :  *      (a)=((a)^((t)&lt;&lt;(n))))</span>
+<span id="L137"><span class="lineNum">     137</span>              :  */</span>
+<span id="L138"><span class="lineNum">     138</span>              : </span>
+<span id="L139"><span class="lineNum">     139</span>              : #define HPERM_OP(a,t,n,m) ((t)=((((a)&lt;&lt;(16-(n)))^(a))&amp;(m)),\</span>
+<span id="L140"><span class="lineNum">     140</span>              :         (a)=(a)^(t)^(t&gt;&gt;(16-(n))))</span>
+<span id="L141"><span class="lineNum">     141</span>              : </span>
+<span id="L142"><span class="lineNum">     142</span>              : static const DES_LONG des_skb[8][64] = {</span>
+<span id="L143"><span class="lineNum">     143</span>              :     {</span>
+<span id="L144"><span class="lineNum">     144</span>              :      /* for C bits (numbered as per FIPS 46) 1 2 3 4 5 6 */</span>
+<span id="L145"><span class="lineNum">     145</span>              :      0x00000000L, 0x00000010L, 0x20000000L, 0x20000010L,</span>
+<span id="L146"><span class="lineNum">     146</span>              :      0x00010000L, 0x00010010L, 0x20010000L, 0x20010010L,</span>
+<span id="L147"><span class="lineNum">     147</span>              :      0x00000800L, 0x00000810L, 0x20000800L, 0x20000810L,</span>
+<span id="L148"><span class="lineNum">     148</span>              :      0x00010800L, 0x00010810L, 0x20010800L, 0x20010810L,</span>
+<span id="L149"><span class="lineNum">     149</span>              :      0x00000020L, 0x00000030L, 0x20000020L, 0x20000030L,</span>
+<span id="L150"><span class="lineNum">     150</span>              :      0x00010020L, 0x00010030L, 0x20010020L, 0x20010030L,</span>
+<span id="L151"><span class="lineNum">     151</span>              :      0x00000820L, 0x00000830L, 0x20000820L, 0x20000830L,</span>
+<span id="L152"><span class="lineNum">     152</span>              :      0x00010820L, 0x00010830L, 0x20010820L, 0x20010830L,</span>
+<span id="L153"><span class="lineNum">     153</span>              :      0x00080000L, 0x00080010L, 0x20080000L, 0x20080010L,</span>
+<span id="L154"><span class="lineNum">     154</span>              :      0x00090000L, 0x00090010L, 0x20090000L, 0x20090010L,</span>
+<span id="L155"><span class="lineNum">     155</span>              :      0x00080800L, 0x00080810L, 0x20080800L, 0x20080810L,</span>
+<span id="L156"><span class="lineNum">     156</span>              :      0x00090800L, 0x00090810L, 0x20090800L, 0x20090810L,</span>
+<span id="L157"><span class="lineNum">     157</span>              :      0x00080020L, 0x00080030L, 0x20080020L, 0x20080030L,</span>
+<span id="L158"><span class="lineNum">     158</span>              :      0x00090020L, 0x00090030L, 0x20090020L, 0x20090030L,</span>
+<span id="L159"><span class="lineNum">     159</span>              :      0x00080820L, 0x00080830L, 0x20080820L, 0x20080830L,</span>
+<span id="L160"><span class="lineNum">     160</span>              :      0x00090820L, 0x00090830L, 0x20090820L, 0x20090830L,</span>
+<span id="L161"><span class="lineNum">     161</span>              :      },</span>
+<span id="L162"><span class="lineNum">     162</span>              :     {</span>
+<span id="L163"><span class="lineNum">     163</span>              :      /* for C bits (numbered as per FIPS 46) 7 8 10 11 12 13 */</span>
+<span id="L164"><span class="lineNum">     164</span>              :      0x00000000L, 0x02000000L, 0x00002000L, 0x02002000L,</span>
+<span id="L165"><span class="lineNum">     165</span>              :      0x00200000L, 0x02200000L, 0x00202000L, 0x02202000L,</span>
+<span id="L166"><span class="lineNum">     166</span>              :      0x00000004L, 0x02000004L, 0x00002004L, 0x02002004L,</span>
+<span id="L167"><span class="lineNum">     167</span>              :      0x00200004L, 0x02200004L, 0x00202004L, 0x02202004L,</span>
+<span id="L168"><span class="lineNum">     168</span>              :      0x00000400L, 0x02000400L, 0x00002400L, 0x02002400L,</span>
+<span id="L169"><span class="lineNum">     169</span>              :      0x00200400L, 0x02200400L, 0x00202400L, 0x02202400L,</span>
+<span id="L170"><span class="lineNum">     170</span>              :      0x00000404L, 0x02000404L, 0x00002404L, 0x02002404L,</span>
+<span id="L171"><span class="lineNum">     171</span>              :      0x00200404L, 0x02200404L, 0x00202404L, 0x02202404L,</span>
+<span id="L172"><span class="lineNum">     172</span>              :      0x10000000L, 0x12000000L, 0x10002000L, 0x12002000L,</span>
+<span id="L173"><span class="lineNum">     173</span>              :      0x10200000L, 0x12200000L, 0x10202000L, 0x12202000L,</span>
+<span id="L174"><span class="lineNum">     174</span>              :      0x10000004L, 0x12000004L, 0x10002004L, 0x12002004L,</span>
+<span id="L175"><span class="lineNum">     175</span>              :      0x10200004L, 0x12200004L, 0x10202004L, 0x12202004L,</span>
+<span id="L176"><span class="lineNum">     176</span>              :      0x10000400L, 0x12000400L, 0x10002400L, 0x12002400L,</span>
+<span id="L177"><span class="lineNum">     177</span>              :      0x10200400L, 0x12200400L, 0x10202400L, 0x12202400L,</span>
+<span id="L178"><span class="lineNum">     178</span>              :      0x10000404L, 0x12000404L, 0x10002404L, 0x12002404L,</span>
+<span id="L179"><span class="lineNum">     179</span>              :      0x10200404L, 0x12200404L, 0x10202404L, 0x12202404L,</span>
+<span id="L180"><span class="lineNum">     180</span>              :      },</span>
+<span id="L181"><span class="lineNum">     181</span>              :     {</span>
+<span id="L182"><span class="lineNum">     182</span>              :      /* for C bits (numbered as per FIPS 46) 14 15 16 17 19 20 */</span>
+<span id="L183"><span class="lineNum">     183</span>              :      0x00000000L, 0x00000001L, 0x00040000L, 0x00040001L,</span>
+<span id="L184"><span class="lineNum">     184</span>              :      0x01000000L, 0x01000001L, 0x01040000L, 0x01040001L,</span>
+<span id="L185"><span class="lineNum">     185</span>              :      0x00000002L, 0x00000003L, 0x00040002L, 0x00040003L,</span>
+<span id="L186"><span class="lineNum">     186</span>              :      0x01000002L, 0x01000003L, 0x01040002L, 0x01040003L,</span>
+<span id="L187"><span class="lineNum">     187</span>              :      0x00000200L, 0x00000201L, 0x00040200L, 0x00040201L,</span>
+<span id="L188"><span class="lineNum">     188</span>              :      0x01000200L, 0x01000201L, 0x01040200L, 0x01040201L,</span>
+<span id="L189"><span class="lineNum">     189</span>              :      0x00000202L, 0x00000203L, 0x00040202L, 0x00040203L,</span>
+<span id="L190"><span class="lineNum">     190</span>              :      0x01000202L, 0x01000203L, 0x01040202L, 0x01040203L,</span>
+<span id="L191"><span class="lineNum">     191</span>              :      0x08000000L, 0x08000001L, 0x08040000L, 0x08040001L,</span>
+<span id="L192"><span class="lineNum">     192</span>              :      0x09000000L, 0x09000001L, 0x09040000L, 0x09040001L,</span>
+<span id="L193"><span class="lineNum">     193</span>              :      0x08000002L, 0x08000003L, 0x08040002L, 0x08040003L,</span>
+<span id="L194"><span class="lineNum">     194</span>              :      0x09000002L, 0x09000003L, 0x09040002L, 0x09040003L,</span>
+<span id="L195"><span class="lineNum">     195</span>              :      0x08000200L, 0x08000201L, 0x08040200L, 0x08040201L,</span>
+<span id="L196"><span class="lineNum">     196</span>              :      0x09000200L, 0x09000201L, 0x09040200L, 0x09040201L,</span>
+<span id="L197"><span class="lineNum">     197</span>              :      0x08000202L, 0x08000203L, 0x08040202L, 0x08040203L,</span>
+<span id="L198"><span class="lineNum">     198</span>              :      0x09000202L, 0x09000203L, 0x09040202L, 0x09040203L,</span>
+<span id="L199"><span class="lineNum">     199</span>              :      },</span>
+<span id="L200"><span class="lineNum">     200</span>              :     {</span>
+<span id="L201"><span class="lineNum">     201</span>              :      /* for C bits (numbered as per FIPS 46) 21 23 24 26 27 28 */</span>
+<span id="L202"><span class="lineNum">     202</span>              :      0x00000000L, 0x00100000L, 0x00000100L, 0x00100100L,</span>
+<span id="L203"><span class="lineNum">     203</span>              :      0x00000008L, 0x00100008L, 0x00000108L, 0x00100108L,</span>
+<span id="L204"><span class="lineNum">     204</span>              :      0x00001000L, 0x00101000L, 0x00001100L, 0x00101100L,</span>
+<span id="L205"><span class="lineNum">     205</span>              :      0x00001008L, 0x00101008L, 0x00001108L, 0x00101108L,</span>
+<span id="L206"><span class="lineNum">     206</span>              :      0x04000000L, 0x04100000L, 0x04000100L, 0x04100100L,</span>
+<span id="L207"><span class="lineNum">     207</span>              :      0x04000008L, 0x04100008L, 0x04000108L, 0x04100108L,</span>
+<span id="L208"><span class="lineNum">     208</span>              :      0x04001000L, 0x04101000L, 0x04001100L, 0x04101100L,</span>
+<span id="L209"><span class="lineNum">     209</span>              :      0x04001008L, 0x04101008L, 0x04001108L, 0x04101108L,</span>
+<span id="L210"><span class="lineNum">     210</span>              :      0x00020000L, 0x00120000L, 0x00020100L, 0x00120100L,</span>
+<span id="L211"><span class="lineNum">     211</span>              :      0x00020008L, 0x00120008L, 0x00020108L, 0x00120108L,</span>
+<span id="L212"><span class="lineNum">     212</span>              :      0x00021000L, 0x00121000L, 0x00021100L, 0x00121100L,</span>
+<span id="L213"><span class="lineNum">     213</span>              :      0x00021008L, 0x00121008L, 0x00021108L, 0x00121108L,</span>
+<span id="L214"><span class="lineNum">     214</span>              :      0x04020000L, 0x04120000L, 0x04020100L, 0x04120100L,</span>
+<span id="L215"><span class="lineNum">     215</span>              :      0x04020008L, 0x04120008L, 0x04020108L, 0x04120108L,</span>
+<span id="L216"><span class="lineNum">     216</span>              :      0x04021000L, 0x04121000L, 0x04021100L, 0x04121100L,</span>
+<span id="L217"><span class="lineNum">     217</span>              :      0x04021008L, 0x04121008L, 0x04021108L, 0x04121108L,</span>
+<span id="L218"><span class="lineNum">     218</span>              :      },</span>
+<span id="L219"><span class="lineNum">     219</span>              :     {</span>
+<span id="L220"><span class="lineNum">     220</span>              :      /* for D bits (numbered as per FIPS 46) 1 2 3 4 5 6 */</span>
+<span id="L221"><span class="lineNum">     221</span>              :      0x00000000L, 0x10000000L, 0x00010000L, 0x10010000L,</span>
+<span id="L222"><span class="lineNum">     222</span>              :      0x00000004L, 0x10000004L, 0x00010004L, 0x10010004L,</span>
+<span id="L223"><span class="lineNum">     223</span>              :      0x20000000L, 0x30000000L, 0x20010000L, 0x30010000L,</span>
+<span id="L224"><span class="lineNum">     224</span>              :      0x20000004L, 0x30000004L, 0x20010004L, 0x30010004L,</span>
+<span id="L225"><span class="lineNum">     225</span>              :      0x00100000L, 0x10100000L, 0x00110000L, 0x10110000L,</span>
+<span id="L226"><span class="lineNum">     226</span>              :      0x00100004L, 0x10100004L, 0x00110004L, 0x10110004L,</span>
+<span id="L227"><span class="lineNum">     227</span>              :      0x20100000L, 0x30100000L, 0x20110000L, 0x30110000L,</span>
+<span id="L228"><span class="lineNum">     228</span>              :      0x20100004L, 0x30100004L, 0x20110004L, 0x30110004L,</span>
+<span id="L229"><span class="lineNum">     229</span>              :      0x00001000L, 0x10001000L, 0x00011000L, 0x10011000L,</span>
+<span id="L230"><span class="lineNum">     230</span>              :      0x00001004L, 0x10001004L, 0x00011004L, 0x10011004L,</span>
+<span id="L231"><span class="lineNum">     231</span>              :      0x20001000L, 0x30001000L, 0x20011000L, 0x30011000L,</span>
+<span id="L232"><span class="lineNum">     232</span>              :      0x20001004L, 0x30001004L, 0x20011004L, 0x30011004L,</span>
+<span id="L233"><span class="lineNum">     233</span>              :      0x00101000L, 0x10101000L, 0x00111000L, 0x10111000L,</span>
+<span id="L234"><span class="lineNum">     234</span>              :      0x00101004L, 0x10101004L, 0x00111004L, 0x10111004L,</span>
+<span id="L235"><span class="lineNum">     235</span>              :      0x20101000L, 0x30101000L, 0x20111000L, 0x30111000L,</span>
+<span id="L236"><span class="lineNum">     236</span>              :      0x20101004L, 0x30101004L, 0x20111004L, 0x30111004L,</span>
+<span id="L237"><span class="lineNum">     237</span>              :      },</span>
+<span id="L238"><span class="lineNum">     238</span>              :     {</span>
+<span id="L239"><span class="lineNum">     239</span>              :      /* for D bits (numbered as per FIPS 46) 8 9 11 12 13 14 */</span>
+<span id="L240"><span class="lineNum">     240</span>              :      0x00000000L, 0x08000000L, 0x00000008L, 0x08000008L,</span>
+<span id="L241"><span class="lineNum">     241</span>              :      0x00000400L, 0x08000400L, 0x00000408L, 0x08000408L,</span>
+<span id="L242"><span class="lineNum">     242</span>              :      0x00020000L, 0x08020000L, 0x00020008L, 0x08020008L,</span>
+<span id="L243"><span class="lineNum">     243</span>              :      0x00020400L, 0x08020400L, 0x00020408L, 0x08020408L,</span>
+<span id="L244"><span class="lineNum">     244</span>              :      0x00000001L, 0x08000001L, 0x00000009L, 0x08000009L,</span>
+<span id="L245"><span class="lineNum">     245</span>              :      0x00000401L, 0x08000401L, 0x00000409L, 0x08000409L,</span>
+<span id="L246"><span class="lineNum">     246</span>              :      0x00020001L, 0x08020001L, 0x00020009L, 0x08020009L,</span>
+<span id="L247"><span class="lineNum">     247</span>              :      0x00020401L, 0x08020401L, 0x00020409L, 0x08020409L,</span>
+<span id="L248"><span class="lineNum">     248</span>              :      0x02000000L, 0x0A000000L, 0x02000008L, 0x0A000008L,</span>
+<span id="L249"><span class="lineNum">     249</span>              :      0x02000400L, 0x0A000400L, 0x02000408L, 0x0A000408L,</span>
+<span id="L250"><span class="lineNum">     250</span>              :      0x02020000L, 0x0A020000L, 0x02020008L, 0x0A020008L,</span>
+<span id="L251"><span class="lineNum">     251</span>              :      0x02020400L, 0x0A020400L, 0x02020408L, 0x0A020408L,</span>
+<span id="L252"><span class="lineNum">     252</span>              :      0x02000001L, 0x0A000001L, 0x02000009L, 0x0A000009L,</span>
+<span id="L253"><span class="lineNum">     253</span>              :      0x02000401L, 0x0A000401L, 0x02000409L, 0x0A000409L,</span>
+<span id="L254"><span class="lineNum">     254</span>              :      0x02020001L, 0x0A020001L, 0x02020009L, 0x0A020009L,</span>
+<span id="L255"><span class="lineNum">     255</span>              :      0x02020401L, 0x0A020401L, 0x02020409L, 0x0A020409L,</span>
+<span id="L256"><span class="lineNum">     256</span>              :      },</span>
+<span id="L257"><span class="lineNum">     257</span>              :     {</span>
+<span id="L258"><span class="lineNum">     258</span>              :      /* for D bits (numbered as per FIPS 46) 16 17 18 19 20 21 */</span>
+<span id="L259"><span class="lineNum">     259</span>              :      0x00000000L, 0x00000100L, 0x00080000L, 0x00080100L,</span>
+<span id="L260"><span class="lineNum">     260</span>              :      0x01000000L, 0x01000100L, 0x01080000L, 0x01080100L,</span>
+<span id="L261"><span class="lineNum">     261</span>              :      0x00000010L, 0x00000110L, 0x00080010L, 0x00080110L,</span>
+<span id="L262"><span class="lineNum">     262</span>              :      0x01000010L, 0x01000110L, 0x01080010L, 0x01080110L,</span>
+<span id="L263"><span class="lineNum">     263</span>              :      0x00200000L, 0x00200100L, 0x00280000L, 0x00280100L,</span>
+<span id="L264"><span class="lineNum">     264</span>              :      0x01200000L, 0x01200100L, 0x01280000L, 0x01280100L,</span>
+<span id="L265"><span class="lineNum">     265</span>              :      0x00200010L, 0x00200110L, 0x00280010L, 0x00280110L,</span>
+<span id="L266"><span class="lineNum">     266</span>              :      0x01200010L, 0x01200110L, 0x01280010L, 0x01280110L,</span>
+<span id="L267"><span class="lineNum">     267</span>              :      0x00000200L, 0x00000300L, 0x00080200L, 0x00080300L,</span>
+<span id="L268"><span class="lineNum">     268</span>              :      0x01000200L, 0x01000300L, 0x01080200L, 0x01080300L,</span>
+<span id="L269"><span class="lineNum">     269</span>              :      0x00000210L, 0x00000310L, 0x00080210L, 0x00080310L,</span>
+<span id="L270"><span class="lineNum">     270</span>              :      0x01000210L, 0x01000310L, 0x01080210L, 0x01080310L,</span>
+<span id="L271"><span class="lineNum">     271</span>              :      0x00200200L, 0x00200300L, 0x00280200L, 0x00280300L,</span>
+<span id="L272"><span class="lineNum">     272</span>              :      0x01200200L, 0x01200300L, 0x01280200L, 0x01280300L,</span>
+<span id="L273"><span class="lineNum">     273</span>              :      0x00200210L, 0x00200310L, 0x00280210L, 0x00280310L,</span>
+<span id="L274"><span class="lineNum">     274</span>              :      0x01200210L, 0x01200310L, 0x01280210L, 0x01280310L,</span>
+<span id="L275"><span class="lineNum">     275</span>              :      },</span>
+<span id="L276"><span class="lineNum">     276</span>              :     {</span>
+<span id="L277"><span class="lineNum">     277</span>              :      /* for D bits (numbered as per FIPS 46) 22 23 24 25 27 28 */</span>
+<span id="L278"><span class="lineNum">     278</span>              :      0x00000000L, 0x04000000L, 0x00040000L, 0x04040000L,</span>
+<span id="L279"><span class="lineNum">     279</span>              :      0x00000002L, 0x04000002L, 0x00040002L, 0x04040002L,</span>
+<span id="L280"><span class="lineNum">     280</span>              :      0x00002000L, 0x04002000L, 0x00042000L, 0x04042000L,</span>
+<span id="L281"><span class="lineNum">     281</span>              :      0x00002002L, 0x04002002L, 0x00042002L, 0x04042002L,</span>
+<span id="L282"><span class="lineNum">     282</span>              :      0x00000020L, 0x04000020L, 0x00040020L, 0x04040020L,</span>
+<span id="L283"><span class="lineNum">     283</span>              :      0x00000022L, 0x04000022L, 0x00040022L, 0x04040022L,</span>
+<span id="L284"><span class="lineNum">     284</span>              :      0x00002020L, 0x04002020L, 0x00042020L, 0x04042020L,</span>
+<span id="L285"><span class="lineNum">     285</span>              :      0x00002022L, 0x04002022L, 0x00042022L, 0x04042022L,</span>
+<span id="L286"><span class="lineNum">     286</span>              :      0x00000800L, 0x04000800L, 0x00040800L, 0x04040800L,</span>
+<span id="L287"><span class="lineNum">     287</span>              :      0x00000802L, 0x04000802L, 0x00040802L, 0x04040802L,</span>
+<span id="L288"><span class="lineNum">     288</span>              :      0x00002800L, 0x04002800L, 0x00042800L, 0x04042800L,</span>
+<span id="L289"><span class="lineNum">     289</span>              :      0x00002802L, 0x04002802L, 0x00042802L, 0x04042802L,</span>
+<span id="L290"><span class="lineNum">     290</span>              :      0x00000820L, 0x04000820L, 0x00040820L, 0x04040820L,</span>
+<span id="L291"><span class="lineNum">     291</span>              :      0x00000822L, 0x04000822L, 0x00040822L, 0x04040822L,</span>
+<span id="L292"><span class="lineNum">     292</span>              :      0x00002820L, 0x04002820L, 0x00042820L, 0x04042820L,</span>
+<span id="L293"><span class="lineNum">     293</span>              :      0x00002822L, 0x04002822L, 0x00042822L, 0x04042822L,</span>
+<span id="L294"><span class="lineNum">     294</span>              :      }</span>
+<span id="L295"><span class="lineNum">     295</span>              : };</span>
+<span id="L296"><span class="lineNum">     296</span>              : </span>
+<span id="L297"><span class="lineNum">     297</span>              : /* Return values as DES_set_key_checked() but always set the key */</span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaUNC">           0 : int DES_set_key(const_DES_cblock *key, DES_key_schedule *schedule)</span></span>
+<span id="L299"><span class="lineNum">     299</span>              : {</span>
+<span id="L300"><span class="lineNum">     300</span> <span class="tlaUNC">           0 :     int ret = 0;</span></span>
+<span id="L301"><span class="lineNum">     301</span>              : </span>
+<span id="L302"><span class="lineNum">     302</span> <span class="tlaUNC">           0 :     if (!DES_check_key_parity(key))</span></span>
+<span id="L303"><span class="lineNum">     303</span> <span class="tlaUNC">           0 :         ret = -1;</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaUNC">           0 :     if (DES_is_weak_key(key))</span></span>
+<span id="L305"><span class="lineNum">     305</span> <span class="tlaUNC">           0 :         ret = -2;</span></span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaUNC">           0 :     DES_set_key_unchecked(key, schedule);</span></span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L308"><span class="lineNum">     308</span>              : }</span>
+<span id="L309"><span class="lineNum">     309</span>              : </span>
+<span id="L310"><span class="lineNum">     310</span>              : /*-</span>
+<span id="L311"><span class="lineNum">     311</span>              :  * return 0 if key parity is odd (correct),</span>
+<span id="L312"><span class="lineNum">     312</span>              :  * return -1 if key parity error,</span>
+<span id="L313"><span class="lineNum">     313</span>              :  * return -2 if illegal weak key.</span>
+<span id="L314"><span class="lineNum">     314</span>              :  */</span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaUNC">           0 : int DES_set_key_checked(const_DES_cblock *key, DES_key_schedule *schedule)</span></span>
+<span id="L316"><span class="lineNum">     316</span>              : {</span>
+<span id="L317"><span class="lineNum">     317</span> <span class="tlaUNC">           0 :     if (!DES_check_key_parity(key))</span></span>
+<span id="L318"><span class="lineNum">     318</span> <span class="tlaUNC">           0 :         return -1;</span></span>
+<span id="L319"><span class="lineNum">     319</span> <span class="tlaUNC">           0 :     if (DES_is_weak_key(key))</span></span>
+<span id="L320"><span class="lineNum">     320</span> <span class="tlaUNC">           0 :         return -2;</span></span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaUNC">           0 :     DES_set_key_unchecked(key, schedule);</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaUNC">           0 :     return 0;</span></span>
+<span id="L323"><span class="lineNum">     323</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L324"><span class="lineNum">     324</span>              : </span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">         132 : void DES_set_key_unchecked(const_DES_cblock *key, DES_key_schedule *schedule)</span></span>
+<span id="L326"><span class="lineNum">     326</span>              : {</span>
+<span id="L327"><span class="lineNum">     327</span>              :     static const int shifts2[16] =</span>
+<span id="L328"><span class="lineNum">     328</span>              :         { 0, 0, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 0 };</span>
+<span id="L329"><span class="lineNum">     329</span>              :     register DES_LONG c, d, t, s, t2;</span>
+<span id="L330"><span class="lineNum">     330</span>              :     register const unsigned char *in;</span>
+<span id="L331"><span class="lineNum">     331</span>              :     register DES_LONG *k;</span>
+<span id="L332"><span class="lineNum">     332</span>              :     register int i;</span>
+<span id="L333"><span class="lineNum">     333</span>              : </span>
+<span id="L334"><span class="lineNum">     334</span>              : #ifdef OPENBSD_DEV_CRYPTO</span>
+<span id="L335"><span class="lineNum">     335</span>              :     memcpy(schedule-&gt;key, key, sizeof(schedule-&gt;key));</span>
+<span id="L336"><span class="lineNum">     336</span>              :     schedule-&gt;session = NULL;</span>
+<span id="L337"><span class="lineNum">     337</span>              : #endif</span>
+<span id="L338"><span class="lineNum">     338</span> <span class="tlaGNC">         132 :     k = &amp;schedule-&gt;ks-&gt;deslong[0];</span></span>
+<span id="L339"><span class="lineNum">     339</span> <span class="tlaGNC">         132 :     in = &amp;(*key)[0];</span></span>
+<span id="L340"><span class="lineNum">     340</span>              : </span>
+<span id="L341"><span class="lineNum">     341</span> <span class="tlaGNC">         132 :     c2l(in, c);</span></span>
+<span id="L342"><span class="lineNum">     342</span> <span class="tlaGNC">         132 :     c2l(in, d);</span></span>
+<span id="L343"><span class="lineNum">     343</span>              : </span>
+<span id="L344"><span class="lineNum">     344</span>              :     /*</span>
+<span id="L345"><span class="lineNum">     345</span>              :      * do PC1 in 47 simple operations. Thanks to John Fletcher</span>
+<span id="L346"><span class="lineNum">     346</span>              :      * for the inspiration.</span>
+<span id="L347"><span class="lineNum">     347</span>              :      */</span>
+<span id="L348"><span class="lineNum">     348</span> <span class="tlaGNC">         132 :     PERM_OP(d, c, t, 4, 0x0f0f0f0fL);</span></span>
+<span id="L349"><span class="lineNum">     349</span> <span class="tlaGNC">         132 :     HPERM_OP(c, t, -2, 0xcccc0000L);</span></span>
+<span id="L350"><span class="lineNum">     350</span> <span class="tlaGNC">         132 :     HPERM_OP(d, t, -2, 0xcccc0000L);</span></span>
+<span id="L351"><span class="lineNum">     351</span> <span class="tlaGNC">         132 :     PERM_OP(d, c, t, 1, 0x55555555L);</span></span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaGNC">         132 :     PERM_OP(c, d, t, 8, 0x00ff00ffL);</span></span>
+<span id="L353"><span class="lineNum">     353</span> <span class="tlaGNC">         132 :     PERM_OP(d, c, t, 1, 0x55555555L);</span></span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaGNC">         396 :     d = (((d &amp; 0x000000ffL) &lt;&lt; 16L) | (d &amp; 0x0000ff00L) |</span></span>
+<span id="L355"><span class="lineNum">     355</span> <span class="tlaGNC">         264 :          ((d &amp; 0x00ff0000L) &gt;&gt; 16L) | ((c &amp; 0xf0000000L) &gt;&gt; 4L));</span></span>
+<span id="L356"><span class="lineNum">     356</span> <span class="tlaGNC">         132 :     c &amp;= 0x0fffffffL;</span></span>
+<span id="L357"><span class="lineNum">     357</span>              : </span>
+<span id="L358"><span class="lineNum">     358</span> <span class="tlaGNC">        2244 :     for (i = 0; i &lt; ITERATIONS; i++) {</span></span>
+<span id="L359"><span class="lineNum">     359</span> <span class="tlaGNC">        2112 :         if (shifts2[i]) {</span></span>
+<span id="L360"><span class="lineNum">     360</span> <span class="tlaGNC">        1584 :             c = ((c &gt;&gt; 2L) | (c &lt;&lt; 26L));</span></span>
+<span id="L361"><span class="lineNum">     361</span> <span class="tlaGNC">        1584 :             d = ((d &gt;&gt; 2L) | (d &lt;&lt; 26L));</span></span>
+<span id="L362"><span class="lineNum">     362</span> <span class="tlaGNC">        1584 :         } else {</span></span>
+<span id="L363"><span class="lineNum">     363</span> <span class="tlaGNC">         528 :             c = ((c &gt;&gt; 1L) | (c &lt;&lt; 27L));</span></span>
+<span id="L364"><span class="lineNum">     364</span> <span class="tlaGNC">         528 :             d = ((d &gt;&gt; 1L) | (d &lt;&lt; 27L));</span></span>
+<span id="L365"><span class="lineNum">     365</span>              :         }</span>
+<span id="L366"><span class="lineNum">     366</span> <span class="tlaGNC">        2112 :         c &amp;= 0x0fffffffL;</span></span>
+<span id="L367"><span class="lineNum">     367</span> <span class="tlaGNC">        2112 :         d &amp;= 0x0fffffffL;</span></span>
+<span id="L368"><span class="lineNum">     368</span>              :         /*</span>
+<span id="L369"><span class="lineNum">     369</span>              :          * could be a few less shifts but I am to lazy at this point in time</span>
+<span id="L370"><span class="lineNum">     370</span>              :          * to investigate</span>
+<span id="L371"><span class="lineNum">     371</span>              :          */</span>
+<span id="L372"><span class="lineNum">     372</span> <span class="tlaGNC">        6336 :         s = des_skb[0][(c) &amp; 0x3f] |</span></span>
+<span id="L373"><span class="lineNum">     373</span> <span class="tlaGNC">        4224 :             des_skb[1][((c &gt;&gt; 6L) &amp; 0x03) | ((c &gt;&gt; 7L) &amp; 0x3c)] |</span></span>
+<span id="L374"><span class="lineNum">     374</span> <span class="tlaGNC">        4224 :             des_skb[2][((c &gt;&gt; 13L) &amp; 0x0f) | ((c &gt;&gt; 14L) &amp; 0x30)] |</span></span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaGNC">        4224 :             des_skb[3][((c &gt;&gt; 20L) &amp; 0x01) | ((c &gt;&gt; 21L) &amp; 0x06) |</span></span>
+<span id="L376"><span class="lineNum">     376</span> <span class="tlaGNC">        2112 :                        ((c &gt;&gt; 22L) &amp; 0x38)];</span></span>
+<span id="L377"><span class="lineNum">     377</span> <span class="tlaGNC">        6336 :         t = des_skb[4][(d) &amp; 0x3f] |</span></span>
+<span id="L378"><span class="lineNum">     378</span> <span class="tlaGNC">        4224 :             des_skb[5][((d &gt;&gt; 7L) &amp; 0x03) | ((d &gt;&gt; 8L) &amp; 0x3c)] |</span></span>
+<span id="L379"><span class="lineNum">     379</span> <span class="tlaGNC">        4224 :             des_skb[6][(d &gt;&gt; 15L) &amp; 0x3f] |</span></span>
+<span id="L380"><span class="lineNum">     380</span> <span class="tlaGNC">        2112 :             des_skb[7][((d &gt;&gt; 21L) &amp; 0x0f) | ((d &gt;&gt; 22L) &amp; 0x30)];</span></span>
+<span id="L381"><span class="lineNum">     381</span>              : </span>
+<span id="L382"><span class="lineNum">     382</span>              :         /* table contained 0213 4657 */</span>
+<span id="L383"><span class="lineNum">     383</span> <span class="tlaGNC">        2112 :         t2 = ((t &lt;&lt; 16L) | (s &amp; 0x0000ffffL)) &amp; 0xffffffffL;</span></span>
+<span id="L384"><span class="lineNum">     384</span> <span class="tlaGNC">        2112 :         *(k++) = ROTATE(t2, 30) &amp; 0xffffffffL;</span></span>
+<span id="L385"><span class="lineNum">     385</span>              : </span>
+<span id="L386"><span class="lineNum">     386</span> <span class="tlaGNC">        2112 :         t2 = ((s &gt;&gt; 16L) | (t &amp; 0xffff0000L));</span></span>
+<span id="L387"><span class="lineNum">     387</span> <span class="tlaGNC">        2112 :         *(k++) = ROTATE(t2, 26) &amp; 0xffffffffL;</span></span>
+<span id="L388"><span class="lineNum">     388</span> <span class="tlaGNC">        2112 :     }</span></span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaGNC">         132 : }</span></span>
+<span id="L390"><span class="lineNum">     390</span>              : </span>
+<span id="L391"><span class="lineNum">     391</span> <span class="tlaUNC">           0 : int DES_key_sched(const_DES_cblock *key, DES_key_schedule *schedule)</span></span>
+<span id="L392"><span class="lineNum">     392</span>              : {</span>
+<span id="L393"><span class="lineNum">     393</span> <span class="tlaUNC">           0 :     return DES_set_key(key, schedule);</span></span>
+<span id="L394"><span class="lineNum">     394</span>              : }</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

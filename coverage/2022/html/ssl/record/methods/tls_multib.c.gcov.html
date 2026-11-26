@@ -1,0 +1,263 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2022) - ssl/record/methods/tls_multib.c</title>
+  <link rel="stylesheet" type="text/css" href="../../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../../index.html" title="Click to go to top-level">top level</a> - <a href="../../index.html" title="Click to go to directory ssl">ssl</a>/<a href="../index.html" title="Click to go to directory record">record</a>/<a href="index.html" title="Click to go to directory methods">methods</a> - tls_multib.c<span style="font-size: 80%;"> (source / <a href="tls_multib.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2022)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">69.6&nbsp;%</td>
+            <td class="headerCovTableEntry">23</td>
+            <td class="headerCovTableEntry">16</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:54:39</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">4</td>
+            <td class="headerCovTableEntry">4</td>
+          </tr>
+                  <tr><td><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2022 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &quot;../../ssl_local.h&quot;</span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &quot;../record_local.h&quot;</span>
+<span id="L12"><span class="lineNum">      12</span>              : #include &quot;recmethod_local.h&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>              : </span>
+<span id="L14"><span class="lineNum">      14</span>              : #if defined(OPENSSL_SMALL_FOOTPRINT) \</span>
+<span id="L15"><span class="lineNum">      15</span>              :     || !(defined(AES_ASM) &amp;&amp; (defined(__x86_64) \</span>
+<span id="L16"><span class="lineNum">      16</span>              :                               || defined(__x86_64__) \</span>
+<span id="L17"><span class="lineNum">      17</span>              :                               || defined(_M_AMD64) \</span>
+<span id="L18"><span class="lineNum">      18</span>              :                               || defined(_M_X64)))</span>
+<span id="L19"><span class="lineNum">      19</span>              : # undef EVP_CIPH_FLAG_TLS1_1_MULTIBLOCK</span>
+<span id="L20"><span class="lineNum">      20</span>              : # define EVP_CIPH_FLAG_TLS1_1_MULTIBLOCK 0</span>
+<span id="L21"><span class="lineNum">      21</span>              : #endif</span>
+<span id="L22"><span class="lineNum">      22</span>              : </span>
+<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">         196 : static int tls_is_multiblock_capable(OSSL_RECORD_LAYER *rl, int type,</span></span>
+<span id="L24"><span class="lineNum">      24</span>              :                                      size_t len, size_t fraglen)</span>
+<span id="L25"><span class="lineNum">      25</span>              : {</span>
+<span id="L26"><span class="lineNum">      26</span>              : #if !defined(OPENSSL_NO_MULTIBLOCK) &amp;&amp; EVP_CIPH_FLAG_TLS1_1_MULTIBLOCK</span>
+<span id="L27"><span class="lineNum">      27</span>              :     if (type == SSL3_RT_APPLICATION_DATA</span>
+<span id="L28"><span class="lineNum">      28</span>              :             &amp;&amp; len &gt;= 4 * fraglen</span>
+<span id="L29"><span class="lineNum">      29</span>              :             &amp;&amp; rl-&gt;compctx == NULL</span>
+<span id="L30"><span class="lineNum">      30</span>              :             &amp;&amp; rl-&gt;msg_callback == NULL</span>
+<span id="L31"><span class="lineNum">      31</span>              :             &amp;&amp; !rl-&gt;use_etm</span>
+<span id="L32"><span class="lineNum">      32</span>              :             &amp;&amp; RLAYER_USE_EXPLICIT_IV(rl)</span>
+<span id="L33"><span class="lineNum">      33</span>              :             &amp;&amp; !BIO_get_ktls_send(rl-&gt;bio)</span>
+<span id="L34"><span class="lineNum">      34</span>              :             &amp;&amp; (EVP_CIPHER_get_flags(EVP_CIPHER_CTX_get0_cipher(rl-&gt;enc_ctx))</span>
+<span id="L35"><span class="lineNum">      35</span>              :                 &amp; EVP_CIPH_FLAG_TLS1_1_MULTIBLOCK) != 0)</span>
+<span id="L36"><span class="lineNum">      36</span>              :         return 1;</span>
+<span id="L37"><span class="lineNum">      37</span>              : #endif</span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaGNC">         196 :     return 0;</span></span>
+<span id="L39"><span class="lineNum">      39</span>              : }</span>
+<span id="L40"><span class="lineNum">      40</span>              : </span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">         196 : size_t tls_get_max_records_multiblock(OSSL_RECORD_LAYER *rl, int type,</span></span>
+<span id="L42"><span class="lineNum">      42</span>              :                                       size_t len, size_t maxfrag,</span>
+<span id="L43"><span class="lineNum">      43</span>              :                                       size_t *preffrag)</span>
+<span id="L44"><span class="lineNum">      44</span>              : {</span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">         196 :     if (tls_is_multiblock_capable(rl, type, len, *preffrag)) {</span></span>
+<span id="L46"><span class="lineNum">      46</span>              :         /* minimize address aliasing conflicts */</span>
+<span id="L47"><span class="lineNum">      47</span> <span class="tlaUNC">           0 :         if ((*preffrag &amp; 0xfff) == 0)</span></span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaUNC">           0 :             *preffrag -= 512;</span></span>
+<span id="L49"><span class="lineNum">      49</span>              : </span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaUNC">           0 :         if (len &gt;= 8 * (*preffrag))</span></span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaUNC">           0 :             return 8;</span></span>
+<span id="L52"><span class="lineNum">      52</span>              : </span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaUNC">           0 :         return 4;</span></span>
+<span id="L54"><span class="lineNum">      54</span>              :     }</span>
+<span id="L55"><span class="lineNum">      55</span>              : </span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">         196 :     return tls_get_max_records_default(rl, type, len, maxfrag, preffrag);</span></span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">         196 : }</span></span>
+<span id="L58"><span class="lineNum">      58</span>              : </span>
+<span id="L59"><span class="lineNum">      59</span>              : /*</span>
+<span id="L60"><span class="lineNum">      60</span>              :  * Write records using the multiblock method.</span>
+<span id="L61"><span class="lineNum">      61</span>              :  *</span>
+<span id="L62"><span class="lineNum">      62</span>              :  * Returns 1 on success, 0 if multiblock isn't suitable (non-fatal error), or</span>
+<span id="L63"><span class="lineNum">      63</span>              :  * -1 on fatal error.</span>
+<span id="L64"><span class="lineNum">      64</span>              :  */</span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">         349 : static int tls_write_records_multiblock_int(OSSL_RECORD_LAYER *rl,</span></span>
+<span id="L66"><span class="lineNum">      66</span>              :                                             OSSL_RECORD_TEMPLATE *templates,</span>
+<span id="L67"><span class="lineNum">      67</span>              :                                             size_t numtempl)</span>
+<span id="L68"><span class="lineNum">      68</span>              : {</span>
+<span id="L69"><span class="lineNum">      69</span>              : #if !defined(OPENSSL_NO_MULTIBLOCK) &amp;&amp; EVP_CIPH_FLAG_TLS1_1_MULTIBLOCK</span>
+<span id="L70"><span class="lineNum">      70</span>              :     size_t i;</span>
+<span id="L71"><span class="lineNum">      71</span>              :     size_t totlen;</span>
+<span id="L72"><span class="lineNum">      72</span>              :     TLS_BUFFER *wb;</span>
+<span id="L73"><span class="lineNum">      73</span>              :     unsigned char aad[13];</span>
+<span id="L74"><span class="lineNum">      74</span>              :     EVP_CTRL_TLS1_1_MULTIBLOCK_PARAM mb_param;</span>
+<span id="L75"><span class="lineNum">      75</span>              :     size_t packlen;</span>
+<span id="L76"><span class="lineNum">      76</span>              :     int packleni;</span>
+<span id="L77"><span class="lineNum">      77</span>              : </span>
+<span id="L78"><span class="lineNum">      78</span>              :     if (numtempl != 4 &amp;&amp; numtempl != 8)</span>
+<span id="L79"><span class="lineNum">      79</span>              :         return 0;</span>
+<span id="L80"><span class="lineNum">      80</span>              : </span>
+<span id="L81"><span class="lineNum">      81</span>              :     /*</span>
+<span id="L82"><span class="lineNum">      82</span>              :      * Check templates have contiguous buffers and are all the same type and</span>
+<span id="L83"><span class="lineNum">      83</span>              :      * length</span>
+<span id="L84"><span class="lineNum">      84</span>              :      */</span>
+<span id="L85"><span class="lineNum">      85</span>              :     for (i = 1; i &lt; numtempl; i++) {</span>
+<span id="L86"><span class="lineNum">      86</span>              :         if (templates[i - 1].type != templates[i].type</span>
+<span id="L87"><span class="lineNum">      87</span>              :                 || templates[i - 1].buflen != templates[i].buflen</span>
+<span id="L88"><span class="lineNum">      88</span>              :                 || templates[i - 1].buf + templates[i - 1].buflen</span>
+<span id="L89"><span class="lineNum">      89</span>              :                    != templates[i].buf)</span>
+<span id="L90"><span class="lineNum">      90</span>              :             return 0;</span>
+<span id="L91"><span class="lineNum">      91</span>              :     }</span>
+<span id="L92"><span class="lineNum">      92</span>              : </span>
+<span id="L93"><span class="lineNum">      93</span>              :     totlen = templates[0].buflen * numtempl;</span>
+<span id="L94"><span class="lineNum">      94</span>              :     if (!tls_is_multiblock_capable(rl, templates[0].type, totlen,</span>
+<span id="L95"><span class="lineNum">      95</span>              :                                    templates[0].buflen))</span>
+<span id="L96"><span class="lineNum">      96</span>              :         return 0;</span>
+<span id="L97"><span class="lineNum">      97</span>              : </span>
+<span id="L98"><span class="lineNum">      98</span>              :     /*</span>
+<span id="L99"><span class="lineNum">      99</span>              :      * If we get this far, then multiblock is suitable</span>
+<span id="L100"><span class="lineNum">     100</span>              :      * Depending on platform multi-block can deliver several *times*</span>
+<span id="L101"><span class="lineNum">     101</span>              :      * better performance. Downside is that it has to allocate</span>
+<span id="L102"><span class="lineNum">     102</span>              :      * jumbo buffer to accommodate up to 8 records, but the</span>
+<span id="L103"><span class="lineNum">     103</span>              :      * compromise is considered worthy.</span>
+<span id="L104"><span class="lineNum">     104</span>              :      */</span>
+<span id="L105"><span class="lineNum">     105</span>              : </span>
+<span id="L106"><span class="lineNum">     106</span>              :     /*</span>
+<span id="L107"><span class="lineNum">     107</span>              :      * Allocate jumbo buffer. This will get freed next time we do a non</span>
+<span id="L108"><span class="lineNum">     108</span>              :      * multiblock write in the call to tls_setup_write_buffer() - the different</span>
+<span id="L109"><span class="lineNum">     109</span>              :      * buffer sizes will be spotted and the buffer reallocated.</span>
+<span id="L110"><span class="lineNum">     110</span>              :      */</span>
+<span id="L111"><span class="lineNum">     111</span>              :     packlen = EVP_CIPHER_CTX_ctrl(rl-&gt;enc_ctx,</span>
+<span id="L112"><span class="lineNum">     112</span>              :                                   EVP_CTRL_TLS1_1_MULTIBLOCK_MAX_BUFSIZE,</span>
+<span id="L113"><span class="lineNum">     113</span>              :                                   (int)templates[0].buflen, NULL);</span>
+<span id="L114"><span class="lineNum">     114</span>              :     packlen *= numtempl;</span>
+<span id="L115"><span class="lineNum">     115</span>              :     if (!tls_setup_write_buffer(rl, 1, packlen, packlen)) {</span>
+<span id="L116"><span class="lineNum">     116</span>              :         /* RLAYERfatal() already called */</span>
+<span id="L117"><span class="lineNum">     117</span>              :         return -1;</span>
+<span id="L118"><span class="lineNum">     118</span>              :     }</span>
+<span id="L119"><span class="lineNum">     119</span>              :     wb = &amp;rl-&gt;wbuf[0];</span>
+<span id="L120"><span class="lineNum">     120</span>              : </span>
+<span id="L121"><span class="lineNum">     121</span>              :     mb_param.interleave = numtempl;</span>
+<span id="L122"><span class="lineNum">     122</span>              :     memcpy(aad, rl-&gt;sequence, 8);</span>
+<span id="L123"><span class="lineNum">     123</span>              :     aad[8] = templates[0].type;</span>
+<span id="L124"><span class="lineNum">     124</span>              :     aad[9] = (unsigned char)(templates[0].version &gt;&gt; 8);</span>
+<span id="L125"><span class="lineNum">     125</span>              :     aad[10] = (unsigned char)(templates[0].version);</span>
+<span id="L126"><span class="lineNum">     126</span>              :     aad[11] = 0;</span>
+<span id="L127"><span class="lineNum">     127</span>              :     aad[12] = 0;</span>
+<span id="L128"><span class="lineNum">     128</span>              :     mb_param.out = NULL;</span>
+<span id="L129"><span class="lineNum">     129</span>              :     mb_param.inp = aad;</span>
+<span id="L130"><span class="lineNum">     130</span>              :     mb_param.len = totlen;</span>
+<span id="L131"><span class="lineNum">     131</span>              : </span>
+<span id="L132"><span class="lineNum">     132</span>              :     packleni = EVP_CIPHER_CTX_ctrl(rl-&gt;enc_ctx,</span>
+<span id="L133"><span class="lineNum">     133</span>              :                                    EVP_CTRL_TLS1_1_MULTIBLOCK_AAD,</span>
+<span id="L134"><span class="lineNum">     134</span>              :                                    sizeof(mb_param), &amp;mb_param);</span>
+<span id="L135"><span class="lineNum">     135</span>              :     packlen = (size_t)packleni;</span>
+<span id="L136"><span class="lineNum">     136</span>              :     if (packleni &lt;= 0 || packlen &gt; wb-&gt;len) { /* never happens */</span>
+<span id="L137"><span class="lineNum">     137</span>              :         RLAYERfatal(rl, SSL_AD_INTERNAL_ERROR, ERR_R_INTERNAL_ERROR);</span>
+<span id="L138"><span class="lineNum">     138</span>              :         return -1;</span>
+<span id="L139"><span class="lineNum">     139</span>              :     }</span>
+<span id="L140"><span class="lineNum">     140</span>              : </span>
+<span id="L141"><span class="lineNum">     141</span>              :     mb_param.out = wb-&gt;buf;</span>
+<span id="L142"><span class="lineNum">     142</span>              :     mb_param.inp = templates[0].buf;</span>
+<span id="L143"><span class="lineNum">     143</span>              :     mb_param.len = totlen;</span>
+<span id="L144"><span class="lineNum">     144</span>              : </span>
+<span id="L145"><span class="lineNum">     145</span>              :     if (EVP_CIPHER_CTX_ctrl(rl-&gt;enc_ctx,</span>
+<span id="L146"><span class="lineNum">     146</span>              :                             EVP_CTRL_TLS1_1_MULTIBLOCK_ENCRYPT,</span>
+<span id="L147"><span class="lineNum">     147</span>              :                             sizeof(mb_param), &amp;mb_param) &lt;= 0) {</span>
+<span id="L148"><span class="lineNum">     148</span>              :         RLAYERfatal(rl, SSL_AD_INTERNAL_ERROR, ERR_R_INTERNAL_ERROR);</span>
+<span id="L149"><span class="lineNum">     149</span>              :         return -1;</span>
+<span id="L150"><span class="lineNum">     150</span>              :     }</span>
+<span id="L151"><span class="lineNum">     151</span>              : </span>
+<span id="L152"><span class="lineNum">     152</span>              :     rl-&gt;sequence[7] += mb_param.interleave;</span>
+<span id="L153"><span class="lineNum">     153</span>              :     if (rl-&gt;sequence[7] &lt; mb_param.interleave) {</span>
+<span id="L154"><span class="lineNum">     154</span>              :         int j = 6;</span>
+<span id="L155"><span class="lineNum">     155</span>              :         while (j &gt;= 0 &amp;&amp; (++rl-&gt;sequence[j--]) == 0) ;</span>
+<span id="L156"><span class="lineNum">     156</span>              :     }</span>
+<span id="L157"><span class="lineNum">     157</span>              : </span>
+<span id="L158"><span class="lineNum">     158</span>              :     wb-&gt;offset = 0;</span>
+<span id="L159"><span class="lineNum">     159</span>              :     wb-&gt;left = packlen;</span>
+<span id="L160"><span class="lineNum">     160</span>              : </span>
+<span id="L161"><span class="lineNum">     161</span>              :     return 1;</span>
+<span id="L162"><span class="lineNum">     162</span>              : #else  /* !defined(OPENSSL_NO_MULTIBLOCK) &amp;&amp; EVP_CIPH_FLAG_TLS1_1_MULTIBLOCK */</span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">         349 :     return 0;</span></span>
+<span id="L164"><span class="lineNum">     164</span>              : #endif</span>
+<span id="L165"><span class="lineNum">     165</span>              : }</span>
+<span id="L166"><span class="lineNum">     166</span>              : </span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">         349 : int tls_write_records_multiblock(OSSL_RECORD_LAYER *rl,</span></span>
+<span id="L168"><span class="lineNum">     168</span>              :                                  OSSL_RECORD_TEMPLATE *templates,</span>
+<span id="L169"><span class="lineNum">     169</span>              :                                  size_t numtempl)</span>
+<span id="L170"><span class="lineNum">     170</span>              : {</span>
+<span id="L171"><span class="lineNum">     171</span>              :     int ret;</span>
+<span id="L172"><span class="lineNum">     172</span>              : </span>
+<span id="L173"><span class="lineNum">     173</span> <span class="tlaGNC">         349 :     ret = tls_write_records_multiblock_int(rl, templates, numtempl);</span></span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaGNC">         349 :     if (ret &lt; 0) {</span></span>
+<span id="L175"><span class="lineNum">     175</span>              :         /* RLAYERfatal already called */</span>
+<span id="L176"><span class="lineNum">     176</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L177"><span class="lineNum">     177</span>              :     }</span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">         349 :     if (ret == 0) {</span></span>
+<span id="L179"><span class="lineNum">     179</span>              :         /* Multiblock wasn't suitable so just do a standard write */</span>
+<span id="L180"><span class="lineNum">     180</span> <span class="tlaGNC">         349 :         if (!tls_write_records_default(rl, templates, numtempl)) {</span></span>
+<span id="L181"><span class="lineNum">     181</span>              :             /* RLAYERfatal already called */</span>
+<span id="L182"><span class="lineNum">     182</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L183"><span class="lineNum">     183</span>              :         }</span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaGNC">         349 :     }</span></span>
+<span id="L185"><span class="lineNum">     185</span>              : </span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaGNC">         349 :     return 1;</span></span>
+<span id="L187"><span class="lineNum">     187</span> <span class="tlaGNC">         349 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2025) - crypto/x509/v3_pcia.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory crypto">crypto</a>/<a href="index.html" title="Click to go to directory x509">x509</a> - v3_pcia.c<span style="font-size: 80%;"> (source / <a href="v3_pcia.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2025)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryMed">75.0&nbsp;%</td>
+            <td class="headerCovTableEntry">4</td>
+            <td class="headerCovTableEntry">3</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:48:20</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">30.0&nbsp;%</td>
+            <td class="headerCovTableEntry">10</td>
+            <td class="headerCovTableEntry">3</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2004-2016 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : /*</span>
+<span id="L11"><span class="lineNum">      11</span>              :  * This file is dual-licensed and is also available under the following</span>
+<span id="L12"><span class="lineNum">      12</span>              :  * terms:</span>
+<span id="L13"><span class="lineNum">      13</span>              :  *</span>
+<span id="L14"><span class="lineNum">      14</span>              :  * Copyright (c) 2004 Kungliga Tekniska Högskolan</span>
+<span id="L15"><span class="lineNum">      15</span>              :  * (Royal Institute of Technology, Stockholm, Sweden).</span>
+<span id="L16"><span class="lineNum">      16</span>              :  * All rights reserved.</span>
+<span id="L17"><span class="lineNum">      17</span>              :  *</span>
+<span id="L18"><span class="lineNum">      18</span>              :  * Redistribution and use in source and binary forms, with or without</span>
+<span id="L19"><span class="lineNum">      19</span>              :  * modification, are permitted provided that the following conditions</span>
+<span id="L20"><span class="lineNum">      20</span>              :  * are met:</span>
+<span id="L21"><span class="lineNum">      21</span>              :  *</span>
+<span id="L22"><span class="lineNum">      22</span>              :  * 1. Redistributions of source code must retain the above copyright</span>
+<span id="L23"><span class="lineNum">      23</span>              :  *    notice, this list of conditions and the following disclaimer.</span>
+<span id="L24"><span class="lineNum">      24</span>              :  *</span>
+<span id="L25"><span class="lineNum">      25</span>              :  * 2. Redistributions in binary form must reproduce the above copyright</span>
+<span id="L26"><span class="lineNum">      26</span>              :  *    notice, this list of conditions and the following disclaimer in the</span>
+<span id="L27"><span class="lineNum">      27</span>              :  *    documentation and/or other materials provided with the distribution.</span>
+<span id="L28"><span class="lineNum">      28</span>              :  *</span>
+<span id="L29"><span class="lineNum">      29</span>              :  * 3. Neither the name of the Institute nor the names of its contributors</span>
+<span id="L30"><span class="lineNum">      30</span>              :  *    may be used to endorse or promote products derived from this software</span>
+<span id="L31"><span class="lineNum">      31</span>              :  *    without specific prior written permission.</span>
+<span id="L32"><span class="lineNum">      32</span>              :  *</span>
+<span id="L33"><span class="lineNum">      33</span>              :  * THIS SOFTWARE IS PROVIDED BY THE INSTITUTE AND CONTRIBUTORS ``AS IS'' AND</span>
+<span id="L34"><span class="lineNum">      34</span>              :  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE</span>
+<span id="L35"><span class="lineNum">      35</span>              :  * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE</span>
+<span id="L36"><span class="lineNum">      36</span>              :  * ARE DISCLAIMED.  IN NO EVENT SHALL THE INSTITUTE OR CONTRIBUTORS BE LIABLE</span>
+<span id="L37"><span class="lineNum">      37</span>              :  * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL</span>
+<span id="L38"><span class="lineNum">      38</span>              :  * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS</span>
+<span id="L39"><span class="lineNum">      39</span>              :  * OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)</span>
+<span id="L40"><span class="lineNum">      40</span>              :  * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT</span>
+<span id="L41"><span class="lineNum">      41</span>              :  * LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY</span>
+<span id="L42"><span class="lineNum">      42</span>              :  * OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF</span>
+<span id="L43"><span class="lineNum">      43</span>              :  * SUCH DAMAGE.</span>
+<span id="L44"><span class="lineNum">      44</span>              :  */</span>
+<span id="L45"><span class="lineNum">      45</span>              : </span>
+<span id="L46"><span class="lineNum">      46</span>              : #include &lt;openssl/asn1.h&gt;</span>
+<span id="L47"><span class="lineNum">      47</span>              : #include &lt;openssl/asn1t.h&gt;</span>
+<span id="L48"><span class="lineNum">      48</span>              : #include &lt;openssl/x509v3.h&gt;</span>
+<span id="L49"><span class="lineNum">      49</span>              : </span>
+<span id="L50"><span class="lineNum">      50</span>              : ASN1_SEQUENCE(PROXY_POLICY) = {</span>
+<span id="L51"><span class="lineNum">      51</span>              :     ASN1_SIMPLE(PROXY_POLICY, policyLanguage, ASN1_OBJECT),</span>
+<span id="L52"><span class="lineNum">      52</span>              :     ASN1_OPT(PROXY_POLICY, policy, ASN1_OCTET_STRING)</span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">        2424 : } ASN1_SEQUENCE_END(PROXY_POLICY)</span></span>
+<span id="L54"><span class="lineNum">      54</span>              : </span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaUNC">           0 : IMPLEMENT_ASN1_FUNCTIONS(PROXY_POLICY)</span></span>
+<span id="L56"><span class="lineNum">      56</span>              : </span>
+<span id="L57"><span class="lineNum">      57</span>              : ASN1_SEQUENCE(PROXY_CERT_INFO_EXTENSION) = {</span>
+<span id="L58"><span class="lineNum">      58</span>              :     ASN1_OPT(PROXY_CERT_INFO_EXTENSION, pcPathLengthConstraint, ASN1_INTEGER),</span>
+<span id="L59"><span class="lineNum">      59</span>              :     ASN1_SIMPLE(PROXY_CERT_INFO_EXTENSION, proxyPolicy, PROXY_POLICY)</span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">         677 : } ASN1_SEQUENCE_END(PROXY_CERT_INFO_EXTENSION)</span></span>
+<span id="L61"><span class="lineNum">      61</span>              : </span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaGNC">           6 : IMPLEMENT_ASN1_FUNCTIONS(PROXY_CERT_INFO_EXTENSION)</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

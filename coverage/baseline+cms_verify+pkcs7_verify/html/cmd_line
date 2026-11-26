@@ -1,0 +1,1 @@
+genhtml /Users/adamtabak/Documents/fuzzing/coverage_collection/coverage/baseline+cms_verify+pkcs7_verify/coverage.info --output-directory /Users/adamtabak/Documents/fuzzing/coverage_collection/coverage/baseline+cms_verify+pkcs7_verify/html --hierarchical --title 'OpenSSL fuzz coverage: openssl (baseline+cms_verify+pkcs7_verify)'

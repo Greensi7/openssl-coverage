@@ -1,0 +1,594 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2021) - crypto/engine/eng_dyn.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory crypto">crypto</a>/<a href="index.html" title="Click to go to directory engine">engine</a> - eng_dyn.c<span style="font-size: 80%;"> (source / <a href="eng_dyn.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2021)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">0.0&nbsp;%</td>
+            <td class="headerCovTableEntry">229</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:57:45</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">0.0&nbsp;%</td>
+            <td class="headerCovTableEntry">11</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2001-2021 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : /* We need to use some engine deprecated APIs */</span>
+<span id="L11"><span class="lineNum">      11</span>              : #define OPENSSL_SUPPRESS_DEPRECATED</span>
+<span id="L12"><span class="lineNum">      12</span>              : </span>
+<span id="L13"><span class="lineNum">      13</span>              : #include &quot;eng_local.h&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>              : #include &quot;internal/dso.h&quot;</span>
+<span id="L15"><span class="lineNum">      15</span>              : #include &lt;openssl/crypto.h&gt;</span>
+<span id="L16"><span class="lineNum">      16</span>              : </span>
+<span id="L17"><span class="lineNum">      17</span>              : /*</span>
+<span id="L18"><span class="lineNum">      18</span>              :  * Shared libraries implementing ENGINEs for use by the &quot;dynamic&quot; ENGINE</span>
+<span id="L19"><span class="lineNum">      19</span>              :  * loader should implement the hook-up functions with the following</span>
+<span id="L20"><span class="lineNum">      20</span>              :  * prototypes.</span>
+<span id="L21"><span class="lineNum">      21</span>              :  */</span>
+<span id="L22"><span class="lineNum">      22</span>              : </span>
+<span id="L23"><span class="lineNum">      23</span>              : /* Our ENGINE handlers */</span>
+<span id="L24"><span class="lineNum">      24</span>              : static int dynamic_init(ENGINE *e);</span>
+<span id="L25"><span class="lineNum">      25</span>              : static int dynamic_finish(ENGINE *e);</span>
+<span id="L26"><span class="lineNum">      26</span>              : static int dynamic_ctrl(ENGINE *e, int cmd, long i, void *p,</span>
+<span id="L27"><span class="lineNum">      27</span>              :                         void (*f) (void));</span>
+<span id="L28"><span class="lineNum">      28</span>              : /* Predeclare our context type */</span>
+<span id="L29"><span class="lineNum">      29</span>              : typedef struct st_dynamic_data_ctx dynamic_data_ctx;</span>
+<span id="L30"><span class="lineNum">      30</span>              : /* The implementation for the important control command */</span>
+<span id="L31"><span class="lineNum">      31</span>              : static int dynamic_load(ENGINE *e, dynamic_data_ctx *ctx);</span>
+<span id="L32"><span class="lineNum">      32</span>              : </span>
+<span id="L33"><span class="lineNum">      33</span>              : #define DYNAMIC_CMD_SO_PATH             ENGINE_CMD_BASE</span>
+<span id="L34"><span class="lineNum">      34</span>              : #define DYNAMIC_CMD_NO_VCHECK           (ENGINE_CMD_BASE + 1)</span>
+<span id="L35"><span class="lineNum">      35</span>              : #define DYNAMIC_CMD_ID                  (ENGINE_CMD_BASE + 2)</span>
+<span id="L36"><span class="lineNum">      36</span>              : #define DYNAMIC_CMD_LIST_ADD            (ENGINE_CMD_BASE + 3)</span>
+<span id="L37"><span class="lineNum">      37</span>              : #define DYNAMIC_CMD_DIR_LOAD            (ENGINE_CMD_BASE + 4)</span>
+<span id="L38"><span class="lineNum">      38</span>              : #define DYNAMIC_CMD_DIR_ADD             (ENGINE_CMD_BASE + 5)</span>
+<span id="L39"><span class="lineNum">      39</span>              : #define DYNAMIC_CMD_LOAD                (ENGINE_CMD_BASE + 6)</span>
+<span id="L40"><span class="lineNum">      40</span>              : </span>
+<span id="L41"><span class="lineNum">      41</span>              : /* The constants used when creating the ENGINE */</span>
+<span id="L42"><span class="lineNum">      42</span>              : static const char *engine_dynamic_id = &quot;dynamic&quot;;</span>
+<span id="L43"><span class="lineNum">      43</span>              : static const char *engine_dynamic_name = &quot;Dynamic engine loading support&quot;;</span>
+<span id="L44"><span class="lineNum">      44</span>              : static const ENGINE_CMD_DEFN dynamic_cmd_defns[] = {</span>
+<span id="L45"><span class="lineNum">      45</span>              :     {DYNAMIC_CMD_SO_PATH,</span>
+<span id="L46"><span class="lineNum">      46</span>              :      &quot;SO_PATH&quot;,</span>
+<span id="L47"><span class="lineNum">      47</span>              :      &quot;Specifies the path to the new ENGINE shared library&quot;,</span>
+<span id="L48"><span class="lineNum">      48</span>              :      ENGINE_CMD_FLAG_STRING},</span>
+<span id="L49"><span class="lineNum">      49</span>              :     {DYNAMIC_CMD_NO_VCHECK,</span>
+<span id="L50"><span class="lineNum">      50</span>              :      &quot;NO_VCHECK&quot;,</span>
+<span id="L51"><span class="lineNum">      51</span>              :      &quot;Specifies to continue even if version checking fails (boolean)&quot;,</span>
+<span id="L52"><span class="lineNum">      52</span>              :      ENGINE_CMD_FLAG_NUMERIC},</span>
+<span id="L53"><span class="lineNum">      53</span>              :     {DYNAMIC_CMD_ID,</span>
+<span id="L54"><span class="lineNum">      54</span>              :      &quot;ID&quot;,</span>
+<span id="L55"><span class="lineNum">      55</span>              :      &quot;Specifies an ENGINE id name for loading&quot;,</span>
+<span id="L56"><span class="lineNum">      56</span>              :      ENGINE_CMD_FLAG_STRING},</span>
+<span id="L57"><span class="lineNum">      57</span>              :     {DYNAMIC_CMD_LIST_ADD,</span>
+<span id="L58"><span class="lineNum">      58</span>              :      &quot;LIST_ADD&quot;,</span>
+<span id="L59"><span class="lineNum">      59</span>              :      &quot;Whether to add a loaded ENGINE to the internal list (0=no,1=yes,2=mandatory)&quot;,</span>
+<span id="L60"><span class="lineNum">      60</span>              :      ENGINE_CMD_FLAG_NUMERIC},</span>
+<span id="L61"><span class="lineNum">      61</span>              :     {DYNAMIC_CMD_DIR_LOAD,</span>
+<span id="L62"><span class="lineNum">      62</span>              :      &quot;DIR_LOAD&quot;,</span>
+<span id="L63"><span class="lineNum">      63</span>              :      &quot;Specifies whether to load from 'DIR_ADD' directories (0=no,1=yes,2=mandatory)&quot;,</span>
+<span id="L64"><span class="lineNum">      64</span>              :      ENGINE_CMD_FLAG_NUMERIC},</span>
+<span id="L65"><span class="lineNum">      65</span>              :     {DYNAMIC_CMD_DIR_ADD,</span>
+<span id="L66"><span class="lineNum">      66</span>              :      &quot;DIR_ADD&quot;,</span>
+<span id="L67"><span class="lineNum">      67</span>              :      &quot;Adds a directory from which ENGINEs can be loaded&quot;,</span>
+<span id="L68"><span class="lineNum">      68</span>              :      ENGINE_CMD_FLAG_STRING},</span>
+<span id="L69"><span class="lineNum">      69</span>              :     {DYNAMIC_CMD_LOAD,</span>
+<span id="L70"><span class="lineNum">      70</span>              :      &quot;LOAD&quot;,</span>
+<span id="L71"><span class="lineNum">      71</span>              :      &quot;Load up the ENGINE specified by other settings&quot;,</span>
+<span id="L72"><span class="lineNum">      72</span>              :      ENGINE_CMD_FLAG_NO_INPUT},</span>
+<span id="L73"><span class="lineNum">      73</span>              :     {0, NULL, NULL, 0}</span>
+<span id="L74"><span class="lineNum">      74</span>              : };</span>
+<span id="L75"><span class="lineNum">      75</span>              : </span>
+<span id="L76"><span class="lineNum">      76</span>              : /*</span>
+<span id="L77"><span class="lineNum">      77</span>              :  * Loading code stores state inside the ENGINE structure via the &quot;ex_data&quot;</span>
+<span id="L78"><span class="lineNum">      78</span>              :  * element. We load all our state into a single structure and use that as a</span>
+<span id="L79"><span class="lineNum">      79</span>              :  * single context in the &quot;ex_data&quot; stack.</span>
+<span id="L80"><span class="lineNum">      80</span>              :  */</span>
+<span id="L81"><span class="lineNum">      81</span>              : struct st_dynamic_data_ctx {</span>
+<span id="L82"><span class="lineNum">      82</span>              :     /* The DSO object we load that supplies the ENGINE code */</span>
+<span id="L83"><span class="lineNum">      83</span>              :     DSO *dynamic_dso;</span>
+<span id="L84"><span class="lineNum">      84</span>              :     /*</span>
+<span id="L85"><span class="lineNum">      85</span>              :      * The function pointer to the version checking shared library function</span>
+<span id="L86"><span class="lineNum">      86</span>              :      */</span>
+<span id="L87"><span class="lineNum">      87</span>              :     dynamic_v_check_fn v_check;</span>
+<span id="L88"><span class="lineNum">      88</span>              :     /*</span>
+<span id="L89"><span class="lineNum">      89</span>              :      * The function pointer to the engine-binding shared library function</span>
+<span id="L90"><span class="lineNum">      90</span>              :      */</span>
+<span id="L91"><span class="lineNum">      91</span>              :     dynamic_bind_engine bind_engine;</span>
+<span id="L92"><span class="lineNum">      92</span>              :     /* The default name/path for loading the shared library */</span>
+<span id="L93"><span class="lineNum">      93</span>              :     char *DYNAMIC_LIBNAME;</span>
+<span id="L94"><span class="lineNum">      94</span>              :     /* Whether to continue loading on a version check failure */</span>
+<span id="L95"><span class="lineNum">      95</span>              :     int no_vcheck;</span>
+<span id="L96"><span class="lineNum">      96</span>              :     /* If non-NULL, stipulates the 'id' of the ENGINE to be loaded */</span>
+<span id="L97"><span class="lineNum">      97</span>              :     char *engine_id;</span>
+<span id="L98"><span class="lineNum">      98</span>              :     /*</span>
+<span id="L99"><span class="lineNum">      99</span>              :      * If non-zero, a successfully loaded ENGINE should be added to the</span>
+<span id="L100"><span class="lineNum">     100</span>              :      * internal ENGINE list. If 2, the add must succeed or the entire load</span>
+<span id="L101"><span class="lineNum">     101</span>              :      * should fail.</span>
+<span id="L102"><span class="lineNum">     102</span>              :      */</span>
+<span id="L103"><span class="lineNum">     103</span>              :     int list_add_value;</span>
+<span id="L104"><span class="lineNum">     104</span>              :     /* The symbol name for the version checking function */</span>
+<span id="L105"><span class="lineNum">     105</span>              :     const char *DYNAMIC_F1;</span>
+<span id="L106"><span class="lineNum">     106</span>              :     /* The symbol name for the &quot;initialise ENGINE structure&quot; function */</span>
+<span id="L107"><span class="lineNum">     107</span>              :     const char *DYNAMIC_F2;</span>
+<span id="L108"><span class="lineNum">     108</span>              :     /*</span>
+<span id="L109"><span class="lineNum">     109</span>              :      * Whether to never use 'dirs', use 'dirs' as a fallback, or only use</span>
+<span id="L110"><span class="lineNum">     110</span>              :      * 'dirs' for loading. Default is to use 'dirs' as a fallback.</span>
+<span id="L111"><span class="lineNum">     111</span>              :      */</span>
+<span id="L112"><span class="lineNum">     112</span>              :     int dir_load;</span>
+<span id="L113"><span class="lineNum">     113</span>              :     /* A stack of directories from which ENGINEs could be loaded */</span>
+<span id="L114"><span class="lineNum">     114</span>              :     STACK_OF(OPENSSL_STRING) *dirs;</span>
+<span id="L115"><span class="lineNum">     115</span>              : };</span>
+<span id="L116"><span class="lineNum">     116</span>              : </span>
+<span id="L117"><span class="lineNum">     117</span>              : /*</span>
+<span id="L118"><span class="lineNum">     118</span>              :  * This is the &quot;ex_data&quot; index we obtain and reserve for use with our context</span>
+<span id="L119"><span class="lineNum">     119</span>              :  * structure.</span>
+<span id="L120"><span class="lineNum">     120</span>              :  */</span>
+<span id="L121"><span class="lineNum">     121</span>              : static int dynamic_ex_data_idx = -1;</span>
+<span id="L122"><span class="lineNum">     122</span>              : </span>
+<span id="L123"><span class="lineNum">     123</span> <span class="tlaUNC">           0 : static void int_free_str(char *s)</span></span>
+<span id="L124"><span class="lineNum">     124</span>              : {</span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaUNC">           0 :     OPENSSL_free(s);</span></span>
+<span id="L126"><span class="lineNum">     126</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L127"><span class="lineNum">     127</span>              : </span>
+<span id="L128"><span class="lineNum">     128</span>              : /*</span>
+<span id="L129"><span class="lineNum">     129</span>              :  * Because our ex_data element may or may not get allocated depending on</span>
+<span id="L130"><span class="lineNum">     130</span>              :  * whether a &quot;first-use&quot; occurs before the ENGINE is freed, we have a memory</span>
+<span id="L131"><span class="lineNum">     131</span>              :  * leak problem to solve. We can't declare a &quot;new&quot; handler for the ex_data as</span>
+<span id="L132"><span class="lineNum">     132</span>              :  * we don't want a dynamic_data_ctx in *all* ENGINE structures of all types</span>
+<span id="L133"><span class="lineNum">     133</span>              :  * (this is a bug in the design of CRYPTO_EX_DATA). As such, we just declare</span>
+<span id="L134"><span class="lineNum">     134</span>              :  * a &quot;free&quot; handler and that will get called if an ENGINE is being destroyed</span>
+<span id="L135"><span class="lineNum">     135</span>              :  * and there was an ex_data element corresponding to our context type.</span>
+<span id="L136"><span class="lineNum">     136</span>              :  */</span>
+<span id="L137"><span class="lineNum">     137</span> <span class="tlaUNC">           0 : static void dynamic_data_ctx_free_func(void *parent, void *ptr,</span></span>
+<span id="L138"><span class="lineNum">     138</span>              :                                        CRYPTO_EX_DATA *ad, int idx, long argl,</span>
+<span id="L139"><span class="lineNum">     139</span>              :                                        void *argp)</span>
+<span id="L140"><span class="lineNum">     140</span>              : {</span>
+<span id="L141"><span class="lineNum">     141</span> <span class="tlaUNC">           0 :     if (ptr) {</span></span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaUNC">           0 :         dynamic_data_ctx *ctx = (dynamic_data_ctx *)ptr;</span></span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaUNC">           0 :         DSO_free(ctx-&gt;dynamic_dso);</span></span>
+<span id="L144"><span class="lineNum">     144</span> <span class="tlaUNC">           0 :         OPENSSL_free(ctx-&gt;DYNAMIC_LIBNAME);</span></span>
+<span id="L145"><span class="lineNum">     145</span> <span class="tlaUNC">           0 :         OPENSSL_free(ctx-&gt;engine_id);</span></span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaUNC">           0 :         sk_OPENSSL_STRING_pop_free(ctx-&gt;dirs, int_free_str);</span></span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaUNC">           0 :         OPENSSL_free(ctx);</span></span>
+<span id="L148"><span class="lineNum">     148</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L150"><span class="lineNum">     150</span>              : </span>
+<span id="L151"><span class="lineNum">     151</span>              : /*</span>
+<span id="L152"><span class="lineNum">     152</span>              :  * Construct the per-ENGINE context. We create it blindly and then use a lock</span>
+<span id="L153"><span class="lineNum">     153</span>              :  * to check for a race - if so, all but one of the threads &quot;racing&quot; will have</span>
+<span id="L154"><span class="lineNum">     154</span>              :  * wasted their time. The alternative involves creating everything inside the</span>
+<span id="L155"><span class="lineNum">     155</span>              :  * lock which is far worse.</span>
+<span id="L156"><span class="lineNum">     156</span>              :  */</span>
+<span id="L157"><span class="lineNum">     157</span> <span class="tlaUNC">           0 : static int dynamic_set_data_ctx(ENGINE *e, dynamic_data_ctx **ctx)</span></span>
+<span id="L158"><span class="lineNum">     158</span>              : {</span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaUNC">           0 :     dynamic_data_ctx *c = OPENSSL_zalloc(sizeof(*c));</span></span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaUNC">           0 :     int ret = 0;</span></span>
+<span id="L161"><span class="lineNum">     161</span>              : </span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaUNC">           0 :     if (c == NULL) {</span></span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_ENGINE, ERR_R_MALLOC_FAILURE);</span></span>
+<span id="L164"><span class="lineNum">     164</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L165"><span class="lineNum">     165</span>              :     }</span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaUNC">           0 :     c-&gt;dirs = sk_OPENSSL_STRING_new_null();</span></span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaUNC">           0 :     if (c-&gt;dirs == NULL) {</span></span>
+<span id="L168"><span class="lineNum">     168</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_ENGINE, ERR_R_MALLOC_FAILURE);</span></span>
+<span id="L169"><span class="lineNum">     169</span> <span class="tlaUNC">           0 :         goto end;</span></span>
+<span id="L170"><span class="lineNum">     170</span>              :     }</span>
+<span id="L171"><span class="lineNum">     171</span> <span class="tlaUNC">           0 :     c-&gt;DYNAMIC_F1 = &quot;v_check&quot;;</span></span>
+<span id="L172"><span class="lineNum">     172</span> <span class="tlaUNC">           0 :     c-&gt;DYNAMIC_F2 = &quot;bind_engine&quot;;</span></span>
+<span id="L173"><span class="lineNum">     173</span> <span class="tlaUNC">           0 :     c-&gt;dir_load = 1;</span></span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaUNC">           0 :     if (!CRYPTO_THREAD_write_lock(global_engine_lock))</span></span>
+<span id="L175"><span class="lineNum">     175</span> <span class="tlaUNC">           0 :         goto end;</span></span>
+<span id="L176"><span class="lineNum">     176</span> <span class="tlaUNC">           0 :     if ((*ctx = (dynamic_data_ctx *)ENGINE_get_ex_data(e,</span></span>
+<span id="L177"><span class="lineNum">     177</span> <span class="tlaUNC">           0 :                                                        dynamic_ex_data_idx))</span></span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaUNC">           0 :         == NULL) {</span></span>
+<span id="L179"><span class="lineNum">     179</span>              :         /* Good, we're the first */</span>
+<span id="L180"><span class="lineNum">     180</span> <span class="tlaUNC">           0 :         ret = ENGINE_set_ex_data(e, dynamic_ex_data_idx, c);</span></span>
+<span id="L181"><span class="lineNum">     181</span> <span class="tlaUNC">           0 :         if (ret) {</span></span>
+<span id="L182"><span class="lineNum">     182</span> <span class="tlaUNC">           0 :             *ctx = c;</span></span>
+<span id="L183"><span class="lineNum">     183</span> <span class="tlaUNC">           0 :             c = NULL;</span></span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L185"><span class="lineNum">     185</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaUNC">           0 :     CRYPTO_THREAD_unlock(global_engine_lock);</span></span>
+<span id="L187"><span class="lineNum">     187</span> <span class="tlaUNC">           0 :     ret = 1;</span></span>
+<span id="L188"><span class="lineNum">     188</span>              :     /*</span>
+<span id="L189"><span class="lineNum">     189</span>              :      * If we lost the race to set the context, c is non-NULL and *ctx is the</span>
+<span id="L190"><span class="lineNum">     190</span>              :      * context of the thread that won.</span>
+<span id="L191"><span class="lineNum">     191</span>              :      */</span>
+<span id="L192"><span class="lineNum">     192</span>              : end:</span>
+<span id="L193"><span class="lineNum">     193</span> <span class="tlaUNC">           0 :     if (c != NULL)</span></span>
+<span id="L194"><span class="lineNum">     194</span> <span class="tlaUNC">           0 :         sk_OPENSSL_STRING_free(c-&gt;dirs);</span></span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaUNC">           0 :     OPENSSL_free(c);</span></span>
+<span id="L196"><span class="lineNum">     196</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L197"><span class="lineNum">     197</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L198"><span class="lineNum">     198</span>              : </span>
+<span id="L199"><span class="lineNum">     199</span>              : /*</span>
+<span id="L200"><span class="lineNum">     200</span>              :  * This function retrieves the context structure from an ENGINE's &quot;ex_data&quot;,</span>
+<span id="L201"><span class="lineNum">     201</span>              :  * or if it doesn't exist yet, sets it up.</span>
+<span id="L202"><span class="lineNum">     202</span>              :  */</span>
+<span id="L203"><span class="lineNum">     203</span> <span class="tlaUNC">           0 : static dynamic_data_ctx *dynamic_get_data_ctx(ENGINE *e)</span></span>
+<span id="L204"><span class="lineNum">     204</span>              : {</span>
+<span id="L205"><span class="lineNum">     205</span>              :     dynamic_data_ctx *ctx;</span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaUNC">           0 :     if (dynamic_ex_data_idx &lt; 0) {</span></span>
+<span id="L207"><span class="lineNum">     207</span>              :         /*</span>
+<span id="L208"><span class="lineNum">     208</span>              :          * Create and register the ENGINE ex_data, and associate our &quot;free&quot;</span>
+<span id="L209"><span class="lineNum">     209</span>              :          * function with it to ensure any allocated contexts get freed when</span>
+<span id="L210"><span class="lineNum">     210</span>              :          * an ENGINE goes underground.</span>
+<span id="L211"><span class="lineNum">     211</span>              :          */</span>
+<span id="L212"><span class="lineNum">     212</span> <span class="tlaUNC">           0 :         int new_idx = ENGINE_get_ex_new_index(0, NULL, NULL, NULL,</span></span>
+<span id="L213"><span class="lineNum">     213</span>              :                                               dynamic_data_ctx_free_func);</span>
+<span id="L214"><span class="lineNum">     214</span> <span class="tlaUNC">           0 :         if (new_idx == -1) {</span></span>
+<span id="L215"><span class="lineNum">     215</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_ENGINE, ENGINE_R_NO_INDEX);</span></span>
+<span id="L216"><span class="lineNum">     216</span> <span class="tlaUNC">           0 :             return NULL;</span></span>
+<span id="L217"><span class="lineNum">     217</span>              :         }</span>
+<span id="L218"><span class="lineNum">     218</span> <span class="tlaUNC">           0 :         if (!CRYPTO_THREAD_write_lock(global_engine_lock))</span></span>
+<span id="L219"><span class="lineNum">     219</span> <span class="tlaUNC">           0 :             return NULL;</span></span>
+<span id="L220"><span class="lineNum">     220</span>              :         /* Avoid a race by checking again inside this lock */</span>
+<span id="L221"><span class="lineNum">     221</span> <span class="tlaUNC">           0 :         if (dynamic_ex_data_idx &lt; 0) {</span></span>
+<span id="L222"><span class="lineNum">     222</span>              :             /* Good, someone didn't beat us to it */</span>
+<span id="L223"><span class="lineNum">     223</span> <span class="tlaUNC">           0 :             dynamic_ex_data_idx = new_idx;</span></span>
+<span id="L224"><span class="lineNum">     224</span> <span class="tlaUNC">           0 :             new_idx = -1;</span></span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L226"><span class="lineNum">     226</span> <span class="tlaUNC">           0 :         CRYPTO_THREAD_unlock(global_engine_lock);</span></span>
+<span id="L227"><span class="lineNum">     227</span>              :         /*</span>
+<span id="L228"><span class="lineNum">     228</span>              :          * In theory we could &quot;give back&quot; the index here if (new_idx&gt;-1), but</span>
+<span id="L229"><span class="lineNum">     229</span>              :          * it's not possible and wouldn't gain us much if it were.</span>
+<span id="L230"><span class="lineNum">     230</span>              :          */</span>
+<span id="L231"><span class="lineNum">     231</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L232"><span class="lineNum">     232</span> <span class="tlaUNC">           0 :     ctx = (dynamic_data_ctx *)ENGINE_get_ex_data(e, dynamic_ex_data_idx);</span></span>
+<span id="L233"><span class="lineNum">     233</span>              :     /* Check if the context needs to be created */</span>
+<span id="L234"><span class="lineNum">     234</span> <span class="tlaUNC">           0 :     if ((ctx == NULL) &amp;&amp; !dynamic_set_data_ctx(e, &amp;ctx))</span></span>
+<span id="L235"><span class="lineNum">     235</span>              :         /* &quot;set_data&quot; will set errors if necessary */</span>
+<span id="L236"><span class="lineNum">     236</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaUNC">           0 :     return ctx;</span></span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L239"><span class="lineNum">     239</span>              : </span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaUNC">           0 : static ENGINE *engine_dynamic(void)</span></span>
+<span id="L241"><span class="lineNum">     241</span>              : {</span>
+<span id="L242"><span class="lineNum">     242</span> <span class="tlaUNC">           0 :     ENGINE *ret = ENGINE_new();</span></span>
+<span id="L243"><span class="lineNum">     243</span> <span class="tlaUNC">           0 :     if (ret == NULL)</span></span>
+<span id="L244"><span class="lineNum">     244</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L245"><span class="lineNum">     245</span> <span class="tlaUNC">           0 :     if (!ENGINE_set_id(ret, engine_dynamic_id) ||</span></span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaUNC">           0 :         !ENGINE_set_name(ret, engine_dynamic_name) ||</span></span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaUNC">           0 :         !ENGINE_set_init_function(ret, dynamic_init) ||</span></span>
+<span id="L248"><span class="lineNum">     248</span> <span class="tlaUNC">           0 :         !ENGINE_set_finish_function(ret, dynamic_finish) ||</span></span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaUNC">           0 :         !ENGINE_set_ctrl_function(ret, dynamic_ctrl) ||</span></span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaUNC">           0 :         !ENGINE_set_flags(ret, ENGINE_FLAGS_BY_ID_COPY) ||</span></span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaUNC">           0 :         !ENGINE_set_cmd_defns(ret, dynamic_cmd_defns)) {</span></span>
+<span id="L252"><span class="lineNum">     252</span> <span class="tlaUNC">           0 :         ENGINE_free(ret);</span></span>
+<span id="L253"><span class="lineNum">     253</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L254"><span class="lineNum">     254</span>              :     }</span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L256"><span class="lineNum">     256</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L257"><span class="lineNum">     257</span>              : </span>
+<span id="L258"><span class="lineNum">     258</span> <span class="tlaUNC">           0 : void engine_load_dynamic_int(void)</span></span>
+<span id="L259"><span class="lineNum">     259</span>              : {</span>
+<span id="L260"><span class="lineNum">     260</span> <span class="tlaUNC">           0 :     ENGINE *toadd = engine_dynamic();</span></span>
+<span id="L261"><span class="lineNum">     261</span> <span class="tlaUNC">           0 :     if (!toadd)</span></span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaUNC">           0 :         return;</span></span>
+<span id="L263"><span class="lineNum">     263</span>              : </span>
+<span id="L264"><span class="lineNum">     264</span> <span class="tlaUNC">           0 :     ERR_set_mark();</span></span>
+<span id="L265"><span class="lineNum">     265</span> <span class="tlaUNC">           0 :     ENGINE_add(toadd);</span></span>
+<span id="L266"><span class="lineNum">     266</span>              :     /*</span>
+<span id="L267"><span class="lineNum">     267</span>              :      * If the &quot;add&quot; worked, it gets a structural reference. So either way, we</span>
+<span id="L268"><span class="lineNum">     268</span>              :      * release our just-created reference.</span>
+<span id="L269"><span class="lineNum">     269</span>              :      */</span>
+<span id="L270"><span class="lineNum">     270</span> <span class="tlaUNC">           0 :     ENGINE_free(toadd);</span></span>
+<span id="L271"><span class="lineNum">     271</span>              :     /*</span>
+<span id="L272"><span class="lineNum">     272</span>              :      * If the &quot;add&quot; didn't work, it was probably a conflict because it was</span>
+<span id="L273"><span class="lineNum">     273</span>              :      * already added (eg. someone calling ENGINE_load_blah then calling</span>
+<span id="L274"><span class="lineNum">     274</span>              :      * ENGINE_load_builtin_engines() perhaps).</span>
+<span id="L275"><span class="lineNum">     275</span>              :      */</span>
+<span id="L276"><span class="lineNum">     276</span> <span class="tlaUNC">           0 :     ERR_pop_to_mark();</span></span>
+<span id="L277"><span class="lineNum">     277</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L278"><span class="lineNum">     278</span>              : </span>
+<span id="L279"><span class="lineNum">     279</span> <span class="tlaUNC">           0 : static int dynamic_init(ENGINE *e)</span></span>
+<span id="L280"><span class="lineNum">     280</span>              : {</span>
+<span id="L281"><span class="lineNum">     281</span>              :     /*</span>
+<span id="L282"><span class="lineNum">     282</span>              :      * We always return failure - the &quot;dynamic&quot; engine itself can't be used</span>
+<span id="L283"><span class="lineNum">     283</span>              :      * for anything.</span>
+<span id="L284"><span class="lineNum">     284</span>              :      */</span>
+<span id="L285"><span class="lineNum">     285</span> <span class="tlaUNC">           0 :     return 0;</span></span>
+<span id="L286"><span class="lineNum">     286</span>              : }</span>
+<span id="L287"><span class="lineNum">     287</span>              : </span>
+<span id="L288"><span class="lineNum">     288</span> <span class="tlaUNC">           0 : static int dynamic_finish(ENGINE *e)</span></span>
+<span id="L289"><span class="lineNum">     289</span>              : {</span>
+<span id="L290"><span class="lineNum">     290</span>              :     /*</span>
+<span id="L291"><span class="lineNum">     291</span>              :      * This should never be called on account of &quot;dynamic_init&quot; always</span>
+<span id="L292"><span class="lineNum">     292</span>              :      * failing.</span>
+<span id="L293"><span class="lineNum">     293</span>              :      */</span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaUNC">           0 :     return 0;</span></span>
+<span id="L295"><span class="lineNum">     295</span>              : }</span>
+<span id="L296"><span class="lineNum">     296</span>              : </span>
+<span id="L297"><span class="lineNum">     297</span> <span class="tlaUNC">           0 : static int dynamic_ctrl(ENGINE *e, int cmd, long i, void *p, void (*f) (void))</span></span>
+<span id="L298"><span class="lineNum">     298</span>              : {</span>
+<span id="L299"><span class="lineNum">     299</span> <span class="tlaUNC">           0 :     dynamic_data_ctx *ctx = dynamic_get_data_ctx(e);</span></span>
+<span id="L300"><span class="lineNum">     300</span>              :     int initialised;</span>
+<span id="L301"><span class="lineNum">     301</span>              : </span>
+<span id="L302"><span class="lineNum">     302</span> <span class="tlaUNC">           0 :     if (!ctx) {</span></span>
+<span id="L303"><span class="lineNum">     303</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_ENGINE, ENGINE_R_NOT_LOADED);</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L305"><span class="lineNum">     305</span>              :     }</span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaUNC">           0 :     initialised = ((ctx-&gt;dynamic_dso == NULL) ? 0 : 1);</span></span>
+<span id="L307"><span class="lineNum">     307</span>              :     /* All our control commands require the ENGINE to be uninitialised */</span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaUNC">           0 :     if (initialised) {</span></span>
+<span id="L309"><span class="lineNum">     309</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_ENGINE, ENGINE_R_ALREADY_LOADED);</span></span>
+<span id="L310"><span class="lineNum">     310</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L311"><span class="lineNum">     311</span>              :     }</span>
+<span id="L312"><span class="lineNum">     312</span> <span class="tlaUNC">           0 :     switch (cmd) {</span></span>
+<span id="L313"><span class="lineNum">     313</span>              :     case DYNAMIC_CMD_SO_PATH:</span>
+<span id="L314"><span class="lineNum">     314</span>              :         /* a NULL 'p' or a string of zero-length is the same thing */</span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaUNC">           0 :         if (p &amp;&amp; (strlen((const char *)p) &lt; 1))</span></span>
+<span id="L316"><span class="lineNum">     316</span> <span class="tlaUNC">           0 :             p = NULL;</span></span>
+<span id="L317"><span class="lineNum">     317</span> <span class="tlaUNC">           0 :         OPENSSL_free(ctx-&gt;DYNAMIC_LIBNAME);</span></span>
+<span id="L318"><span class="lineNum">     318</span> <span class="tlaUNC">           0 :         if (p)</span></span>
+<span id="L319"><span class="lineNum">     319</span> <span class="tlaUNC">           0 :             ctx-&gt;DYNAMIC_LIBNAME = OPENSSL_strdup(p);</span></span>
+<span id="L320"><span class="lineNum">     320</span>              :         else</span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaUNC">           0 :             ctx-&gt;DYNAMIC_LIBNAME = NULL;</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaUNC">           0 :         return (ctx-&gt;DYNAMIC_LIBNAME ? 1 : 0);</span></span>
+<span id="L323"><span class="lineNum">     323</span>              :     case DYNAMIC_CMD_NO_VCHECK:</span>
+<span id="L324"><span class="lineNum">     324</span> <span class="tlaUNC">           0 :         ctx-&gt;no_vcheck = ((i == 0) ? 0 : 1);</span></span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaUNC">           0 :         return 1;</span></span>
+<span id="L326"><span class="lineNum">     326</span>              :     case DYNAMIC_CMD_ID:</span>
+<span id="L327"><span class="lineNum">     327</span>              :         /* a NULL 'p' or a string of zero-length is the same thing */</span>
+<span id="L328"><span class="lineNum">     328</span> <span class="tlaUNC">           0 :         if (p &amp;&amp; (strlen((const char *)p) &lt; 1))</span></span>
+<span id="L329"><span class="lineNum">     329</span> <span class="tlaUNC">           0 :             p = NULL;</span></span>
+<span id="L330"><span class="lineNum">     330</span> <span class="tlaUNC">           0 :         OPENSSL_free(ctx-&gt;engine_id);</span></span>
+<span id="L331"><span class="lineNum">     331</span> <span class="tlaUNC">           0 :         if (p)</span></span>
+<span id="L332"><span class="lineNum">     332</span> <span class="tlaUNC">           0 :             ctx-&gt;engine_id = OPENSSL_strdup(p);</span></span>
+<span id="L333"><span class="lineNum">     333</span>              :         else</span>
+<span id="L334"><span class="lineNum">     334</span> <span class="tlaUNC">           0 :             ctx-&gt;engine_id = NULL;</span></span>
+<span id="L335"><span class="lineNum">     335</span> <span class="tlaUNC">           0 :         return (ctx-&gt;engine_id ? 1 : 0);</span></span>
+<span id="L336"><span class="lineNum">     336</span>              :     case DYNAMIC_CMD_LIST_ADD:</span>
+<span id="L337"><span class="lineNum">     337</span> <span class="tlaUNC">           0 :         if ((i &lt; 0) || (i &gt; 2)) {</span></span>
+<span id="L338"><span class="lineNum">     338</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_ENGINE, ENGINE_R_INVALID_ARGUMENT);</span></span>
+<span id="L339"><span class="lineNum">     339</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L340"><span class="lineNum">     340</span>              :         }</span>
+<span id="L341"><span class="lineNum">     341</span> <span class="tlaUNC">           0 :         ctx-&gt;list_add_value = (int)i;</span></span>
+<span id="L342"><span class="lineNum">     342</span> <span class="tlaUNC">           0 :         return 1;</span></span>
+<span id="L343"><span class="lineNum">     343</span>              :     case DYNAMIC_CMD_LOAD:</span>
+<span id="L344"><span class="lineNum">     344</span> <span class="tlaUNC">           0 :         return dynamic_load(e, ctx);</span></span>
+<span id="L345"><span class="lineNum">     345</span>              :     case DYNAMIC_CMD_DIR_LOAD:</span>
+<span id="L346"><span class="lineNum">     346</span> <span class="tlaUNC">           0 :         if ((i &lt; 0) || (i &gt; 2)) {</span></span>
+<span id="L347"><span class="lineNum">     347</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_ENGINE, ENGINE_R_INVALID_ARGUMENT);</span></span>
+<span id="L348"><span class="lineNum">     348</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L349"><span class="lineNum">     349</span>              :         }</span>
+<span id="L350"><span class="lineNum">     350</span> <span class="tlaUNC">           0 :         ctx-&gt;dir_load = (int)i;</span></span>
+<span id="L351"><span class="lineNum">     351</span> <span class="tlaUNC">           0 :         return 1;</span></span>
+<span id="L352"><span class="lineNum">     352</span>              :     case DYNAMIC_CMD_DIR_ADD:</span>
+<span id="L353"><span class="lineNum">     353</span>              :         /* a NULL 'p' or a string of zero-length is the same thing */</span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaUNC">           0 :         if (p == NULL || (strlen((const char *)p) &lt; 1)) {</span></span>
+<span id="L355"><span class="lineNum">     355</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_ENGINE, ENGINE_R_INVALID_ARGUMENT);</span></span>
+<span id="L356"><span class="lineNum">     356</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L357"><span class="lineNum">     357</span>              :         }</span>
+<span id="L358"><span class="lineNum">     358</span>              :         {</span>
+<span id="L359"><span class="lineNum">     359</span> <span class="tlaUNC">           0 :             char *tmp_str = OPENSSL_strdup(p);</span></span>
+<span id="L360"><span class="lineNum">     360</span> <span class="tlaUNC">           0 :             if (tmp_str == NULL) {</span></span>
+<span id="L361"><span class="lineNum">     361</span> <span class="tlaUNC">           0 :                 ERR_raise(ERR_LIB_ENGINE, ERR_R_MALLOC_FAILURE);</span></span>
+<span id="L362"><span class="lineNum">     362</span> <span class="tlaUNC">           0 :                 return 0;</span></span>
+<span id="L363"><span class="lineNum">     363</span>              :             }</span>
+<span id="L364"><span class="lineNum">     364</span> <span class="tlaUNC">           0 :             if (!sk_OPENSSL_STRING_push(ctx-&gt;dirs, tmp_str)) {</span></span>
+<span id="L365"><span class="lineNum">     365</span> <span class="tlaUNC">           0 :                 OPENSSL_free(tmp_str);</span></span>
+<span id="L366"><span class="lineNum">     366</span> <span class="tlaUNC">           0 :                 ERR_raise(ERR_LIB_ENGINE, ERR_R_MALLOC_FAILURE);</span></span>
+<span id="L367"><span class="lineNum">     367</span> <span class="tlaUNC">           0 :                 return 0;</span></span>
+<span id="L368"><span class="lineNum">     368</span>              :             }</span>
+<span id="L369"><span class="lineNum">     369</span>              :         }</span>
+<span id="L370"><span class="lineNum">     370</span> <span class="tlaUNC">           0 :         return 1;</span></span>
+<span id="L371"><span class="lineNum">     371</span>              :     default:</span>
+<span id="L372"><span class="lineNum">     372</span> <span class="tlaUNC">           0 :         break;</span></span>
+<span id="L373"><span class="lineNum">     373</span>              :     }</span>
+<span id="L374"><span class="lineNum">     374</span> <span class="tlaUNC">           0 :     ERR_raise(ERR_LIB_ENGINE, ENGINE_R_CTRL_COMMAND_NOT_IMPLEMENTED);</span></span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaUNC">           0 :     return 0;</span></span>
+<span id="L376"><span class="lineNum">     376</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L377"><span class="lineNum">     377</span>              : </span>
+<span id="L378"><span class="lineNum">     378</span> <span class="tlaUNC">           0 : static int int_load(dynamic_data_ctx *ctx)</span></span>
+<span id="L379"><span class="lineNum">     379</span>              : {</span>
+<span id="L380"><span class="lineNum">     380</span>              :     int num, loop;</span>
+<span id="L381"><span class="lineNum">     381</span>              :     /* Unless told not to, try a direct load */</span>
+<span id="L382"><span class="lineNum">     382</span> <span class="tlaUNC">           0 :     if ((ctx-&gt;dir_load != 2) &amp;&amp; (DSO_load(ctx-&gt;dynamic_dso,</span></span>
+<span id="L383"><span class="lineNum">     383</span> <span class="tlaUNC">           0 :                                           ctx-&gt;DYNAMIC_LIBNAME, NULL,</span></span>
+<span id="L384"><span class="lineNum">     384</span> <span class="tlaUNC">           0 :                                           0)) != NULL)</span></span>
+<span id="L385"><span class="lineNum">     385</span> <span class="tlaUNC">           0 :         return 1;</span></span>
+<span id="L386"><span class="lineNum">     386</span>              :     /* If we're not allowed to use 'dirs' or we have none, fail */</span>
+<span id="L387"><span class="lineNum">     387</span> <span class="tlaUNC">           0 :     if (!ctx-&gt;dir_load || (num = sk_OPENSSL_STRING_num(ctx-&gt;dirs)) &lt; 1)</span></span>
+<span id="L388"><span class="lineNum">     388</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaUNC">           0 :     for (loop = 0; loop &lt; num; loop++) {</span></span>
+<span id="L390"><span class="lineNum">     390</span> <span class="tlaUNC">           0 :         const char *s = sk_OPENSSL_STRING_value(ctx-&gt;dirs, loop);</span></span>
+<span id="L391"><span class="lineNum">     391</span> <span class="tlaUNC">           0 :         char *merge = DSO_merge(ctx-&gt;dynamic_dso, ctx-&gt;DYNAMIC_LIBNAME, s);</span></span>
+<span id="L392"><span class="lineNum">     392</span> <span class="tlaUNC">           0 :         if (!merge)</span></span>
+<span id="L393"><span class="lineNum">     393</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L394"><span class="lineNum">     394</span> <span class="tlaUNC">           0 :         if (DSO_load(ctx-&gt;dynamic_dso, merge, NULL, 0)) {</span></span>
+<span id="L395"><span class="lineNum">     395</span>              :             /* Found what we're looking for */</span>
+<span id="L396"><span class="lineNum">     396</span> <span class="tlaUNC">           0 :             OPENSSL_free(merge);</span></span>
+<span id="L397"><span class="lineNum">     397</span> <span class="tlaUNC">           0 :             return 1;</span></span>
+<span id="L398"><span class="lineNum">     398</span>              :         }</span>
+<span id="L399"><span class="lineNum">     399</span> <span class="tlaUNC">           0 :         OPENSSL_free(merge);</span></span>
+<span id="L400"><span class="lineNum">     400</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L401"><span class="lineNum">     401</span> <span class="tlaUNC">           0 :     return 0;</span></span>
+<span id="L402"><span class="lineNum">     402</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L403"><span class="lineNum">     403</span>              : </span>
+<span id="L404"><span class="lineNum">     404</span> <span class="tlaUNC">           0 : static int dynamic_load(ENGINE *e, dynamic_data_ctx *ctx)</span></span>
+<span id="L405"><span class="lineNum">     405</span>              : {</span>
+<span id="L406"><span class="lineNum">     406</span>              :     ENGINE cpy;</span>
+<span id="L407"><span class="lineNum">     407</span>              :     dynamic_fns fns;</span>
+<span id="L408"><span class="lineNum">     408</span>              : </span>
+<span id="L409"><span class="lineNum">     409</span> <span class="tlaUNC">           0 :     if (ctx-&gt;dynamic_dso == NULL)</span></span>
+<span id="L410"><span class="lineNum">     410</span> <span class="tlaUNC">           0 :         ctx-&gt;dynamic_dso = DSO_new();</span></span>
+<span id="L411"><span class="lineNum">     411</span> <span class="tlaUNC">           0 :     if (ctx-&gt;dynamic_dso == NULL)</span></span>
+<span id="L412"><span class="lineNum">     412</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L413"><span class="lineNum">     413</span> <span class="tlaUNC">           0 :     if (!ctx-&gt;DYNAMIC_LIBNAME) {</span></span>
+<span id="L414"><span class="lineNum">     414</span> <span class="tlaUNC">           0 :         if (!ctx-&gt;engine_id)</span></span>
+<span id="L415"><span class="lineNum">     415</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L416"><span class="lineNum">     416</span> <span class="tlaUNC">           0 :         DSO_ctrl(ctx-&gt;dynamic_dso, DSO_CTRL_SET_FLAGS,</span></span>
+<span id="L417"><span class="lineNum">     417</span>              :                  DSO_FLAG_NAME_TRANSLATION_EXT_ONLY, NULL);</span>
+<span id="L418"><span class="lineNum">     418</span> <span class="tlaUNC">           0 :         ctx-&gt;DYNAMIC_LIBNAME =</span></span>
+<span id="L419"><span class="lineNum">     419</span> <span class="tlaUNC">           0 :             DSO_convert_filename(ctx-&gt;dynamic_dso, ctx-&gt;engine_id);</span></span>
+<span id="L420"><span class="lineNum">     420</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L421"><span class="lineNum">     421</span> <span class="tlaUNC">           0 :     if (!int_load(ctx)) {</span></span>
+<span id="L422"><span class="lineNum">     422</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_ENGINE, ENGINE_R_DSO_NOT_FOUND);</span></span>
+<span id="L423"><span class="lineNum">     423</span> <span class="tlaUNC">           0 :         DSO_free(ctx-&gt;dynamic_dso);</span></span>
+<span id="L424"><span class="lineNum">     424</span> <span class="tlaUNC">           0 :         ctx-&gt;dynamic_dso = NULL;</span></span>
+<span id="L425"><span class="lineNum">     425</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L426"><span class="lineNum">     426</span>              :     }</span>
+<span id="L427"><span class="lineNum">     427</span>              :     /* We have to find a bind function otherwise it'll always end badly */</span>
+<span id="L428"><span class="lineNum">     428</span> <span class="tlaUNC">           0 :     if (!</span></span>
+<span id="L429"><span class="lineNum">     429</span> <span class="tlaUNC">           0 :         (ctx-&gt;bind_engine =</span></span>
+<span id="L430"><span class="lineNum">     430</span> <span class="tlaUNC">           0 :          (dynamic_bind_engine) DSO_bind_func(ctx-&gt;dynamic_dso,</span></span>
+<span id="L431"><span class="lineNum">     431</span> <span class="tlaUNC">           0 :                                              ctx-&gt;DYNAMIC_F2))) {</span></span>
+<span id="L432"><span class="lineNum">     432</span> <span class="tlaUNC">           0 :         ctx-&gt;bind_engine = NULL;</span></span>
+<span id="L433"><span class="lineNum">     433</span> <span class="tlaUNC">           0 :         DSO_free(ctx-&gt;dynamic_dso);</span></span>
+<span id="L434"><span class="lineNum">     434</span> <span class="tlaUNC">           0 :         ctx-&gt;dynamic_dso = NULL;</span></span>
+<span id="L435"><span class="lineNum">     435</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_ENGINE, ENGINE_R_DSO_FAILURE);</span></span>
+<span id="L436"><span class="lineNum">     436</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L437"><span class="lineNum">     437</span>              :     }</span>
+<span id="L438"><span class="lineNum">     438</span>              :     /* Do we perform version checking? */</span>
+<span id="L439"><span class="lineNum">     439</span> <span class="tlaUNC">           0 :     if (!ctx-&gt;no_vcheck) {</span></span>
+<span id="L440"><span class="lineNum">     440</span> <span class="tlaUNC">           0 :         unsigned long vcheck_res = 0;</span></span>
+<span id="L441"><span class="lineNum">     441</span>              :         /*</span>
+<span id="L442"><span class="lineNum">     442</span>              :          * Now we try to find a version checking function and decide how to</span>
+<span id="L443"><span class="lineNum">     443</span>              :          * cope with failure if/when it fails.</span>
+<span id="L444"><span class="lineNum">     444</span>              :          */</span>
+<span id="L445"><span class="lineNum">     445</span> <span class="tlaUNC">           0 :         ctx-&gt;v_check =</span></span>
+<span id="L446"><span class="lineNum">     446</span> <span class="tlaUNC">           0 :             (dynamic_v_check_fn) DSO_bind_func(ctx-&gt;dynamic_dso,</span></span>
+<span id="L447"><span class="lineNum">     447</span> <span class="tlaUNC">           0 :                                                ctx-&gt;DYNAMIC_F1);</span></span>
+<span id="L448"><span class="lineNum">     448</span> <span class="tlaUNC">           0 :         if (ctx-&gt;v_check)</span></span>
+<span id="L449"><span class="lineNum">     449</span> <span class="tlaUNC">           0 :             vcheck_res = ctx-&gt;v_check(OSSL_DYNAMIC_VERSION);</span></span>
+<span id="L450"><span class="lineNum">     450</span>              :         /*</span>
+<span id="L451"><span class="lineNum">     451</span>              :          * We fail if the version checker veto'd the load *or* if it is</span>
+<span id="L452"><span class="lineNum">     452</span>              :          * deferring to us (by returning its version) and we think it is too</span>
+<span id="L453"><span class="lineNum">     453</span>              :          * old.</span>
+<span id="L454"><span class="lineNum">     454</span>              :          */</span>
+<span id="L455"><span class="lineNum">     455</span> <span class="tlaUNC">           0 :         if (vcheck_res &lt; OSSL_DYNAMIC_OLDEST) {</span></span>
+<span id="L456"><span class="lineNum">     456</span>              :             /* Fail */</span>
+<span id="L457"><span class="lineNum">     457</span> <span class="tlaUNC">           0 :             ctx-&gt;bind_engine = NULL;</span></span>
+<span id="L458"><span class="lineNum">     458</span> <span class="tlaUNC">           0 :             ctx-&gt;v_check = NULL;</span></span>
+<span id="L459"><span class="lineNum">     459</span> <span class="tlaUNC">           0 :             DSO_free(ctx-&gt;dynamic_dso);</span></span>
+<span id="L460"><span class="lineNum">     460</span> <span class="tlaUNC">           0 :             ctx-&gt;dynamic_dso = NULL;</span></span>
+<span id="L461"><span class="lineNum">     461</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_ENGINE, ENGINE_R_VERSION_INCOMPATIBILITY);</span></span>
+<span id="L462"><span class="lineNum">     462</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L463"><span class="lineNum">     463</span>              :         }</span>
+<span id="L464"><span class="lineNum">     464</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L465"><span class="lineNum">     465</span>              :     /*</span>
+<span id="L466"><span class="lineNum">     466</span>              :      * First binary copy the ENGINE structure so that we can roll back if the</span>
+<span id="L467"><span class="lineNum">     467</span>              :      * hand-over fails</span>
+<span id="L468"><span class="lineNum">     468</span>              :      */</span>
+<span id="L469"><span class="lineNum">     469</span> <span class="tlaUNC">           0 :     memcpy(&amp;cpy, e, sizeof(ENGINE));</span></span>
+<span id="L470"><span class="lineNum">     470</span>              :     /*</span>
+<span id="L471"><span class="lineNum">     471</span>              :      * Provide the ERR, &quot;ex_data&quot;, memory, and locking callbacks so the</span>
+<span id="L472"><span class="lineNum">     472</span>              :      * loaded library uses our state rather than its own. FIXME: As noted in</span>
+<span id="L473"><span class="lineNum">     473</span>              :      * engine.h, much of this would be simplified if each area of code</span>
+<span id="L474"><span class="lineNum">     474</span>              :      * provided its own &quot;summary&quot; structure of all related callbacks. It</span>
+<span id="L475"><span class="lineNum">     475</span>              :      * would also increase opaqueness.</span>
+<span id="L476"><span class="lineNum">     476</span>              :      */</span>
+<span id="L477"><span class="lineNum">     477</span> <span class="tlaUNC">           0 :     fns.static_state = ENGINE_get_static_state();</span></span>
+<span id="L478"><span class="lineNum">     478</span> <span class="tlaUNC">           0 :     CRYPTO_get_mem_functions(&amp;fns.mem_fns.malloc_fn, &amp;fns.mem_fns.realloc_fn,</span></span>
+<span id="L479"><span class="lineNum">     479</span> <span class="tlaUNC">           0 :                              &amp;fns.mem_fns.free_fn);</span></span>
+<span id="L480"><span class="lineNum">     480</span>              :     /*</span>
+<span id="L481"><span class="lineNum">     481</span>              :      * Now that we've loaded the dynamic engine, make sure no &quot;dynamic&quot;</span>
+<span id="L482"><span class="lineNum">     482</span>              :      * ENGINE elements will show through.</span>
+<span id="L483"><span class="lineNum">     483</span>              :      */</span>
+<span id="L484"><span class="lineNum">     484</span> <span class="tlaUNC">           0 :     engine_set_all_null(e);</span></span>
+<span id="L485"><span class="lineNum">     485</span>              : </span>
+<span id="L486"><span class="lineNum">     486</span>              :     /* Try to bind the ENGINE onto our own ENGINE structure */</span>
+<span id="L487"><span class="lineNum">     487</span> <span class="tlaUNC">           0 :     if (!engine_add_dynamic_id(e, (ENGINE_DYNAMIC_ID)ctx-&gt;bind_engine, 1)</span></span>
+<span id="L488"><span class="lineNum">     488</span> <span class="tlaUNC">           0 :             || !ctx-&gt;bind_engine(e, ctx-&gt;engine_id, &amp;fns)) {</span></span>
+<span id="L489"><span class="lineNum">     489</span> <span class="tlaUNC">           0 :         engine_remove_dynamic_id(e, 1);</span></span>
+<span id="L490"><span class="lineNum">     490</span> <span class="tlaUNC">           0 :         ctx-&gt;bind_engine = NULL;</span></span>
+<span id="L491"><span class="lineNum">     491</span> <span class="tlaUNC">           0 :         ctx-&gt;v_check = NULL;</span></span>
+<span id="L492"><span class="lineNum">     492</span> <span class="tlaUNC">           0 :         DSO_free(ctx-&gt;dynamic_dso);</span></span>
+<span id="L493"><span class="lineNum">     493</span> <span class="tlaUNC">           0 :         ctx-&gt;dynamic_dso = NULL;</span></span>
+<span id="L494"><span class="lineNum">     494</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_ENGINE, ENGINE_R_INIT_FAILED);</span></span>
+<span id="L495"><span class="lineNum">     495</span>              :         /* Copy the original ENGINE structure back */</span>
+<span id="L496"><span class="lineNum">     496</span> <span class="tlaUNC">           0 :         memcpy(e, &amp;cpy, sizeof(ENGINE));</span></span>
+<span id="L497"><span class="lineNum">     497</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L498"><span class="lineNum">     498</span>              :     }</span>
+<span id="L499"><span class="lineNum">     499</span>              :     /* Do we try to add this ENGINE to the internal list too? */</span>
+<span id="L500"><span class="lineNum">     500</span> <span class="tlaUNC">           0 :     if (ctx-&gt;list_add_value &gt; 0) {</span></span>
+<span id="L501"><span class="lineNum">     501</span> <span class="tlaUNC">           0 :         if (!ENGINE_add(e)) {</span></span>
+<span id="L502"><span class="lineNum">     502</span>              :             /* Do we tolerate this or fail? */</span>
+<span id="L503"><span class="lineNum">     503</span> <span class="tlaUNC">           0 :             if (ctx-&gt;list_add_value &gt; 1) {</span></span>
+<span id="L504"><span class="lineNum">     504</span>              :                 /*</span>
+<span id="L505"><span class="lineNum">     505</span>              :                  * Fail - NB: By this time, it's too late to rollback, and</span>
+<span id="L506"><span class="lineNum">     506</span>              :                  * trying to do so allows the bind_engine() code to have</span>
+<span id="L507"><span class="lineNum">     507</span>              :                  * created leaks. We just have to fail where we are, after</span>
+<span id="L508"><span class="lineNum">     508</span>              :                  * the ENGINE has changed.</span>
+<span id="L509"><span class="lineNum">     509</span>              :                  */</span>
+<span id="L510"><span class="lineNum">     510</span> <span class="tlaUNC">           0 :                 ERR_raise(ERR_LIB_ENGINE, ENGINE_R_CONFLICTING_ENGINE_ID);</span></span>
+<span id="L511"><span class="lineNum">     511</span> <span class="tlaUNC">           0 :                 return 0;</span></span>
+<span id="L512"><span class="lineNum">     512</span>              :             }</span>
+<span id="L513"><span class="lineNum">     513</span>              :             /* Tolerate */</span>
+<span id="L514"><span class="lineNum">     514</span> <span class="tlaUNC">           0 :             ERR_clear_error();</span></span>
+<span id="L515"><span class="lineNum">     515</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L516"><span class="lineNum">     516</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L517"><span class="lineNum">     517</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L518"><span class="lineNum">     518</span> <span class="tlaUNC">           0 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

@@ -1,0 +1,585 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+x509v3) - crypto/camellia/camellia.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory crypto">crypto</a>/<a href="index.html" title="Click to go to directory camellia">camellia</a> - camellia.c<span style="font-size: 80%;"> (source / <a href="camellia.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+x509v3)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">94.7&nbsp;%</td>
+            <td class="headerCovTableEntry">152</td>
+            <td class="headerCovTableEntry">144</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:24:59</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">60.0&nbsp;%</td>
+            <td class="headerCovTableEntry">5</td>
+            <td class="headerCovTableEntry">3</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2006-2026 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : /* ====================================================================</span>
+<span id="L11"><span class="lineNum">      11</span>              :  * Copyright 2006 NTT (Nippon Telegraph and Telephone Corporation) .</span>
+<span id="L12"><span class="lineNum">      12</span>              :  * ALL RIGHTS RESERVED.</span>
+<span id="L13"><span class="lineNum">      13</span>              :  *</span>
+<span id="L14"><span class="lineNum">      14</span>              :  * Intellectual Property information for Camellia:</span>
+<span id="L15"><span class="lineNum">      15</span>              :  *     http://info.isl.ntt.co.jp/crypt/eng/info/chiteki.html</span>
+<span id="L16"><span class="lineNum">      16</span>              :  *</span>
+<span id="L17"><span class="lineNum">      17</span>              :  * News Release for Announcement of Camellia open source:</span>
+<span id="L18"><span class="lineNum">      18</span>              :  *     http://www.ntt.co.jp/news/news06e/0604/060413a.html</span>
+<span id="L19"><span class="lineNum">      19</span>              :  *</span>
+<span id="L20"><span class="lineNum">      20</span>              :  * The Camellia Code included herein is developed by</span>
+<span id="L21"><span class="lineNum">      21</span>              :  * NTT (Nippon Telegraph and Telephone Corporation), and is contributed</span>
+<span id="L22"><span class="lineNum">      22</span>              :  * to the OpenSSL project.</span>
+<span id="L23"><span class="lineNum">      23</span>              :  */</span>
+<span id="L24"><span class="lineNum">      24</span>              : </span>
+<span id="L25"><span class="lineNum">      25</span>              : /*</span>
+<span id="L26"><span class="lineNum">      26</span>              :  * Algorithm Specification</span>
+<span id="L27"><span class="lineNum">      27</span>              :  * http://info.isl.ntt.co.jp/crypt/eng/camellia/specifications.html</span>
+<span id="L28"><span class="lineNum">      28</span>              :  */</span>
+<span id="L29"><span class="lineNum">      29</span>              : </span>
+<span id="L30"><span class="lineNum">      30</span>              : /*</span>
+<span id="L31"><span class="lineNum">      31</span>              :  * This release balances code size and performance. In particular key</span>
+<span id="L32"><span class="lineNum">      32</span>              :  * schedule setup is fully unrolled, because doing so *significantly*</span>
+<span id="L33"><span class="lineNum">      33</span>              :  * reduces amount of instructions per setup round and code increase is</span>
+<span id="L34"><span class="lineNum">      34</span>              :  * justifiable. In block functions on the other hand only inner loops</span>
+<span id="L35"><span class="lineNum">      35</span>              :  * are unrolled, as full unroll gives only nominal performance boost,</span>
+<span id="L36"><span class="lineNum">      36</span>              :  * while code size grows 4 or 7 times. Also, unlike previous versions</span>
+<span id="L37"><span class="lineNum">      37</span>              :  * this one &quot;encourages&quot; compiler to keep intermediate variables in</span>
+<span id="L38"><span class="lineNum">      38</span>              :  * registers, which should give better &quot;all round&quot; results, in other</span>
+<span id="L39"><span class="lineNum">      39</span>              :  * words reasonable performance even with not so modern compilers.</span>
+<span id="L40"><span class="lineNum">      40</span>              :  */</span>
+<span id="L41"><span class="lineNum">      41</span>              : </span>
+<span id="L42"><span class="lineNum">      42</span>              : /*</span>
+<span id="L43"><span class="lineNum">      43</span>              :  * Camellia low level APIs are deprecated for public use, but still ok for</span>
+<span id="L44"><span class="lineNum">      44</span>              :  * internal use.</span>
+<span id="L45"><span class="lineNum">      45</span>              :  */</span>
+<span id="L46"><span class="lineNum">      46</span>              : #include &quot;internal/deprecated.h&quot;</span>
+<span id="L47"><span class="lineNum">      47</span>              : </span>
+<span id="L48"><span class="lineNum">      48</span>              : #include &lt;openssl/camellia.h&gt;</span>
+<span id="L49"><span class="lineNum">      49</span>              : #include &quot;cmll_local.h&quot;</span>
+<span id="L50"><span class="lineNum">      50</span>              : #include &lt;string.h&gt;</span>
+<span id="L51"><span class="lineNum">      51</span>              : #include &lt;stdlib.h&gt;</span>
+<span id="L52"><span class="lineNum">      52</span>              : </span>
+<span id="L53"><span class="lineNum">      53</span>              : #define RightRotate(x, s) (((x) &gt;&gt; (s)) + ((x) &lt;&lt; (32 - s)))</span>
+<span id="L54"><span class="lineNum">      54</span>              : #define LeftRotate(x, s) (((x) &lt;&lt; (s)) + ((x) &gt;&gt; (32 - s)))</span>
+<span id="L55"><span class="lineNum">      55</span>              : </span>
+<span id="L56"><span class="lineNum">      56</span>              : #define GETU32(p) (((uint32_t)(p)[0] &lt;&lt; 24) ^ ((uint32_t)(p)[1] &lt;&lt; 16) ^ ((uint32_t)(p)[2] &lt;&lt; 8) ^ ((uint32_t)(p)[3]))</span>
+<span id="L57"><span class="lineNum">      57</span>              : #define PUTU32(p, v) ((p)[0] = (uint8_t)((v) &gt;&gt; 24), (p)[1] = (uint8_t)((v) &gt;&gt; 16), (p)[2] = (uint8_t)((v) &gt;&gt; 8), (p)[3] = (uint8_t)(v))</span>
+<span id="L58"><span class="lineNum">      58</span>              : </span>
+<span id="L59"><span class="lineNum">      59</span>              : /* S-box data */</span>
+<span id="L60"><span class="lineNum">      60</span>              : #define SBOX1_1110 Camellia_SBOX[0]</span>
+<span id="L61"><span class="lineNum">      61</span>              : #define SBOX4_4404 Camellia_SBOX[1]</span>
+<span id="L62"><span class="lineNum">      62</span>              : #define SBOX2_0222 Camellia_SBOX[2]</span>
+<span id="L63"><span class="lineNum">      63</span>              : #define SBOX3_3033 Camellia_SBOX[3]</span>
+<span id="L64"><span class="lineNum">      64</span>              : static const uint32_t Camellia_SBOX[][256] = {</span>
+<span id="L65"><span class="lineNum">      65</span>              :     { 0x70707000, 0x82828200, 0x2c2c2c00, 0xececec00, 0xb3b3b300, 0x27272700,</span>
+<span id="L66"><span class="lineNum">      66</span>              :         0xc0c0c000, 0xe5e5e500, 0xe4e4e400, 0x85858500, 0x57575700, 0x35353500,</span>
+<span id="L67"><span class="lineNum">      67</span>              :         0xeaeaea00, 0x0c0c0c00, 0xaeaeae00, 0x41414100, 0x23232300, 0xefefef00,</span>
+<span id="L68"><span class="lineNum">      68</span>              :         0x6b6b6b00, 0x93939300, 0x45454500, 0x19191900, 0xa5a5a500, 0x21212100,</span>
+<span id="L69"><span class="lineNum">      69</span>              :         0xededed00, 0x0e0e0e00, 0x4f4f4f00, 0x4e4e4e00, 0x1d1d1d00, 0x65656500,</span>
+<span id="L70"><span class="lineNum">      70</span>              :         0x92929200, 0xbdbdbd00, 0x86868600, 0xb8b8b800, 0xafafaf00, 0x8f8f8f00,</span>
+<span id="L71"><span class="lineNum">      71</span>              :         0x7c7c7c00, 0xebebeb00, 0x1f1f1f00, 0xcecece00, 0x3e3e3e00, 0x30303000,</span>
+<span id="L72"><span class="lineNum">      72</span>              :         0xdcdcdc00, 0x5f5f5f00, 0x5e5e5e00, 0xc5c5c500, 0x0b0b0b00, 0x1a1a1a00,</span>
+<span id="L73"><span class="lineNum">      73</span>              :         0xa6a6a600, 0xe1e1e100, 0x39393900, 0xcacaca00, 0xd5d5d500, 0x47474700,</span>
+<span id="L74"><span class="lineNum">      74</span>              :         0x5d5d5d00, 0x3d3d3d00, 0xd9d9d900, 0x01010100, 0x5a5a5a00, 0xd6d6d600,</span>
+<span id="L75"><span class="lineNum">      75</span>              :         0x51515100, 0x56565600, 0x6c6c6c00, 0x4d4d4d00, 0x8b8b8b00, 0x0d0d0d00,</span>
+<span id="L76"><span class="lineNum">      76</span>              :         0x9a9a9a00, 0x66666600, 0xfbfbfb00, 0xcccccc00, 0xb0b0b000, 0x2d2d2d00,</span>
+<span id="L77"><span class="lineNum">      77</span>              :         0x74747400, 0x12121200, 0x2b2b2b00, 0x20202000, 0xf0f0f000, 0xb1b1b100,</span>
+<span id="L78"><span class="lineNum">      78</span>              :         0x84848400, 0x99999900, 0xdfdfdf00, 0x4c4c4c00, 0xcbcbcb00, 0xc2c2c200,</span>
+<span id="L79"><span class="lineNum">      79</span>              :         0x34343400, 0x7e7e7e00, 0x76767600, 0x05050500, 0x6d6d6d00, 0xb7b7b700,</span>
+<span id="L80"><span class="lineNum">      80</span>              :         0xa9a9a900, 0x31313100, 0xd1d1d100, 0x17171700, 0x04040400, 0xd7d7d700,</span>
+<span id="L81"><span class="lineNum">      81</span>              :         0x14141400, 0x58585800, 0x3a3a3a00, 0x61616100, 0xdedede00, 0x1b1b1b00,</span>
+<span id="L82"><span class="lineNum">      82</span>              :         0x11111100, 0x1c1c1c00, 0x32323200, 0x0f0f0f00, 0x9c9c9c00, 0x16161600,</span>
+<span id="L83"><span class="lineNum">      83</span>              :         0x53535300, 0x18181800, 0xf2f2f200, 0x22222200, 0xfefefe00, 0x44444400,</span>
+<span id="L84"><span class="lineNum">      84</span>              :         0xcfcfcf00, 0xb2b2b200, 0xc3c3c300, 0xb5b5b500, 0x7a7a7a00, 0x91919100,</span>
+<span id="L85"><span class="lineNum">      85</span>              :         0x24242400, 0x08080800, 0xe8e8e800, 0xa8a8a800, 0x60606000, 0xfcfcfc00,</span>
+<span id="L86"><span class="lineNum">      86</span>              :         0x69696900, 0x50505000, 0xaaaaaa00, 0xd0d0d000, 0xa0a0a000, 0x7d7d7d00,</span>
+<span id="L87"><span class="lineNum">      87</span>              :         0xa1a1a100, 0x89898900, 0x62626200, 0x97979700, 0x54545400, 0x5b5b5b00,</span>
+<span id="L88"><span class="lineNum">      88</span>              :         0x1e1e1e00, 0x95959500, 0xe0e0e000, 0xffffff00, 0x64646400, 0xd2d2d200,</span>
+<span id="L89"><span class="lineNum">      89</span>              :         0x10101000, 0xc4c4c400, 0x00000000, 0x48484800, 0xa3a3a300, 0xf7f7f700,</span>
+<span id="L90"><span class="lineNum">      90</span>              :         0x75757500, 0xdbdbdb00, 0x8a8a8a00, 0x03030300, 0xe6e6e600, 0xdadada00,</span>
+<span id="L91"><span class="lineNum">      91</span>              :         0x09090900, 0x3f3f3f00, 0xdddddd00, 0x94949400, 0x87878700, 0x5c5c5c00,</span>
+<span id="L92"><span class="lineNum">      92</span>              :         0x83838300, 0x02020200, 0xcdcdcd00, 0x4a4a4a00, 0x90909000, 0x33333300,</span>
+<span id="L93"><span class="lineNum">      93</span>              :         0x73737300, 0x67676700, 0xf6f6f600, 0xf3f3f300, 0x9d9d9d00, 0x7f7f7f00,</span>
+<span id="L94"><span class="lineNum">      94</span>              :         0xbfbfbf00, 0xe2e2e200, 0x52525200, 0x9b9b9b00, 0xd8d8d800, 0x26262600,</span>
+<span id="L95"><span class="lineNum">      95</span>              :         0xc8c8c800, 0x37373700, 0xc6c6c600, 0x3b3b3b00, 0x81818100, 0x96969600,</span>
+<span id="L96"><span class="lineNum">      96</span>              :         0x6f6f6f00, 0x4b4b4b00, 0x13131300, 0xbebebe00, 0x63636300, 0x2e2e2e00,</span>
+<span id="L97"><span class="lineNum">      97</span>              :         0xe9e9e900, 0x79797900, 0xa7a7a700, 0x8c8c8c00, 0x9f9f9f00, 0x6e6e6e00,</span>
+<span id="L98"><span class="lineNum">      98</span>              :         0xbcbcbc00, 0x8e8e8e00, 0x29292900, 0xf5f5f500, 0xf9f9f900, 0xb6b6b600,</span>
+<span id="L99"><span class="lineNum">      99</span>              :         0x2f2f2f00, 0xfdfdfd00, 0xb4b4b400, 0x59595900, 0x78787800, 0x98989800,</span>
+<span id="L100"><span class="lineNum">     100</span>              :         0x06060600, 0x6a6a6a00, 0xe7e7e700, 0x46464600, 0x71717100, 0xbababa00,</span>
+<span id="L101"><span class="lineNum">     101</span>              :         0xd4d4d400, 0x25252500, 0xababab00, 0x42424200, 0x88888800, 0xa2a2a200,</span>
+<span id="L102"><span class="lineNum">     102</span>              :         0x8d8d8d00, 0xfafafa00, 0x72727200, 0x07070700, 0xb9b9b900, 0x55555500,</span>
+<span id="L103"><span class="lineNum">     103</span>              :         0xf8f8f800, 0xeeeeee00, 0xacacac00, 0x0a0a0a00, 0x36363600, 0x49494900,</span>
+<span id="L104"><span class="lineNum">     104</span>              :         0x2a2a2a00, 0x68686800, 0x3c3c3c00, 0x38383800, 0xf1f1f100, 0xa4a4a400,</span>
+<span id="L105"><span class="lineNum">     105</span>              :         0x40404000, 0x28282800, 0xd3d3d300, 0x7b7b7b00, 0xbbbbbb00, 0xc9c9c900,</span>
+<span id="L106"><span class="lineNum">     106</span>              :         0x43434300, 0xc1c1c100, 0x15151500, 0xe3e3e300, 0xadadad00, 0xf4f4f400,</span>
+<span id="L107"><span class="lineNum">     107</span>              :         0x77777700, 0xc7c7c700, 0x80808000, 0x9e9e9e00 },</span>
+<span id="L108"><span class="lineNum">     108</span>              :     { 0x70700070, 0x2c2c002c, 0xb3b300b3, 0xc0c000c0, 0xe4e400e4, 0x57570057,</span>
+<span id="L109"><span class="lineNum">     109</span>              :         0xeaea00ea, 0xaeae00ae, 0x23230023, 0x6b6b006b, 0x45450045, 0xa5a500a5,</span>
+<span id="L110"><span class="lineNum">     110</span>              :         0xeded00ed, 0x4f4f004f, 0x1d1d001d, 0x92920092, 0x86860086, 0xafaf00af,</span>
+<span id="L111"><span class="lineNum">     111</span>              :         0x7c7c007c, 0x1f1f001f, 0x3e3e003e, 0xdcdc00dc, 0x5e5e005e, 0x0b0b000b,</span>
+<span id="L112"><span class="lineNum">     112</span>              :         0xa6a600a6, 0x39390039, 0xd5d500d5, 0x5d5d005d, 0xd9d900d9, 0x5a5a005a,</span>
+<span id="L113"><span class="lineNum">     113</span>              :         0x51510051, 0x6c6c006c, 0x8b8b008b, 0x9a9a009a, 0xfbfb00fb, 0xb0b000b0,</span>
+<span id="L114"><span class="lineNum">     114</span>              :         0x74740074, 0x2b2b002b, 0xf0f000f0, 0x84840084, 0xdfdf00df, 0xcbcb00cb,</span>
+<span id="L115"><span class="lineNum">     115</span>              :         0x34340034, 0x76760076, 0x6d6d006d, 0xa9a900a9, 0xd1d100d1, 0x04040004,</span>
+<span id="L116"><span class="lineNum">     116</span>              :         0x14140014, 0x3a3a003a, 0xdede00de, 0x11110011, 0x32320032, 0x9c9c009c,</span>
+<span id="L117"><span class="lineNum">     117</span>              :         0x53530053, 0xf2f200f2, 0xfefe00fe, 0xcfcf00cf, 0xc3c300c3, 0x7a7a007a,</span>
+<span id="L118"><span class="lineNum">     118</span>              :         0x24240024, 0xe8e800e8, 0x60600060, 0x69690069, 0xaaaa00aa, 0xa0a000a0,</span>
+<span id="L119"><span class="lineNum">     119</span>              :         0xa1a100a1, 0x62620062, 0x54540054, 0x1e1e001e, 0xe0e000e0, 0x64640064,</span>
+<span id="L120"><span class="lineNum">     120</span>              :         0x10100010, 0x00000000, 0xa3a300a3, 0x75750075, 0x8a8a008a, 0xe6e600e6,</span>
+<span id="L121"><span class="lineNum">     121</span>              :         0x09090009, 0xdddd00dd, 0x87870087, 0x83830083, 0xcdcd00cd, 0x90900090,</span>
+<span id="L122"><span class="lineNum">     122</span>              :         0x73730073, 0xf6f600f6, 0x9d9d009d, 0xbfbf00bf, 0x52520052, 0xd8d800d8,</span>
+<span id="L123"><span class="lineNum">     123</span>              :         0xc8c800c8, 0xc6c600c6, 0x81810081, 0x6f6f006f, 0x13130013, 0x63630063,</span>
+<span id="L124"><span class="lineNum">     124</span>              :         0xe9e900e9, 0xa7a700a7, 0x9f9f009f, 0xbcbc00bc, 0x29290029, 0xf9f900f9,</span>
+<span id="L125"><span class="lineNum">     125</span>              :         0x2f2f002f, 0xb4b400b4, 0x78780078, 0x06060006, 0xe7e700e7, 0x71710071,</span>
+<span id="L126"><span class="lineNum">     126</span>              :         0xd4d400d4, 0xabab00ab, 0x88880088, 0x8d8d008d, 0x72720072, 0xb9b900b9,</span>
+<span id="L127"><span class="lineNum">     127</span>              :         0xf8f800f8, 0xacac00ac, 0x36360036, 0x2a2a002a, 0x3c3c003c, 0xf1f100f1,</span>
+<span id="L128"><span class="lineNum">     128</span>              :         0x40400040, 0xd3d300d3, 0xbbbb00bb, 0x43430043, 0x15150015, 0xadad00ad,</span>
+<span id="L129"><span class="lineNum">     129</span>              :         0x77770077, 0x80800080, 0x82820082, 0xecec00ec, 0x27270027, 0xe5e500e5,</span>
+<span id="L130"><span class="lineNum">     130</span>              :         0x85850085, 0x35350035, 0x0c0c000c, 0x41410041, 0xefef00ef, 0x93930093,</span>
+<span id="L131"><span class="lineNum">     131</span>              :         0x19190019, 0x21210021, 0x0e0e000e, 0x4e4e004e, 0x65650065, 0xbdbd00bd,</span>
+<span id="L132"><span class="lineNum">     132</span>              :         0xb8b800b8, 0x8f8f008f, 0xebeb00eb, 0xcece00ce, 0x30300030, 0x5f5f005f,</span>
+<span id="L133"><span class="lineNum">     133</span>              :         0xc5c500c5, 0x1a1a001a, 0xe1e100e1, 0xcaca00ca, 0x47470047, 0x3d3d003d,</span>
+<span id="L134"><span class="lineNum">     134</span>              :         0x01010001, 0xd6d600d6, 0x56560056, 0x4d4d004d, 0x0d0d000d, 0x66660066,</span>
+<span id="L135"><span class="lineNum">     135</span>              :         0xcccc00cc, 0x2d2d002d, 0x12120012, 0x20200020, 0xb1b100b1, 0x99990099,</span>
+<span id="L136"><span class="lineNum">     136</span>              :         0x4c4c004c, 0xc2c200c2, 0x7e7e007e, 0x05050005, 0xb7b700b7, 0x31310031,</span>
+<span id="L137"><span class="lineNum">     137</span>              :         0x17170017, 0xd7d700d7, 0x58580058, 0x61610061, 0x1b1b001b, 0x1c1c001c,</span>
+<span id="L138"><span class="lineNum">     138</span>              :         0x0f0f000f, 0x16160016, 0x18180018, 0x22220022, 0x44440044, 0xb2b200b2,</span>
+<span id="L139"><span class="lineNum">     139</span>              :         0xb5b500b5, 0x91910091, 0x08080008, 0xa8a800a8, 0xfcfc00fc, 0x50500050,</span>
+<span id="L140"><span class="lineNum">     140</span>              :         0xd0d000d0, 0x7d7d007d, 0x89890089, 0x97970097, 0x5b5b005b, 0x95950095,</span>
+<span id="L141"><span class="lineNum">     141</span>              :         0xffff00ff, 0xd2d200d2, 0xc4c400c4, 0x48480048, 0xf7f700f7, 0xdbdb00db,</span>
+<span id="L142"><span class="lineNum">     142</span>              :         0x03030003, 0xdada00da, 0x3f3f003f, 0x94940094, 0x5c5c005c, 0x02020002,</span>
+<span id="L143"><span class="lineNum">     143</span>              :         0x4a4a004a, 0x33330033, 0x67670067, 0xf3f300f3, 0x7f7f007f, 0xe2e200e2,</span>
+<span id="L144"><span class="lineNum">     144</span>              :         0x9b9b009b, 0x26260026, 0x37370037, 0x3b3b003b, 0x96960096, 0x4b4b004b,</span>
+<span id="L145"><span class="lineNum">     145</span>              :         0xbebe00be, 0x2e2e002e, 0x79790079, 0x8c8c008c, 0x6e6e006e, 0x8e8e008e,</span>
+<span id="L146"><span class="lineNum">     146</span>              :         0xf5f500f5, 0xb6b600b6, 0xfdfd00fd, 0x59590059, 0x98980098, 0x6a6a006a,</span>
+<span id="L147"><span class="lineNum">     147</span>              :         0x46460046, 0xbaba00ba, 0x25250025, 0x42420042, 0xa2a200a2, 0xfafa00fa,</span>
+<span id="L148"><span class="lineNum">     148</span>              :         0x07070007, 0x55550055, 0xeeee00ee, 0x0a0a000a, 0x49490049, 0x68680068,</span>
+<span id="L149"><span class="lineNum">     149</span>              :         0x38380038, 0xa4a400a4, 0x28280028, 0x7b7b007b, 0xc9c900c9, 0xc1c100c1,</span>
+<span id="L150"><span class="lineNum">     150</span>              :         0xe3e300e3, 0xf4f400f4, 0xc7c700c7, 0x9e9e009e },</span>
+<span id="L151"><span class="lineNum">     151</span>              :     { 0x00e0e0e0, 0x00050505, 0x00585858, 0x00d9d9d9, 0x00676767, 0x004e4e4e,</span>
+<span id="L152"><span class="lineNum">     152</span>              :         0x00818181, 0x00cbcbcb, 0x00c9c9c9, 0x000b0b0b, 0x00aeaeae, 0x006a6a6a,</span>
+<span id="L153"><span class="lineNum">     153</span>              :         0x00d5d5d5, 0x00181818, 0x005d5d5d, 0x00828282, 0x00464646, 0x00dfdfdf,</span>
+<span id="L154"><span class="lineNum">     154</span>              :         0x00d6d6d6, 0x00272727, 0x008a8a8a, 0x00323232, 0x004b4b4b, 0x00424242,</span>
+<span id="L155"><span class="lineNum">     155</span>              :         0x00dbdbdb, 0x001c1c1c, 0x009e9e9e, 0x009c9c9c, 0x003a3a3a, 0x00cacaca,</span>
+<span id="L156"><span class="lineNum">     156</span>              :         0x00252525, 0x007b7b7b, 0x000d0d0d, 0x00717171, 0x005f5f5f, 0x001f1f1f,</span>
+<span id="L157"><span class="lineNum">     157</span>              :         0x00f8f8f8, 0x00d7d7d7, 0x003e3e3e, 0x009d9d9d, 0x007c7c7c, 0x00606060,</span>
+<span id="L158"><span class="lineNum">     158</span>              :         0x00b9b9b9, 0x00bebebe, 0x00bcbcbc, 0x008b8b8b, 0x00161616, 0x00343434,</span>
+<span id="L159"><span class="lineNum">     159</span>              :         0x004d4d4d, 0x00c3c3c3, 0x00727272, 0x00959595, 0x00ababab, 0x008e8e8e,</span>
+<span id="L160"><span class="lineNum">     160</span>              :         0x00bababa, 0x007a7a7a, 0x00b3b3b3, 0x00020202, 0x00b4b4b4, 0x00adadad,</span>
+<span id="L161"><span class="lineNum">     161</span>              :         0x00a2a2a2, 0x00acacac, 0x00d8d8d8, 0x009a9a9a, 0x00171717, 0x001a1a1a,</span>
+<span id="L162"><span class="lineNum">     162</span>              :         0x00353535, 0x00cccccc, 0x00f7f7f7, 0x00999999, 0x00616161, 0x005a5a5a,</span>
+<span id="L163"><span class="lineNum">     163</span>              :         0x00e8e8e8, 0x00242424, 0x00565656, 0x00404040, 0x00e1e1e1, 0x00636363,</span>
+<span id="L164"><span class="lineNum">     164</span>              :         0x00090909, 0x00333333, 0x00bfbfbf, 0x00989898, 0x00979797, 0x00858585,</span>
+<span id="L165"><span class="lineNum">     165</span>              :         0x00686868, 0x00fcfcfc, 0x00ececec, 0x000a0a0a, 0x00dadada, 0x006f6f6f,</span>
+<span id="L166"><span class="lineNum">     166</span>              :         0x00535353, 0x00626262, 0x00a3a3a3, 0x002e2e2e, 0x00080808, 0x00afafaf,</span>
+<span id="L167"><span class="lineNum">     167</span>              :         0x00282828, 0x00b0b0b0, 0x00747474, 0x00c2c2c2, 0x00bdbdbd, 0x00363636,</span>
+<span id="L168"><span class="lineNum">     168</span>              :         0x00222222, 0x00383838, 0x00646464, 0x001e1e1e, 0x00393939, 0x002c2c2c,</span>
+<span id="L169"><span class="lineNum">     169</span>              :         0x00a6a6a6, 0x00303030, 0x00e5e5e5, 0x00444444, 0x00fdfdfd, 0x00888888,</span>
+<span id="L170"><span class="lineNum">     170</span>              :         0x009f9f9f, 0x00656565, 0x00878787, 0x006b6b6b, 0x00f4f4f4, 0x00232323,</span>
+<span id="L171"><span class="lineNum">     171</span>              :         0x00484848, 0x00101010, 0x00d1d1d1, 0x00515151, 0x00c0c0c0, 0x00f9f9f9,</span>
+<span id="L172"><span class="lineNum">     172</span>              :         0x00d2d2d2, 0x00a0a0a0, 0x00555555, 0x00a1a1a1, 0x00414141, 0x00fafafa,</span>
+<span id="L173"><span class="lineNum">     173</span>              :         0x00434343, 0x00131313, 0x00c4c4c4, 0x002f2f2f, 0x00a8a8a8, 0x00b6b6b6,</span>
+<span id="L174"><span class="lineNum">     174</span>              :         0x003c3c3c, 0x002b2b2b, 0x00c1c1c1, 0x00ffffff, 0x00c8c8c8, 0x00a5a5a5,</span>
+<span id="L175"><span class="lineNum">     175</span>              :         0x00202020, 0x00898989, 0x00000000, 0x00909090, 0x00474747, 0x00efefef,</span>
+<span id="L176"><span class="lineNum">     176</span>              :         0x00eaeaea, 0x00b7b7b7, 0x00151515, 0x00060606, 0x00cdcdcd, 0x00b5b5b5,</span>
+<span id="L177"><span class="lineNum">     177</span>              :         0x00121212, 0x007e7e7e, 0x00bbbbbb, 0x00292929, 0x000f0f0f, 0x00b8b8b8,</span>
+<span id="L178"><span class="lineNum">     178</span>              :         0x00070707, 0x00040404, 0x009b9b9b, 0x00949494, 0x00212121, 0x00666666,</span>
+<span id="L179"><span class="lineNum">     179</span>              :         0x00e6e6e6, 0x00cecece, 0x00ededed, 0x00e7e7e7, 0x003b3b3b, 0x00fefefe,</span>
+<span id="L180"><span class="lineNum">     180</span>              :         0x007f7f7f, 0x00c5c5c5, 0x00a4a4a4, 0x00373737, 0x00b1b1b1, 0x004c4c4c,</span>
+<span id="L181"><span class="lineNum">     181</span>              :         0x00919191, 0x006e6e6e, 0x008d8d8d, 0x00767676, 0x00030303, 0x002d2d2d,</span>
+<span id="L182"><span class="lineNum">     182</span>              :         0x00dedede, 0x00969696, 0x00262626, 0x007d7d7d, 0x00c6c6c6, 0x005c5c5c,</span>
+<span id="L183"><span class="lineNum">     183</span>              :         0x00d3d3d3, 0x00f2f2f2, 0x004f4f4f, 0x00191919, 0x003f3f3f, 0x00dcdcdc,</span>
+<span id="L184"><span class="lineNum">     184</span>              :         0x00797979, 0x001d1d1d, 0x00525252, 0x00ebebeb, 0x00f3f3f3, 0x006d6d6d,</span>
+<span id="L185"><span class="lineNum">     185</span>              :         0x005e5e5e, 0x00fbfbfb, 0x00696969, 0x00b2b2b2, 0x00f0f0f0, 0x00313131,</span>
+<span id="L186"><span class="lineNum">     186</span>              :         0x000c0c0c, 0x00d4d4d4, 0x00cfcfcf, 0x008c8c8c, 0x00e2e2e2, 0x00757575,</span>
+<span id="L187"><span class="lineNum">     187</span>              :         0x00a9a9a9, 0x004a4a4a, 0x00575757, 0x00848484, 0x00111111, 0x00454545,</span>
+<span id="L188"><span class="lineNum">     188</span>              :         0x001b1b1b, 0x00f5f5f5, 0x00e4e4e4, 0x000e0e0e, 0x00737373, 0x00aaaaaa,</span>
+<span id="L189"><span class="lineNum">     189</span>              :         0x00f1f1f1, 0x00dddddd, 0x00595959, 0x00141414, 0x006c6c6c, 0x00929292,</span>
+<span id="L190"><span class="lineNum">     190</span>              :         0x00545454, 0x00d0d0d0, 0x00787878, 0x00707070, 0x00e3e3e3, 0x00494949,</span>
+<span id="L191"><span class="lineNum">     191</span>              :         0x00808080, 0x00505050, 0x00a7a7a7, 0x00f6f6f6, 0x00777777, 0x00939393,</span>
+<span id="L192"><span class="lineNum">     192</span>              :         0x00868686, 0x00838383, 0x002a2a2a, 0x00c7c7c7, 0x005b5b5b, 0x00e9e9e9,</span>
+<span id="L193"><span class="lineNum">     193</span>              :         0x00eeeeee, 0x008f8f8f, 0x00010101, 0x003d3d3d },</span>
+<span id="L194"><span class="lineNum">     194</span>              :     { 0x38003838, 0x41004141, 0x16001616, 0x76007676, 0xd900d9d9, 0x93009393,</span>
+<span id="L195"><span class="lineNum">     195</span>              :         0x60006060, 0xf200f2f2, 0x72007272, 0xc200c2c2, 0xab00abab, 0x9a009a9a,</span>
+<span id="L196"><span class="lineNum">     196</span>              :         0x75007575, 0x06000606, 0x57005757, 0xa000a0a0, 0x91009191, 0xf700f7f7,</span>
+<span id="L197"><span class="lineNum">     197</span>              :         0xb500b5b5, 0xc900c9c9, 0xa200a2a2, 0x8c008c8c, 0xd200d2d2, 0x90009090,</span>
+<span id="L198"><span class="lineNum">     198</span>              :         0xf600f6f6, 0x07000707, 0xa700a7a7, 0x27002727, 0x8e008e8e, 0xb200b2b2,</span>
+<span id="L199"><span class="lineNum">     199</span>              :         0x49004949, 0xde00dede, 0x43004343, 0x5c005c5c, 0xd700d7d7, 0xc700c7c7,</span>
+<span id="L200"><span class="lineNum">     200</span>              :         0x3e003e3e, 0xf500f5f5, 0x8f008f8f, 0x67006767, 0x1f001f1f, 0x18001818,</span>
+<span id="L201"><span class="lineNum">     201</span>              :         0x6e006e6e, 0xaf00afaf, 0x2f002f2f, 0xe200e2e2, 0x85008585, 0x0d000d0d,</span>
+<span id="L202"><span class="lineNum">     202</span>              :         0x53005353, 0xf000f0f0, 0x9c009c9c, 0x65006565, 0xea00eaea, 0xa300a3a3,</span>
+<span id="L203"><span class="lineNum">     203</span>              :         0xae00aeae, 0x9e009e9e, 0xec00ecec, 0x80008080, 0x2d002d2d, 0x6b006b6b,</span>
+<span id="L204"><span class="lineNum">     204</span>              :         0xa800a8a8, 0x2b002b2b, 0x36003636, 0xa600a6a6, 0xc500c5c5, 0x86008686,</span>
+<span id="L205"><span class="lineNum">     205</span>              :         0x4d004d4d, 0x33003333, 0xfd00fdfd, 0x66006666, 0x58005858, 0x96009696,</span>
+<span id="L206"><span class="lineNum">     206</span>              :         0x3a003a3a, 0x09000909, 0x95009595, 0x10001010, 0x78007878, 0xd800d8d8,</span>
+<span id="L207"><span class="lineNum">     207</span>              :         0x42004242, 0xcc00cccc, 0xef00efef, 0x26002626, 0xe500e5e5, 0x61006161,</span>
+<span id="L208"><span class="lineNum">     208</span>              :         0x1a001a1a, 0x3f003f3f, 0x3b003b3b, 0x82008282, 0xb600b6b6, 0xdb00dbdb,</span>
+<span id="L209"><span class="lineNum">     209</span>              :         0xd400d4d4, 0x98009898, 0xe800e8e8, 0x8b008b8b, 0x02000202, 0xeb00ebeb,</span>
+<span id="L210"><span class="lineNum">     210</span>              :         0x0a000a0a, 0x2c002c2c, 0x1d001d1d, 0xb000b0b0, 0x6f006f6f, 0x8d008d8d,</span>
+<span id="L211"><span class="lineNum">     211</span>              :         0x88008888, 0x0e000e0e, 0x19001919, 0x87008787, 0x4e004e4e, 0x0b000b0b,</span>
+<span id="L212"><span class="lineNum">     212</span>              :         0xa900a9a9, 0x0c000c0c, 0x79007979, 0x11001111, 0x7f007f7f, 0x22002222,</span>
+<span id="L213"><span class="lineNum">     213</span>              :         0xe700e7e7, 0x59005959, 0xe100e1e1, 0xda00dada, 0x3d003d3d, 0xc800c8c8,</span>
+<span id="L214"><span class="lineNum">     214</span>              :         0x12001212, 0x04000404, 0x74007474, 0x54005454, 0x30003030, 0x7e007e7e,</span>
+<span id="L215"><span class="lineNum">     215</span>              :         0xb400b4b4, 0x28002828, 0x55005555, 0x68006868, 0x50005050, 0xbe00bebe,</span>
+<span id="L216"><span class="lineNum">     216</span>              :         0xd000d0d0, 0xc400c4c4, 0x31003131, 0xcb00cbcb, 0x2a002a2a, 0xad00adad,</span>
+<span id="L217"><span class="lineNum">     217</span>              :         0x0f000f0f, 0xca00caca, 0x70007070, 0xff00ffff, 0x32003232, 0x69006969,</span>
+<span id="L218"><span class="lineNum">     218</span>              :         0x08000808, 0x62006262, 0x00000000, 0x24002424, 0xd100d1d1, 0xfb00fbfb,</span>
+<span id="L219"><span class="lineNum">     219</span>              :         0xba00baba, 0xed00eded, 0x45004545, 0x81008181, 0x73007373, 0x6d006d6d,</span>
+<span id="L220"><span class="lineNum">     220</span>              :         0x84008484, 0x9f009f9f, 0xee00eeee, 0x4a004a4a, 0xc300c3c3, 0x2e002e2e,</span>
+<span id="L221"><span class="lineNum">     221</span>              :         0xc100c1c1, 0x01000101, 0xe600e6e6, 0x25002525, 0x48004848, 0x99009999,</span>
+<span id="L222"><span class="lineNum">     222</span>              :         0xb900b9b9, 0xb300b3b3, 0x7b007b7b, 0xf900f9f9, 0xce00cece, 0xbf00bfbf,</span>
+<span id="L223"><span class="lineNum">     223</span>              :         0xdf00dfdf, 0x71007171, 0x29002929, 0xcd00cdcd, 0x6c006c6c, 0x13001313,</span>
+<span id="L224"><span class="lineNum">     224</span>              :         0x64006464, 0x9b009b9b, 0x63006363, 0x9d009d9d, 0xc000c0c0, 0x4b004b4b,</span>
+<span id="L225"><span class="lineNum">     225</span>              :         0xb700b7b7, 0xa500a5a5, 0x89008989, 0x5f005f5f, 0xb100b1b1, 0x17001717,</span>
+<span id="L226"><span class="lineNum">     226</span>              :         0xf400f4f4, 0xbc00bcbc, 0xd300d3d3, 0x46004646, 0xcf00cfcf, 0x37003737,</span>
+<span id="L227"><span class="lineNum">     227</span>              :         0x5e005e5e, 0x47004747, 0x94009494, 0xfa00fafa, 0xfc00fcfc, 0x5b005b5b,</span>
+<span id="L228"><span class="lineNum">     228</span>              :         0x97009797, 0xfe00fefe, 0x5a005a5a, 0xac00acac, 0x3c003c3c, 0x4c004c4c,</span>
+<span id="L229"><span class="lineNum">     229</span>              :         0x03000303, 0x35003535, 0xf300f3f3, 0x23002323, 0xb800b8b8, 0x5d005d5d,</span>
+<span id="L230"><span class="lineNum">     230</span>              :         0x6a006a6a, 0x92009292, 0xd500d5d5, 0x21002121, 0x44004444, 0x51005151,</span>
+<span id="L231"><span class="lineNum">     231</span>              :         0xc600c6c6, 0x7d007d7d, 0x39003939, 0x83008383, 0xdc00dcdc, 0xaa00aaaa,</span>
+<span id="L232"><span class="lineNum">     232</span>              :         0x7c007c7c, 0x77007777, 0x56005656, 0x05000505, 0x1b001b1b, 0xa400a4a4,</span>
+<span id="L233"><span class="lineNum">     233</span>              :         0x15001515, 0x34003434, 0x1e001e1e, 0x1c001c1c, 0xf800f8f8, 0x52005252,</span>
+<span id="L234"><span class="lineNum">     234</span>              :         0x20002020, 0x14001414, 0xe900e9e9, 0xbd00bdbd, 0xdd00dddd, 0xe400e4e4,</span>
+<span id="L235"><span class="lineNum">     235</span>              :         0xa100a1a1, 0xe000e0e0, 0x8a008a8a, 0xf100f1f1, 0xd600d6d6, 0x7a007a7a,</span>
+<span id="L236"><span class="lineNum">     236</span>              :         0xbb00bbbb, 0xe300e3e3, 0x40004040, 0x4f004f4f }</span>
+<span id="L237"><span class="lineNum">     237</span>              : };</span>
+<span id="L238"><span class="lineNum">     238</span>              : </span>
+<span id="L239"><span class="lineNum">     239</span>              : /* Key generation constants */</span>
+<span id="L240"><span class="lineNum">     240</span>              : static const uint32_t SIGMA[] = {</span>
+<span id="L241"><span class="lineNum">     241</span>              :     0xa09e667f, 0x3bcc908b, 0xb67ae858, 0x4caa73b2, 0xc6ef372f, 0xe94f82be,</span>
+<span id="L242"><span class="lineNum">     242</span>              :     0x54ff53a5, 0xf1d36f1c, 0x10e527fa, 0xde682d1d, 0xb05688c2, 0xb3e6c1fd</span>
+<span id="L243"><span class="lineNum">     243</span>              : };</span>
+<span id="L244"><span class="lineNum">     244</span>              : </span>
+<span id="L245"><span class="lineNum">     245</span>              : /* The phi algorithm given in C.2.7 of the Camellia spec document. */</span>
+<span id="L246"><span class="lineNum">     246</span>              : /*</span>
+<span id="L247"><span class="lineNum">     247</span>              :  * This version does not attempt to minimize amount of temporary</span>
+<span id="L248"><span class="lineNum">     248</span>              :  * variables, but instead explicitly exposes algorithm's parallelism.</span>
+<span id="L249"><span class="lineNum">     249</span>              :  * It is therefore most appropriate for platforms with not less than</span>
+<span id="L250"><span class="lineNum">     250</span>              :  * ~16 registers. For platforms with less registers [well, x86 to be</span>
+<span id="L251"><span class="lineNum">     251</span>              :  * specific] assembler version should be/is provided anyway...</span>
+<span id="L252"><span class="lineNum">     252</span>              :  */</span>
+<span id="L253"><span class="lineNum">     253</span>              : #define Camellia_Feistel(_s0, _s1, _s2, _s3, _key) \</span>
+<span id="L254"><span class="lineNum">     254</span>              :     do {                                           \</span>
+<span id="L255"><span class="lineNum">     255</span>              :         register uint32_t _t0, _t1, _t2, _t3;      \</span>
+<span id="L256"><span class="lineNum">     256</span>              :                                                    \</span>
+<span id="L257"><span class="lineNum">     257</span>              :         _t0 = _s0 ^ (_key)[0];                     \</span>
+<span id="L258"><span class="lineNum">     258</span>              :         _t3 = SBOX4_4404[_t0 &amp; 0xff];              \</span>
+<span id="L259"><span class="lineNum">     259</span>              :         _t1 = _s1 ^ (_key)[1];                     \</span>
+<span id="L260"><span class="lineNum">     260</span>              :         _t3 ^= SBOX3_3033[(_t0 &gt;&gt; 8) &amp; 0xff];      \</span>
+<span id="L261"><span class="lineNum">     261</span>              :         _t2 = SBOX1_1110[_t1 &amp; 0xff];              \</span>
+<span id="L262"><span class="lineNum">     262</span>              :         _t3 ^= SBOX2_0222[(_t0 &gt;&gt; 16) &amp; 0xff];     \</span>
+<span id="L263"><span class="lineNum">     263</span>              :         _t2 ^= SBOX4_4404[(_t1 &gt;&gt; 8) &amp; 0xff];      \</span>
+<span id="L264"><span class="lineNum">     264</span>              :         _t3 ^= SBOX1_1110[(_t0 &gt;&gt; 24)];            \</span>
+<span id="L265"><span class="lineNum">     265</span>              :         _t2 ^= _t3;                                \</span>
+<span id="L266"><span class="lineNum">     266</span>              :         _t3 = RightRotate(_t3, 8);                 \</span>
+<span id="L267"><span class="lineNum">     267</span>              :         _t2 ^= SBOX3_3033[(_t1 &gt;&gt; 16) &amp; 0xff];     \</span>
+<span id="L268"><span class="lineNum">     268</span>              :         _s3 ^= _t3;                                \</span>
+<span id="L269"><span class="lineNum">     269</span>              :         _t2 ^= SBOX2_0222[(_t1 &gt;&gt; 24)];            \</span>
+<span id="L270"><span class="lineNum">     270</span>              :         _s2 ^= _t2;                                \</span>
+<span id="L271"><span class="lineNum">     271</span>              :         _s3 ^= _t2;                                \</span>
+<span id="L272"><span class="lineNum">     272</span>              :     } while (0)</span>
+<span id="L273"><span class="lineNum">     273</span>              : </span>
+<span id="L274"><span class="lineNum">     274</span>              : /*</span>
+<span id="L275"><span class="lineNum">     275</span>              :  * Note that n has to be less than 32. Rotations for larger amount</span>
+<span id="L276"><span class="lineNum">     276</span>              :  * of bits are achieved by &quot;rotating&quot; order of s-elements and</span>
+<span id="L277"><span class="lineNum">     277</span>              :  * adjusting n accordingly, e.g. RotLeft128(s1,s2,s3,s0,n-32).</span>
+<span id="L278"><span class="lineNum">     278</span>              :  */</span>
+<span id="L279"><span class="lineNum">     279</span>              : #define RotLeft128(_s0, _s1, _s2, _s3, _n)      \</span>
+<span id="L280"><span class="lineNum">     280</span>              :     do {                                        \</span>
+<span id="L281"><span class="lineNum">     281</span>              :         uint32_t _t0 = _s0 &gt;&gt; (32 - _n);        \</span>
+<span id="L282"><span class="lineNum">     282</span>              :         _s0 = (_s0 &lt;&lt; _n) | (_s1 &gt;&gt; (32 - _n)); \</span>
+<span id="L283"><span class="lineNum">     283</span>              :         _s1 = (_s1 &lt;&lt; _n) | (_s2 &gt;&gt; (32 - _n)); \</span>
+<span id="L284"><span class="lineNum">     284</span>              :         _s2 = (_s2 &lt;&lt; _n) | (_s3 &gt;&gt; (32 - _n)); \</span>
+<span id="L285"><span class="lineNum">     285</span>              :         _s3 = (_s3 &lt;&lt; _n) | _t0;                \</span>
+<span id="L286"><span class="lineNum">     286</span>              :     } while (0)</span>
+<span id="L287"><span class="lineNum">     287</span>              : </span>
+<span id="L288"><span class="lineNum">     288</span> <span class="tlaGNC">          28 : int Camellia_Ekeygen(int keyBitLength, const uint8_t *rawKey, KEY_TABLE_TYPE k)</span></span>
+<span id="L289"><span class="lineNum">     289</span>              : {</span>
+<span id="L290"><span class="lineNum">     290</span>              :     register uint32_t s0, s1, s2, s3;</span>
+<span id="L291"><span class="lineNum">     291</span>              : </span>
+<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">          28 :     k[0] = s0 = GETU32(rawKey);</span></span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">          28 :     k[1] = s1 = GETU32(rawKey + 4);</span></span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaGNC">          28 :     k[2] = s2 = GETU32(rawKey + 8);</span></span>
+<span id="L295"><span class="lineNum">     295</span> <span class="tlaGNC">          28 :     k[3] = s3 = GETU32(rawKey + 12);</span></span>
+<span id="L296"><span class="lineNum">     296</span>              : </span>
+<span id="L297"><span class="lineNum">     297</span> <span class="tlaGNC">          28 :     if (keyBitLength != 128) {</span></span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaGNC">          17 :         k[8] = s0 = GETU32(rawKey + 16);</span></span>
+<span id="L299"><span class="lineNum">     299</span> <span class="tlaGNC">          17 :         k[9] = s1 = GETU32(rawKey + 20);</span></span>
+<span id="L300"><span class="lineNum">     300</span> <span class="tlaGNC">          17 :         if (keyBitLength == 192) {</span></span>
+<span id="L301"><span class="lineNum">     301</span> <span class="tlaGNC">           9 :             k[10] = s2 = ~s0;</span></span>
+<span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">           9 :             k[11] = s3 = ~s1;</span></span>
+<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">           9 :         } else {</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">           8 :             k[10] = s2 = GETU32(rawKey + 24);</span></span>
+<span id="L305"><span class="lineNum">     305</span> <span class="tlaGNC">           8 :             k[11] = s3 = GETU32(rawKey + 28);</span></span>
+<span id="L306"><span class="lineNum">     306</span>              :         }</span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">          17 :         s0 ^= k[0], s1 ^= k[1], s2 ^= k[2], s3 ^= k[3];</span></span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaGNC">          17 :     }</span></span>
+<span id="L309"><span class="lineNum">     309</span>              : </span>
+<span id="L310"><span class="lineNum">     310</span>              :     /* Use the Feistel routine to scramble the key material */</span>
+<span id="L311"><span class="lineNum">     311</span> <span class="tlaGNC">          28 :     Camellia_Feistel(s0, s1, s2, s3, SIGMA + 0);</span></span>
+<span id="L312"><span class="lineNum">     312</span> <span class="tlaGNC">          28 :     Camellia_Feistel(s2, s3, s0, s1, SIGMA + 2);</span></span>
+<span id="L313"><span class="lineNum">     313</span>              : </span>
+<span id="L314"><span class="lineNum">     314</span> <span class="tlaGNC">          28 :     s0 ^= k[0], s1 ^= k[1], s2 ^= k[2], s3 ^= k[3];</span></span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaGNC">          28 :     Camellia_Feistel(s0, s1, s2, s3, SIGMA + 4);</span></span>
+<span id="L316"><span class="lineNum">     316</span> <span class="tlaGNC">          28 :     Camellia_Feistel(s2, s3, s0, s1, SIGMA + 6);</span></span>
+<span id="L317"><span class="lineNum">     317</span>              : </span>
+<span id="L318"><span class="lineNum">     318</span>              :     /* Fill the keyTable. Requires many block rotations. */</span>
+<span id="L319"><span class="lineNum">     319</span> <span class="tlaGNC">          28 :     if (keyBitLength == 128) {</span></span>
+<span id="L320"><span class="lineNum">     320</span> <span class="tlaGNC">          11 :         k[4] = s0, k[5] = s1, k[6] = s2, k[7] = s3;</span></span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaGNC">          11 :         RotLeft128(s0, s1, s2, s3, 15); /* KA &lt;&lt;&lt; 15 */</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaGNC">          11 :         k[12] = s0, k[13] = s1, k[14] = s2, k[15] = s3;</span></span>
+<span id="L323"><span class="lineNum">     323</span> <span class="tlaGNC">          11 :         RotLeft128(s0, s1, s2, s3, 15); /* KA &lt;&lt;&lt; 30 */</span></span>
+<span id="L324"><span class="lineNum">     324</span> <span class="tlaGNC">          11 :         k[16] = s0, k[17] = s1, k[18] = s2, k[19] = s3;</span></span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">          11 :         RotLeft128(s0, s1, s2, s3, 15); /* KA &lt;&lt;&lt; 45 */</span></span>
+<span id="L326"><span class="lineNum">     326</span> <span class="tlaGNC">          11 :         k[24] = s0, k[25] = s1;</span></span>
+<span id="L327"><span class="lineNum">     327</span> <span class="tlaGNC">          11 :         RotLeft128(s0, s1, s2, s3, 15); /* KA &lt;&lt;&lt; 60 */</span></span>
+<span id="L328"><span class="lineNum">     328</span> <span class="tlaGNC">          11 :         k[28] = s0, k[29] = s1, k[30] = s2, k[31] = s3;</span></span>
+<span id="L329"><span class="lineNum">     329</span> <span class="tlaGNC">          11 :         RotLeft128(s1, s2, s3, s0, 2); /* KA &lt;&lt;&lt; 94 */</span></span>
+<span id="L330"><span class="lineNum">     330</span> <span class="tlaGNC">          11 :         k[40] = s1, k[41] = s2, k[42] = s3, k[43] = s0;</span></span>
+<span id="L331"><span class="lineNum">     331</span> <span class="tlaGNC">          11 :         RotLeft128(s1, s2, s3, s0, 17); /* KA &lt;&lt;&lt;111 */</span></span>
+<span id="L332"><span class="lineNum">     332</span> <span class="tlaGNC">          11 :         k[48] = s1, k[49] = s2, k[50] = s3, k[51] = s0;</span></span>
+<span id="L333"><span class="lineNum">     333</span>              : </span>
+<span id="L334"><span class="lineNum">     334</span> <span class="tlaGNC">          11 :         s0 = k[0], s1 = k[1], s2 = k[2], s3 = k[3];</span></span>
+<span id="L335"><span class="lineNum">     335</span> <span class="tlaGNC">          11 :         RotLeft128(s0, s1, s2, s3, 15); /* KL &lt;&lt;&lt; 15 */</span></span>
+<span id="L336"><span class="lineNum">     336</span> <span class="tlaGNC">          11 :         k[8] = s0, k[9] = s1, k[10] = s2, k[11] = s3;</span></span>
+<span id="L337"><span class="lineNum">     337</span> <span class="tlaGNC">          11 :         RotLeft128(s0, s1, s2, s3, 30); /* KL &lt;&lt;&lt; 45 */</span></span>
+<span id="L338"><span class="lineNum">     338</span> <span class="tlaGNC">          11 :         k[20] = s0, k[21] = s1, k[22] = s2, k[23] = s3;</span></span>
+<span id="L339"><span class="lineNum">     339</span> <span class="tlaGNC">          11 :         RotLeft128(s0, s1, s2, s3, 15); /* KL &lt;&lt;&lt; 60 */</span></span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">          11 :         k[26] = s2, k[27] = s3;</span></span>
+<span id="L341"><span class="lineNum">     341</span> <span class="tlaGNC">          11 :         RotLeft128(s0, s1, s2, s3, 17); /* KL &lt;&lt;&lt; 77 */</span></span>
+<span id="L342"><span class="lineNum">     342</span> <span class="tlaGNC">          11 :         k[32] = s0, k[33] = s1, k[34] = s2, k[35] = s3;</span></span>
+<span id="L343"><span class="lineNum">     343</span> <span class="tlaGNC">          11 :         RotLeft128(s0, s1, s2, s3, 17); /* KL &lt;&lt;&lt; 94 */</span></span>
+<span id="L344"><span class="lineNum">     344</span> <span class="tlaGNC">          11 :         k[36] = s0, k[37] = s1, k[38] = s2, k[39] = s3;</span></span>
+<span id="L345"><span class="lineNum">     345</span> <span class="tlaGNC">          11 :         RotLeft128(s0, s1, s2, s3, 17); /* KL &lt;&lt;&lt;111 */</span></span>
+<span id="L346"><span class="lineNum">     346</span> <span class="tlaGNC">          11 :         k[44] = s0, k[45] = s1, k[46] = s2, k[47] = s3;</span></span>
+<span id="L347"><span class="lineNum">     347</span>              : </span>
+<span id="L348"><span class="lineNum">     348</span> <span class="tlaGNC">          11 :         return 3; /* grand rounds */</span></span>
+<span id="L349"><span class="lineNum">     349</span>              :     } else {</span>
+<span id="L350"><span class="lineNum">     350</span> <span class="tlaGNC">          17 :         k[12] = s0, k[13] = s1, k[14] = s2, k[15] = s3;</span></span>
+<span id="L351"><span class="lineNum">     351</span> <span class="tlaGNC">          17 :         s0 ^= k[8], s1 ^= k[9], s2 ^= k[10], s3 ^= k[11];</span></span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaGNC">          17 :         Camellia_Feistel(s0, s1, s2, s3, (SIGMA + 8));</span></span>
+<span id="L353"><span class="lineNum">     353</span> <span class="tlaGNC">          17 :         Camellia_Feistel(s2, s3, s0, s1, (SIGMA + 10));</span></span>
+<span id="L354"><span class="lineNum">     354</span>              : </span>
+<span id="L355"><span class="lineNum">     355</span> <span class="tlaGNC">          17 :         k[4] = s0, k[5] = s1, k[6] = s2, k[7] = s3;</span></span>
+<span id="L356"><span class="lineNum">     356</span> <span class="tlaGNC">          17 :         RotLeft128(s0, s1, s2, s3, 30); /* KB &lt;&lt;&lt; 30 */</span></span>
+<span id="L357"><span class="lineNum">     357</span> <span class="tlaGNC">          17 :         k[20] = s0, k[21] = s1, k[22] = s2, k[23] = s3;</span></span>
+<span id="L358"><span class="lineNum">     358</span> <span class="tlaGNC">          17 :         RotLeft128(s0, s1, s2, s3, 30); /* KB &lt;&lt;&lt; 60 */</span></span>
+<span id="L359"><span class="lineNum">     359</span> <span class="tlaGNC">          17 :         k[40] = s0, k[41] = s1, k[42] = s2, k[43] = s3;</span></span>
+<span id="L360"><span class="lineNum">     360</span> <span class="tlaGNC">          17 :         RotLeft128(s1, s2, s3, s0, 19); /* KB &lt;&lt;&lt;111 */</span></span>
+<span id="L361"><span class="lineNum">     361</span> <span class="tlaGNC">          17 :         k[64] = s1, k[65] = s2, k[66] = s3, k[67] = s0;</span></span>
+<span id="L362"><span class="lineNum">     362</span>              : </span>
+<span id="L363"><span class="lineNum">     363</span> <span class="tlaGNC">          17 :         s0 = k[8], s1 = k[9], s2 = k[10], s3 = k[11];</span></span>
+<span id="L364"><span class="lineNum">     364</span> <span class="tlaGNC">          17 :         RotLeft128(s0, s1, s2, s3, 15); /* KR &lt;&lt;&lt; 15 */</span></span>
+<span id="L365"><span class="lineNum">     365</span> <span class="tlaGNC">          17 :         k[8] = s0, k[9] = s1, k[10] = s2, k[11] = s3;</span></span>
+<span id="L366"><span class="lineNum">     366</span> <span class="tlaGNC">          17 :         RotLeft128(s0, s1, s2, s3, 15); /* KR &lt;&lt;&lt; 30 */</span></span>
+<span id="L367"><span class="lineNum">     367</span> <span class="tlaGNC">          17 :         k[16] = s0, k[17] = s1, k[18] = s2, k[19] = s3;</span></span>
+<span id="L368"><span class="lineNum">     368</span> <span class="tlaGNC">          17 :         RotLeft128(s0, s1, s2, s3, 30); /* KR &lt;&lt;&lt; 60 */</span></span>
+<span id="L369"><span class="lineNum">     369</span> <span class="tlaGNC">          17 :         k[36] = s0, k[37] = s1, k[38] = s2, k[39] = s3;</span></span>
+<span id="L370"><span class="lineNum">     370</span> <span class="tlaGNC">          17 :         RotLeft128(s1, s2, s3, s0, 2); /* KR &lt;&lt;&lt; 94 */</span></span>
+<span id="L371"><span class="lineNum">     371</span> <span class="tlaGNC">          17 :         k[52] = s1, k[53] = s2, k[54] = s3, k[55] = s0;</span></span>
+<span id="L372"><span class="lineNum">     372</span>              : </span>
+<span id="L373"><span class="lineNum">     373</span> <span class="tlaGNC">          17 :         s0 = k[12], s1 = k[13], s2 = k[14], s3 = k[15];</span></span>
+<span id="L374"><span class="lineNum">     374</span> <span class="tlaGNC">          17 :         RotLeft128(s0, s1, s2, s3, 15); /* KA &lt;&lt;&lt; 15 */</span></span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaGNC">          17 :         k[12] = s0, k[13] = s1, k[14] = s2, k[15] = s3;</span></span>
+<span id="L376"><span class="lineNum">     376</span> <span class="tlaGNC">          17 :         RotLeft128(s0, s1, s2, s3, 30); /* KA &lt;&lt;&lt; 45 */</span></span>
+<span id="L377"><span class="lineNum">     377</span> <span class="tlaGNC">          17 :         k[28] = s0, k[29] = s1, k[30] = s2, k[31] = s3;</span></span>
+<span id="L378"><span class="lineNum">     378</span>              :         /* KA &lt;&lt;&lt; 77 */</span>
+<span id="L379"><span class="lineNum">     379</span> <span class="tlaGNC">          17 :         k[48] = s1, k[49] = s2, k[50] = s3, k[51] = s0;</span></span>
+<span id="L380"><span class="lineNum">     380</span> <span class="tlaGNC">          17 :         RotLeft128(s1, s2, s3, s0, 17); /* KA &lt;&lt;&lt; 94 */</span></span>
+<span id="L381"><span class="lineNum">     381</span> <span class="tlaGNC">          17 :         k[56] = s1, k[57] = s2, k[58] = s3, k[59] = s0;</span></span>
+<span id="L382"><span class="lineNum">     382</span>              : </span>
+<span id="L383"><span class="lineNum">     383</span> <span class="tlaGNC">          17 :         s0 = k[0], s1 = k[1], s2 = k[2], s3 = k[3];</span></span>
+<span id="L384"><span class="lineNum">     384</span> <span class="tlaGNC">          17 :         RotLeft128(s1, s2, s3, s0, 13); /* KL &lt;&lt;&lt; 45 */</span></span>
+<span id="L385"><span class="lineNum">     385</span> <span class="tlaGNC">          17 :         k[24] = s1, k[25] = s2, k[26] = s3, k[27] = s0;</span></span>
+<span id="L386"><span class="lineNum">     386</span> <span class="tlaGNC">          17 :         RotLeft128(s1, s2, s3, s0, 15); /* KL &lt;&lt;&lt; 60 */</span></span>
+<span id="L387"><span class="lineNum">     387</span> <span class="tlaGNC">          17 :         k[32] = s1, k[33] = s2, k[34] = s3, k[35] = s0;</span></span>
+<span id="L388"><span class="lineNum">     388</span> <span class="tlaGNC">          17 :         RotLeft128(s1, s2, s3, s0, 17); /* KL &lt;&lt;&lt; 77 */</span></span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaGNC">          17 :         k[44] = s1, k[45] = s2, k[46] = s3, k[47] = s0;</span></span>
+<span id="L390"><span class="lineNum">     390</span> <span class="tlaGNC">          17 :         RotLeft128(s2, s3, s0, s1, 2); /* KL &lt;&lt;&lt;111 */</span></span>
+<span id="L391"><span class="lineNum">     391</span> <span class="tlaGNC">          17 :         k[60] = s2, k[61] = s3, k[62] = s0, k[63] = s1;</span></span>
+<span id="L392"><span class="lineNum">     392</span>              : </span>
+<span id="L393"><span class="lineNum">     393</span> <span class="tlaGNC">          17 :         return 4; /* grand rounds */</span></span>
+<span id="L394"><span class="lineNum">     394</span>              :     }</span>
+<span id="L395"><span class="lineNum">     395</span>              :     /*</span>
+<span id="L396"><span class="lineNum">     396</span>              :      * It is possible to perform certain precalculations, which</span>
+<span id="L397"><span class="lineNum">     397</span>              :      * would spare few cycles in block procedure. It's not done,</span>
+<span id="L398"><span class="lineNum">     398</span>              :      * because it upsets the performance balance between key</span>
+<span id="L399"><span class="lineNum">     399</span>              :      * setup and block procedures, negatively affecting overall</span>
+<span id="L400"><span class="lineNum">     400</span>              :      * throughput in applications operating on short messages</span>
+<span id="L401"><span class="lineNum">     401</span>              :      * and volatile keys.</span>
+<span id="L402"><span class="lineNum">     402</span>              :      */</span>
+<span id="L403"><span class="lineNum">     403</span> <span class="tlaGNC">          28 : }</span></span>
+<span id="L404"><span class="lineNum">     404</span>              : </span>
+<span id="L405"><span class="lineNum">     405</span> <span class="tlaGNC">         238 : void Camellia_EncryptBlock_Rounds(int grandRounds, const uint8_t plaintext[],</span></span>
+<span id="L406"><span class="lineNum">     406</span>              :     const KEY_TABLE_TYPE keyTable,</span>
+<span id="L407"><span class="lineNum">     407</span>              :     uint8_t ciphertext[])</span>
+<span id="L408"><span class="lineNum">     408</span>              : {</span>
+<span id="L409"><span class="lineNum">     409</span>              :     register uint32_t s0, s1, s2, s3;</span>
+<span id="L410"><span class="lineNum">     410</span> <span class="tlaGNC">         238 :     const uint32_t *k = keyTable, *kend = keyTable + grandRounds * 16;</span></span>
+<span id="L411"><span class="lineNum">     411</span>              : </span>
+<span id="L412"><span class="lineNum">     412</span> <span class="tlaGNC">         238 :     s0 = GETU32(plaintext) ^ k[0];</span></span>
+<span id="L413"><span class="lineNum">     413</span> <span class="tlaGNC">         238 :     s1 = GETU32(plaintext + 4) ^ k[1];</span></span>
+<span id="L414"><span class="lineNum">     414</span> <span class="tlaGNC">         238 :     s2 = GETU32(plaintext + 8) ^ k[2];</span></span>
+<span id="L415"><span class="lineNum">     415</span> <span class="tlaGNC">         238 :     s3 = GETU32(plaintext + 12) ^ k[3];</span></span>
+<span id="L416"><span class="lineNum">     416</span> <span class="tlaGNC">         238 :     k += 4;</span></span>
+<span id="L417"><span class="lineNum">     417</span>              : </span>
+<span id="L418"><span class="lineNum">     418</span> <span class="tlaGNC">         937 :     while (1) {</span></span>
+<span id="L419"><span class="lineNum">     419</span>              :         /* Camellia makes 6 Feistel rounds */</span>
+<span id="L420"><span class="lineNum">     420</span> <span class="tlaGNC">         937 :         Camellia_Feistel(s0, s1, s2, s3, k + 0);</span></span>
+<span id="L421"><span class="lineNum">     421</span> <span class="tlaGNC">         937 :         Camellia_Feistel(s2, s3, s0, s1, k + 2);</span></span>
+<span id="L422"><span class="lineNum">     422</span> <span class="tlaGNC">         937 :         Camellia_Feistel(s0, s1, s2, s3, k + 4);</span></span>
+<span id="L423"><span class="lineNum">     423</span> <span class="tlaGNC">         937 :         Camellia_Feistel(s2, s3, s0, s1, k + 6);</span></span>
+<span id="L424"><span class="lineNum">     424</span> <span class="tlaGNC">         937 :         Camellia_Feistel(s0, s1, s2, s3, k + 8);</span></span>
+<span id="L425"><span class="lineNum">     425</span> <span class="tlaGNC">         937 :         Camellia_Feistel(s2, s3, s0, s1, k + 10);</span></span>
+<span id="L426"><span class="lineNum">     426</span> <span class="tlaGNC">         937 :         k += 12;</span></span>
+<span id="L427"><span class="lineNum">     427</span>              : </span>
+<span id="L428"><span class="lineNum">     428</span> <span class="tlaGNC">         937 :         if (k == kend)</span></span>
+<span id="L429"><span class="lineNum">     429</span> <span class="tlaGNC">         238 :             break;</span></span>
+<span id="L430"><span class="lineNum">     430</span>              : </span>
+<span id="L431"><span class="lineNum">     431</span>              :         /*</span>
+<span id="L432"><span class="lineNum">     432</span>              :          * This is the same function as the diffusion function D of the</span>
+<span id="L433"><span class="lineNum">     433</span>              :          * accompanying documentation. See section 3.2 for properties of the</span>
+<span id="L434"><span class="lineNum">     434</span>              :          * FLlayer function.</span>
+<span id="L435"><span class="lineNum">     435</span>              :          */</span>
+<span id="L436"><span class="lineNum">     436</span> <span class="tlaGNC">         699 :         s1 ^= LeftRotate(s0 &amp; k[0], 1);</span></span>
+<span id="L437"><span class="lineNum">     437</span> <span class="tlaGNC">         699 :         s2 ^= s3 | k[3];</span></span>
+<span id="L438"><span class="lineNum">     438</span> <span class="tlaGNC">         699 :         s0 ^= s1 | k[1];</span></span>
+<span id="L439"><span class="lineNum">     439</span> <span class="tlaGNC">         699 :         s3 ^= LeftRotate(s2 &amp; k[2], 1);</span></span>
+<span id="L440"><span class="lineNum">     440</span> <span class="tlaGNC">         699 :         k += 4;</span></span>
+<span id="L441"><span class="lineNum">     441</span>              :     }</span>
+<span id="L442"><span class="lineNum">     442</span>              : </span>
+<span id="L443"><span class="lineNum">     443</span> <span class="tlaGNC">         238 :     s2 ^= k[0], s3 ^= k[1], s0 ^= k[2], s1 ^= k[3];</span></span>
+<span id="L444"><span class="lineNum">     444</span>              : </span>
+<span id="L445"><span class="lineNum">     445</span> <span class="tlaGNC">         238 :     PUTU32(ciphertext, s2);</span></span>
+<span id="L446"><span class="lineNum">     446</span> <span class="tlaGNC">         238 :     PUTU32(ciphertext + 4, s3);</span></span>
+<span id="L447"><span class="lineNum">     447</span> <span class="tlaGNC">         238 :     PUTU32(ciphertext + 8, s0);</span></span>
+<span id="L448"><span class="lineNum">     448</span> <span class="tlaGNC">         238 :     PUTU32(ciphertext + 12, s1);</span></span>
+<span id="L449"><span class="lineNum">     449</span> <span class="tlaGNC">         238 : }</span></span>
+<span id="L450"><span class="lineNum">     450</span>              : </span>
+<span id="L451"><span class="lineNum">     451</span> <span class="tlaUNC">           0 : void Camellia_EncryptBlock(int keyBitLength, const uint8_t plaintext[],</span></span>
+<span id="L452"><span class="lineNum">     452</span>              :     const KEY_TABLE_TYPE keyTable, uint8_t ciphertext[])</span>
+<span id="L453"><span class="lineNum">     453</span>              : {</span>
+<span id="L454"><span class="lineNum">     454</span> <span class="tlaUNC">           0 :     Camellia_EncryptBlock_Rounds(keyBitLength == 128 ? 3 : 4,</span></span>
+<span id="L455"><span class="lineNum">     455</span> <span class="tlaUNC">           0 :         plaintext, keyTable, ciphertext);</span></span>
+<span id="L456"><span class="lineNum">     456</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L457"><span class="lineNum">     457</span>              : </span>
+<span id="L458"><span class="lineNum">     458</span> <span class="tlaGNC">         710 : void Camellia_DecryptBlock_Rounds(int grandRounds, const uint8_t ciphertext[],</span></span>
+<span id="L459"><span class="lineNum">     459</span>              :     const KEY_TABLE_TYPE keyTable,</span>
+<span id="L460"><span class="lineNum">     460</span>              :     uint8_t plaintext[])</span>
+<span id="L461"><span class="lineNum">     461</span>              : {</span>
+<span id="L462"><span class="lineNum">     462</span>              :     uint32_t s0, s1, s2, s3;</span>
+<span id="L463"><span class="lineNum">     463</span> <span class="tlaGNC">         710 :     const uint32_t *k = keyTable + grandRounds * 16, *kend = keyTable + 4;</span></span>
+<span id="L464"><span class="lineNum">     464</span>              : </span>
+<span id="L465"><span class="lineNum">     465</span> <span class="tlaGNC">         710 :     s0 = GETU32(ciphertext) ^ k[0];</span></span>
+<span id="L466"><span class="lineNum">     466</span> <span class="tlaGNC">         710 :     s1 = GETU32(ciphertext + 4) ^ k[1];</span></span>
+<span id="L467"><span class="lineNum">     467</span> <span class="tlaGNC">         710 :     s2 = GETU32(ciphertext + 8) ^ k[2];</span></span>
+<span id="L468"><span class="lineNum">     468</span> <span class="tlaGNC">         710 :     s3 = GETU32(ciphertext + 12) ^ k[3];</span></span>
+<span id="L469"><span class="lineNum">     469</span>              : </span>
+<span id="L470"><span class="lineNum">     470</span> <span class="tlaGNC">        2658 :     while (1) {</span></span>
+<span id="L471"><span class="lineNum">     471</span>              :         /* Camellia makes 6 Feistel rounds */</span>
+<span id="L472"><span class="lineNum">     472</span> <span class="tlaGNC">        2658 :         k -= 12;</span></span>
+<span id="L473"><span class="lineNum">     473</span> <span class="tlaGNC">        2658 :         Camellia_Feistel(s0, s1, s2, s3, k + 10);</span></span>
+<span id="L474"><span class="lineNum">     474</span> <span class="tlaGNC">        2658 :         Camellia_Feistel(s2, s3, s0, s1, k + 8);</span></span>
+<span id="L475"><span class="lineNum">     475</span> <span class="tlaGNC">        2658 :         Camellia_Feistel(s0, s1, s2, s3, k + 6);</span></span>
+<span id="L476"><span class="lineNum">     476</span> <span class="tlaGNC">        2658 :         Camellia_Feistel(s2, s3, s0, s1, k + 4);</span></span>
+<span id="L477"><span class="lineNum">     477</span> <span class="tlaGNC">        2658 :         Camellia_Feistel(s0, s1, s2, s3, k + 2);</span></span>
+<span id="L478"><span class="lineNum">     478</span> <span class="tlaGNC">        2658 :         Camellia_Feistel(s2, s3, s0, s1, k + 0);</span></span>
+<span id="L479"><span class="lineNum">     479</span>              : </span>
+<span id="L480"><span class="lineNum">     480</span> <span class="tlaGNC">        2658 :         if (k == kend)</span></span>
+<span id="L481"><span class="lineNum">     481</span> <span class="tlaGNC">         710 :             break;</span></span>
+<span id="L482"><span class="lineNum">     482</span>              : </span>
+<span id="L483"><span class="lineNum">     483</span>              :         /*</span>
+<span id="L484"><span class="lineNum">     484</span>              :          * This is the same function as the diffusion function D of the</span>
+<span id="L485"><span class="lineNum">     485</span>              :          * accompanying documentation. See section 3.2 for properties of the</span>
+<span id="L486"><span class="lineNum">     486</span>              :          * FLlayer function.</span>
+<span id="L487"><span class="lineNum">     487</span>              :          */</span>
+<span id="L488"><span class="lineNum">     488</span> <span class="tlaGNC">        1948 :         k -= 4;</span></span>
+<span id="L489"><span class="lineNum">     489</span> <span class="tlaGNC">        1948 :         s1 ^= LeftRotate(s0 &amp; k[2], 1);</span></span>
+<span id="L490"><span class="lineNum">     490</span> <span class="tlaGNC">        1948 :         s2 ^= s3 | k[1];</span></span>
+<span id="L491"><span class="lineNum">     491</span> <span class="tlaGNC">        1948 :         s0 ^= s1 | k[3];</span></span>
+<span id="L492"><span class="lineNum">     492</span> <span class="tlaGNC">        1948 :         s3 ^= LeftRotate(s2 &amp; k[0], 1);</span></span>
+<span id="L493"><span class="lineNum">     493</span>              :     }</span>
+<span id="L494"><span class="lineNum">     494</span>              : </span>
+<span id="L495"><span class="lineNum">     495</span> <span class="tlaGNC">         710 :     k -= 4;</span></span>
+<span id="L496"><span class="lineNum">     496</span> <span class="tlaGNC">         710 :     s2 ^= k[0], s3 ^= k[1], s0 ^= k[2], s1 ^= k[3];</span></span>
+<span id="L497"><span class="lineNum">     497</span>              : </span>
+<span id="L498"><span class="lineNum">     498</span> <span class="tlaGNC">         710 :     PUTU32(plaintext, s2);</span></span>
+<span id="L499"><span class="lineNum">     499</span> <span class="tlaGNC">         710 :     PUTU32(plaintext + 4, s3);</span></span>
+<span id="L500"><span class="lineNum">     500</span> <span class="tlaGNC">         710 :     PUTU32(plaintext + 8, s0);</span></span>
+<span id="L501"><span class="lineNum">     501</span> <span class="tlaGNC">         710 :     PUTU32(plaintext + 12, s1);</span></span>
+<span id="L502"><span class="lineNum">     502</span> <span class="tlaGNC">         710 : }</span></span>
+<span id="L503"><span class="lineNum">     503</span>              : </span>
+<span id="L504"><span class="lineNum">     504</span> <span class="tlaUNC">           0 : void Camellia_DecryptBlock(int keyBitLength, const uint8_t ciphertext[],</span></span>
+<span id="L505"><span class="lineNum">     505</span>              :     const KEY_TABLE_TYPE keyTable, uint8_t plaintext[])</span>
+<span id="L506"><span class="lineNum">     506</span>              : {</span>
+<span id="L507"><span class="lineNum">     507</span> <span class="tlaUNC">           0 :     Camellia_DecryptBlock_Rounds(keyBitLength == 128 ? 3 : 4,</span></span>
+<span id="L508"><span class="lineNum">     508</span> <span class="tlaUNC">           0 :         ciphertext, keyTable, plaintext);</span></span>
+<span id="L509"><span class="lineNum">     509</span> <span class="tlaUNC">           0 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

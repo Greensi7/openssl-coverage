@@ -1,0 +1,561 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2024) - crypto/conf/conf_lib.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory crypto">crypto</a>/<a href="index.html" title="Click to go to directory conf">conf</a> - conf_lib.c<span style="font-size: 80%;"> (source / <a href="conf_lib.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2024)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">15.1&nbsp;%</td>
+            <td class="headerCovTableEntry">238</td>
+            <td class="headerCovTableEntry">36</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:50:22</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">21.6&nbsp;%</td>
+            <td class="headerCovTableEntry">37</td>
+            <td class="headerCovTableEntry">8</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2000-2024 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &quot;internal/e_os.h&quot;</span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &lt;stdio.h&gt;</span>
+<span id="L12"><span class="lineNum">      12</span>              : #include &lt;string.h&gt;</span>
+<span id="L13"><span class="lineNum">      13</span>              : #include &quot;internal/conf.h&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>              : #include &quot;crypto/ctype.h&quot;</span>
+<span id="L15"><span class="lineNum">      15</span>              : #include &lt;openssl/crypto.h&gt;</span>
+<span id="L16"><span class="lineNum">      16</span>              : #include &lt;openssl/err.h&gt;</span>
+<span id="L17"><span class="lineNum">      17</span>              : #include &lt;openssl/conf.h&gt;</span>
+<span id="L18"><span class="lineNum">      18</span>              : #include &lt;openssl/conf_api.h&gt;</span>
+<span id="L19"><span class="lineNum">      19</span>              : #include &quot;conf_local.h&quot;</span>
+<span id="L20"><span class="lineNum">      20</span>              : #include &lt;openssl/lhash.h&gt;</span>
+<span id="L21"><span class="lineNum">      21</span>              : </span>
+<span id="L22"><span class="lineNum">      22</span>              : static CONF_METHOD *default_CONF_method = NULL;</span>
+<span id="L23"><span class="lineNum">      23</span>              : </span>
+<span id="L24"><span class="lineNum">      24</span>              : /* Init a 'CONF' structure from an old LHASH */</span>
+<span id="L25"><span class="lineNum">      25</span>              : </span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">         223 : void CONF_set_nconf(CONF *conf, LHASH_OF(CONF_VALUE) *hash)</span></span>
+<span id="L27"><span class="lineNum">      27</span>              : {</span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">         223 :     if (default_CONF_method == NULL)</span></span>
+<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">           1 :         default_CONF_method = NCONF_default();</span></span>
+<span id="L30"><span class="lineNum">      30</span>              : </span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">         223 :     default_CONF_method-&gt;init(conf);</span></span>
+<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">         223 :     conf-&gt;data = hash;</span></span>
+<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">         223 : }</span></span>
+<span id="L34"><span class="lineNum">      34</span>              : </span>
+<span id="L35"><span class="lineNum">      35</span>              : /*</span>
+<span id="L36"><span class="lineNum">      36</span>              :  * The following section contains the &quot;CONF classic&quot; functions, rewritten in</span>
+<span id="L37"><span class="lineNum">      37</span>              :  * terms of the new CONF interface.</span>
+<span id="L38"><span class="lineNum">      38</span>              :  */</span>
+<span id="L39"><span class="lineNum">      39</span>              : </span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaUNC">           0 : int CONF_set_default_method(CONF_METHOD *meth)</span></span>
+<span id="L41"><span class="lineNum">      41</span>              : {</span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaUNC">           0 :     default_CONF_method = meth;</span></span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L44"><span class="lineNum">      44</span>              : }</span>
+<span id="L45"><span class="lineNum">      45</span>              : </span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaUNC">           0 : LHASH_OF(CONF_VALUE) *CONF_load(LHASH_OF(CONF_VALUE) *conf, const char *file,</span></span>
+<span id="L47"><span class="lineNum">      47</span>              :                                 long *eline)</span>
+<span id="L48"><span class="lineNum">      48</span>              : {</span>
+<span id="L49"><span class="lineNum">      49</span>              :     LHASH_OF(CONF_VALUE) *ltmp;</span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaUNC">           0 :     BIO *in = NULL;</span></span>
+<span id="L51"><span class="lineNum">      51</span>              : </span>
+<span id="L52"><span class="lineNum">      52</span>              : #ifdef OPENSSL_SYS_VMS</span>
+<span id="L53"><span class="lineNum">      53</span>              :     in = BIO_new_file(file, &quot;r&quot;);</span>
+<span id="L54"><span class="lineNum">      54</span>              : #else</span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaUNC">           0 :     in = BIO_new_file(file, &quot;rb&quot;);</span></span>
+<span id="L56"><span class="lineNum">      56</span>              : #endif</span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaUNC">           0 :     if (in == NULL) {</span></span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_CONF, ERR_R_SYS_LIB);</span></span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L60"><span class="lineNum">      60</span>              :     }</span>
+<span id="L61"><span class="lineNum">      61</span>              : </span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaUNC">           0 :     ltmp = CONF_load_bio(conf, in, eline);</span></span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaUNC">           0 :     BIO_free(in);</span></span>
+<span id="L64"><span class="lineNum">      64</span>              : </span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaUNC">           0 :     return ltmp;</span></span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L67"><span class="lineNum">      67</span>              : </span>
+<span id="L68"><span class="lineNum">      68</span>              : #ifndef OPENSSL_NO_STDIO</span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaUNC">           0 : LHASH_OF(CONF_VALUE) *CONF_load_fp(LHASH_OF(CONF_VALUE) *conf, FILE *fp,</span></span>
+<span id="L70"><span class="lineNum">      70</span>              :                                    long *eline)</span>
+<span id="L71"><span class="lineNum">      71</span>              : {</span>
+<span id="L72"><span class="lineNum">      72</span>              :     BIO *btmp;</span>
+<span id="L73"><span class="lineNum">      73</span>              :     LHASH_OF(CONF_VALUE) *ltmp;</span>
+<span id="L74"><span class="lineNum">      74</span> <span class="tlaUNC">           0 :     if ((btmp = BIO_new_fp(fp, BIO_NOCLOSE)) == NULL) {</span></span>
+<span id="L75"><span class="lineNum">      75</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_CONF, ERR_R_BUF_LIB);</span></span>
+<span id="L76"><span class="lineNum">      76</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L77"><span class="lineNum">      77</span>              :     }</span>
+<span id="L78"><span class="lineNum">      78</span> <span class="tlaUNC">           0 :     ltmp = CONF_load_bio(conf, btmp, eline);</span></span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaUNC">           0 :     BIO_free(btmp);</span></span>
+<span id="L80"><span class="lineNum">      80</span> <span class="tlaUNC">           0 :     return ltmp;</span></span>
+<span id="L81"><span class="lineNum">      81</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L82"><span class="lineNum">      82</span>              : #endif</span>
+<span id="L83"><span class="lineNum">      83</span>              : </span>
+<span id="L84"><span class="lineNum">      84</span> <span class="tlaUNC">           0 : LHASH_OF(CONF_VALUE) *CONF_load_bio(LHASH_OF(CONF_VALUE) *conf, BIO *bp,</span></span>
+<span id="L85"><span class="lineNum">      85</span>              :                                     long *eline)</span>
+<span id="L86"><span class="lineNum">      86</span>              : {</span>
+<span id="L87"><span class="lineNum">      87</span>              :     CONF ctmp;</span>
+<span id="L88"><span class="lineNum">      88</span>              :     int ret;</span>
+<span id="L89"><span class="lineNum">      89</span>              : </span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaUNC">           0 :     CONF_set_nconf(&amp;ctmp, conf);</span></span>
+<span id="L91"><span class="lineNum">      91</span>              : </span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaUNC">           0 :     ret = NCONF_load_bio(&amp;ctmp, bp, eline);</span></span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaUNC">           0 :     if (ret)</span></span>
+<span id="L94"><span class="lineNum">      94</span> <span class="tlaUNC">           0 :         return ctmp.data;</span></span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaUNC">           0 :     return NULL;</span></span>
+<span id="L96"><span class="lineNum">      96</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L97"><span class="lineNum">      97</span>              : </span>
+<span id="L98"><span class="lineNum">      98</span> <span class="tlaUNC">           0 : STACK_OF(CONF_VALUE) *CONF_get_section(LHASH_OF(CONF_VALUE) *conf,</span></span>
+<span id="L99"><span class="lineNum">      99</span>              :                                        const char *section)</span>
+<span id="L100"><span class="lineNum">     100</span>              : {</span>
+<span id="L101"><span class="lineNum">     101</span> <span class="tlaUNC">           0 :     if (conf == NULL) {</span></span>
+<span id="L102"><span class="lineNum">     102</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L103"><span class="lineNum">     103</span>              :     } else {</span>
+<span id="L104"><span class="lineNum">     104</span>              :         CONF ctmp;</span>
+<span id="L105"><span class="lineNum">     105</span>              : </span>
+<span id="L106"><span class="lineNum">     106</span> <span class="tlaUNC">           0 :         CONF_set_nconf(&amp;ctmp, conf);</span></span>
+<span id="L107"><span class="lineNum">     107</span> <span class="tlaUNC">           0 :         return NCONF_get_section(&amp;ctmp, section);</span></span>
+<span id="L108"><span class="lineNum">     108</span>              :     }</span>
+<span id="L109"><span class="lineNum">     109</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L110"><span class="lineNum">     110</span>              : </span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaUNC">           0 : char *CONF_get_string(LHASH_OF(CONF_VALUE) *conf, const char *group,</span></span>
+<span id="L112"><span class="lineNum">     112</span>              :                       const char *name)</span>
+<span id="L113"><span class="lineNum">     113</span>              : {</span>
+<span id="L114"><span class="lineNum">     114</span> <span class="tlaUNC">           0 :     if (conf == NULL) {</span></span>
+<span id="L115"><span class="lineNum">     115</span> <span class="tlaUNC">           0 :         return NCONF_get_string(NULL, group, name);</span></span>
+<span id="L116"><span class="lineNum">     116</span>              :     } else {</span>
+<span id="L117"><span class="lineNum">     117</span>              :         CONF ctmp;</span>
+<span id="L118"><span class="lineNum">     118</span>              : </span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaUNC">           0 :         CONF_set_nconf(&amp;ctmp, conf);</span></span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaUNC">           0 :         return NCONF_get_string(&amp;ctmp, group, name);</span></span>
+<span id="L121"><span class="lineNum">     121</span>              :     }</span>
+<span id="L122"><span class="lineNum">     122</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L123"><span class="lineNum">     123</span>              : </span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaUNC">           0 : long CONF_get_number(LHASH_OF(CONF_VALUE) *conf, const char *group,</span></span>
+<span id="L125"><span class="lineNum">     125</span>              :                      const char *name)</span>
+<span id="L126"><span class="lineNum">     126</span>              : {</span>
+<span id="L127"><span class="lineNum">     127</span>              :     int status;</span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaUNC">           0 :     long result = 0;</span></span>
+<span id="L129"><span class="lineNum">     129</span>              : </span>
+<span id="L130"><span class="lineNum">     130</span> <span class="tlaUNC">           0 :     ERR_set_mark();</span></span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaUNC">           0 :     if (conf == NULL) {</span></span>
+<span id="L132"><span class="lineNum">     132</span> <span class="tlaUNC">           0 :         status = NCONF_get_number_e(NULL, group, name, &amp;result);</span></span>
+<span id="L133"><span class="lineNum">     133</span> <span class="tlaUNC">           0 :     } else {</span></span>
+<span id="L134"><span class="lineNum">     134</span>              :         CONF ctmp;</span>
+<span id="L135"><span class="lineNum">     135</span>              : </span>
+<span id="L136"><span class="lineNum">     136</span> <span class="tlaUNC">           0 :         CONF_set_nconf(&amp;ctmp, conf);</span></span>
+<span id="L137"><span class="lineNum">     137</span> <span class="tlaUNC">           0 :         status = NCONF_get_number_e(&amp;ctmp, group, name, &amp;result);</span></span>
+<span id="L138"><span class="lineNum">     138</span>              :     }</span>
+<span id="L139"><span class="lineNum">     139</span> <span class="tlaUNC">           0 :     ERR_pop_to_mark();</span></span>
+<span id="L140"><span class="lineNum">     140</span> <span class="tlaUNC">           0 :     return status == 0 ? 0L : result;</span></span>
+<span id="L141"><span class="lineNum">     141</span>              : }</span>
+<span id="L142"><span class="lineNum">     142</span>              : </span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">         223 : void CONF_free(LHASH_OF(CONF_VALUE) *conf)</span></span>
+<span id="L144"><span class="lineNum">     144</span>              : {</span>
+<span id="L145"><span class="lineNum">     145</span>              :     CONF ctmp;</span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">         223 :     CONF_set_nconf(&amp;ctmp, conf);</span></span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">         223 :     NCONF_free_data(&amp;ctmp);</span></span>
+<span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">         223 : }</span></span>
+<span id="L149"><span class="lineNum">     149</span>              : </span>
+<span id="L150"><span class="lineNum">     150</span>              : #ifndef OPENSSL_NO_STDIO</span>
+<span id="L151"><span class="lineNum">     151</span> <span class="tlaUNC">           0 : int CONF_dump_fp(LHASH_OF(CONF_VALUE) *conf, FILE *out)</span></span>
+<span id="L152"><span class="lineNum">     152</span>              : {</span>
+<span id="L153"><span class="lineNum">     153</span>              :     BIO *btmp;</span>
+<span id="L154"><span class="lineNum">     154</span>              :     int ret;</span>
+<span id="L155"><span class="lineNum">     155</span>              : </span>
+<span id="L156"><span class="lineNum">     156</span> <span class="tlaUNC">           0 :     if ((btmp = BIO_new_fp(out, BIO_NOCLOSE)) == NULL) {</span></span>
+<span id="L157"><span class="lineNum">     157</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_CONF, ERR_R_BUF_LIB);</span></span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L159"><span class="lineNum">     159</span>              :     }</span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaUNC">           0 :     ret = CONF_dump_bio(conf, btmp);</span></span>
+<span id="L161"><span class="lineNum">     161</span> <span class="tlaUNC">           0 :     BIO_free(btmp);</span></span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L164"><span class="lineNum">     164</span>              : #endif</span>
+<span id="L165"><span class="lineNum">     165</span>              : </span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaUNC">           0 : int CONF_dump_bio(LHASH_OF(CONF_VALUE) *conf, BIO *out)</span></span>
+<span id="L167"><span class="lineNum">     167</span>              : {</span>
+<span id="L168"><span class="lineNum">     168</span>              :     CONF ctmp;</span>
+<span id="L169"><span class="lineNum">     169</span>              : </span>
+<span id="L170"><span class="lineNum">     170</span> <span class="tlaUNC">           0 :     CONF_set_nconf(&amp;ctmp, conf);</span></span>
+<span id="L171"><span class="lineNum">     171</span> <span class="tlaUNC">           0 :     return NCONF_dump_bio(&amp;ctmp, out);</span></span>
+<span id="L172"><span class="lineNum">     172</span>              : }</span>
+<span id="L173"><span class="lineNum">     173</span>              : </span>
+<span id="L174"><span class="lineNum">     174</span>              : /*</span>
+<span id="L175"><span class="lineNum">     175</span>              :  * The following section contains the &quot;New CONF&quot; functions.  They are</span>
+<span id="L176"><span class="lineNum">     176</span>              :  * completely centralised around a new CONF structure that may contain</span>
+<span id="L177"><span class="lineNum">     177</span>              :  * basically anything, but at least a method pointer and a table of data.</span>
+<span id="L178"><span class="lineNum">     178</span>              :  * These functions are also written in terms of the bridge functions used by</span>
+<span id="L179"><span class="lineNum">     179</span>              :  * the &quot;CONF classic&quot; functions, for consistency.</span>
+<span id="L180"><span class="lineNum">     180</span>              :  */</span>
+<span id="L181"><span class="lineNum">     181</span>              : </span>
+<span id="L182"><span class="lineNum">     182</span> <span class="tlaGNC">         470 : CONF *NCONF_new_ex(OSSL_LIB_CTX *libctx, CONF_METHOD *meth)</span></span>
+<span id="L183"><span class="lineNum">     183</span>              : {</span>
+<span id="L184"><span class="lineNum">     184</span>              :     CONF *ret;</span>
+<span id="L185"><span class="lineNum">     185</span>              : </span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaGNC">         470 :     if (meth == NULL)</span></span>
+<span id="L187"><span class="lineNum">     187</span> <span class="tlaGNC">         470 :         meth = NCONF_default();</span></span>
+<span id="L188"><span class="lineNum">     188</span>              : </span>
+<span id="L189"><span class="lineNum">     189</span> <span class="tlaGNC">         470 :     ret = meth-&gt;create(meth);</span></span>
+<span id="L190"><span class="lineNum">     190</span> <span class="tlaGNC">         470 :     if (ret == NULL) {</span></span>
+<span id="L191"><span class="lineNum">     191</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_CONF, ERR_R_CONF_LIB);</span></span>
+<span id="L192"><span class="lineNum">     192</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L193"><span class="lineNum">     193</span>              :     }</span>
+<span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">         470 :     ret-&gt;libctx = libctx;</span></span>
+<span id="L195"><span class="lineNum">     195</span>              : </span>
+<span id="L196"><span class="lineNum">     196</span> <span class="tlaGNC">         470 :     return ret;</span></span>
+<span id="L197"><span class="lineNum">     197</span> <span class="tlaGNC">         470 : }</span></span>
+<span id="L198"><span class="lineNum">     198</span>              : </span>
+<span id="L199"><span class="lineNum">     199</span> <span class="tlaGNC">         452 : CONF *NCONF_new(CONF_METHOD *meth)</span></span>
+<span id="L200"><span class="lineNum">     200</span>              : {</span>
+<span id="L201"><span class="lineNum">     201</span> <span class="tlaGNC">         452 :     return NCONF_new_ex(NULL, meth);</span></span>
+<span id="L202"><span class="lineNum">     202</span>              : }</span>
+<span id="L203"><span class="lineNum">     203</span>              : </span>
+<span id="L204"><span class="lineNum">     204</span> <span class="tlaGNC">         470 : void NCONF_free(CONF *conf)</span></span>
+<span id="L205"><span class="lineNum">     205</span>              : {</span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">         470 :     if (conf == NULL)</span></span>
+<span id="L207"><span class="lineNum">     207</span> <span class="tlaUNC">           0 :         return;</span></span>
+<span id="L208"><span class="lineNum">     208</span> <span class="tlaGNC">         470 :     conf-&gt;meth-&gt;destroy(conf);</span></span>
+<span id="L209"><span class="lineNum">     209</span> <span class="tlaGNC">         470 : }</span></span>
+<span id="L210"><span class="lineNum">     210</span>              : </span>
+<span id="L211"><span class="lineNum">     211</span> <span class="tlaGNC">         223 : void NCONF_free_data(CONF *conf)</span></span>
+<span id="L212"><span class="lineNum">     212</span>              : {</span>
+<span id="L213"><span class="lineNum">     213</span> <span class="tlaGNC">         223 :     if (conf == NULL)</span></span>
+<span id="L214"><span class="lineNum">     214</span> <span class="tlaUNC">           0 :         return;</span></span>
+<span id="L215"><span class="lineNum">     215</span> <span class="tlaGNC">         223 :     conf-&gt;meth-&gt;destroy_data(conf);</span></span>
+<span id="L216"><span class="lineNum">     216</span> <span class="tlaGNC">         223 : }</span></span>
+<span id="L217"><span class="lineNum">     217</span>              : </span>
+<span id="L218"><span class="lineNum">     218</span> <span class="tlaUNC">           0 : OSSL_LIB_CTX *NCONF_get0_libctx(const CONF *conf)</span></span>
+<span id="L219"><span class="lineNum">     219</span>              : {</span>
+<span id="L220"><span class="lineNum">     220</span> <span class="tlaUNC">           0 :     return conf-&gt;libctx;</span></span>
+<span id="L221"><span class="lineNum">     221</span>              : }</span>
+<span id="L222"><span class="lineNum">     222</span>              : </span>
+<span id="L223"><span class="lineNum">     223</span>              : typedef STACK_OF(OPENSSL_CSTRING) SECTION_NAMES;</span>
+<span id="L224"><span class="lineNum">     224</span>              : </span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaUNC">           0 : IMPLEMENT_LHASH_DOALL_ARG_CONST(CONF_VALUE, SECTION_NAMES);</span></span>
+<span id="L226"><span class="lineNum">     226</span>              : </span>
+<span id="L227"><span class="lineNum">     227</span> <span class="tlaUNC">           0 : static void collect_section_name(const CONF_VALUE *v, SECTION_NAMES *names)</span></span>
+<span id="L228"><span class="lineNum">     228</span>              : {</span>
+<span id="L229"><span class="lineNum">     229</span>              :     /* A section is a CONF_VALUE with name == NULL */</span>
+<span id="L230"><span class="lineNum">     230</span> <span class="tlaUNC">           0 :     if (v-&gt;name == NULL)</span></span>
+<span id="L231"><span class="lineNum">     231</span> <span class="tlaUNC">           0 :         sk_OPENSSL_CSTRING_push(names, v-&gt;section);</span></span>
+<span id="L232"><span class="lineNum">     232</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L233"><span class="lineNum">     233</span>              : </span>
+<span id="L234"><span class="lineNum">     234</span> <span class="tlaUNC">           0 : static int section_name_cmp(OPENSSL_CSTRING const *a, OPENSSL_CSTRING const *b)</span></span>
+<span id="L235"><span class="lineNum">     235</span>              : {</span>
+<span id="L236"><span class="lineNum">     236</span> <span class="tlaUNC">           0 :     return strcmp(*a, *b);</span></span>
+<span id="L237"><span class="lineNum">     237</span>              : }</span>
+<span id="L238"><span class="lineNum">     238</span>              : </span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaUNC">           0 : STACK_OF(OPENSSL_CSTRING) *NCONF_get_section_names(const CONF *cnf)</span></span>
+<span id="L240"><span class="lineNum">     240</span>              : {</span>
+<span id="L241"><span class="lineNum">     241</span>              :     SECTION_NAMES *names;</span>
+<span id="L242"><span class="lineNum">     242</span>              : </span>
+<span id="L243"><span class="lineNum">     243</span> <span class="tlaUNC">           0 :     if ((names = sk_OPENSSL_CSTRING_new(section_name_cmp)) == NULL)</span></span>
+<span id="L244"><span class="lineNum">     244</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L245"><span class="lineNum">     245</span> <span class="tlaUNC">           0 :     lh_CONF_VALUE_doall_SECTION_NAMES(cnf-&gt;data, collect_section_name, names);</span></span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaUNC">           0 :     sk_OPENSSL_CSTRING_sort(names);</span></span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaUNC">           0 :     return names;</span></span>
+<span id="L248"><span class="lineNum">     248</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L249"><span class="lineNum">     249</span>              : </span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">          18 : int NCONF_load(CONF *conf, const char *file, long *eline)</span></span>
+<span id="L251"><span class="lineNum">     251</span>              : {</span>
+<span id="L252"><span class="lineNum">     252</span> <span class="tlaGNC">          18 :     if (conf == NULL) {</span></span>
+<span id="L253"><span class="lineNum">     253</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_CONF, CONF_R_NO_CONF);</span></span>
+<span id="L254"><span class="lineNum">     254</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L255"><span class="lineNum">     255</span>              :     }</span>
+<span id="L256"><span class="lineNum">     256</span>              : </span>
+<span id="L257"><span class="lineNum">     257</span> <span class="tlaGNC">          18 :     return conf-&gt;meth-&gt;load(conf, file, eline);</span></span>
+<span id="L258"><span class="lineNum">     258</span> <span class="tlaGNC">          18 : }</span></span>
+<span id="L259"><span class="lineNum">     259</span>              : </span>
+<span id="L260"><span class="lineNum">     260</span>              : #ifndef OPENSSL_NO_STDIO</span>
+<span id="L261"><span class="lineNum">     261</span> <span class="tlaUNC">           0 : int NCONF_load_fp(CONF *conf, FILE *fp, long *eline)</span></span>
+<span id="L262"><span class="lineNum">     262</span>              : {</span>
+<span id="L263"><span class="lineNum">     263</span>              :     BIO *btmp;</span>
+<span id="L264"><span class="lineNum">     264</span>              :     int ret;</span>
+<span id="L265"><span class="lineNum">     265</span> <span class="tlaUNC">           0 :     if ((btmp = BIO_new_fp(fp, BIO_NOCLOSE)) == NULL) {</span></span>
+<span id="L266"><span class="lineNum">     266</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_CONF, ERR_R_BUF_LIB);</span></span>
+<span id="L267"><span class="lineNum">     267</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L268"><span class="lineNum">     268</span>              :     }</span>
+<span id="L269"><span class="lineNum">     269</span> <span class="tlaUNC">           0 :     ret = NCONF_load_bio(conf, btmp, eline);</span></span>
+<span id="L270"><span class="lineNum">     270</span> <span class="tlaUNC">           0 :     BIO_free(btmp);</span></span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L272"><span class="lineNum">     272</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L273"><span class="lineNum">     273</span>              : #endif</span>
+<span id="L274"><span class="lineNum">     274</span>              : </span>
+<span id="L275"><span class="lineNum">     275</span> <span class="tlaGNC">         452 : int NCONF_load_bio(CONF *conf, BIO *bp, long *eline)</span></span>
+<span id="L276"><span class="lineNum">     276</span>              : {</span>
+<span id="L277"><span class="lineNum">     277</span> <span class="tlaGNC">         452 :     if (conf == NULL) {</span></span>
+<span id="L278"><span class="lineNum">     278</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_CONF, CONF_R_NO_CONF);</span></span>
+<span id="L279"><span class="lineNum">     279</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L280"><span class="lineNum">     280</span>              :     }</span>
+<span id="L281"><span class="lineNum">     281</span>              : </span>
+<span id="L282"><span class="lineNum">     282</span> <span class="tlaGNC">         452 :     return conf-&gt;meth-&gt;load_bio(conf, bp, eline);</span></span>
+<span id="L283"><span class="lineNum">     283</span> <span class="tlaGNC">         452 : }</span></span>
+<span id="L284"><span class="lineNum">     284</span>              : </span>
+<span id="L285"><span class="lineNum">     285</span> <span class="tlaUNC">           0 : STACK_OF(CONF_VALUE) *NCONF_get_section(const CONF *conf, const char *section)</span></span>
+<span id="L286"><span class="lineNum">     286</span>              : {</span>
+<span id="L287"><span class="lineNum">     287</span> <span class="tlaUNC">           0 :     if (conf == NULL) {</span></span>
+<span id="L288"><span class="lineNum">     288</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_CONF, CONF_R_NO_CONF);</span></span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L290"><span class="lineNum">     290</span>              :     }</span>
+<span id="L291"><span class="lineNum">     291</span>              : </span>
+<span id="L292"><span class="lineNum">     292</span> <span class="tlaUNC">           0 :     if (section == NULL) {</span></span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_CONF, CONF_R_NO_SECTION);</span></span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L295"><span class="lineNum">     295</span>              :     }</span>
+<span id="L296"><span class="lineNum">     296</span>              : </span>
+<span id="L297"><span class="lineNum">     297</span> <span class="tlaUNC">           0 :     return _CONF_get_section_values(conf, section);</span></span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L299"><span class="lineNum">     299</span>              : </span>
+<span id="L300"><span class="lineNum">     300</span> <span class="tlaUNC">           0 : char *NCONF_get_string(const CONF *conf, const char *group, const char *name)</span></span>
+<span id="L301"><span class="lineNum">     301</span>              : {</span>
+<span id="L302"><span class="lineNum">     302</span> <span class="tlaUNC">           0 :     char *s = _CONF_get_string(conf, group, name);</span></span>
+<span id="L303"><span class="lineNum">     303</span>              : </span>
+<span id="L304"><span class="lineNum">     304</span>              :     /*</span>
+<span id="L305"><span class="lineNum">     305</span>              :      * Since we may get a value from an environment variable even if conf is</span>
+<span id="L306"><span class="lineNum">     306</span>              :      * NULL, let's check the value first</span>
+<span id="L307"><span class="lineNum">     307</span>              :      */</span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaUNC">           0 :     if (s)</span></span>
+<span id="L309"><span class="lineNum">     309</span> <span class="tlaUNC">           0 :         return s;</span></span>
+<span id="L310"><span class="lineNum">     310</span>              : </span>
+<span id="L311"><span class="lineNum">     311</span> <span class="tlaUNC">           0 :     if (conf == NULL) {</span></span>
+<span id="L312"><span class="lineNum">     312</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_CONF, CONF_R_NO_CONF_OR_ENVIRONMENT_VARIABLE);</span></span>
+<span id="L313"><span class="lineNum">     313</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L314"><span class="lineNum">     314</span>              :     }</span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaUNC">           0 :     ERR_raise_data(ERR_LIB_CONF, CONF_R_NO_VALUE,</span></span>
+<span id="L316"><span class="lineNum">     316</span> <span class="tlaUNC">           0 :                    &quot;group=%s name=%s&quot;, group, name);</span></span>
+<span id="L317"><span class="lineNum">     317</span> <span class="tlaUNC">           0 :     return NULL;</span></span>
+<span id="L318"><span class="lineNum">     318</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L319"><span class="lineNum">     319</span>              : </span>
+<span id="L320"><span class="lineNum">     320</span> <span class="tlaUNC">           0 : static int default_is_number(const CONF *conf, char c)</span></span>
+<span id="L321"><span class="lineNum">     321</span>              : {</span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaUNC">           0 :     return ossl_isdigit(c);</span></span>
+<span id="L323"><span class="lineNum">     323</span>              : }</span>
+<span id="L324"><span class="lineNum">     324</span>              : </span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaUNC">           0 : static int default_to_int(const CONF *conf, char c)</span></span>
+<span id="L326"><span class="lineNum">     326</span>              : {</span>
+<span id="L327"><span class="lineNum">     327</span> <span class="tlaUNC">           0 :     return (int)(c - '0');</span></span>
+<span id="L328"><span class="lineNum">     328</span>              : }</span>
+<span id="L329"><span class="lineNum">     329</span>              : </span>
+<span id="L330"><span class="lineNum">     330</span> <span class="tlaUNC">           0 : int NCONF_get_number_e(const CONF *conf, const char *group, const char *name,</span></span>
+<span id="L331"><span class="lineNum">     331</span>              :                        long *result)</span>
+<span id="L332"><span class="lineNum">     332</span>              : {</span>
+<span id="L333"><span class="lineNum">     333</span>              :     char *str;</span>
+<span id="L334"><span class="lineNum">     334</span>              :     long res;</span>
+<span id="L335"><span class="lineNum">     335</span> <span class="tlaUNC">           0 :     int (*is_number)(const CONF *, char) = &amp;default_is_number;</span></span>
+<span id="L336"><span class="lineNum">     336</span> <span class="tlaUNC">           0 :     int (*to_int)(const CONF *, char) = &amp;default_to_int;</span></span>
+<span id="L337"><span class="lineNum">     337</span>              : </span>
+<span id="L338"><span class="lineNum">     338</span> <span class="tlaUNC">           0 :     if (result == NULL) {</span></span>
+<span id="L339"><span class="lineNum">     339</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_CONF, ERR_R_PASSED_NULL_PARAMETER);</span></span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L341"><span class="lineNum">     341</span>              :     }</span>
+<span id="L342"><span class="lineNum">     342</span>              : </span>
+<span id="L343"><span class="lineNum">     343</span> <span class="tlaUNC">           0 :     str = NCONF_get_string(conf, group, name);</span></span>
+<span id="L344"><span class="lineNum">     344</span>              : </span>
+<span id="L345"><span class="lineNum">     345</span> <span class="tlaUNC">           0 :     if (str == NULL)</span></span>
+<span id="L346"><span class="lineNum">     346</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L347"><span class="lineNum">     347</span>              : </span>
+<span id="L348"><span class="lineNum">     348</span> <span class="tlaUNC">           0 :     if (conf != NULL) {</span></span>
+<span id="L349"><span class="lineNum">     349</span> <span class="tlaUNC">           0 :         if (conf-&gt;meth-&gt;is_number != NULL)</span></span>
+<span id="L350"><span class="lineNum">     350</span> <span class="tlaUNC">           0 :             is_number = conf-&gt;meth-&gt;is_number;</span></span>
+<span id="L351"><span class="lineNum">     351</span> <span class="tlaUNC">           0 :         if (conf-&gt;meth-&gt;to_int != NULL)</span></span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaUNC">           0 :             to_int = conf-&gt;meth-&gt;to_int;</span></span>
+<span id="L353"><span class="lineNum">     353</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaUNC">           0 :     for (res = 0; is_number(conf, *str); str++) {</span></span>
+<span id="L355"><span class="lineNum">     355</span> <span class="tlaUNC">           0 :         const int d = to_int(conf, *str);</span></span>
+<span id="L356"><span class="lineNum">     356</span>              : </span>
+<span id="L357"><span class="lineNum">     357</span> <span class="tlaUNC">           0 :         if (res &gt; (LONG_MAX - d) / 10L) {</span></span>
+<span id="L358"><span class="lineNum">     358</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_CONF, CONF_R_NUMBER_TOO_LARGE);</span></span>
+<span id="L359"><span class="lineNum">     359</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L360"><span class="lineNum">     360</span>              :         }</span>
+<span id="L361"><span class="lineNum">     361</span> <span class="tlaUNC">           0 :         res = res * 10 + d;</span></span>
+<span id="L362"><span class="lineNum">     362</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L363"><span class="lineNum">     363</span>              : </span>
+<span id="L364"><span class="lineNum">     364</span> <span class="tlaUNC">           0 :     *result = res;</span></span>
+<span id="L365"><span class="lineNum">     365</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L366"><span class="lineNum">     366</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L367"><span class="lineNum">     367</span>              : </span>
+<span id="L368"><span class="lineNum">     368</span> <span class="tlaUNC">           0 : long _CONF_get_number(const CONF *conf, const char *section,</span></span>
+<span id="L369"><span class="lineNum">     369</span>              :                       const char *name)</span>
+<span id="L370"><span class="lineNum">     370</span>              : {</span>
+<span id="L371"><span class="lineNum">     371</span>              :     int status;</span>
+<span id="L372"><span class="lineNum">     372</span> <span class="tlaUNC">           0 :     long result = 0;</span></span>
+<span id="L373"><span class="lineNum">     373</span>              : </span>
+<span id="L374"><span class="lineNum">     374</span> <span class="tlaUNC">           0 :     ERR_set_mark();</span></span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaUNC">           0 :     status = NCONF_get_number_e(conf, section, name, &amp;result);</span></span>
+<span id="L376"><span class="lineNum">     376</span> <span class="tlaUNC">           0 :     ERR_pop_to_mark();</span></span>
+<span id="L377"><span class="lineNum">     377</span> <span class="tlaUNC">           0 :     return status == 0 ? 0L : result;</span></span>
+<span id="L378"><span class="lineNum">     378</span>              : }</span>
+<span id="L379"><span class="lineNum">     379</span>              : </span>
+<span id="L380"><span class="lineNum">     380</span>              : #ifndef OPENSSL_NO_STDIO</span>
+<span id="L381"><span class="lineNum">     381</span> <span class="tlaUNC">           0 : int NCONF_dump_fp(const CONF *conf, FILE *out)</span></span>
+<span id="L382"><span class="lineNum">     382</span>              : {</span>
+<span id="L383"><span class="lineNum">     383</span>              :     BIO *btmp;</span>
+<span id="L384"><span class="lineNum">     384</span>              :     int ret;</span>
+<span id="L385"><span class="lineNum">     385</span> <span class="tlaUNC">           0 :     if ((btmp = BIO_new_fp(out, BIO_NOCLOSE)) == NULL) {</span></span>
+<span id="L386"><span class="lineNum">     386</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_CONF, ERR_R_BUF_LIB);</span></span>
+<span id="L387"><span class="lineNum">     387</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L388"><span class="lineNum">     388</span>              :     }</span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaUNC">           0 :     ret = NCONF_dump_bio(conf, btmp);</span></span>
+<span id="L390"><span class="lineNum">     390</span> <span class="tlaUNC">           0 :     BIO_free(btmp);</span></span>
+<span id="L391"><span class="lineNum">     391</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L392"><span class="lineNum">     392</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L393"><span class="lineNum">     393</span>              : #endif</span>
+<span id="L394"><span class="lineNum">     394</span>              : </span>
+<span id="L395"><span class="lineNum">     395</span> <span class="tlaUNC">           0 : int NCONF_dump_bio(const CONF *conf, BIO *out)</span></span>
+<span id="L396"><span class="lineNum">     396</span>              : {</span>
+<span id="L397"><span class="lineNum">     397</span> <span class="tlaUNC">           0 :     if (conf == NULL) {</span></span>
+<span id="L398"><span class="lineNum">     398</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_CONF, CONF_R_NO_CONF);</span></span>
+<span id="L399"><span class="lineNum">     399</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L400"><span class="lineNum">     400</span>              :     }</span>
+<span id="L401"><span class="lineNum">     401</span>              : </span>
+<span id="L402"><span class="lineNum">     402</span> <span class="tlaUNC">           0 :     return conf-&gt;meth-&gt;dump(conf, out);</span></span>
+<span id="L403"><span class="lineNum">     403</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L404"><span class="lineNum">     404</span>              : </span>
+<span id="L405"><span class="lineNum">     405</span>              : /*</span>
+<span id="L406"><span class="lineNum">     406</span>              :  * These routines call the C malloc/free, to avoid intermixing with</span>
+<span id="L407"><span class="lineNum">     407</span>              :  * OpenSSL function pointers before the library is initialized.</span>
+<span id="L408"><span class="lineNum">     408</span>              :  */</span>
+<span id="L409"><span class="lineNum">     409</span> <span class="tlaUNC">           0 : OPENSSL_INIT_SETTINGS *OPENSSL_INIT_new(void)</span></span>
+<span id="L410"><span class="lineNum">     410</span>              : {</span>
+<span id="L411"><span class="lineNum">     411</span> <span class="tlaUNC">           0 :     OPENSSL_INIT_SETTINGS *ret = malloc(sizeof(*ret));</span></span>
+<span id="L412"><span class="lineNum">     412</span>              : </span>
+<span id="L413"><span class="lineNum">     413</span> <span class="tlaUNC">           0 :     if (ret == NULL)</span></span>
+<span id="L414"><span class="lineNum">     414</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L415"><span class="lineNum">     415</span>              : </span>
+<span id="L416"><span class="lineNum">     416</span> <span class="tlaUNC">           0 :     memset(ret, 0, sizeof(*ret));</span></span>
+<span id="L417"><span class="lineNum">     417</span> <span class="tlaUNC">           0 :     ret-&gt;flags = DEFAULT_CONF_MFLAGS;</span></span>
+<span id="L418"><span class="lineNum">     418</span>              : </span>
+<span id="L419"><span class="lineNum">     419</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L420"><span class="lineNum">     420</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L421"><span class="lineNum">     421</span>              : </span>
+<span id="L422"><span class="lineNum">     422</span>              : </span>
+<span id="L423"><span class="lineNum">     423</span>              : #ifndef OPENSSL_NO_STDIO</span>
+<span id="L424"><span class="lineNum">     424</span>              : /*</span>
+<span id="L425"><span class="lineNum">     425</span>              :  * If CRYPTO_set_mem_functions is called after this, then</span>
+<span id="L426"><span class="lineNum">     426</span>              :  * memory allocation and deallocation in this function can</span>
+<span id="L427"><span class="lineNum">     427</span>              :  * become disjointed. Avoid this by always using standard</span>
+<span id="L428"><span class="lineNum">     428</span>              :  * strdup &amp; free instead of OPENSSL_strdup &amp; OPENSSL_free.</span>
+<span id="L429"><span class="lineNum">     429</span>              :  */</span>
+<span id="L430"><span class="lineNum">     430</span> <span class="tlaUNC">           0 : int OPENSSL_INIT_set_config_filename(OPENSSL_INIT_SETTINGS *settings,</span></span>
+<span id="L431"><span class="lineNum">     431</span>              :                                      const char *filename)</span>
+<span id="L432"><span class="lineNum">     432</span>              : {</span>
+<span id="L433"><span class="lineNum">     433</span> <span class="tlaUNC">           0 :     char *newfilename = NULL;</span></span>
+<span id="L434"><span class="lineNum">     434</span>              : </span>
+<span id="L435"><span class="lineNum">     435</span> <span class="tlaUNC">           0 :     if (filename != NULL) {</span></span>
+<span id="L436"><span class="lineNum">     436</span> <span class="tlaUNC">           0 :         newfilename = strdup(filename);</span></span>
+<span id="L437"><span class="lineNum">     437</span> <span class="tlaUNC">           0 :         if (newfilename == NULL)</span></span>
+<span id="L438"><span class="lineNum">     438</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L439"><span class="lineNum">     439</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L440"><span class="lineNum">     440</span>              : </span>
+<span id="L441"><span class="lineNum">     441</span> <span class="tlaUNC">           0 :     free(settings-&gt;filename);</span></span>
+<span id="L442"><span class="lineNum">     442</span> <span class="tlaUNC">           0 :     settings-&gt;filename = newfilename;</span></span>
+<span id="L443"><span class="lineNum">     443</span>              : </span>
+<span id="L444"><span class="lineNum">     444</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L445"><span class="lineNum">     445</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L446"><span class="lineNum">     446</span>              : </span>
+<span id="L447"><span class="lineNum">     447</span> <span class="tlaUNC">           0 : void OPENSSL_INIT_set_config_file_flags(OPENSSL_INIT_SETTINGS *settings,</span></span>
+<span id="L448"><span class="lineNum">     448</span>              :                                         unsigned long flags)</span>
+<span id="L449"><span class="lineNum">     449</span>              : {</span>
+<span id="L450"><span class="lineNum">     450</span> <span class="tlaUNC">           0 :     settings-&gt;flags = flags;</span></span>
+<span id="L451"><span class="lineNum">     451</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L452"><span class="lineNum">     452</span>              : </span>
+<span id="L453"><span class="lineNum">     453</span>              : /*</span>
+<span id="L454"><span class="lineNum">     454</span>              :  * If CRYPTO_set_mem_functions is called after this, then</span>
+<span id="L455"><span class="lineNum">     455</span>              :  * memory allocation and deallocation in this function can</span>
+<span id="L456"><span class="lineNum">     456</span>              :  * become disjointed. Avoid this by always using standard</span>
+<span id="L457"><span class="lineNum">     457</span>              :  * strdup &amp; free instead of OPENSSL_strdup &amp; OPENSSL_free.</span>
+<span id="L458"><span class="lineNum">     458</span>              :  */</span>
+<span id="L459"><span class="lineNum">     459</span> <span class="tlaUNC">           0 : int OPENSSL_INIT_set_config_appname(OPENSSL_INIT_SETTINGS *settings,</span></span>
+<span id="L460"><span class="lineNum">     460</span>              :                                     const char *appname)</span>
+<span id="L461"><span class="lineNum">     461</span>              : {</span>
+<span id="L462"><span class="lineNum">     462</span> <span class="tlaUNC">           0 :     char *newappname = NULL;</span></span>
+<span id="L463"><span class="lineNum">     463</span>              : </span>
+<span id="L464"><span class="lineNum">     464</span> <span class="tlaUNC">           0 :     if (appname != NULL) {</span></span>
+<span id="L465"><span class="lineNum">     465</span> <span class="tlaUNC">           0 :         newappname = strdup(appname);</span></span>
+<span id="L466"><span class="lineNum">     466</span> <span class="tlaUNC">           0 :         if (newappname == NULL)</span></span>
+<span id="L467"><span class="lineNum">     467</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L468"><span class="lineNum">     468</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L469"><span class="lineNum">     469</span>              : </span>
+<span id="L470"><span class="lineNum">     470</span> <span class="tlaUNC">           0 :     free(settings-&gt;appname);</span></span>
+<span id="L471"><span class="lineNum">     471</span> <span class="tlaUNC">           0 :     settings-&gt;appname = newappname;</span></span>
+<span id="L472"><span class="lineNum">     472</span>              : </span>
+<span id="L473"><span class="lineNum">     473</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L474"><span class="lineNum">     474</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L475"><span class="lineNum">     475</span>              : #endif</span>
+<span id="L476"><span class="lineNum">     476</span>              : </span>
+<span id="L477"><span class="lineNum">     477</span> <span class="tlaUNC">           0 : void OPENSSL_INIT_free(OPENSSL_INIT_SETTINGS *settings)</span></span>
+<span id="L478"><span class="lineNum">     478</span>              : {</span>
+<span id="L479"><span class="lineNum">     479</span> <span class="tlaUNC">           0 :     if (settings == NULL)</span></span>
+<span id="L480"><span class="lineNum">     480</span> <span class="tlaUNC">           0 :         return;</span></span>
+<span id="L481"><span class="lineNum">     481</span>              : </span>
+<span id="L482"><span class="lineNum">     482</span> <span class="tlaUNC">           0 :     free(settings-&gt;filename);</span></span>
+<span id="L483"><span class="lineNum">     483</span> <span class="tlaUNC">           0 :     free(settings-&gt;appname);</span></span>
+<span id="L484"><span class="lineNum">     484</span> <span class="tlaUNC">           0 :     free(settings);</span></span>
+<span id="L485"><span class="lineNum">     485</span> <span class="tlaUNC">           0 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

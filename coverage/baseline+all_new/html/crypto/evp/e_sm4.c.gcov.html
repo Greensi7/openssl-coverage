@@ -1,0 +1,114 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+all_new) - crypto/evp/e_sm4.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory crypto">crypto</a>/<a href="index.html" title="Click to go to directory evp">evp</a> - e_sm4.c<span style="font-size: 80%;"> (source / <a href="e_sm4.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+all_new)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">1</td>
+            <td class="headerCovTableEntry">1</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:29:10</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">5</td>
+            <td class="headerCovTableEntry">5</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2017-2026 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  * Copyright 2017 Ribose Inc. All Rights Reserved.</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Ported from Ribose contributions from Botan.</span>
+<span id="L5"><span class="lineNum">       5</span>              :  *</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L8"><span class="lineNum">       8</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L9"><span class="lineNum">       9</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L10"><span class="lineNum">      10</span>              :  */</span>
+<span id="L11"><span class="lineNum">      11</span>              : </span>
+<span id="L12"><span class="lineNum">      12</span>              : #include &lt;openssl/macros.h&gt;</span>
+<span id="L13"><span class="lineNum">      13</span>              : </span>
+<span id="L14"><span class="lineNum">      14</span>              : #ifndef OPENSSL_NO_SM4</span>
+<span id="L15"><span class="lineNum">      15</span>              : #include &quot;crypto/evp.h&quot;</span>
+<span id="L16"><span class="lineNum">      16</span>              : </span>
+<span id="L17"><span class="lineNum">      17</span>              : #define BLOCK_CIPHER_generic(nid, blocksize, ivlen, nmode, mode, MODE, flags) \</span>
+<span id="L18"><span class="lineNum">      18</span>              :     static const EVP_CIPHER sm4_##mode = {                                    \</span>
+<span id="L19"><span class="lineNum">      19</span>              :         nid##_##nmode, blocksize, 128 / 8, ivlen,                             \</span>
+<span id="L20"><span class="lineNum">      20</span>              :         flags | EVP_CIPH_##MODE##_MODE,                                       \</span>
+<span id="L21"><span class="lineNum">      21</span>              :         EVP_ORIG_GLOBAL                                                       \</span>
+<span id="L22"><span class="lineNum">      22</span>              :     };                                                                        \</span>
+<span id="L23"><span class="lineNum">      23</span>              :     const EVP_CIPHER *EVP_sm4_##mode(void)                                    \</span>
+<span id="L24"><span class="lineNum">      24</span>              :     {                                                                         \</span>
+<span id="L25"><span class="lineNum">      25</span>              :         return &amp;sm4_##mode;                                                   \</span>
+<span id="L26"><span class="lineNum">      26</span>              :     }</span>
+<span id="L27"><span class="lineNum">      27</span>              : </span>
+<span id="L28"><span class="lineNum">      28</span>              : #define DEFINE_BLOCK_CIPHERS(nid, flags)                                                   \</span>
+<span id="L29"><span class="lineNum">      29</span>              :     BLOCK_CIPHER_generic(nid, 16, 16, cbc, cbc, CBC, flags | EVP_CIPH_FLAG_DEFAULT_ASN1)   \</span>
+<span id="L30"><span class="lineNum">      30</span>              :     BLOCK_CIPHER_generic(nid, 16, 0, ecb, ecb, ECB, flags | EVP_CIPH_FLAG_DEFAULT_ASN1)    \</span>
+<span id="L31"><span class="lineNum">      31</span>              :     BLOCK_CIPHER_generic(nid, 1, 16, ofb128, ofb, OFB, flags | EVP_CIPH_FLAG_DEFAULT_ASN1) \</span>
+<span id="L32"><span class="lineNum">      32</span>              :     BLOCK_CIPHER_generic(nid, 1, 16, cfb128, cfb, CFB, flags | EVP_CIPH_FLAG_DEFAULT_ASN1) \</span>
+<span id="L33"><span class="lineNum">      33</span>              :     BLOCK_CIPHER_generic(nid, 1, 16, ctr, ctr, CTR, flags)</span>
+<span id="L34"><span class="lineNum">      34</span>              : </span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">         115 : DEFINE_BLOCK_CIPHERS(NID_sm4, 0)</span></span>
+<span id="L36"><span class="lineNum">      36</span>              : #else</span>
+<span id="L37"><span class="lineNum">      37</span>              : NON_EMPTY_TRANSLATION_UNIT</span>
+<span id="L38"><span class="lineNum">      38</span>              : #endif</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

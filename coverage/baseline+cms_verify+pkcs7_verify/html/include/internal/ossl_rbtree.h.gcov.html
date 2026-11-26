@@ -1,0 +1,341 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+cms_verify+pkcs7_verify) - include/internal/ossl_rbtree.h</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory include">include</a>/<a href="index.html" title="Click to go to directory internal">internal</a> - ossl_rbtree.h<span style="font-size: 80%;"> (source / <a href="ossl_rbtree.h.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+cms_verify+pkcs7_verify)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">5</td>
+            <td class="headerCovTableEntry">5</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:15:05</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">2</td>
+            <td class="headerCovTableEntry">2</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2026 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  * Copyright (c) 2016 David Gwynne &lt;david@gwynne.id.au&gt;</span>
+<span id="L4"><span class="lineNum">       4</span>              :  *</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L8"><span class="lineNum">       8</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L9"><span class="lineNum">       9</span>              :  */</span>
+<span id="L10"><span class="lineNum">      10</span>              : </span>
+<span id="L11"><span class="lineNum">      11</span>              : /*</span>
+<span id="L12"><span class="lineNum">      12</span>              :  * The code here comes from David Gwynne &lt;david@gwynne.id.au&gt;. The original</span>
+<span id="L13"><span class="lineNum">      13</span>              :  * version can be found:</span>
+<span id="L14"><span class="lineNum">      14</span>              :  *    https://github.com/dgwynne/data-structures/</span>
+<span id="L15"><span class="lineNum">      15</span>              :  * file bst.h. The same code is also part of OpenBSD OS where it is shipped</span>
+<span id="L16"><span class="lineNum">      16</span>              :  * under BSD license.</span>
+<span id="L17"><span class="lineNum">      17</span>              :  *</span>
+<span id="L18"><span class="lineNum">      18</span>              :  * David Gwynne agrees to include modified version to OpenSSL and ship it</span>
+<span id="L19"><span class="lineNum">      19</span>              :  * under OpenSSL Apache 2.0 license.</span>
+<span id="L20"><span class="lineNum">      20</span>              :  */</span>
+<span id="L21"><span class="lineNum">      21</span>              : #ifndef _OSSL_INTERNAL_RBTREE_H_</span>
+<span id="L22"><span class="lineNum">      22</span>              : #define _OSSL_INTERNAL_RBTREE_H_</span>
+<span id="L23"><span class="lineNum">      23</span>              : </span>
+<span id="L24"><span class="lineNum">      24</span>              : #include &quot;internal/e_os.h&quot;</span>
+<span id="L25"><span class="lineNum">      25</span>              : </span>
+<span id="L26"><span class="lineNum">      26</span>              : /*</span>
+<span id="L27"><span class="lineNum">      27</span>              :  * List of changes against upstream version:</span>
+<span id="L28"><span class="lineNum">      28</span>              :  *   augmentation mechanism is removed in OpenSSL as there is no demand for it</span>
+<span id="L29"><span class="lineNum">      29</span>              :  *</span>
+<span id="L30"><span class="lineNum">      30</span>              :  *   prefix changed from rb/rbt to ossl_rbt</span>
+<span id="L31"><span class="lineNum">      31</span>              :  *</span>
+<span id="L32"><span class="lineNum">      32</span>              :  *   debug version of OSSL_RBT_REMOVE() sets parent, left, right members</span>
+<span id="L33"><span class="lineNum">      33</span>              :  *   to NULL</span>
+<span id="L34"><span class="lineNum">      34</span>              :  *</span>
+<span id="L35"><span class="lineNum">      35</span>              :  *   cstyle is changed to match OpenSSL.</span>
+<span id="L36"><span class="lineNum">      36</span>              :  */</span>
+<span id="L37"><span class="lineNum">      37</span>              : struct ossl_rbt_type {</span>
+<span id="L38"><span class="lineNum">      38</span>              :     int (*t_compare)(const void *, const void *);</span>
+<span id="L39"><span class="lineNum">      39</span>              :     uintptr_t t_offset; /* offset of ossl_rbt_entry in type */</span>
+<span id="L40"><span class="lineNum">      40</span>              : };</span>
+<span id="L41"><span class="lineNum">      41</span>              : </span>
+<span id="L42"><span class="lineNum">      42</span>              : struct ossl_rbt_tree {</span>
+<span id="L43"><span class="lineNum">      43</span>              :     struct ossl_rbt_entry *rb_root;</span>
+<span id="L44"><span class="lineNum">      44</span>              : };</span>
+<span id="L45"><span class="lineNum">      45</span>              : </span>
+<span id="L46"><span class="lineNum">      46</span>              : struct ossl_rbt_entry {</span>
+<span id="L47"><span class="lineNum">      47</span>              :     struct ossl_rbt_entry *rb_parent;</span>
+<span id="L48"><span class="lineNum">      48</span>              :     struct ossl_rbt_entry *rb_left;</span>
+<span id="L49"><span class="lineNum">      49</span>              :     struct ossl_rbt_entry *rb_right;</span>
+<span id="L50"><span class="lineNum">      50</span>              :     unsigned int rb_color;</span>
+<span id="L51"><span class="lineNum">      51</span>              : };</span>
+<span id="L52"><span class="lineNum">      52</span>              : </span>
+<span id="L53"><span class="lineNum">      53</span>              : #define OSSL_RBT_HEAD(_name, _type)    \</span>
+<span id="L54"><span class="lineNum">      54</span>              :     struct _name {                     \</span>
+<span id="L55"><span class="lineNum">      55</span>              :         struct ossl_rbt_tree rbh_root; \</span>
+<span id="L56"><span class="lineNum">      56</span>              :     }</span>
+<span id="L57"><span class="lineNum">      57</span>              : </span>
+<span id="L58"><span class="lineNum">      58</span>              : #define OSSL_RBT_ENTRY(_type) struct ossl_rbt_entry</span>
+<span id="L59"><span class="lineNum">      59</span>              : </span>
+<span id="L60"><span class="lineNum">      60</span>              : static ossl_inline void</span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">        2509 : ossl_rbt_init(struct ossl_rbt_tree *rb)</span></span>
+<span id="L62"><span class="lineNum">      62</span>              : {</span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaGNC">        2509 :     rb-&gt;rb_root = NULL;</span></span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">        2509 : }</span></span>
+<span id="L65"><span class="lineNum">      65</span>              : </span>
+<span id="L66"><span class="lineNum">      66</span>              : static ossl_inline int</span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">        1240 : ossl_rbt_empty(struct ossl_rbt_tree *rb)</span></span>
+<span id="L68"><span class="lineNum">      68</span>              : {</span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">        1240 :     return rb-&gt;rb_root == NULL;</span></span>
+<span id="L70"><span class="lineNum">      70</span>              : }</span>
+<span id="L71"><span class="lineNum">      71</span>              : </span>
+<span id="L72"><span class="lineNum">      72</span>              : void *ossl_rbt_insert(const struct ossl_rbt_type *, struct ossl_rbt_tree *, void *);</span>
+<span id="L73"><span class="lineNum">      73</span>              : void *ossl_rbt_remove(const struct ossl_rbt_type *, struct ossl_rbt_tree *, void *);</span>
+<span id="L74"><span class="lineNum">      74</span>              : void *ossl_rbt_find(const struct ossl_rbt_type *, struct ossl_rbt_tree *, const void *);</span>
+<span id="L75"><span class="lineNum">      75</span>              : void *ossl_rbt_nfind(const struct ossl_rbt_type *, struct ossl_rbt_tree *, const void *);</span>
+<span id="L76"><span class="lineNum">      76</span>              : void *ossl_rbt_root(const struct ossl_rbt_type *, struct ossl_rbt_tree *);</span>
+<span id="L77"><span class="lineNum">      77</span>              : void *ossl_rbt_min(const struct ossl_rbt_type *, struct ossl_rbt_tree *);</span>
+<span id="L78"><span class="lineNum">      78</span>              : void *ossl_rbt_max(const struct ossl_rbt_type *, struct ossl_rbt_tree *);</span>
+<span id="L79"><span class="lineNum">      79</span>              : void *ossl_rbt_next(const struct ossl_rbt_type *, void *);</span>
+<span id="L80"><span class="lineNum">      80</span>              : void *ossl_rbt_prev(const struct ossl_rbt_type *, void *);</span>
+<span id="L81"><span class="lineNum">      81</span>              : void *ossl_rbt_left(const struct ossl_rbt_type *, void *);</span>
+<span id="L82"><span class="lineNum">      82</span>              : void *ossl_rbt_right(const struct ossl_rbt_type *, void *);</span>
+<span id="L83"><span class="lineNum">      83</span>              : void *ossl_rbt_parent(const struct ossl_rbt_type *, void *);</span>
+<span id="L84"><span class="lineNum">      84</span>              : void ossl_rbt_set_left(const struct ossl_rbt_type *, void *, void *);</span>
+<span id="L85"><span class="lineNum">      85</span>              : void ossl_rbt_set_right(const struct ossl_rbt_type *, void *, void *);</span>
+<span id="L86"><span class="lineNum">      86</span>              : void ossl_rbt_set_parent(const struct ossl_rbt_type *, void *, void *);</span>
+<span id="L87"><span class="lineNum">      87</span>              : void ossl_rbt_init_rbe(const struct ossl_rbt_type *, void *);</span>
+<span id="L88"><span class="lineNum">      88</span>              : </span>
+<span id="L89"><span class="lineNum">      89</span>              : #define OSSL_RBT_INITIALIZER(_head) \</span>
+<span id="L90"><span class="lineNum">      90</span>              :     {                               \</span>
+<span id="L91"><span class="lineNum">      91</span>              :         {                           \</span>
+<span id="L92"><span class="lineNum">      92</span>              :             NULL                    \</span>
+<span id="L93"><span class="lineNum">      93</span>              :         }                           \</span>
+<span id="L94"><span class="lineNum">      94</span>              :     }</span>
+<span id="L95"><span class="lineNum">      95</span>              : </span>
+<span id="L96"><span class="lineNum">      96</span>              : #define OSSL_RBT_PROTOTYPE(_name, _type, _field, _cmp)                       \</span>
+<span id="L97"><span class="lineNum">      97</span>              :     extern const struct ossl_rbt_type *const _name##_OSSL_RBT_TYPE;          \</span>
+<span id="L98"><span class="lineNum">      98</span>              :                                                                              \</span>
+<span id="L99"><span class="lineNum">      99</span>              :     ossl_unused static ossl_inline void                                      \</span>
+<span id="L100"><span class="lineNum">     100</span>              :     _name##_OSSL_RBT_INIT(struct _name *head)                                \</span>
+<span id="L101"><span class="lineNum">     101</span>              :     {                                                                        \</span>
+<span id="L102"><span class="lineNum">     102</span>              :         ossl_rbt_init(&amp;head-&gt;rbh_root);                                      \</span>
+<span id="L103"><span class="lineNum">     103</span>              :     }                                                                        \</span>
+<span id="L104"><span class="lineNum">     104</span>              :                                                                              \</span>
+<span id="L105"><span class="lineNum">     105</span>              :     ossl_unused static ossl_inline struct _type *                            \</span>
+<span id="L106"><span class="lineNum">     106</span>              :     _name##_OSSL_RBT_INSERT(struct _name *head, struct _type *elm)           \</span>
+<span id="L107"><span class="lineNum">     107</span>              :     {                                                                        \</span>
+<span id="L108"><span class="lineNum">     108</span>              :         return ossl_rbt_insert(_name##_OSSL_RBT_TYPE, &amp;head-&gt;rbh_root, elm); \</span>
+<span id="L109"><span class="lineNum">     109</span>              :     }                                                                        \</span>
+<span id="L110"><span class="lineNum">     110</span>              :                                                                              \</span>
+<span id="L111"><span class="lineNum">     111</span>              :     ossl_unused static ossl_inline struct _type *                            \</span>
+<span id="L112"><span class="lineNum">     112</span>              :     _name##_OSSL_RBT_REMOVE(struct _name *head, struct _type *elm)           \</span>
+<span id="L113"><span class="lineNum">     113</span>              :     {                                                                        \</span>
+<span id="L114"><span class="lineNum">     114</span>              :         return ossl_rbt_remove(_name##_OSSL_RBT_TYPE, &amp;head-&gt;rbh_root, elm); \</span>
+<span id="L115"><span class="lineNum">     115</span>              :     }                                                                        \</span>
+<span id="L116"><span class="lineNum">     116</span>              :                                                                              \</span>
+<span id="L117"><span class="lineNum">     117</span>              :     ossl_unused static ossl_inline struct _type *                            \</span>
+<span id="L118"><span class="lineNum">     118</span>              :     _name##_OSSL_RBT_FIND(struct _name *head, const struct _type *key)       \</span>
+<span id="L119"><span class="lineNum">     119</span>              :     {                                                                        \</span>
+<span id="L120"><span class="lineNum">     120</span>              :         return ossl_rbt_find(_name##_OSSL_RBT_TYPE, &amp;head-&gt;rbh_root, key);   \</span>
+<span id="L121"><span class="lineNum">     121</span>              :     }                                                                        \</span>
+<span id="L122"><span class="lineNum">     122</span>              :                                                                              \</span>
+<span id="L123"><span class="lineNum">     123</span>              :     ossl_unused static ossl_inline struct _type *                            \</span>
+<span id="L124"><span class="lineNum">     124</span>              :     _name##_OSSL_RBT_NFIND(struct _name *head, const struct _type *key)      \</span>
+<span id="L125"><span class="lineNum">     125</span>              :     {                                                                        \</span>
+<span id="L126"><span class="lineNum">     126</span>              :         return ossl_rbt_nfind(_name##_OSSL_RBT_TYPE, &amp;head-&gt;rbh_root, key);  \</span>
+<span id="L127"><span class="lineNum">     127</span>              :     }                                                                        \</span>
+<span id="L128"><span class="lineNum">     128</span>              :                                                                              \</span>
+<span id="L129"><span class="lineNum">     129</span>              :     ossl_unused static ossl_inline struct _type *                            \</span>
+<span id="L130"><span class="lineNum">     130</span>              :     _name##_OSSL_RBT_ROOT(struct _name *head)                                \</span>
+<span id="L131"><span class="lineNum">     131</span>              :     {                                                                        \</span>
+<span id="L132"><span class="lineNum">     132</span>              :         return ossl_rbt_root(_name##_OSSL_RBT_TYPE, &amp;head-&gt;rbh_root);        \</span>
+<span id="L133"><span class="lineNum">     133</span>              :     }                                                                        \</span>
+<span id="L134"><span class="lineNum">     134</span>              :                                                                              \</span>
+<span id="L135"><span class="lineNum">     135</span>              :     ossl_unused static ossl_inline int                                       \</span>
+<span id="L136"><span class="lineNum">     136</span>              :     _name##_OSSL_RBT_EMPTY(struct _name *head)                               \</span>
+<span id="L137"><span class="lineNum">     137</span>              :     {                                                                        \</span>
+<span id="L138"><span class="lineNum">     138</span>              :         return ossl_rbt_empty(&amp;head-&gt;rbh_root);                              \</span>
+<span id="L139"><span class="lineNum">     139</span>              :     }                                                                        \</span>
+<span id="L140"><span class="lineNum">     140</span>              :                                                                              \</span>
+<span id="L141"><span class="lineNum">     141</span>              :     ossl_unused static ossl_inline struct _type *                            \</span>
+<span id="L142"><span class="lineNum">     142</span>              :     _name##_OSSL_RBT_MIN(struct _name *head)                                 \</span>
+<span id="L143"><span class="lineNum">     143</span>              :     {                                                                        \</span>
+<span id="L144"><span class="lineNum">     144</span>              :         return ossl_rbt_min(_name##_OSSL_RBT_TYPE, &amp;head-&gt;rbh_root);         \</span>
+<span id="L145"><span class="lineNum">     145</span>              :     }                                                                        \</span>
+<span id="L146"><span class="lineNum">     146</span>              :                                                                              \</span>
+<span id="L147"><span class="lineNum">     147</span>              :     ossl_unused static ossl_inline struct _type *                            \</span>
+<span id="L148"><span class="lineNum">     148</span>              :     _name##_OSSL_RBT_MAX(struct _name *head)                                 \</span>
+<span id="L149"><span class="lineNum">     149</span>              :     {                                                                        \</span>
+<span id="L150"><span class="lineNum">     150</span>              :         return ossl_rbt_max(_name##_OSSL_RBT_TYPE, &amp;head-&gt;rbh_root);         \</span>
+<span id="L151"><span class="lineNum">     151</span>              :     }                                                                        \</span>
+<span id="L152"><span class="lineNum">     152</span>              :                                                                              \</span>
+<span id="L153"><span class="lineNum">     153</span>              :     ossl_unused static ossl_inline struct _type *                            \</span>
+<span id="L154"><span class="lineNum">     154</span>              :     _name##_OSSL_RBT_NEXT(struct _type *elm)                                 \</span>
+<span id="L155"><span class="lineNum">     155</span>              :     {                                                                        \</span>
+<span id="L156"><span class="lineNum">     156</span>              :         return ossl_rbt_next(_name##_OSSL_RBT_TYPE, elm);                    \</span>
+<span id="L157"><span class="lineNum">     157</span>              :     }                                                                        \</span>
+<span id="L158"><span class="lineNum">     158</span>              :                                                                              \</span>
+<span id="L159"><span class="lineNum">     159</span>              :     ossl_unused static ossl_inline struct _type *                            \</span>
+<span id="L160"><span class="lineNum">     160</span>              :     _name##_OSSL_RBT_PREV(struct _type *elm)                                 \</span>
+<span id="L161"><span class="lineNum">     161</span>              :     {                                                                        \</span>
+<span id="L162"><span class="lineNum">     162</span>              :         return ossl_rbt_prev(_name##_OSSL_RBT_TYPE, elm);                    \</span>
+<span id="L163"><span class="lineNum">     163</span>              :     }                                                                        \</span>
+<span id="L164"><span class="lineNum">     164</span>              :                                                                              \</span>
+<span id="L165"><span class="lineNum">     165</span>              :     ossl_unused static ossl_inline struct _type *                            \</span>
+<span id="L166"><span class="lineNum">     166</span>              :     _name##_OSSL_RBT_LEFT(struct _type *elm)                                 \</span>
+<span id="L167"><span class="lineNum">     167</span>              :     {                                                                        \</span>
+<span id="L168"><span class="lineNum">     168</span>              :         return ossl_rbt_left(_name##_OSSL_RBT_TYPE, elm);                    \</span>
+<span id="L169"><span class="lineNum">     169</span>              :     }                                                                        \</span>
+<span id="L170"><span class="lineNum">     170</span>              :                                                                              \</span>
+<span id="L171"><span class="lineNum">     171</span>              :     ossl_unused static ossl_inline struct _type *                            \</span>
+<span id="L172"><span class="lineNum">     172</span>              :     _name##_OSSL_RBT_RIGHT(struct _type *elm)                                \</span>
+<span id="L173"><span class="lineNum">     173</span>              :     {                                                                        \</span>
+<span id="L174"><span class="lineNum">     174</span>              :         return ossl_rbt_right(_name##_OSSL_RBT_TYPE, elm);                   \</span>
+<span id="L175"><span class="lineNum">     175</span>              :     }                                                                        \</span>
+<span id="L176"><span class="lineNum">     176</span>              :                                                                              \</span>
+<span id="L177"><span class="lineNum">     177</span>              :     ossl_unused static ossl_inline struct _type *                            \</span>
+<span id="L178"><span class="lineNum">     178</span>              :     _name##_OSSL_RBT_PARENT(struct _type *elm)                               \</span>
+<span id="L179"><span class="lineNum">     179</span>              :     {                                                                        \</span>
+<span id="L180"><span class="lineNum">     180</span>              :         return ossl_rbt_parent(_name##_OSSL_RBT_TYPE, elm);                  \</span>
+<span id="L181"><span class="lineNum">     181</span>              :     }                                                                        \</span>
+<span id="L182"><span class="lineNum">     182</span>              :                                                                              \</span>
+<span id="L183"><span class="lineNum">     183</span>              :     ossl_unused static ossl_inline void                                      \</span>
+<span id="L184"><span class="lineNum">     184</span>              :     _name##_OSSL_RBT_SET_LEFT(struct _type *elm, struct _type *left)         \</span>
+<span id="L185"><span class="lineNum">     185</span>              :     {                                                                        \</span>
+<span id="L186"><span class="lineNum">     186</span>              :         ossl_rbt_set_left(_name##_OSSL_RBT_TYPE, elm, left);                 \</span>
+<span id="L187"><span class="lineNum">     187</span>              :     }                                                                        \</span>
+<span id="L188"><span class="lineNum">     188</span>              :                                                                              \</span>
+<span id="L189"><span class="lineNum">     189</span>              :     ossl_unused static ossl_inline void                                      \</span>
+<span id="L190"><span class="lineNum">     190</span>              :     _name##_OSSL_RBT_SET_RIGHT(struct _type *elm, struct _type *right)       \</span>
+<span id="L191"><span class="lineNum">     191</span>              :     {                                                                        \</span>
+<span id="L192"><span class="lineNum">     192</span>              :         ossl_rbt_set_right(_name##_OSSL_RBT_TYPE, elm, right);               \</span>
+<span id="L193"><span class="lineNum">     193</span>              :     }                                                                        \</span>
+<span id="L194"><span class="lineNum">     194</span>              :                                                                              \</span>
+<span id="L195"><span class="lineNum">     195</span>              :     ossl_unused static ossl_inline void                                      \</span>
+<span id="L196"><span class="lineNum">     196</span>              :     _name##_OSSL_RBT_SET_PARENT(struct _type *elm, struct _type *parent)     \</span>
+<span id="L197"><span class="lineNum">     197</span>              :     {                                                                        \</span>
+<span id="L198"><span class="lineNum">     198</span>              :         ossl_rbt_set_parent(_name##_OSSL_RBT_TYPE, elm, parent);             \</span>
+<span id="L199"><span class="lineNum">     199</span>              :     }                                                                        \</span>
+<span id="L200"><span class="lineNum">     200</span>              :     ossl_unused static ossl_inline void                                      \</span>
+<span id="L201"><span class="lineNum">     201</span>              :     _name##_OSSL_RBT_INIT_RBE(struct _type *elm)                             \</span>
+<span id="L202"><span class="lineNum">     202</span>              :     {                                                                        \</span>
+<span id="L203"><span class="lineNum">     203</span>              :         ossl_rbt_init_rbe(_name##_OSSL_RBT_TYPE, elm);                       \</span>
+<span id="L204"><span class="lineNum">     204</span>              :     }</span>
+<span id="L205"><span class="lineNum">     205</span>              : </span>
+<span id="L206"><span class="lineNum">     206</span>              : #define OSSL_RBT_GENERATE_INTERNAL(_name, _type, _field, _cmp)   \</span>
+<span id="L207"><span class="lineNum">     207</span>              :     static int                                                   \</span>
+<span id="L208"><span class="lineNum">     208</span>              :     _name##_OSSL_RBT_COMPARE(const void *lptr, const void *rptr) \</span>
+<span id="L209"><span class="lineNum">     209</span>              :     {                                                            \</span>
+<span id="L210"><span class="lineNum">     210</span>              :         const struct _type *l = lptr, *r = rptr;                 \</span>
+<span id="L211"><span class="lineNum">     211</span>              :         return _cmp(l, r);                                       \</span>
+<span id="L212"><span class="lineNum">     212</span>              :     }                                                            \</span>
+<span id="L213"><span class="lineNum">     213</span>              :     static const struct ossl_rbt_type _name##_OSSL_RBT_INFO = {  \</span>
+<span id="L214"><span class="lineNum">     214</span>              :         _name##_OSSL_RBT_COMPARE,                                \</span>
+<span id="L215"><span class="lineNum">     215</span>              :         offsetof(struct _type, _field),                          \</span>
+<span id="L216"><span class="lineNum">     216</span>              :     };                                                           \</span>
+<span id="L217"><span class="lineNum">     217</span>              :     const struct ossl_rbt_type *const _name##_OSSL_RBT_TYPE = &amp;_name##_OSSL_RBT_INFO</span>
+<span id="L218"><span class="lineNum">     218</span>              : </span>
+<span id="L219"><span class="lineNum">     219</span>              : #define OSSL_RBT_GENERATE(_name, _type, _field, _cmp) \</span>
+<span id="L220"><span class="lineNum">     220</span>              :     OSSL_RBT_GENERATE_INTERNAL(_name, _type, _field, _cmp)</span>
+<span id="L221"><span class="lineNum">     221</span>              : </span>
+<span id="L222"><span class="lineNum">     222</span>              : #define OSSL_RBT_INIT(_name, _head) _name##_OSSL_RBT_INIT(_head)</span>
+<span id="L223"><span class="lineNum">     223</span>              : #define OSSL_RBT_INSERT(_name, _head, _elm) _name##_OSSL_RBT_INSERT(_head, _elm)</span>
+<span id="L224"><span class="lineNum">     224</span>              : #define OSSL_RBT_REMOVE(_name, _head, _elm) _name##_OSSL_RBT_REMOVE(_head, _elm)</span>
+<span id="L225"><span class="lineNum">     225</span>              : #define OSSL_RBT_FIND(_name, _head, _key) _name##_OSSL_RBT_FIND(_head, _key)</span>
+<span id="L226"><span class="lineNum">     226</span>              : #define OSSL_RBT_NFIND(_name, _head, _key) _name##_OSSL_RBT_NFIND(_head, _key)</span>
+<span id="L227"><span class="lineNum">     227</span>              : #define OSSL_RBT_ROOT(_name, _head) _name##_OSSL_RBT_ROOT(_head)</span>
+<span id="L228"><span class="lineNum">     228</span>              : #define OSSL_RBT_EMPTY(_name, _head) _name##_OSSL_RBT_EMPTY(_head)</span>
+<span id="L229"><span class="lineNum">     229</span>              : #define OSSL_RBT_MIN(_name, _head) _name##_OSSL_RBT_MIN(_head)</span>
+<span id="L230"><span class="lineNum">     230</span>              : #define OSSL_RBT_MAX(_name, _head) _name##_OSSL_RBT_MAX(_head)</span>
+<span id="L231"><span class="lineNum">     231</span>              : #define OSSL_RBT_NEXT(_name, _elm) _name##_OSSL_RBT_NEXT(_elm)</span>
+<span id="L232"><span class="lineNum">     232</span>              : #define OSSL_RBT_PREV(_name, _elm) _name##_OSSL_RBT_PREV(_elm)</span>
+<span id="L233"><span class="lineNum">     233</span>              : #define OSSL_RBT_LEFT(_name, _elm) _name##_OSSL_RBT_LEFT(_elm)</span>
+<span id="L234"><span class="lineNum">     234</span>              : #define OSSL_RBT_RIGHT(_name, _elm) _name##_OSSL_RBT_RIGHT(_elm)</span>
+<span id="L235"><span class="lineNum">     235</span>              : #define OSSL_RBT_PARENT(_name, _elm) _name##_OSSL_RBT_PARENT(_elm)</span>
+<span id="L236"><span class="lineNum">     236</span>              : #define OSSL_RBT_SET_LEFT(_name, _elm, _l) _name##_OSSL_RBT_SET_LEFT(_elm, _l)</span>
+<span id="L237"><span class="lineNum">     237</span>              : #define OSSL_RBT_SET_RIGHT(_name, _elm, _r) _name##_OSSL_RBT_SET_RIGHT(_elm, _r)</span>
+<span id="L238"><span class="lineNum">     238</span>              : #define OSSL_RBT_SET_PARENT(_name, _elm, _p) _name##_OSSL_RBT_SET_PARENT(_elm, _p)</span>
+<span id="L239"><span class="lineNum">     239</span>              : #ifndef NDEBUG</span>
+<span id="L240"><span class="lineNum">     240</span>              : #define OSSL_RBT_INIT_RBE(_name, _elm) _name##_OSSL_RBT_INIT_RBE(_elm)</span>
+<span id="L241"><span class="lineNum">     241</span>              : #else</span>
+<span id="L242"><span class="lineNum">     242</span>              : #define OSSL_RBT_INIT_RBE(_name, _elm) (void)(0)</span>
+<span id="L243"><span class="lineNum">     243</span>              : #endif</span>
+<span id="L244"><span class="lineNum">     244</span>              : </span>
+<span id="L245"><span class="lineNum">     245</span>              : #define OSSL_RBT_FOREACH(_e, _name, _head)    \</span>
+<span id="L246"><span class="lineNum">     246</span>              :     for ((_e) = OSSL_RBT_MIN(_name, (_head)); \</span>
+<span id="L247"><span class="lineNum">     247</span>              :         (_e) != NULL;                         \</span>
+<span id="L248"><span class="lineNum">     248</span>              :         (_e) = OSSL_RBT_NEXT(_name, (_e)))</span>
+<span id="L249"><span class="lineNum">     249</span>              : </span>
+<span id="L250"><span class="lineNum">     250</span>              : #define OSSL_RBT_FOREACH_SAFE(_e, _name, _head, _n)             \</span>
+<span id="L251"><span class="lineNum">     251</span>              :     for ((_e) = OSSL_RBT_MIN(_name, (_head));                   \</span>
+<span id="L252"><span class="lineNum">     252</span>              :         (_e) != NULL &amp;&amp; ((_n) = OSSL_RBT_NEXT(_name, (_e)), 1); \</span>
+<span id="L253"><span class="lineNum">     253</span>              :         (_e) = (_n))</span>
+<span id="L254"><span class="lineNum">     254</span>              : </span>
+<span id="L255"><span class="lineNum">     255</span>              : #define OSSL_RBT_FOREACH_REVERSE(_e, _name, _head) \</span>
+<span id="L256"><span class="lineNum">     256</span>              :     for ((_e) = OSSL_RBT_MAX(_name, (_head));      \</span>
+<span id="L257"><span class="lineNum">     257</span>              :         (_e) != NULL;                              \</span>
+<span id="L258"><span class="lineNum">     258</span>              :         (_e) = OSSL_RBT_PREV(_name, (_e)))</span>
+<span id="L259"><span class="lineNum">     259</span>              : </span>
+<span id="L260"><span class="lineNum">     260</span>              : #define OSSL_RBT_FOREACH_REVERSE_SAFE(_e, _name, _head, _n)     \</span>
+<span id="L261"><span class="lineNum">     261</span>              :     for ((_e) = OSSL_RBT_MAX(_name, (_head));                   \</span>
+<span id="L262"><span class="lineNum">     262</span>              :         (_e) != NULL &amp;&amp; ((_n) = OSSL_RBT_PREV(_name, (_e)), 1); \</span>
+<span id="L263"><span class="lineNum">     263</span>              :         (_e) = (_n))</span>
+<span id="L264"><span class="lineNum">     264</span>              : </span>
+<span id="L265"><span class="lineNum">     265</span>              : #endif /* _OSSL_INTERNAL_RBTREE_H_ */</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

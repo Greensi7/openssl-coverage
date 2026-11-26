@@ -1,0 +1,147 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+all_new) - providers/implementations/ciphers/ciphercommon_ccm_hw.c</title>
+  <link rel="stylesheet" type="text/css" href="../../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../../index.html" title="Click to go to top-level">top level</a> - <a href="../../index.html" title="Click to go to directory providers">providers</a>/<a href="../index.html" title="Click to go to directory implementations">implementations</a>/<a href="index.html" title="Click to go to directory ciphers">ciphers</a> - ciphercommon_ccm_hw.c<span style="font-size: 80%;"> (source / <a href="ciphercommon_ccm_hw.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+all_new)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">74.2&nbsp;%</td>
+            <td class="headerCovTableEntry">31</td>
+            <td class="headerCovTableEntry">23</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:29:10</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryMed">80.0&nbsp;%</td>
+            <td class="headerCovTableEntry">5</td>
+            <td class="headerCovTableEntry">4</td>
+          </tr>
+                  <tr><td><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2019-2021 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &quot;prov/ciphercommon.h&quot;</span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &quot;prov/ciphercommon_ccm.h&quot;</span>
+<span id="L12"><span class="lineNum">      12</span>              : </span>
+<span id="L13"><span class="lineNum">      13</span> <span class="tlaGNC">          33 : int ossl_ccm_generic_setiv(PROV_CCM_CTX *ctx, const unsigned char *nonce,</span></span>
+<span id="L14"><span class="lineNum">      14</span>              :     size_t nlen, size_t mlen)</span>
+<span id="L15"><span class="lineNum">      15</span>              : {</span>
+<span id="L16"><span class="lineNum">      16</span> <span class="tlaGNC">          33 :     return CRYPTO_ccm128_setiv(&amp;ctx-&gt;ccm_ctx, nonce, nlen, mlen) == 0;</span></span>
+<span id="L17"><span class="lineNum">      17</span>              : }</span>
+<span id="L18"><span class="lineNum">      18</span>              : </span>
+<span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">          33 : int ossl_ccm_generic_setaad(PROV_CCM_CTX *ctx, const unsigned char *aad,</span></span>
+<span id="L20"><span class="lineNum">      20</span>              :     size_t alen)</span>
+<span id="L21"><span class="lineNum">      21</span>              : {</span>
+<span id="L22"><span class="lineNum">      22</span> <span class="tlaGNC">          33 :     CRYPTO_ccm128_aad(&amp;ctx-&gt;ccm_ctx, aad, alen);</span></span>
+<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">          33 :     return 1;</span></span>
+<span id="L24"><span class="lineNum">      24</span>              : }</span>
+<span id="L25"><span class="lineNum">      25</span>              : </span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaUNC">           0 : int ossl_ccm_generic_gettag(PROV_CCM_CTX *ctx, unsigned char *tag, size_t tlen)</span></span>
+<span id="L27"><span class="lineNum">      27</span>              : {</span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaUNC">           0 :     return CRYPTO_ccm128_tag(&amp;ctx-&gt;ccm_ctx, tag, tlen) &gt; 0;</span></span>
+<span id="L29"><span class="lineNum">      29</span>              : }</span>
+<span id="L30"><span class="lineNum">      30</span>              : </span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">          12 : int ossl_ccm_generic_auth_encrypt(PROV_CCM_CTX *ctx, const unsigned char *in,</span></span>
+<span id="L32"><span class="lineNum">      32</span>              :     unsigned char *out, size_t len,</span>
+<span id="L33"><span class="lineNum">      33</span>              :     unsigned char *tag, size_t taglen)</span>
+<span id="L34"><span class="lineNum">      34</span>              : {</span>
+<span id="L35"><span class="lineNum">      35</span>              :     int rv;</span>
+<span id="L36"><span class="lineNum">      36</span>              : </span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">          12 :     if (ctx-&gt;str != NULL)</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaUNC">           0 :         rv = CRYPTO_ccm128_encrypt_ccm64(&amp;ctx-&gt;ccm_ctx, in,</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaUNC">           0 :                  out, len, ctx-&gt;str)</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaUNC">           0 :             == 0;</span></span>
+<span id="L41"><span class="lineNum">      41</span>              :     else</span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">          12 :         rv = CRYPTO_ccm128_encrypt(&amp;ctx-&gt;ccm_ctx, in, out, len) == 0;</span></span>
+<span id="L43"><span class="lineNum">      43</span>              : </span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">          12 :     if (rv == 1 &amp;&amp; tag != NULL)</span></span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">          12 :         rv = (CRYPTO_ccm128_tag(&amp;ctx-&gt;ccm_ctx, tag, taglen) &gt; 0);</span></span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">          12 :     return rv;</span></span>
+<span id="L47"><span class="lineNum">      47</span>              : }</span>
+<span id="L48"><span class="lineNum">      48</span>              : </span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">          21 : int ossl_ccm_generic_auth_decrypt(PROV_CCM_CTX *ctx, const unsigned char *in,</span></span>
+<span id="L50"><span class="lineNum">      50</span>              :     unsigned char *out, size_t len,</span>
+<span id="L51"><span class="lineNum">      51</span>              :     unsigned char *expected_tag, size_t taglen)</span>
+<span id="L52"><span class="lineNum">      52</span>              : {</span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">          21 :     int rv = 0;</span></span>
+<span id="L54"><span class="lineNum">      54</span>              : </span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">          21 :     if (ctx-&gt;str != NULL)</span></span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaUNC">           0 :         rv = CRYPTO_ccm128_decrypt_ccm64(&amp;ctx-&gt;ccm_ctx, in, out, len,</span></span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaUNC">           0 :                  ctx-&gt;str)</span></span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaUNC">           0 :             == 0;</span></span>
+<span id="L59"><span class="lineNum">      59</span>              :     else</span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaGNC">          21 :         rv = CRYPTO_ccm128_decrypt(&amp;ctx-&gt;ccm_ctx, in, out, len) == 0;</span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaGNC">          21 :     if (rv) {</span></span>
+<span id="L62"><span class="lineNum">      62</span>              :         unsigned char tag[16];</span>
+<span id="L63"><span class="lineNum">      63</span>              : </span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">          21 :         if (!CRYPTO_ccm128_tag(&amp;ctx-&gt;ccm_ctx, tag, taglen)</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaGNC">          21 :             || CRYPTO_memcmp(tag, expected_tag, taglen) != 0)</span></span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">          20 :             rv = 0;</span></span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">          21 :     }</span></span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaGNC">          21 :     if (rv == 0)</span></span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaGNC">          20 :         OPENSSL_cleanse(out, len);</span></span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">          21 :     return rv;</span></span>
+<span id="L71"><span class="lineNum">      71</span>              : }</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

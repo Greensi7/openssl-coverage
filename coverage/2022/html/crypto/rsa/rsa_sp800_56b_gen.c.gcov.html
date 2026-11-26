@@ -1,0 +1,516 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2022) - crypto/rsa/rsa_sp800_56b_gen.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory crypto">crypto</a>/<a href="index.html" title="Click to go to directory rsa">rsa</a> - rsa_sp800_56b_gen.c<span style="font-size: 80%;"> (source / <a href="rsa_sp800_56b_gen.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2022)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">0.0&nbsp;%</td>
+            <td class="headerCovTableEntry">197</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:54:39</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">0.0&nbsp;%</td>
+            <td class="headerCovTableEntry">6</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2018-2021 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  * Copyright (c) 2018-2019, Oracle and/or its affiliates.  All rights reserved.</span>
+<span id="L4"><span class="lineNum">       4</span>              :  *</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L8"><span class="lineNum">       8</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L9"><span class="lineNum">       9</span>              :  */</span>
+<span id="L10"><span class="lineNum">      10</span>              : </span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &lt;openssl/err.h&gt;</span>
+<span id="L12"><span class="lineNum">      12</span>              : #include &lt;openssl/bn.h&gt;</span>
+<span id="L13"><span class="lineNum">      13</span>              : #include &lt;openssl/core.h&gt;</span>
+<span id="L14"><span class="lineNum">      14</span>              : #include &lt;openssl/evp.h&gt;</span>
+<span id="L15"><span class="lineNum">      15</span>              : #include &lt;openssl/rand.h&gt;</span>
+<span id="L16"><span class="lineNum">      16</span>              : #include &quot;crypto/bn.h&quot;</span>
+<span id="L17"><span class="lineNum">      17</span>              : #include &quot;crypto/security_bits.h&quot;</span>
+<span id="L18"><span class="lineNum">      18</span>              : #include &quot;rsa_local.h&quot;</span>
+<span id="L19"><span class="lineNum">      19</span>              : </span>
+<span id="L20"><span class="lineNum">      20</span>              : #define RSA_FIPS1864_MIN_KEYGEN_KEYSIZE 2048</span>
+<span id="L21"><span class="lineNum">      21</span>              : #define RSA_FIPS1864_MIN_KEYGEN_STRENGTH 112</span>
+<span id="L22"><span class="lineNum">      22</span>              : </span>
+<span id="L23"><span class="lineNum">      23</span>              : /*</span>
+<span id="L24"><span class="lineNum">      24</span>              :  * Generate probable primes 'p' &amp; 'q'. See FIPS 186-4 Section B.3.6</span>
+<span id="L25"><span class="lineNum">      25</span>              :  * &quot;Generation of Probable Primes with Conditions Based on Auxiliary Probable</span>
+<span id="L26"><span class="lineNum">      26</span>              :  * Primes&quot;.</span>
+<span id="L27"><span class="lineNum">      27</span>              :  *</span>
+<span id="L28"><span class="lineNum">      28</span>              :  * Params:</span>
+<span id="L29"><span class="lineNum">      29</span>              :  *     rsa  Object used to store primes p &amp; q.</span>
+<span id="L30"><span class="lineNum">      30</span>              :  *     test Object used for CAVS testing only.that contains..</span>
+<span id="L31"><span class="lineNum">      31</span>              :  *       p1, p2 The returned auxiliary primes for p.</span>
+<span id="L32"><span class="lineNum">      32</span>              :  *              If NULL they are not returned.</span>
+<span id="L33"><span class="lineNum">      33</span>              :  *       Xpout An optionally returned random number used during generation of p.</span>
+<span id="L34"><span class="lineNum">      34</span>              :  *       Xp An optional passed in value (that is random number used during</span>
+<span id="L35"><span class="lineNum">      35</span>              :  *          generation of p).</span>
+<span id="L36"><span class="lineNum">      36</span>              :  *       Xp1, Xp2 Optionally passed in randomly generated numbers from which</span>
+<span id="L37"><span class="lineNum">      37</span>              :  *                auxiliary primes p1 &amp; p2 are calculated. If NULL these values</span>
+<span id="L38"><span class="lineNum">      38</span>              :  *                are generated internally.</span>
+<span id="L39"><span class="lineNum">      39</span>              :  *       q1, q2 The returned auxiliary primes for q.</span>
+<span id="L40"><span class="lineNum">      40</span>              :  *              If NULL they are not returned.</span>
+<span id="L41"><span class="lineNum">      41</span>              :  *       Xqout An optionally returned random number used during generation of q.</span>
+<span id="L42"><span class="lineNum">      42</span>              :  *       Xq An optional passed in value (that is random number used during</span>
+<span id="L43"><span class="lineNum">      43</span>              :  *          generation of q).</span>
+<span id="L44"><span class="lineNum">      44</span>              :  *       Xq1, Xq2 Optionally passed in randomly generated numbers from which</span>
+<span id="L45"><span class="lineNum">      45</span>              :  *                auxiliary primes q1 &amp; q2 are calculated. If NULL these values</span>
+<span id="L46"><span class="lineNum">      46</span>              :  *                are generated internally.</span>
+<span id="L47"><span class="lineNum">      47</span>              :  *     nbits The key size in bits (The size of the modulus n).</span>
+<span id="L48"><span class="lineNum">      48</span>              :  *     e The public exponent.</span>
+<span id="L49"><span class="lineNum">      49</span>              :  *     ctx A BN_CTX object.</span>
+<span id="L50"><span class="lineNum">      50</span>              :  *     cb An optional BIGNUM callback.</span>
+<span id="L51"><span class="lineNum">      51</span>              :  * Returns: 1 if successful, or  0 otherwise.</span>
+<span id="L52"><span class="lineNum">      52</span>              :  * Notes:</span>
+<span id="L53"><span class="lineNum">      53</span>              :  *     p1, p2, q1, q2, Xpout, Xqout are returned if they are not NULL.</span>
+<span id="L54"><span class="lineNum">      54</span>              :  *     Xp, Xp1, Xp2, Xq, Xq1, Xq2 are optionally passed in.</span>
+<span id="L55"><span class="lineNum">      55</span>              :  *     (Required for CAVS testing).</span>
+<span id="L56"><span class="lineNum">      56</span>              :  */</span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaUNC">           0 : int ossl_rsa_fips186_4_gen_prob_primes(RSA *rsa, RSA_ACVP_TEST *test,</span></span>
+<span id="L58"><span class="lineNum">      58</span>              :                                        int nbits, const BIGNUM *e, BN_CTX *ctx,</span>
+<span id="L59"><span class="lineNum">      59</span>              :                                        BN_GENCB *cb)</span>
+<span id="L60"><span class="lineNum">      60</span>              : {</span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaUNC">           0 :     int ret = 0, ok;</span></span>
+<span id="L62"><span class="lineNum">      62</span>              :     /* Temp allocated BIGNUMS */</span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaUNC">           0 :     BIGNUM *Xpo = NULL, *Xqo = NULL, *tmp = NULL;</span></span>
+<span id="L64"><span class="lineNum">      64</span>              :     /* Intermediate BIGNUMS that can be returned for testing */</span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaUNC">           0 :     BIGNUM *p1 = NULL, *p2 = NULL;</span></span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaUNC">           0 :     BIGNUM *q1 = NULL, *q2 = NULL;</span></span>
+<span id="L67"><span class="lineNum">      67</span>              :     /* Intermediate BIGNUMS that can be input for testing */</span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaUNC">           0 :     BIGNUM *Xpout = NULL, *Xqout = NULL;</span></span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaUNC">           0 :     BIGNUM *Xp = NULL, *Xp1 = NULL, *Xp2 = NULL;</span></span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaUNC">           0 :     BIGNUM *Xq = NULL, *Xq1 = NULL, *Xq2 = NULL;</span></span>
+<span id="L71"><span class="lineNum">      71</span>              : </span>
+<span id="L72"><span class="lineNum">      72</span>              : #if defined(FIPS_MODULE) &amp;&amp; !defined(OPENSSL_NO_ACVP_TESTS)</span>
+<span id="L73"><span class="lineNum">      73</span>              :     if (test != NULL) {</span>
+<span id="L74"><span class="lineNum">      74</span>              :         Xp1 = test-&gt;Xp1;</span>
+<span id="L75"><span class="lineNum">      75</span>              :         Xp2 = test-&gt;Xp2;</span>
+<span id="L76"><span class="lineNum">      76</span>              :         Xq1 = test-&gt;Xq1;</span>
+<span id="L77"><span class="lineNum">      77</span>              :         Xq2 = test-&gt;Xq2;</span>
+<span id="L78"><span class="lineNum">      78</span>              :         Xp = test-&gt;Xp;</span>
+<span id="L79"><span class="lineNum">      79</span>              :         Xq = test-&gt;Xq;</span>
+<span id="L80"><span class="lineNum">      80</span>              :         p1 = test-&gt;p1;</span>
+<span id="L81"><span class="lineNum">      81</span>              :         p2 = test-&gt;p2;</span>
+<span id="L82"><span class="lineNum">      82</span>              :         q1 = test-&gt;q1;</span>
+<span id="L83"><span class="lineNum">      83</span>              :         q2 = test-&gt;q2;</span>
+<span id="L84"><span class="lineNum">      84</span>              :     }</span>
+<span id="L85"><span class="lineNum">      85</span>              : #endif</span>
+<span id="L86"><span class="lineNum">      86</span>              : </span>
+<span id="L87"><span class="lineNum">      87</span>              :     /* (Step 1) Check key length</span>
+<span id="L88"><span class="lineNum">      88</span>              :      * NOTE: SP800-131A Rev1 Disallows key lengths of &lt; 2048 bits for RSA</span>
+<span id="L89"><span class="lineNum">      89</span>              :      * Signature Generation and Key Agree/Transport.</span>
+<span id="L90"><span class="lineNum">      90</span>              :      */</span>
+<span id="L91"><span class="lineNum">      91</span> <span class="tlaUNC">           0 :     if (nbits &lt; RSA_FIPS1864_MIN_KEYGEN_KEYSIZE) {</span></span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_RSA, RSA_R_KEY_SIZE_TOO_SMALL);</span></span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L94"><span class="lineNum">      94</span>              :     }</span>
+<span id="L95"><span class="lineNum">      95</span>              : </span>
+<span id="L96"><span class="lineNum">      96</span> <span class="tlaUNC">           0 :     if (!ossl_rsa_check_public_exponent(e)) {</span></span>
+<span id="L97"><span class="lineNum">      97</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_RSA, RSA_R_PUB_EXPONENT_OUT_OF_RANGE);</span></span>
+<span id="L98"><span class="lineNum">      98</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L99"><span class="lineNum">      99</span>              :     }</span>
+<span id="L100"><span class="lineNum">     100</span>              : </span>
+<span id="L101"><span class="lineNum">     101</span>              :     /* (Step 3) Determine strength and check rand generator strength is ok -</span>
+<span id="L102"><span class="lineNum">     102</span>              :      * this step is redundant because the generator always returns a higher</span>
+<span id="L103"><span class="lineNum">     103</span>              :      * strength than is required.</span>
+<span id="L104"><span class="lineNum">     104</span>              :      */</span>
+<span id="L105"><span class="lineNum">     105</span>              : </span>
+<span id="L106"><span class="lineNum">     106</span> <span class="tlaUNC">           0 :     BN_CTX_start(ctx);</span></span>
+<span id="L107"><span class="lineNum">     107</span> <span class="tlaUNC">           0 :     tmp = BN_CTX_get(ctx);</span></span>
+<span id="L108"><span class="lineNum">     108</span> <span class="tlaUNC">           0 :     Xpo = (Xpout != NULL) ? Xpout : BN_CTX_get(ctx);</span></span>
+<span id="L109"><span class="lineNum">     109</span> <span class="tlaUNC">           0 :     Xqo = (Xqout != NULL) ? Xqout : BN_CTX_get(ctx);</span></span>
+<span id="L110"><span class="lineNum">     110</span> <span class="tlaUNC">           0 :     if (tmp == NULL || Xpo == NULL || Xqo == NULL)</span></span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L112"><span class="lineNum">     112</span> <span class="tlaUNC">           0 :     BN_set_flags(Xpo, BN_FLG_CONSTTIME);</span></span>
+<span id="L113"><span class="lineNum">     113</span> <span class="tlaUNC">           0 :     BN_set_flags(Xqo, BN_FLG_CONSTTIME);</span></span>
+<span id="L114"><span class="lineNum">     114</span>              : </span>
+<span id="L115"><span class="lineNum">     115</span> <span class="tlaUNC">           0 :     if (rsa-&gt;p == NULL)</span></span>
+<span id="L116"><span class="lineNum">     116</span> <span class="tlaUNC">           0 :         rsa-&gt;p = BN_secure_new();</span></span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaUNC">           0 :     if (rsa-&gt;q == NULL)</span></span>
+<span id="L118"><span class="lineNum">     118</span> <span class="tlaUNC">           0 :         rsa-&gt;q = BN_secure_new();</span></span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaUNC">           0 :     if (rsa-&gt;p == NULL || rsa-&gt;q == NULL)</span></span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaUNC">           0 :     BN_set_flags(rsa-&gt;p, BN_FLG_CONSTTIME);</span></span>
+<span id="L122"><span class="lineNum">     122</span> <span class="tlaUNC">           0 :     BN_set_flags(rsa-&gt;q, BN_FLG_CONSTTIME);</span></span>
+<span id="L123"><span class="lineNum">     123</span>              : </span>
+<span id="L124"><span class="lineNum">     124</span>              :     /* (Step 4) Generate p, Xp */</span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaUNC">           0 :     if (!ossl_bn_rsa_fips186_4_gen_prob_primes(rsa-&gt;p, Xpo, p1, p2, Xp, Xp1, Xp2,</span></span>
+<span id="L126"><span class="lineNum">     126</span> <span class="tlaUNC">           0 :                                                nbits, e, ctx, cb))</span></span>
+<span id="L127"><span class="lineNum">     127</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaUNC">           0 :     for (;;) {</span></span>
+<span id="L129"><span class="lineNum">     129</span>              :         /* (Step 5) Generate q, Xq*/</span>
+<span id="L130"><span class="lineNum">     130</span> <span class="tlaUNC">           0 :         if (!ossl_bn_rsa_fips186_4_gen_prob_primes(rsa-&gt;q, Xqo, q1, q2, Xq, Xq1,</span></span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaUNC">           0 :                                                    Xq2, nbits, e, ctx, cb))</span></span>
+<span id="L132"><span class="lineNum">     132</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L133"><span class="lineNum">     133</span>              : </span>
+<span id="L134"><span class="lineNum">     134</span>              :         /* (Step 6) |Xp - Xq| &gt; 2^(nbitlen/2 - 100) */</span>
+<span id="L135"><span class="lineNum">     135</span> <span class="tlaUNC">           0 :         ok = ossl_rsa_check_pminusq_diff(tmp, Xpo, Xqo, nbits);</span></span>
+<span id="L136"><span class="lineNum">     136</span> <span class="tlaUNC">           0 :         if (ok &lt; 0)</span></span>
+<span id="L137"><span class="lineNum">     137</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L138"><span class="lineNum">     138</span> <span class="tlaUNC">           0 :         if (ok == 0)</span></span>
+<span id="L139"><span class="lineNum">     139</span> <span class="tlaUNC">           0 :             continue;</span></span>
+<span id="L140"><span class="lineNum">     140</span>              : </span>
+<span id="L141"><span class="lineNum">     141</span>              :         /* (Step 6) |p - q| &gt; 2^(nbitlen/2 - 100) */</span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaUNC">           0 :         ok = ossl_rsa_check_pminusq_diff(tmp, rsa-&gt;p, rsa-&gt;q, nbits);</span></span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaUNC">           0 :         if (ok &lt; 0)</span></span>
+<span id="L144"><span class="lineNum">     144</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L145"><span class="lineNum">     145</span> <span class="tlaUNC">           0 :         if (ok == 0)</span></span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaUNC">           0 :             continue;</span></span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaUNC">           0 :         break; /* successfully finished */</span></span>
+<span id="L148"><span class="lineNum">     148</span>              :     }</span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaUNC">           0 :     rsa-&gt;dirty_cnt++;</span></span>
+<span id="L150"><span class="lineNum">     150</span> <span class="tlaUNC">           0 :     ret = 1;</span></span>
+<span id="L151"><span class="lineNum">     151</span>              : err:</span>
+<span id="L152"><span class="lineNum">     152</span>              :     /* Zeroize any internally generated values that are not returned */</span>
+<span id="L153"><span class="lineNum">     153</span> <span class="tlaUNC">           0 :     if (Xpo != Xpout)</span></span>
+<span id="L154"><span class="lineNum">     154</span> <span class="tlaUNC">           0 :         BN_clear(Xpo);</span></span>
+<span id="L155"><span class="lineNum">     155</span> <span class="tlaUNC">           0 :     if (Xqo != Xqout)</span></span>
+<span id="L156"><span class="lineNum">     156</span> <span class="tlaUNC">           0 :         BN_clear(Xqo);</span></span>
+<span id="L157"><span class="lineNum">     157</span> <span class="tlaUNC">           0 :     BN_clear(tmp);</span></span>
+<span id="L158"><span class="lineNum">     158</span>              : </span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaUNC">           0 :     BN_CTX_end(ctx);</span></span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L161"><span class="lineNum">     161</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L162"><span class="lineNum">     162</span>              : </span>
+<span id="L163"><span class="lineNum">     163</span>              : /*</span>
+<span id="L164"><span class="lineNum">     164</span>              :  * Validates the RSA key size based on the target strength.</span>
+<span id="L165"><span class="lineNum">     165</span>              :  * See SP800-56Br1 6.3.1.1 (Steps 1a-1b)</span>
+<span id="L166"><span class="lineNum">     166</span>              :  *</span>
+<span id="L167"><span class="lineNum">     167</span>              :  * Params:</span>
+<span id="L168"><span class="lineNum">     168</span>              :  *     nbits The key size in bits.</span>
+<span id="L169"><span class="lineNum">     169</span>              :  *     strength The target strength in bits. -1 means the target</span>
+<span id="L170"><span class="lineNum">     170</span>              :  *              strength is unknown.</span>
+<span id="L171"><span class="lineNum">     171</span>              :  * Returns: 1 if the key size matches the target strength, or 0 otherwise.</span>
+<span id="L172"><span class="lineNum">     172</span>              :  */</span>
+<span id="L173"><span class="lineNum">     173</span> <span class="tlaUNC">           0 : int ossl_rsa_sp800_56b_validate_strength(int nbits, int strength)</span></span>
+<span id="L174"><span class="lineNum">     174</span>              : {</span>
+<span id="L175"><span class="lineNum">     175</span> <span class="tlaUNC">           0 :     int s = (int)ossl_ifc_ffc_compute_security_bits(nbits);</span></span>
+<span id="L176"><span class="lineNum">     176</span>              : </span>
+<span id="L177"><span class="lineNum">     177</span>              : #ifdef FIPS_MODULE</span>
+<span id="L178"><span class="lineNum">     178</span>              :     if (s &lt; RSA_FIPS1864_MIN_KEYGEN_STRENGTH) {</span>
+<span id="L179"><span class="lineNum">     179</span>              :         ERR_raise(ERR_LIB_RSA, RSA_R_INVALID_MODULUS);</span>
+<span id="L180"><span class="lineNum">     180</span>              :         return 0;</span>
+<span id="L181"><span class="lineNum">     181</span>              :     }</span>
+<span id="L182"><span class="lineNum">     182</span>              : #endif</span>
+<span id="L183"><span class="lineNum">     183</span> <span class="tlaUNC">           0 :     if (strength != -1 &amp;&amp; s != strength) {</span></span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_RSA, RSA_R_INVALID_STRENGTH);</span></span>
+<span id="L185"><span class="lineNum">     185</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L186"><span class="lineNum">     186</span>              :     }</span>
+<span id="L187"><span class="lineNum">     187</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L188"><span class="lineNum">     188</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L189"><span class="lineNum">     189</span>              : </span>
+<span id="L190"><span class="lineNum">     190</span>              : /*</span>
+<span id="L191"><span class="lineNum">     191</span>              :  * Validate that the random bit generator is of sufficient strength to generate</span>
+<span id="L192"><span class="lineNum">     192</span>              :  * a key of the specified length.</span>
+<span id="L193"><span class="lineNum">     193</span>              :  */</span>
+<span id="L194"><span class="lineNum">     194</span> <span class="tlaUNC">           0 : static int rsa_validate_rng_strength(EVP_RAND_CTX *rng, int nbits)</span></span>
+<span id="L195"><span class="lineNum">     195</span>              : {</span>
+<span id="L196"><span class="lineNum">     196</span> <span class="tlaUNC">           0 :     if (rng == NULL)</span></span>
+<span id="L197"><span class="lineNum">     197</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L198"><span class="lineNum">     198</span>              : #ifdef FIPS_MODULE</span>
+<span id="L199"><span class="lineNum">     199</span>              :     /*</span>
+<span id="L200"><span class="lineNum">     200</span>              :      * This should become mainstream once similar tests are added to the other</span>
+<span id="L201"><span class="lineNum">     201</span>              :      * key generations and once there is a way to disable these checks.</span>
+<span id="L202"><span class="lineNum">     202</span>              :      */</span>
+<span id="L203"><span class="lineNum">     203</span>              :     if (EVP_RAND_get_strength(rng) &lt; ossl_ifc_ffc_compute_security_bits(nbits)) {</span>
+<span id="L204"><span class="lineNum">     204</span>              :         ERR_raise(ERR_LIB_RSA,</span>
+<span id="L205"><span class="lineNum">     205</span>              :                   RSA_R_RANDOMNESS_SOURCE_STRENGTH_INSUFFICIENT);</span>
+<span id="L206"><span class="lineNum">     206</span>              :         return 0;</span>
+<span id="L207"><span class="lineNum">     207</span>              :     }</span>
+<span id="L208"><span class="lineNum">     208</span>              : #endif</span>
+<span id="L209"><span class="lineNum">     209</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L210"><span class="lineNum">     210</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L211"><span class="lineNum">     211</span>              : </span>
+<span id="L212"><span class="lineNum">     212</span>              : /*</span>
+<span id="L213"><span class="lineNum">     213</span>              :  *</span>
+<span id="L214"><span class="lineNum">     214</span>              :  * Using p &amp; q, calculate other required parameters such as n, d.</span>
+<span id="L215"><span class="lineNum">     215</span>              :  * as well as the CRT parameters dP, dQ, qInv.</span>
+<span id="L216"><span class="lineNum">     216</span>              :  *</span>
+<span id="L217"><span class="lineNum">     217</span>              :  * See SP800-56Br1</span>
+<span id="L218"><span class="lineNum">     218</span>              :  *   6.3.1.1 rsakpg1 - basic (Steps 3-4)</span>
+<span id="L219"><span class="lineNum">     219</span>              :  *   6.3.1.3 rsakpg1 - crt   (Step 5)</span>
+<span id="L220"><span class="lineNum">     220</span>              :  *</span>
+<span id="L221"><span class="lineNum">     221</span>              :  * Params:</span>
+<span id="L222"><span class="lineNum">     222</span>              :  *     rsa An rsa object.</span>
+<span id="L223"><span class="lineNum">     223</span>              :  *     nbits The key size.</span>
+<span id="L224"><span class="lineNum">     224</span>              :  *     e The public exponent.</span>
+<span id="L225"><span class="lineNum">     225</span>              :  *     ctx A BN_CTX object.</span>
+<span id="L226"><span class="lineNum">     226</span>              :  * Notes:</span>
+<span id="L227"><span class="lineNum">     227</span>              :  *   There is a small chance that the generated d will be too small.</span>
+<span id="L228"><span class="lineNum">     228</span>              :  * Returns: -1 = error,</span>
+<span id="L229"><span class="lineNum">     229</span>              :  *           0 = d is too small,</span>
+<span id="L230"><span class="lineNum">     230</span>              :  *           1 = success.</span>
+<span id="L231"><span class="lineNum">     231</span>              :  */</span>
+<span id="L232"><span class="lineNum">     232</span> <span class="tlaUNC">           0 : int ossl_rsa_sp800_56b_derive_params_from_pq(RSA *rsa, int nbits,</span></span>
+<span id="L233"><span class="lineNum">     233</span>              :                                              const BIGNUM *e, BN_CTX *ctx)</span>
+<span id="L234"><span class="lineNum">     234</span>              : {</span>
+<span id="L235"><span class="lineNum">     235</span> <span class="tlaUNC">           0 :     int ret = -1;</span></span>
+<span id="L236"><span class="lineNum">     236</span>              :     BIGNUM *p1, *q1, *lcm, *p1q1, *gcd;</span>
+<span id="L237"><span class="lineNum">     237</span>              : </span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaUNC">           0 :     BN_CTX_start(ctx);</span></span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaUNC">           0 :     p1 = BN_CTX_get(ctx);</span></span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaUNC">           0 :     q1 = BN_CTX_get(ctx);</span></span>
+<span id="L241"><span class="lineNum">     241</span> <span class="tlaUNC">           0 :     lcm = BN_CTX_get(ctx);</span></span>
+<span id="L242"><span class="lineNum">     242</span> <span class="tlaUNC">           0 :     p1q1 = BN_CTX_get(ctx);</span></span>
+<span id="L243"><span class="lineNum">     243</span> <span class="tlaUNC">           0 :     gcd = BN_CTX_get(ctx);</span></span>
+<span id="L244"><span class="lineNum">     244</span> <span class="tlaUNC">           0 :     if (gcd == NULL)</span></span>
+<span id="L245"><span class="lineNum">     245</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L246"><span class="lineNum">     246</span>              : </span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaUNC">           0 :     BN_set_flags(p1, BN_FLG_CONSTTIME);</span></span>
+<span id="L248"><span class="lineNum">     248</span> <span class="tlaUNC">           0 :     BN_set_flags(q1, BN_FLG_CONSTTIME);</span></span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaUNC">           0 :     BN_set_flags(lcm, BN_FLG_CONSTTIME);</span></span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaUNC">           0 :     BN_set_flags(p1q1, BN_FLG_CONSTTIME);</span></span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaUNC">           0 :     BN_set_flags(gcd, BN_FLG_CONSTTIME);</span></span>
+<span id="L252"><span class="lineNum">     252</span>              : </span>
+<span id="L253"><span class="lineNum">     253</span>              :     /* LCM((p-1, q-1)) */</span>
+<span id="L254"><span class="lineNum">     254</span> <span class="tlaUNC">           0 :     if (ossl_rsa_get_lcm(ctx, rsa-&gt;p, rsa-&gt;q, lcm, gcd, p1, q1, p1q1) != 1)</span></span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L256"><span class="lineNum">     256</span>              : </span>
+<span id="L257"><span class="lineNum">     257</span>              :     /* copy e */</span>
+<span id="L258"><span class="lineNum">     258</span> <span class="tlaUNC">           0 :     BN_free(rsa-&gt;e);</span></span>
+<span id="L259"><span class="lineNum">     259</span> <span class="tlaUNC">           0 :     rsa-&gt;e = BN_dup(e);</span></span>
+<span id="L260"><span class="lineNum">     260</span> <span class="tlaUNC">           0 :     if (rsa-&gt;e == NULL)</span></span>
+<span id="L261"><span class="lineNum">     261</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L262"><span class="lineNum">     262</span>              : </span>
+<span id="L263"><span class="lineNum">     263</span> <span class="tlaUNC">           0 :     BN_clear_free(rsa-&gt;d);</span></span>
+<span id="L264"><span class="lineNum">     264</span>              :     /* (Step 3) d = (e^-1) mod (LCM(p-1, q-1)) */</span>
+<span id="L265"><span class="lineNum">     265</span> <span class="tlaUNC">           0 :     rsa-&gt;d = BN_secure_new();</span></span>
+<span id="L266"><span class="lineNum">     266</span> <span class="tlaUNC">           0 :     if (rsa-&gt;d == NULL)</span></span>
+<span id="L267"><span class="lineNum">     267</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L268"><span class="lineNum">     268</span> <span class="tlaUNC">           0 :     BN_set_flags(rsa-&gt;d, BN_FLG_CONSTTIME);</span></span>
+<span id="L269"><span class="lineNum">     269</span> <span class="tlaUNC">           0 :     if (BN_mod_inverse(rsa-&gt;d, e, lcm, ctx) == NULL)</span></span>
+<span id="L270"><span class="lineNum">     270</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L271"><span class="lineNum">     271</span>              : </span>
+<span id="L272"><span class="lineNum">     272</span>              :     /* (Step 3) return an error if d is too small */</span>
+<span id="L273"><span class="lineNum">     273</span> <span class="tlaUNC">           0 :     if (BN_num_bits(rsa-&gt;d) &lt;= (nbits &gt;&gt; 1)) {</span></span>
+<span id="L274"><span class="lineNum">     274</span> <span class="tlaUNC">           0 :         ret = 0;</span></span>
+<span id="L275"><span class="lineNum">     275</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L276"><span class="lineNum">     276</span>              :     }</span>
+<span id="L277"><span class="lineNum">     277</span>              : </span>
+<span id="L278"><span class="lineNum">     278</span>              :     /* (Step 4) n = pq */</span>
+<span id="L279"><span class="lineNum">     279</span> <span class="tlaUNC">           0 :     if (rsa-&gt;n == NULL)</span></span>
+<span id="L280"><span class="lineNum">     280</span> <span class="tlaUNC">           0 :         rsa-&gt;n = BN_new();</span></span>
+<span id="L281"><span class="lineNum">     281</span> <span class="tlaUNC">           0 :     if (rsa-&gt;n == NULL || !BN_mul(rsa-&gt;n, rsa-&gt;p, rsa-&gt;q, ctx))</span></span>
+<span id="L282"><span class="lineNum">     282</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L283"><span class="lineNum">     283</span>              : </span>
+<span id="L284"><span class="lineNum">     284</span>              :     /* (Step 5a) dP = d mod (p-1) */</span>
+<span id="L285"><span class="lineNum">     285</span> <span class="tlaUNC">           0 :     if (rsa-&gt;dmp1 == NULL)</span></span>
+<span id="L286"><span class="lineNum">     286</span> <span class="tlaUNC">           0 :         rsa-&gt;dmp1 = BN_secure_new();</span></span>
+<span id="L287"><span class="lineNum">     287</span> <span class="tlaUNC">           0 :     if (rsa-&gt;dmp1 == NULL)</span></span>
+<span id="L288"><span class="lineNum">     288</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaUNC">           0 :     BN_set_flags(rsa-&gt;dmp1, BN_FLG_CONSTTIME);</span></span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaUNC">           0 :     if (!BN_mod(rsa-&gt;dmp1, rsa-&gt;d, p1, ctx))</span></span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L292"><span class="lineNum">     292</span>              : </span>
+<span id="L293"><span class="lineNum">     293</span>              :     /* (Step 5b) dQ = d mod (q-1) */</span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaUNC">           0 :     if (rsa-&gt;dmq1 == NULL)</span></span>
+<span id="L295"><span class="lineNum">     295</span> <span class="tlaUNC">           0 :         rsa-&gt;dmq1 = BN_secure_new();</span></span>
+<span id="L296"><span class="lineNum">     296</span> <span class="tlaUNC">           0 :     if (rsa-&gt;dmq1 == NULL)</span></span>
+<span id="L297"><span class="lineNum">     297</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaUNC">           0 :     BN_set_flags(rsa-&gt;dmq1, BN_FLG_CONSTTIME);</span></span>
+<span id="L299"><span class="lineNum">     299</span> <span class="tlaUNC">           0 :     if (!BN_mod(rsa-&gt;dmq1, rsa-&gt;d, q1, ctx))</span></span>
+<span id="L300"><span class="lineNum">     300</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L301"><span class="lineNum">     301</span>              : </span>
+<span id="L302"><span class="lineNum">     302</span>              :     /* (Step 5c) qInv = (inverse of q) mod p */</span>
+<span id="L303"><span class="lineNum">     303</span> <span class="tlaUNC">           0 :     BN_free(rsa-&gt;iqmp);</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaUNC">           0 :     rsa-&gt;iqmp = BN_secure_new();</span></span>
+<span id="L305"><span class="lineNum">     305</span> <span class="tlaUNC">           0 :     if (rsa-&gt;iqmp == NULL)</span></span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaUNC">           0 :     BN_set_flags(rsa-&gt;iqmp, BN_FLG_CONSTTIME);</span></span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaUNC">           0 :     if (BN_mod_inverse(rsa-&gt;iqmp, rsa-&gt;q, rsa-&gt;p, ctx) == NULL)</span></span>
+<span id="L309"><span class="lineNum">     309</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L310"><span class="lineNum">     310</span>              : </span>
+<span id="L311"><span class="lineNum">     311</span> <span class="tlaUNC">           0 :     rsa-&gt;dirty_cnt++;</span></span>
+<span id="L312"><span class="lineNum">     312</span> <span class="tlaUNC">           0 :     ret = 1;</span></span>
+<span id="L313"><span class="lineNum">     313</span>              : err:</span>
+<span id="L314"><span class="lineNum">     314</span> <span class="tlaUNC">           0 :     if (ret != 1) {</span></span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaUNC">           0 :         BN_free(rsa-&gt;e);</span></span>
+<span id="L316"><span class="lineNum">     316</span> <span class="tlaUNC">           0 :         rsa-&gt;e = NULL;</span></span>
+<span id="L317"><span class="lineNum">     317</span> <span class="tlaUNC">           0 :         BN_free(rsa-&gt;d);</span></span>
+<span id="L318"><span class="lineNum">     318</span> <span class="tlaUNC">           0 :         rsa-&gt;d = NULL;</span></span>
+<span id="L319"><span class="lineNum">     319</span> <span class="tlaUNC">           0 :         BN_free(rsa-&gt;n);</span></span>
+<span id="L320"><span class="lineNum">     320</span> <span class="tlaUNC">           0 :         rsa-&gt;n = NULL;</span></span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaUNC">           0 :         BN_free(rsa-&gt;iqmp);</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaUNC">           0 :         rsa-&gt;iqmp = NULL;</span></span>
+<span id="L323"><span class="lineNum">     323</span> <span class="tlaUNC">           0 :         BN_free(rsa-&gt;dmq1);</span></span>
+<span id="L324"><span class="lineNum">     324</span> <span class="tlaUNC">           0 :         rsa-&gt;dmq1 = NULL;</span></span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaUNC">           0 :         BN_free(rsa-&gt;dmp1);</span></span>
+<span id="L326"><span class="lineNum">     326</span> <span class="tlaUNC">           0 :         rsa-&gt;dmp1 = NULL;</span></span>
+<span id="L327"><span class="lineNum">     327</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L328"><span class="lineNum">     328</span> <span class="tlaUNC">           0 :     BN_clear(p1);</span></span>
+<span id="L329"><span class="lineNum">     329</span> <span class="tlaUNC">           0 :     BN_clear(q1);</span></span>
+<span id="L330"><span class="lineNum">     330</span> <span class="tlaUNC">           0 :     BN_clear(lcm);</span></span>
+<span id="L331"><span class="lineNum">     331</span> <span class="tlaUNC">           0 :     BN_clear(p1q1);</span></span>
+<span id="L332"><span class="lineNum">     332</span> <span class="tlaUNC">           0 :     BN_clear(gcd);</span></span>
+<span id="L333"><span class="lineNum">     333</span>              : </span>
+<span id="L334"><span class="lineNum">     334</span> <span class="tlaUNC">           0 :     BN_CTX_end(ctx);</span></span>
+<span id="L335"><span class="lineNum">     335</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L336"><span class="lineNum">     336</span>              : }</span>
+<span id="L337"><span class="lineNum">     337</span>              : </span>
+<span id="L338"><span class="lineNum">     338</span>              : /*</span>
+<span id="L339"><span class="lineNum">     339</span>              :  * Generate a SP800-56B RSA key.</span>
+<span id="L340"><span class="lineNum">     340</span>              :  *</span>
+<span id="L341"><span class="lineNum">     341</span>              :  * See SP800-56Br1 6.3.1 &quot;RSA Key-Pair Generation with a Fixed Public Exponent&quot;</span>
+<span id="L342"><span class="lineNum">     342</span>              :  *    6.3.1.1 rsakpg1 - basic</span>
+<span id="L343"><span class="lineNum">     343</span>              :  *    6.3.1.3 rsakpg1 - crt</span>
+<span id="L344"><span class="lineNum">     344</span>              :  *</span>
+<span id="L345"><span class="lineNum">     345</span>              :  * See also FIPS 186-4 Section B.3.6</span>
+<span id="L346"><span class="lineNum">     346</span>              :  * &quot;Generation of Probable Primes with Conditions Based on Auxiliary</span>
+<span id="L347"><span class="lineNum">     347</span>              :  * Probable Primes.&quot;</span>
+<span id="L348"><span class="lineNum">     348</span>              :  *</span>
+<span id="L349"><span class="lineNum">     349</span>              :  * Params:</span>
+<span id="L350"><span class="lineNum">     350</span>              :  *     rsa The rsa object.</span>
+<span id="L351"><span class="lineNum">     351</span>              :  *     nbits The intended key size in bits.</span>
+<span id="L352"><span class="lineNum">     352</span>              :  *     efixed The public exponent. If NULL a default of 65537 is used.</span>
+<span id="L353"><span class="lineNum">     353</span>              :  *     cb An optional BIGNUM callback.</span>
+<span id="L354"><span class="lineNum">     354</span>              :  * Returns: 1 if successfully generated otherwise it returns 0.</span>
+<span id="L355"><span class="lineNum">     355</span>              :  */</span>
+<span id="L356"><span class="lineNum">     356</span> <span class="tlaUNC">           0 : int ossl_rsa_sp800_56b_generate_key(RSA *rsa, int nbits, const BIGNUM *efixed,</span></span>
+<span id="L357"><span class="lineNum">     357</span>              :                                     BN_GENCB *cb)</span>
+<span id="L358"><span class="lineNum">     358</span>              : {</span>
+<span id="L359"><span class="lineNum">     359</span> <span class="tlaUNC">           0 :     int ret = 0;</span></span>
+<span id="L360"><span class="lineNum">     360</span>              :     int ok;</span>
+<span id="L361"><span class="lineNum">     361</span> <span class="tlaUNC">           0 :     BN_CTX *ctx = NULL;</span></span>
+<span id="L362"><span class="lineNum">     362</span> <span class="tlaUNC">           0 :     BIGNUM *e = NULL;</span></span>
+<span id="L363"><span class="lineNum">     363</span> <span class="tlaUNC">           0 :     RSA_ACVP_TEST *info = NULL;</span></span>
+<span id="L364"><span class="lineNum">     364</span>              : </span>
+<span id="L365"><span class="lineNum">     365</span>              : #if defined(FIPS_MODULE) &amp;&amp; !defined(OPENSSL_NO_ACVP_TESTS)</span>
+<span id="L366"><span class="lineNum">     366</span>              :     info = rsa-&gt;acvp_test;</span>
+<span id="L367"><span class="lineNum">     367</span>              : #endif</span>
+<span id="L368"><span class="lineNum">     368</span>              : </span>
+<span id="L369"><span class="lineNum">     369</span>              :     /* (Steps 1a-1b) : Currently ignores the strength check */</span>
+<span id="L370"><span class="lineNum">     370</span> <span class="tlaUNC">           0 :     if (!ossl_rsa_sp800_56b_validate_strength(nbits, -1))</span></span>
+<span id="L371"><span class="lineNum">     371</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L372"><span class="lineNum">     372</span>              : </span>
+<span id="L373"><span class="lineNum">     373</span>              :     /* Check that the RNG is capable of generating a key this large */</span>
+<span id="L374"><span class="lineNum">     374</span> <span class="tlaUNC">           0 :    if (!rsa_validate_rng_strength(RAND_get0_private(rsa-&gt;libctx), nbits))</span></span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L376"><span class="lineNum">     376</span>              : </span>
+<span id="L377"><span class="lineNum">     377</span> <span class="tlaUNC">           0 :     ctx = BN_CTX_new_ex(rsa-&gt;libctx);</span></span>
+<span id="L378"><span class="lineNum">     378</span> <span class="tlaUNC">           0 :     if (ctx == NULL)</span></span>
+<span id="L379"><span class="lineNum">     379</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L380"><span class="lineNum">     380</span>              : </span>
+<span id="L381"><span class="lineNum">     381</span>              :     /* Set default if e is not passed in */</span>
+<span id="L382"><span class="lineNum">     382</span> <span class="tlaUNC">           0 :     if (efixed == NULL) {</span></span>
+<span id="L383"><span class="lineNum">     383</span> <span class="tlaUNC">           0 :         e = BN_new();</span></span>
+<span id="L384"><span class="lineNum">     384</span> <span class="tlaUNC">           0 :         if (e == NULL || !BN_set_word(e, 65537))</span></span>
+<span id="L385"><span class="lineNum">     385</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L386"><span class="lineNum">     386</span> <span class="tlaUNC">           0 :     } else {</span></span>
+<span id="L387"><span class="lineNum">     387</span> <span class="tlaUNC">           0 :         e = (BIGNUM *)efixed;</span></span>
+<span id="L388"><span class="lineNum">     388</span>              :     }</span>
+<span id="L389"><span class="lineNum">     389</span>              :     /* (Step 1c) fixed exponent is checked later .*/</span>
+<span id="L390"><span class="lineNum">     390</span>              : </span>
+<span id="L391"><span class="lineNum">     391</span> <span class="tlaUNC">           0 :     for (;;) {</span></span>
+<span id="L392"><span class="lineNum">     392</span>              :         /* (Step 2) Generate prime factors */</span>
+<span id="L393"><span class="lineNum">     393</span> <span class="tlaUNC">           0 :         if (!ossl_rsa_fips186_4_gen_prob_primes(rsa, info, nbits, e, ctx, cb))</span></span>
+<span id="L394"><span class="lineNum">     394</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L395"><span class="lineNum">     395</span>              :         /* (Steps 3-5) Compute params d, n, dP, dQ, qInv */</span>
+<span id="L396"><span class="lineNum">     396</span> <span class="tlaUNC">           0 :         ok = ossl_rsa_sp800_56b_derive_params_from_pq(rsa, nbits, e, ctx);</span></span>
+<span id="L397"><span class="lineNum">     397</span> <span class="tlaUNC">           0 :         if (ok &lt; 0)</span></span>
+<span id="L398"><span class="lineNum">     398</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L399"><span class="lineNum">     399</span> <span class="tlaUNC">           0 :         if (ok &gt; 0)</span></span>
+<span id="L400"><span class="lineNum">     400</span> <span class="tlaUNC">           0 :             break;</span></span>
+<span id="L401"><span class="lineNum">     401</span>              :         /* Gets here if computed d is too small - so try again */</span>
+<span id="L402"><span class="lineNum">     402</span>              :     }</span>
+<span id="L403"><span class="lineNum">     403</span>              : </span>
+<span id="L404"><span class="lineNum">     404</span>              :     /* (Step 6) Do pairwise test - optional validity test has been omitted */</span>
+<span id="L405"><span class="lineNum">     405</span> <span class="tlaUNC">           0 :     ret = ossl_rsa_sp800_56b_pairwise_test(rsa, ctx);</span></span>
+<span id="L406"><span class="lineNum">     406</span>              : err:</span>
+<span id="L407"><span class="lineNum">     407</span> <span class="tlaUNC">           0 :     if (efixed == NULL)</span></span>
+<span id="L408"><span class="lineNum">     408</span> <span class="tlaUNC">           0 :         BN_free(e);</span></span>
+<span id="L409"><span class="lineNum">     409</span> <span class="tlaUNC">           0 :     BN_CTX_free(ctx);</span></span>
+<span id="L410"><span class="lineNum">     410</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L411"><span class="lineNum">     411</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L412"><span class="lineNum">     412</span>              : </span>
+<span id="L413"><span class="lineNum">     413</span>              : /*</span>
+<span id="L414"><span class="lineNum">     414</span>              :  * See SP800-56Br1 6.3.1.3 (Step 6) Perform a pair-wise consistency test by</span>
+<span id="L415"><span class="lineNum">     415</span>              :  * verifying that: k = (k^e)^d mod n for some integer k where 1 &lt; k &lt; n-1.</span>
+<span id="L416"><span class="lineNum">     416</span>              :  *</span>
+<span id="L417"><span class="lineNum">     417</span>              :  * Returns 1 if the RSA key passes the pairwise test or 0 it it fails.</span>
+<span id="L418"><span class="lineNum">     418</span>              :  */</span>
+<span id="L419"><span class="lineNum">     419</span> <span class="tlaUNC">           0 : int ossl_rsa_sp800_56b_pairwise_test(RSA *rsa, BN_CTX *ctx)</span></span>
+<span id="L420"><span class="lineNum">     420</span>              : {</span>
+<span id="L421"><span class="lineNum">     421</span> <span class="tlaUNC">           0 :     int ret = 0;</span></span>
+<span id="L422"><span class="lineNum">     422</span>              :     BIGNUM *k, *tmp;</span>
+<span id="L423"><span class="lineNum">     423</span>              : </span>
+<span id="L424"><span class="lineNum">     424</span> <span class="tlaUNC">           0 :     BN_CTX_start(ctx);</span></span>
+<span id="L425"><span class="lineNum">     425</span> <span class="tlaUNC">           0 :     tmp = BN_CTX_get(ctx);</span></span>
+<span id="L426"><span class="lineNum">     426</span> <span class="tlaUNC">           0 :     k = BN_CTX_get(ctx);</span></span>
+<span id="L427"><span class="lineNum">     427</span> <span class="tlaUNC">           0 :     if (k == NULL)</span></span>
+<span id="L428"><span class="lineNum">     428</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L429"><span class="lineNum">     429</span> <span class="tlaUNC">           0 :     BN_set_flags(k, BN_FLG_CONSTTIME);</span></span>
+<span id="L430"><span class="lineNum">     430</span>              : </span>
+<span id="L431"><span class="lineNum">     431</span> <span class="tlaUNC">           0 :     ret = (BN_set_word(k, 2)</span></span>
+<span id="L432"><span class="lineNum">     432</span> <span class="tlaUNC">           0 :            &amp;&amp; BN_mod_exp(tmp, k, rsa-&gt;e, rsa-&gt;n, ctx)</span></span>
+<span id="L433"><span class="lineNum">     433</span> <span class="tlaUNC">           0 :            &amp;&amp; BN_mod_exp(tmp, tmp, rsa-&gt;d, rsa-&gt;n, ctx)</span></span>
+<span id="L434"><span class="lineNum">     434</span> <span class="tlaUNC">           0 :            &amp;&amp; BN_cmp(k, tmp) == 0);</span></span>
+<span id="L435"><span class="lineNum">     435</span> <span class="tlaUNC">           0 :     if (ret == 0)</span></span>
+<span id="L436"><span class="lineNum">     436</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_RSA, RSA_R_PAIRWISE_TEST_FAILURE);</span></span>
+<span id="L437"><span class="lineNum">     437</span>              : err:</span>
+<span id="L438"><span class="lineNum">     438</span> <span class="tlaUNC">           0 :     BN_CTX_end(ctx);</span></span>
+<span id="L439"><span class="lineNum">     439</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L440"><span class="lineNum">     440</span>              : }</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2024) - crypto/asn1_dsa.c</title>
+  <link rel="stylesheet" type="text/css" href="../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory crypto">crypto</a> - asn1_dsa.c<span style="font-size: 80%;"> (source / <a href="asn1_dsa.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2024)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryMed">85.7&nbsp;%</td>
+            <td class="headerCovTableEntry">98</td>
+            <td class="headerCovTableEntry">84</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:50:22</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">6</td>
+            <td class="headerCovTableEntry">6</td>
+          </tr>
+                  <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2019-2021 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : /*</span>
+<span id="L11"><span class="lineNum">      11</span>              :  * A simple ASN.1 DER encoder/decoder for DSA-Sig-Value and ECDSA-Sig-Value.</span>
+<span id="L12"><span class="lineNum">      12</span>              :  *</span>
+<span id="L13"><span class="lineNum">      13</span>              :  * DSA-Sig-Value ::= SEQUENCE {</span>
+<span id="L14"><span class="lineNum">      14</span>              :  *  r  INTEGER,</span>
+<span id="L15"><span class="lineNum">      15</span>              :  *  s  INTEGER</span>
+<span id="L16"><span class="lineNum">      16</span>              :  * }</span>
+<span id="L17"><span class="lineNum">      17</span>              :  *</span>
+<span id="L18"><span class="lineNum">      18</span>              :  * ECDSA-Sig-Value ::= SEQUENCE {</span>
+<span id="L19"><span class="lineNum">      19</span>              :  *  r  INTEGER,</span>
+<span id="L20"><span class="lineNum">      20</span>              :  *  s  INTEGER</span>
+<span id="L21"><span class="lineNum">      21</span>              :  * }</span>
+<span id="L22"><span class="lineNum">      22</span>              :  */</span>
+<span id="L23"><span class="lineNum">      23</span>              : </span>
+<span id="L24"><span class="lineNum">      24</span>              : #include &lt;openssl/crypto.h&gt;</span>
+<span id="L25"><span class="lineNum">      25</span>              : #include &lt;openssl/bn.h&gt;</span>
+<span id="L26"><span class="lineNum">      26</span>              : #include &quot;crypto/asn1_dsa.h&quot;</span>
+<span id="L27"><span class="lineNum">      27</span>              : #include &quot;internal/packet.h&quot;</span>
+<span id="L28"><span class="lineNum">      28</span>              : </span>
+<span id="L29"><span class="lineNum">      29</span>              : #define ID_SEQUENCE 0x30</span>
+<span id="L30"><span class="lineNum">      30</span>              : #define ID_INTEGER 0x02</span>
+<span id="L31"><span class="lineNum">      31</span>              : </span>
+<span id="L32"><span class="lineNum">      32</span>              : /*</span>
+<span id="L33"><span class="lineNum">      33</span>              :  * Outputs the encoding of the length octets for a DER value with a content</span>
+<span id="L34"><span class="lineNum">      34</span>              :  * length of cont_len bytes to pkt. The maximum supported content length is</span>
+<span id="L35"><span class="lineNum">      35</span>              :  * 65535 (0xffff) bytes.</span>
+<span id="L36"><span class="lineNum">      36</span>              :  *</span>
+<span id="L37"><span class="lineNum">      37</span>              :  * Returns 1 on success or 0 on error.</span>
+<span id="L38"><span class="lineNum">      38</span>              :  */</span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">       28785 : int ossl_encode_der_length(WPACKET *pkt, size_t cont_len)</span></span>
+<span id="L40"><span class="lineNum">      40</span>              : {</span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">       28785 :     if (cont_len &gt; 0xffff)</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaUNC">           0 :         return 0; /* Too large for supported length encodings */</span></span>
+<span id="L43"><span class="lineNum">      43</span>              : </span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">       28785 :     if (cont_len &gt; 0xff) {</span></span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaGNC">          23 :         if (!WPACKET_put_bytes_u8(pkt, 0x82)</span></span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">          23 :                 || !WPACKET_put_bytes_u16(pkt, cont_len))</span></span>
+<span id="L47"><span class="lineNum">      47</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">          23 :     } else {</span></span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaGNC">       28762 :         if (cont_len &gt; 0x7f</span></span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaGNC">       28762 :                 &amp;&amp; !WPACKET_put_bytes_u8(pkt, 0x81))</span></span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L52"><span class="lineNum">      52</span> <span class="tlaGNC">       28762 :         if (!WPACKET_put_bytes_u8(pkt, cont_len))</span></span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L54"><span class="lineNum">      54</span>              :     }</span>
+<span id="L55"><span class="lineNum">      55</span>              : </span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaGNC">       28785 :     return 1;</span></span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaGNC">       28785 : }</span></span>
+<span id="L58"><span class="lineNum">      58</span>              : </span>
+<span id="L59"><span class="lineNum">      59</span>              : /*</span>
+<span id="L60"><span class="lineNum">      60</span>              :  * Outputs the DER encoding of a positive ASN.1 INTEGER to pkt.</span>
+<span id="L61"><span class="lineNum">      61</span>              :  *</span>
+<span id="L62"><span class="lineNum">      62</span>              :  * Results in an error if n is negative or too large.</span>
+<span id="L63"><span class="lineNum">      63</span>              :  *</span>
+<span id="L64"><span class="lineNum">      64</span>              :  * Returns 1 on success or 0 on error.</span>
+<span id="L65"><span class="lineNum">      65</span>              :  */</span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">       19416 : int ossl_encode_der_integer(WPACKET *pkt, const BIGNUM *n)</span></span>
+<span id="L67"><span class="lineNum">      67</span>              : {</span>
+<span id="L68"><span class="lineNum">      68</span>              :     unsigned char *bnbytes;</span>
+<span id="L69"><span class="lineNum">      69</span>              :     size_t cont_len;</span>
+<span id="L70"><span class="lineNum">      70</span>              : </span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaGNC">       19416 :     if (BN_is_negative(n))</span></span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L73"><span class="lineNum">      73</span>              : </span>
+<span id="L74"><span class="lineNum">      74</span>              :     /*</span>
+<span id="L75"><span class="lineNum">      75</span>              :      * Calculate the ASN.1 INTEGER DER content length for n.</span>
+<span id="L76"><span class="lineNum">      76</span>              :      * This is the number of whole bytes required to represent n (i.e. rounded</span>
+<span id="L77"><span class="lineNum">      77</span>              :      * down), plus one.</span>
+<span id="L78"><span class="lineNum">      78</span>              :      * If n is zero then the content is a single zero byte (length = 1).</span>
+<span id="L79"><span class="lineNum">      79</span>              :      * If the number of bits of n is a multiple of 8 then an extra zero padding</span>
+<span id="L80"><span class="lineNum">      80</span>              :      * byte is included to ensure that the value is still treated as positive</span>
+<span id="L81"><span class="lineNum">      81</span>              :      * in the INTEGER two's complement representation.</span>
+<span id="L82"><span class="lineNum">      82</span>              :      */</span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaGNC">       19416 :     cont_len = BN_num_bits(n) / 8 + 1;</span></span>
+<span id="L84"><span class="lineNum">      84</span>              : </span>
+<span id="L85"><span class="lineNum">      85</span> <span class="tlaGNC">       19416 :     if (!WPACKET_start_sub_packet(pkt)</span></span>
+<span id="L86"><span class="lineNum">      86</span> <span class="tlaGNC">       19416 :             || !WPACKET_put_bytes_u8(pkt, ID_INTEGER)</span></span>
+<span id="L87"><span class="lineNum">      87</span> <span class="tlaGNC">       19416 :             || !ossl_encode_der_length(pkt, cont_len)</span></span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">       19416 :             || !WPACKET_allocate_bytes(pkt, cont_len, &amp;bnbytes)</span></span>
+<span id="L89"><span class="lineNum">      89</span> <span class="tlaGNC">       19416 :             || !WPACKET_close(pkt))</span></span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L91"><span class="lineNum">      91</span>              : </span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">       19416 :     if (bnbytes != NULL</span></span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">       19416 :             &amp;&amp; BN_bn2binpad(n, bnbytes, (int)cont_len) != (int)cont_len)</span></span>
+<span id="L94"><span class="lineNum">      94</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L95"><span class="lineNum">      95</span>              : </span>
+<span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">       19416 :     return 1;</span></span>
+<span id="L97"><span class="lineNum">      97</span> <span class="tlaGNC">       19416 : }</span></span>
+<span id="L98"><span class="lineNum">      98</span>              : </span>
+<span id="L99"><span class="lineNum">      99</span>              : /*</span>
+<span id="L100"><span class="lineNum">     100</span>              :  * Outputs the DER encoding of a DSA-Sig-Value or ECDSA-Sig-Value to pkt. pkt</span>
+<span id="L101"><span class="lineNum">     101</span>              :  * may be initialised with a NULL buffer which enables pkt to be used to</span>
+<span id="L102"><span class="lineNum">     102</span>              :  * calculate how many bytes would be needed.</span>
+<span id="L103"><span class="lineNum">     103</span>              :  *</span>
+<span id="L104"><span class="lineNum">     104</span>              :  * Returns 1 on success or 0 on error.</span>
+<span id="L105"><span class="lineNum">     105</span>              :  */</span>
+<span id="L106"><span class="lineNum">     106</span> <span class="tlaGNC">        9369 : int ossl_encode_der_dsa_sig(WPACKET *pkt, const BIGNUM *r, const BIGNUM *s)</span></span>
+<span id="L107"><span class="lineNum">     107</span>              : {</span>
+<span id="L108"><span class="lineNum">     108</span>              :     WPACKET tmppkt, *dummypkt;</span>
+<span id="L109"><span class="lineNum">     109</span>              :     size_t cont_len;</span>
+<span id="L110"><span class="lineNum">     110</span> <span class="tlaGNC">        9369 :     int isnull = WPACKET_is_null_buf(pkt);</span></span>
+<span id="L111"><span class="lineNum">     111</span>              : </span>
+<span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">        9369 :     if (!WPACKET_start_sub_packet(pkt))</span></span>
+<span id="L113"><span class="lineNum">     113</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L114"><span class="lineNum">     114</span>              : </span>
+<span id="L115"><span class="lineNum">     115</span> <span class="tlaGNC">        9369 :     if (!isnull) {</span></span>
+<span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">         339 :         if (!WPACKET_init_null(&amp;tmppkt, 0))</span></span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">         339 :         dummypkt = &amp;tmppkt;</span></span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">         339 :     } else {</span></span>
+<span id="L120"><span class="lineNum">     120</span>              :         /* If the input packet has a NULL buffer, we don't need a dummy packet */</span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">        9030 :         dummypkt = pkt;</span></span>
+<span id="L122"><span class="lineNum">     122</span>              :     }</span>
+<span id="L123"><span class="lineNum">     123</span>              : </span>
+<span id="L124"><span class="lineNum">     124</span>              :     /* Calculate the content length */</span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">        9369 :     if (!ossl_encode_der_integer(dummypkt, r)</span></span>
+<span id="L126"><span class="lineNum">     126</span> <span class="tlaGNC">        9369 :             || !ossl_encode_der_integer(dummypkt, s)</span></span>
+<span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">        9369 :             || !WPACKET_get_length(dummypkt, &amp;cont_len)</span></span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaGNC">        9369 :             || (!isnull &amp;&amp; !WPACKET_finish(dummypkt))) {</span></span>
+<span id="L129"><span class="lineNum">     129</span> <span class="tlaUNC">           0 :         if (!isnull)</span></span>
+<span id="L130"><span class="lineNum">     130</span> <span class="tlaUNC">           0 :             WPACKET_cleanup(dummypkt);</span></span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L132"><span class="lineNum">     132</span>              :     }</span>
+<span id="L133"><span class="lineNum">     133</span>              : </span>
+<span id="L134"><span class="lineNum">     134</span>              :     /* Add the tag and length bytes */</span>
+<span id="L135"><span class="lineNum">     135</span> <span class="tlaGNC">        9369 :     if (!WPACKET_put_bytes_u8(pkt, ID_SEQUENCE)</span></span>
+<span id="L136"><span class="lineNum">     136</span> <span class="tlaGNC">        9369 :             || !ossl_encode_der_length(pkt, cont_len)</span></span>
+<span id="L137"><span class="lineNum">     137</span>              :                /*</span>
+<span id="L138"><span class="lineNum">     138</span>              :                 * Really encode the integers. We already wrote to the main pkt</span>
+<span id="L139"><span class="lineNum">     139</span>              :                 * if it had a NULL buffer, so don't do it again</span>
+<span id="L140"><span class="lineNum">     140</span>              :                 */</span>
+<span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">        9369 :             || (!isnull &amp;&amp; !ossl_encode_der_integer(pkt, r))</span></span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaGNC">        9369 :             || (!isnull &amp;&amp; !ossl_encode_der_integer(pkt, s))</span></span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaGNC">        9369 :             || !WPACKET_close(pkt))</span></span>
+<span id="L144"><span class="lineNum">     144</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L145"><span class="lineNum">     145</span>              : </span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">        9369 :     return 1;</span></span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">        9369 : }</span></span>
+<span id="L148"><span class="lineNum">     148</span>              : </span>
+<span id="L149"><span class="lineNum">     149</span>              : /*</span>
+<span id="L150"><span class="lineNum">     150</span>              :  * Decodes the DER length octets in pkt and initialises subpkt with the</span>
+<span id="L151"><span class="lineNum">     151</span>              :  * following bytes of that length.</span>
+<span id="L152"><span class="lineNum">     152</span>              :  *</span>
+<span id="L153"><span class="lineNum">     153</span>              :  * Returns 1 on success or 0 on failure.</span>
+<span id="L154"><span class="lineNum">     154</span>              :  */</span>
+<span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">        1849 : int ossl_decode_der_length(PACKET *pkt, PACKET *subpkt)</span></span>
+<span id="L156"><span class="lineNum">     156</span>              : {</span>
+<span id="L157"><span class="lineNum">     157</span>              :     unsigned int byte;</span>
+<span id="L158"><span class="lineNum">     158</span>              : </span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">        1849 :     if (!PACKET_get_1(pkt, &amp;byte))</span></span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">           3 :         return 0;</span></span>
+<span id="L161"><span class="lineNum">     161</span>              : </span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">        1846 :     if (byte &lt; 0x80)</span></span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">         812 :         return PACKET_get_sub_packet(pkt, subpkt, (size_t)byte);</span></span>
+<span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">        1034 :     if (byte == 0x81)</span></span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">          38 :         return PACKET_get_length_prefixed_1(pkt, subpkt);</span></span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">         996 :     if (byte == 0x82)</span></span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">          70 :         return PACKET_get_length_prefixed_2(pkt, subpkt);</span></span>
+<span id="L168"><span class="lineNum">     168</span>              : </span>
+<span id="L169"><span class="lineNum">     169</span>              :     /* Too large, invalid, or not DER. */</span>
+<span id="L170"><span class="lineNum">     170</span> <span class="tlaGNC">         926 :     return 0;</span></span>
+<span id="L171"><span class="lineNum">     171</span> <span class="tlaGNC">        1849 : }</span></span>
+<span id="L172"><span class="lineNum">     172</span>              : </span>
+<span id="L173"><span class="lineNum">     173</span>              : /*</span>
+<span id="L174"><span class="lineNum">     174</span>              :  * Decodes a single ASN.1 INTEGER value from pkt, which must be DER encoded,</span>
+<span id="L175"><span class="lineNum">     175</span>              :  * and updates n with the decoded value.</span>
+<span id="L176"><span class="lineNum">     176</span>              :  *</span>
+<span id="L177"><span class="lineNum">     177</span>              :  * The BIGNUM, n, must have already been allocated by calling BN_new().</span>
+<span id="L178"><span class="lineNum">     178</span>              :  * pkt must not be NULL.</span>
+<span id="L179"><span class="lineNum">     179</span>              :  *</span>
+<span id="L180"><span class="lineNum">     180</span>              :  * An attempt to consume more than len bytes results in an error.</span>
+<span id="L181"><span class="lineNum">     181</span>              :  * Returns 1 on success or 0 on error.</span>
+<span id="L182"><span class="lineNum">     182</span>              :  *</span>
+<span id="L183"><span class="lineNum">     183</span>              :  * If the PACKET is supposed to only contain a single INTEGER value with no</span>
+<span id="L184"><span class="lineNum">     184</span>              :  * trailing garbage then it is up to the caller to verify that all bytes</span>
+<span id="L185"><span class="lineNum">     185</span>              :  * were consumed.</span>
+<span id="L186"><span class="lineNum">     186</span>              :  */</span>
+<span id="L187"><span class="lineNum">     187</span> <span class="tlaGNC">         648 : int ossl_decode_der_integer(PACKET *pkt, BIGNUM *n)</span></span>
+<span id="L188"><span class="lineNum">     188</span>              : {</span>
+<span id="L189"><span class="lineNum">     189</span>              :     PACKET contpkt, tmppkt;</span>
+<span id="L190"><span class="lineNum">     190</span>              :     unsigned int tag, tmp;</span>
+<span id="L191"><span class="lineNum">     191</span>              : </span>
+<span id="L192"><span class="lineNum">     192</span>              :     /* Check we have an integer and get the content bytes */</span>
+<span id="L193"><span class="lineNum">     193</span> <span class="tlaGNC">         648 :     if (!PACKET_get_1(pkt, &amp;tag)</span></span>
+<span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">         648 :             || tag != ID_INTEGER</span></span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaGNC">         638 :             || !ossl_decode_der_length(pkt, &amp;contpkt))</span></span>
+<span id="L196"><span class="lineNum">     196</span> <span class="tlaGNC">         183 :         return 0;</span></span>
+<span id="L197"><span class="lineNum">     197</span>              : </span>
+<span id="L198"><span class="lineNum">     198</span>              :     /* Peek ahead at the first bytes to check for proper encoding */</span>
+<span id="L199"><span class="lineNum">     199</span> <span class="tlaGNC">         465 :     tmppkt = contpkt;</span></span>
+<span id="L200"><span class="lineNum">     200</span>              :     /* The INTEGER must be positive */</span>
+<span id="L201"><span class="lineNum">     201</span> <span class="tlaGNC">         465 :     if (!PACKET_get_1(&amp;tmppkt, &amp;tmp)</span></span>
+<span id="L202"><span class="lineNum">     202</span> <span class="tlaGNC">         465 :             || (tmp &amp; 0x80) != 0)</span></span>
+<span id="L203"><span class="lineNum">     203</span> <span class="tlaGNC">         102 :         return 0;</span></span>
+<span id="L204"><span class="lineNum">     204</span>              :     /* If there a zero padding byte the next byte must have the msb set */</span>
+<span id="L205"><span class="lineNum">     205</span> <span class="tlaGNC">         363 :     if (PACKET_remaining(&amp;tmppkt) &gt; 0 &amp;&amp; tmp == 0) {</span></span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">          78 :         if (!PACKET_get_1(&amp;tmppkt, &amp;tmp)</span></span>
+<span id="L207"><span class="lineNum">     207</span> <span class="tlaGNC">          78 :                 || (tmp &amp; 0x80) == 0)</span></span>
+<span id="L208"><span class="lineNum">     208</span> <span class="tlaGNC">           4 :             return 0;</span></span>
+<span id="L209"><span class="lineNum">     209</span> <span class="tlaGNC">          74 :     }</span></span>
+<span id="L210"><span class="lineNum">     210</span>              : </span>
+<span id="L211"><span class="lineNum">     211</span> <span class="tlaGNC">         718 :     if (BN_bin2bn(PACKET_data(&amp;contpkt),</span></span>
+<span id="L212"><span class="lineNum">     212</span> <span class="tlaGNC">         718 :                   (int)PACKET_remaining(&amp;contpkt), n) == NULL)</span></span>
+<span id="L213"><span class="lineNum">     213</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L214"><span class="lineNum">     214</span>              : </span>
+<span id="L215"><span class="lineNum">     215</span> <span class="tlaGNC">         359 :     return 1;</span></span>
+<span id="L216"><span class="lineNum">     216</span> <span class="tlaGNC">         648 : }</span></span>
+<span id="L217"><span class="lineNum">     217</span>              : </span>
+<span id="L218"><span class="lineNum">     218</span>              : /*</span>
+<span id="L219"><span class="lineNum">     219</span>              :  * Decodes a single DSA-Sig-Value or ECDSA-Sig-Value from *ppin, which must be</span>
+<span id="L220"><span class="lineNum">     220</span>              :  * DER encoded, updates r and s with the decoded values, and increments *ppin</span>
+<span id="L221"><span class="lineNum">     221</span>              :  * past the data that was consumed.</span>
+<span id="L222"><span class="lineNum">     222</span>              :  *</span>
+<span id="L223"><span class="lineNum">     223</span>              :  * The BIGNUMs, r and s, must have already been allocated by calls to BN_new().</span>
+<span id="L224"><span class="lineNum">     224</span>              :  * ppin and *ppin must not be NULL.</span>
+<span id="L225"><span class="lineNum">     225</span>              :  *</span>
+<span id="L226"><span class="lineNum">     226</span>              :  * An attempt to consume more than len bytes results in an error.</span>
+<span id="L227"><span class="lineNum">     227</span>              :  * Returns the number of bytes of input consumed or 0 if an error occurs.</span>
+<span id="L228"><span class="lineNum">     228</span>              :  *</span>
+<span id="L229"><span class="lineNum">     229</span>              :  * If the buffer is supposed to only contain a single [EC]DSA-Sig-Value with no</span>
+<span id="L230"><span class="lineNum">     230</span>              :  * trailing garbage then it is up to the caller to verify that all bytes</span>
+<span id="L231"><span class="lineNum">     231</span>              :  * were consumed.</span>
+<span id="L232"><span class="lineNum">     232</span>              :  */</span>
+<span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">        1453 : size_t ossl_decode_der_dsa_sig(BIGNUM *r, BIGNUM *s,</span></span>
+<span id="L234"><span class="lineNum">     234</span>              :                                const unsigned char **ppin, size_t len)</span>
+<span id="L235"><span class="lineNum">     235</span>              : {</span>
+<span id="L236"><span class="lineNum">     236</span>              :     size_t consumed;</span>
+<span id="L237"><span class="lineNum">     237</span>              :     PACKET pkt, contpkt;</span>
+<span id="L238"><span class="lineNum">     238</span>              :     unsigned int tag;</span>
+<span id="L239"><span class="lineNum">     239</span>              : </span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">        1453 :     if (!PACKET_buf_init(&amp;pkt, *ppin, len)</span></span>
+<span id="L241"><span class="lineNum">     241</span> <span class="tlaGNC">        1453 :             || !PACKET_get_1(&amp;pkt, &amp;tag)</span></span>
+<span id="L242"><span class="lineNum">     242</span> <span class="tlaGNC">        1453 :             || tag != ID_SEQUENCE</span></span>
+<span id="L243"><span class="lineNum">     243</span> <span class="tlaGNC">        1450 :             || !ossl_decode_der_length(&amp;pkt, &amp;contpkt)</span></span>
+<span id="L244"><span class="lineNum">     244</span> <span class="tlaGNC">        1359 :             || !ossl_decode_der_integer(&amp;contpkt, r)</span></span>
+<span id="L245"><span class="lineNum">     245</span> <span class="tlaGNC">         423 :             || !ossl_decode_der_integer(&amp;contpkt, s)</span></span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaGNC">         225 :             || PACKET_remaining(&amp;contpkt) != 0)</span></span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaGNC">        1339 :         return 0;</span></span>
+<span id="L248"><span class="lineNum">     248</span>              : </span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">         114 :     consumed = PACKET_data(&amp;pkt) - *ppin;</span></span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">         114 :     *ppin += consumed;</span></span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">         114 :     return consumed;</span></span>
+<span id="L252"><span class="lineNum">     252</span> <span class="tlaGNC">        1453 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

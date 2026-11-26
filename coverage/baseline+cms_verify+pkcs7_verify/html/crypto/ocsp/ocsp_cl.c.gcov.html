@@ -1,0 +1,453 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+cms_verify+pkcs7_verify) - crypto/ocsp/ocsp_cl.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory crypto">crypto</a>/<a href="index.html" title="Click to go to directory ocsp">ocsp</a> - ocsp_cl.c<span style="font-size: 80%;"> (source / <a href="ocsp_cl.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+cms_verify+pkcs7_verify)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">25.9&nbsp;%</td>
+            <td class="headerCovTableEntry">189</td>
+            <td class="headerCovTableEntry">49</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:15:05</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">23.8&nbsp;%</td>
+            <td class="headerCovTableEntry">21</td>
+            <td class="headerCovTableEntry">5</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2001-2026 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &lt;stdio.h&gt;</span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &lt;time.h&gt;</span>
+<span id="L12"><span class="lineNum">      12</span>              : #include &quot;internal/cryptlib.h&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>              : #include &lt;openssl/asn1.h&gt;</span>
+<span id="L14"><span class="lineNum">      14</span>              : #include &lt;openssl/objects.h&gt;</span>
+<span id="L15"><span class="lineNum">      15</span>              : #include &lt;openssl/x509.h&gt;</span>
+<span id="L16"><span class="lineNum">      16</span>              : #include &lt;openssl/pem.h&gt;</span>
+<span id="L17"><span class="lineNum">      17</span>              : #include &lt;openssl/x509v3.h&gt;</span>
+<span id="L18"><span class="lineNum">      18</span>              : #include &lt;openssl/ocsp.h&gt;</span>
+<span id="L19"><span class="lineNum">      19</span>              : #include &lt;openssl/posix_time.h&gt;</span>
+<span id="L20"><span class="lineNum">      20</span>              : #include &quot;ocsp_local.h&quot;</span>
+<span id="L21"><span class="lineNum">      21</span>              : </span>
+<span id="L22"><span class="lineNum">      22</span>              : /*</span>
+<span id="L23"><span class="lineNum">      23</span>              :  * Utility functions related to sending OCSP requests and extracting relevant</span>
+<span id="L24"><span class="lineNum">      24</span>              :  * information from the response.</span>
+<span id="L25"><span class="lineNum">      25</span>              :  */</span>
+<span id="L26"><span class="lineNum">      26</span>              : </span>
+<span id="L27"><span class="lineNum">      27</span>              : /*</span>
+<span id="L28"><span class="lineNum">      28</span>              :  * Add an OCSP_CERTID to an OCSP request. Return new OCSP_ONEREQ pointer:</span>
+<span id="L29"><span class="lineNum">      29</span>              :  * useful if we want to add extensions.</span>
+<span id="L30"><span class="lineNum">      30</span>              :  */</span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaUNC">           0 : OCSP_ONEREQ *OCSP_request_add0_id(OCSP_REQUEST *req, OCSP_CERTID *cid)</span></span>
+<span id="L32"><span class="lineNum">      32</span>              : {</span>
+<span id="L33"><span class="lineNum">      33</span> <span class="tlaUNC">           0 :     OCSP_ONEREQ *one = NULL;</span></span>
+<span id="L34"><span class="lineNum">      34</span>              : </span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaUNC">           0 :     if ((one = OCSP_ONEREQ_new()) == NULL)</span></span>
+<span id="L36"><span class="lineNum">      36</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaUNC">           0 :     OCSP_CERTID_free(one-&gt;reqCert);</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaUNC">           0 :     one-&gt;reqCert = cid;</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaUNC">           0 :     if (req &amp;&amp; !sk_OCSP_ONEREQ_push(req-&gt;tbsRequest.requestList, one)) {</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaUNC">           0 :         one-&gt;reqCert = NULL; /* do not free on error */</span></span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaUNC">           0 :         OCSP_ONEREQ_free(one);</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L43"><span class="lineNum">      43</span>              :     }</span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaUNC">           0 :     return one;</span></span>
+<span id="L45"><span class="lineNum">      45</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L46"><span class="lineNum">      46</span>              : </span>
+<span id="L47"><span class="lineNum">      47</span>              : /* Set requestorName from an X509_NAME structure */</span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaUNC">           0 : int OCSP_request_set1_name(OCSP_REQUEST *req, const X509_NAME *nm)</span></span>
+<span id="L49"><span class="lineNum">      49</span>              : {</span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaUNC">           0 :     return GENERAL_NAME_set1_X509_NAME(&amp;req-&gt;tbsRequest.requestorName, nm);</span></span>
+<span id="L51"><span class="lineNum">      51</span>              : }</span>
+<span id="L52"><span class="lineNum">      52</span>              : </span>
+<span id="L53"><span class="lineNum">      53</span>              : /* Add a certificate to an OCSP request */</span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaUNC">           0 : int OCSP_request_add1_cert(OCSP_REQUEST *req, X509 *cert)</span></span>
+<span id="L55"><span class="lineNum">      55</span>              : {</span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaUNC">           0 :     if (req-&gt;optionalSignature == NULL</span></span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaUNC">           0 :         &amp;&amp; (req-&gt;optionalSignature = OCSP_SIGNATURE_new()) == NULL)</span></span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaUNC">           0 :     if (cert == NULL)</span></span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaUNC">           0 :         return 1;</span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaUNC">           0 :     return ossl_x509_add_cert_new(&amp;req-&gt;optionalSignature-&gt;certs, cert,</span></span>
+<span id="L62"><span class="lineNum">      62</span>              :         X509_ADD_FLAG_UP_REF);</span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L64"><span class="lineNum">      64</span>              : </span>
+<span id="L65"><span class="lineNum">      65</span>              : /*</span>
+<span id="L66"><span class="lineNum">      66</span>              :  * Sign an OCSP request set the requestorName to the subject name of an</span>
+<span id="L67"><span class="lineNum">      67</span>              :  * optional signers certificate and include one or more optional certificates</span>
+<span id="L68"><span class="lineNum">      68</span>              :  * in the request. Behaves like PKCS7_sign().</span>
+<span id="L69"><span class="lineNum">      69</span>              :  */</span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaUNC">           0 : int OCSP_request_sign(OCSP_REQUEST *req,</span></span>
+<span id="L71"><span class="lineNum">      71</span>              :     X509 *signer,</span>
+<span id="L72"><span class="lineNum">      72</span>              :     EVP_PKEY *key,</span>
+<span id="L73"><span class="lineNum">      73</span>              :     const EVP_MD *dgst,</span>
+<span id="L74"><span class="lineNum">      74</span>              :     const STACK_OF(X509) *certs, unsigned long flags)</span>
+<span id="L75"><span class="lineNum">      75</span>              : {</span>
+<span id="L76"><span class="lineNum">      76</span>              :     OSSL_LIB_CTX *libctx;</span>
+<span id="L77"><span class="lineNum">      77</span>              :     const char *propq;</span>
+<span id="L78"><span class="lineNum">      78</span>              : </span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaUNC">           0 :     if (!OCSP_request_set1_name(req, X509_get_subject_name(signer)))</span></span>
+<span id="L80"><span class="lineNum">      80</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L81"><span class="lineNum">      81</span>              : </span>
+<span id="L82"><span class="lineNum">      82</span> <span class="tlaUNC">           0 :     if ((req-&gt;optionalSignature = OCSP_SIGNATURE_new()) == NULL)</span></span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L84"><span class="lineNum">      84</span> <span class="tlaUNC">           0 :     if (key != NULL) {</span></span>
+<span id="L85"><span class="lineNum">      85</span> <span class="tlaUNC">           0 :         if (!X509_check_private_key(signer, key)) {</span></span>
+<span id="L86"><span class="lineNum">      86</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_OCSP,</span></span>
+<span id="L87"><span class="lineNum">      87</span>              :                 OCSP_R_PRIVATE_KEY_DOES_NOT_MATCH_CERTIFICATE);</span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L89"><span class="lineNum">      89</span>              :         }</span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaUNC">           0 :         ossl_x509_get0_libctx(signer, &amp;libctx, &amp;propq);</span></span>
+<span id="L91"><span class="lineNum">      91</span> <span class="tlaUNC">           0 :         if (!OCSP_REQUEST_sign(req, key, dgst, libctx, propq))</span></span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L94"><span class="lineNum">      94</span>              : </span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaUNC">           0 :     if ((flags &amp; OCSP_NOCERTS) == 0) {</span></span>
+<span id="L96"><span class="lineNum">      96</span> <span class="tlaUNC">           0 :         if (!OCSP_request_add1_cert(req, signer)</span></span>
+<span id="L97"><span class="lineNum">      97</span> <span class="tlaUNC">           0 :             || !X509_add_certs(req-&gt;optionalSignature-&gt;certs, certs,</span></span>
+<span id="L98"><span class="lineNum">      98</span>              :                 X509_ADD_FLAG_UP_REF))</span>
+<span id="L99"><span class="lineNum">      99</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L100"><span class="lineNum">     100</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L101"><span class="lineNum">     101</span>              : </span>
+<span id="L102"><span class="lineNum">     102</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L103"><span class="lineNum">     103</span>              : err:</span>
+<span id="L104"><span class="lineNum">     104</span> <span class="tlaUNC">           0 :     OCSP_SIGNATURE_free(req-&gt;optionalSignature);</span></span>
+<span id="L105"><span class="lineNum">     105</span> <span class="tlaUNC">           0 :     req-&gt;optionalSignature = NULL;</span></span>
+<span id="L106"><span class="lineNum">     106</span> <span class="tlaUNC">           0 :     return 0;</span></span>
+<span id="L107"><span class="lineNum">     107</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L108"><span class="lineNum">     108</span>              : </span>
+<span id="L109"><span class="lineNum">     109</span>              : /* Get response status */</span>
+<span id="L110"><span class="lineNum">     110</span> <span class="tlaUNC">           0 : int OCSP_response_status(OCSP_RESPONSE *resp)</span></span>
+<span id="L111"><span class="lineNum">     111</span>              : {</span>
+<span id="L112"><span class="lineNum">     112</span> <span class="tlaUNC">           0 :     return ASN1_ENUMERATED_get(resp-&gt;responseStatus);</span></span>
+<span id="L113"><span class="lineNum">     113</span>              : }</span>
+<span id="L114"><span class="lineNum">     114</span>              : </span>
+<span id="L115"><span class="lineNum">     115</span>              : /*</span>
+<span id="L116"><span class="lineNum">     116</span>              :  * Extract basic response from OCSP_RESPONSE or NULL if no basic response</span>
+<span id="L117"><span class="lineNum">     117</span>              :  * present.</span>
+<span id="L118"><span class="lineNum">     118</span>              :  */</span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">          15 : OCSP_BASICRESP *OCSP_response_get1_basic(OCSP_RESPONSE *resp)</span></span>
+<span id="L120"><span class="lineNum">     120</span>              : {</span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">          15 :     OCSP_RESPBYTES *rb = resp-&gt;responseBytes;</span></span>
+<span id="L122"><span class="lineNum">     122</span>              : </span>
+<span id="L123"><span class="lineNum">     123</span> <span class="tlaGNC">          15 :     if (rb == NULL) {</span></span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">           2 :         ERR_raise(ERR_LIB_OCSP, OCSP_R_NO_RESPONSE_DATA);</span></span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaGNC">           2 :         return NULL;</span></span>
+<span id="L126"><span class="lineNum">     126</span>              :     }</span>
+<span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">          13 :     if (OBJ_obj2nid(rb-&gt;responseType) != NID_id_pkix_OCSP_basic) {</span></span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaGNC">           1 :         ERR_raise(ERR_LIB_OCSP, OCSP_R_NOT_BASIC_RESPONSE);</span></span>
+<span id="L129"><span class="lineNum">     129</span> <span class="tlaGNC">           1 :         return NULL;</span></span>
+<span id="L130"><span class="lineNum">     130</span>              :     }</span>
+<span id="L131"><span class="lineNum">     131</span>              : </span>
+<span id="L132"><span class="lineNum">     132</span> <span class="tlaGNC">          12 :     return ASN1_item_unpack(rb-&gt;response, ASN1_ITEM_rptr(OCSP_BASICRESP));</span></span>
+<span id="L133"><span class="lineNum">     133</span> <span class="tlaGNC">          15 : }</span></span>
+<span id="L134"><span class="lineNum">     134</span>              : </span>
+<span id="L135"><span class="lineNum">     135</span> <span class="tlaUNC">           0 : const ASN1_OCTET_STRING *OCSP_resp_get0_signature(const OCSP_BASICRESP *bs)</span></span>
+<span id="L136"><span class="lineNum">     136</span>              : {</span>
+<span id="L137"><span class="lineNum">     137</span> <span class="tlaUNC">           0 :     return bs-&gt;signature;</span></span>
+<span id="L138"><span class="lineNum">     138</span>              : }</span>
+<span id="L139"><span class="lineNum">     139</span>              : </span>
+<span id="L140"><span class="lineNum">     140</span> <span class="tlaUNC">           0 : const X509_ALGOR *OCSP_resp_get0_tbs_sigalg(const OCSP_BASICRESP *bs)</span></span>
+<span id="L141"><span class="lineNum">     141</span>              : {</span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaUNC">           0 :     return &amp;bs-&gt;signatureAlgorithm;</span></span>
+<span id="L143"><span class="lineNum">     143</span>              : }</span>
+<span id="L144"><span class="lineNum">     144</span>              : </span>
+<span id="L145"><span class="lineNum">     145</span> <span class="tlaUNC">           0 : const OCSP_RESPDATA *OCSP_resp_get0_respdata(const OCSP_BASICRESP *bs)</span></span>
+<span id="L146"><span class="lineNum">     146</span>              : {</span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaUNC">           0 :     return &amp;bs-&gt;tbsResponseData;</span></span>
+<span id="L148"><span class="lineNum">     148</span>              : }</span>
+<span id="L149"><span class="lineNum">     149</span>              : </span>
+<span id="L150"><span class="lineNum">     150</span>              : /* Return number of OCSP_SINGLERESP responses present in a basic response */</span>
+<span id="L151"><span class="lineNum">     151</span>              : </span>
+<span id="L152"><span class="lineNum">     152</span> <span class="tlaUNC">           0 : int OCSP_resp_count(OCSP_BASICRESP *bs)</span></span>
+<span id="L153"><span class="lineNum">     153</span>              : {</span>
+<span id="L154"><span class="lineNum">     154</span> <span class="tlaUNC">           0 :     if (bs == NULL)</span></span>
+<span id="L155"><span class="lineNum">     155</span> <span class="tlaUNC">           0 :         return -1;</span></span>
+<span id="L156"><span class="lineNum">     156</span> <span class="tlaUNC">           0 :     return sk_OCSP_SINGLERESP_num(bs-&gt;tbsResponseData.responses);</span></span>
+<span id="L157"><span class="lineNum">     157</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L158"><span class="lineNum">     158</span>              : </span>
+<span id="L159"><span class="lineNum">     159</span>              : /* Extract an OCSP_SINGLERESP response with a given index */</span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">           3 : OCSP_SINGLERESP *OCSP_resp_get0(OCSP_BASICRESP *bs, int idx)</span></span>
+<span id="L161"><span class="lineNum">     161</span>              : {</span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">           3 :     if (bs == NULL)</span></span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">           3 :     return sk_OCSP_SINGLERESP_value(bs-&gt;tbsResponseData.responses, idx);</span></span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">           3 : }</span></span>
+<span id="L166"><span class="lineNum">     166</span>              : </span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaUNC">           0 : const ASN1_GENERALIZEDTIME *OCSP_resp_get0_produced_at(const OCSP_BASICRESP *bs)</span></span>
+<span id="L168"><span class="lineNum">     168</span>              : {</span>
+<span id="L169"><span class="lineNum">     169</span> <span class="tlaUNC">           0 :     return bs-&gt;tbsResponseData.producedAt;</span></span>
+<span id="L170"><span class="lineNum">     170</span>              : }</span>
+<span id="L171"><span class="lineNum">     171</span>              : </span>
+<span id="L172"><span class="lineNum">     172</span> <span class="tlaUNC">           0 : const STACK_OF(X509) *OCSP_resp_get0_certs(const OCSP_BASICRESP *bs)</span></span>
+<span id="L173"><span class="lineNum">     173</span>              : {</span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaUNC">           0 :     return bs-&gt;certs;</span></span>
+<span id="L175"><span class="lineNum">     175</span>              : }</span>
+<span id="L176"><span class="lineNum">     176</span>              : </span>
+<span id="L177"><span class="lineNum">     177</span> <span class="tlaUNC">           0 : int OCSP_resp_get0_id(const OCSP_BASICRESP *bs,</span></span>
+<span id="L178"><span class="lineNum">     178</span>              :     const ASN1_OCTET_STRING **pid,</span>
+<span id="L179"><span class="lineNum">     179</span>              :     const X509_NAME **pname)</span>
+<span id="L180"><span class="lineNum">     180</span>              : {</span>
+<span id="L181"><span class="lineNum">     181</span> <span class="tlaUNC">           0 :     const OCSP_RESPID *rid = &amp;bs-&gt;tbsResponseData.responderId;</span></span>
+<span id="L182"><span class="lineNum">     182</span>              : </span>
+<span id="L183"><span class="lineNum">     183</span> <span class="tlaUNC">           0 :     if (rid-&gt;type == V_OCSP_RESPID_NAME) {</span></span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaUNC">           0 :         *pname = rid-&gt;value.byName;</span></span>
+<span id="L185"><span class="lineNum">     185</span> <span class="tlaUNC">           0 :         *pid = NULL;</span></span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaUNC">           0 :     } else if (rid-&gt;type == V_OCSP_RESPID_KEY) {</span></span>
+<span id="L187"><span class="lineNum">     187</span> <span class="tlaUNC">           0 :         *pid = rid-&gt;value.byKey;</span></span>
+<span id="L188"><span class="lineNum">     188</span> <span class="tlaUNC">           0 :         *pname = NULL;</span></span>
+<span id="L189"><span class="lineNum">     189</span> <span class="tlaUNC">           0 :     } else {</span></span>
+<span id="L190"><span class="lineNum">     190</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L191"><span class="lineNum">     191</span>              :     }</span>
+<span id="L192"><span class="lineNum">     192</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L193"><span class="lineNum">     193</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L194"><span class="lineNum">     194</span>              : </span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaUNC">           0 : int OCSP_resp_get1_id(const OCSP_BASICRESP *bs,</span></span>
+<span id="L196"><span class="lineNum">     196</span>              :     ASN1_OCTET_STRING **pid,</span>
+<span id="L197"><span class="lineNum">     197</span>              :     X509_NAME **pname)</span>
+<span id="L198"><span class="lineNum">     198</span>              : {</span>
+<span id="L199"><span class="lineNum">     199</span> <span class="tlaUNC">           0 :     const OCSP_RESPID *rid = &amp;bs-&gt;tbsResponseData.responderId;</span></span>
+<span id="L200"><span class="lineNum">     200</span>              : </span>
+<span id="L201"><span class="lineNum">     201</span> <span class="tlaUNC">           0 :     if (rid-&gt;type == V_OCSP_RESPID_NAME) {</span></span>
+<span id="L202"><span class="lineNum">     202</span> <span class="tlaUNC">           0 :         *pname = X509_NAME_dup(rid-&gt;value.byName);</span></span>
+<span id="L203"><span class="lineNum">     203</span> <span class="tlaUNC">           0 :         *pid = NULL;</span></span>
+<span id="L204"><span class="lineNum">     204</span> <span class="tlaUNC">           0 :     } else if (rid-&gt;type == V_OCSP_RESPID_KEY) {</span></span>
+<span id="L205"><span class="lineNum">     205</span> <span class="tlaUNC">           0 :         *pid = ASN1_OCTET_STRING_dup(rid-&gt;value.byKey);</span></span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaUNC">           0 :         *pname = NULL;</span></span>
+<span id="L207"><span class="lineNum">     207</span> <span class="tlaUNC">           0 :     } else {</span></span>
+<span id="L208"><span class="lineNum">     208</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L209"><span class="lineNum">     209</span>              :     }</span>
+<span id="L210"><span class="lineNum">     210</span> <span class="tlaUNC">           0 :     if (*pname == NULL &amp;&amp; *pid == NULL)</span></span>
+<span id="L211"><span class="lineNum">     211</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L212"><span class="lineNum">     212</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L213"><span class="lineNum">     213</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L214"><span class="lineNum">     214</span>              : </span>
+<span id="L215"><span class="lineNum">     215</span>              : /* Look single response matching a given certificate ID */</span>
+<span id="L216"><span class="lineNum">     216</span> <span class="tlaGNC">          11 : int OCSP_resp_find(OCSP_BASICRESP *bs, OCSP_CERTID *id, int last)</span></span>
+<span id="L217"><span class="lineNum">     217</span>              : {</span>
+<span id="L218"><span class="lineNum">     218</span>              :     int i, n;</span>
+<span id="L219"><span class="lineNum">     219</span>              :     STACK_OF(OCSP_SINGLERESP) *sresp;</span>
+<span id="L220"><span class="lineNum">     220</span>              :     OCSP_SINGLERESP *single;</span>
+<span id="L221"><span class="lineNum">     221</span>              : </span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaGNC">          11 :     if (bs == NULL)</span></span>
+<span id="L223"><span class="lineNum">     223</span> <span class="tlaUNC">           0 :         return -1;</span></span>
+<span id="L224"><span class="lineNum">     224</span> <span class="tlaGNC">          11 :     sresp = bs-&gt;tbsResponseData.responses;</span></span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaGNC">          11 :     n = sk_OCSP_SINGLERESP_num(sresp);</span></span>
+<span id="L226"><span class="lineNum">     226</span>              :     /* Nothing can follow last; this also keeps last + 1 in range */</span>
+<span id="L227"><span class="lineNum">     227</span> <span class="tlaGNC">          11 :     if (last &gt;= n)</span></span>
+<span id="L228"><span class="lineNum">     228</span> <span class="tlaUNC">           0 :         return -1;</span></span>
+<span id="L229"><span class="lineNum">     229</span> <span class="tlaGNC">          11 :     if (last &lt; 0)</span></span>
+<span id="L230"><span class="lineNum">     230</span> <span class="tlaGNC">          11 :         last = 0;</span></span>
+<span id="L231"><span class="lineNum">     231</span>              :     else</span>
+<span id="L232"><span class="lineNum">     232</span> <span class="tlaUNC">           0 :         last++;</span></span>
+<span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">          19 :     for (i = last; i &lt; n; i++) {</span></span>
+<span id="L234"><span class="lineNum">     234</span> <span class="tlaGNC">          11 :         single = sk_OCSP_SINGLERESP_value(sresp, i);</span></span>
+<span id="L235"><span class="lineNum">     235</span> <span class="tlaGNC">          11 :         if (!OCSP_id_cmp(id, single-&gt;certId))</span></span>
+<span id="L236"><span class="lineNum">     236</span> <span class="tlaGNC">           3 :             return i;</span></span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaGNC">           8 :     }</span></span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">           8 :     return -1;</span></span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaGNC">          11 : }</span></span>
+<span id="L240"><span class="lineNum">     240</span>              : </span>
+<span id="L241"><span class="lineNum">     241</span>              : /*</span>
+<span id="L242"><span class="lineNum">     242</span>              :  * Extract status information from an OCSP_SINGLERESP structure. Note: the</span>
+<span id="L243"><span class="lineNum">     243</span>              :  * revtime and reason values are only set if the certificate status is</span>
+<span id="L244"><span class="lineNum">     244</span>              :  * revoked. Returns numerical value of status.</span>
+<span id="L245"><span class="lineNum">     245</span>              :  */</span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaGNC">           3 : int OCSP_single_get0_status(OCSP_SINGLERESP *single, int *reason,</span></span>
+<span id="L247"><span class="lineNum">     247</span>              :     ASN1_GENERALIZEDTIME **revtime,</span>
+<span id="L248"><span class="lineNum">     248</span>              :     ASN1_GENERALIZEDTIME **thisupd,</span>
+<span id="L249"><span class="lineNum">     249</span>              :     ASN1_GENERALIZEDTIME **nextupd)</span>
+<span id="L250"><span class="lineNum">     250</span>              : {</span>
+<span id="L251"><span class="lineNum">     251</span>              :     int ret;</span>
+<span id="L252"><span class="lineNum">     252</span>              :     OCSP_CERTSTATUS *cst;</span>
+<span id="L253"><span class="lineNum">     253</span>              : </span>
+<span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">           3 :     if (single == NULL)</span></span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaUNC">           0 :         return -1;</span></span>
+<span id="L256"><span class="lineNum">     256</span> <span class="tlaGNC">           3 :     cst = single-&gt;certStatus;</span></span>
+<span id="L257"><span class="lineNum">     257</span> <span class="tlaGNC">           3 :     ret = cst-&gt;type;</span></span>
+<span id="L258"><span class="lineNum">     258</span> <span class="tlaGNC">           3 :     if (ret == V_OCSP_CERTSTATUS_REVOKED) {</span></span>
+<span id="L259"><span class="lineNum">     259</span> <span class="tlaUNC">           0 :         OCSP_REVOKEDINFO *rev = cst-&gt;value.revoked;</span></span>
+<span id="L260"><span class="lineNum">     260</span>              : </span>
+<span id="L261"><span class="lineNum">     261</span> <span class="tlaUNC">           0 :         if (revtime)</span></span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaUNC">           0 :             *revtime = rev-&gt;revocationTime;</span></span>
+<span id="L263"><span class="lineNum">     263</span> <span class="tlaUNC">           0 :         if (reason) {</span></span>
+<span id="L264"><span class="lineNum">     264</span> <span class="tlaUNC">           0 :             if (rev-&gt;revocationReason)</span></span>
+<span id="L265"><span class="lineNum">     265</span> <span class="tlaUNC">           0 :                 *reason = ASN1_ENUMERATED_get(rev-&gt;revocationReason);</span></span>
+<span id="L266"><span class="lineNum">     266</span>              :             else</span>
+<span id="L267"><span class="lineNum">     267</span> <span class="tlaUNC">           0 :                 *reason = -1;</span></span>
+<span id="L268"><span class="lineNum">     268</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L269"><span class="lineNum">     269</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L270"><span class="lineNum">     270</span> <span class="tlaGNC">           3 :     if (thisupd != NULL)</span></span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaGNC">           3 :         *thisupd = single-&gt;thisUpdate;</span></span>
+<span id="L272"><span class="lineNum">     272</span> <span class="tlaGNC">           3 :     if (nextupd != NULL)</span></span>
+<span id="L273"><span class="lineNum">     273</span> <span class="tlaGNC">           3 :         *nextupd = single-&gt;nextUpdate;</span></span>
+<span id="L274"><span class="lineNum">     274</span> <span class="tlaGNC">           3 :     return ret;</span></span>
+<span id="L275"><span class="lineNum">     275</span> <span class="tlaGNC">           3 : }</span></span>
+<span id="L276"><span class="lineNum">     276</span>              : </span>
+<span id="L277"><span class="lineNum">     277</span>              : /*</span>
+<span id="L278"><span class="lineNum">     278</span>              :  * This function combines the previous ones: look up a certificate ID and if</span>
+<span id="L279"><span class="lineNum">     279</span>              :  * found extract status information. Return 0 is successful.</span>
+<span id="L280"><span class="lineNum">     280</span>              :  */</span>
+<span id="L281"><span class="lineNum">     281</span> <span class="tlaGNC">          11 : int OCSP_resp_find_status(OCSP_BASICRESP *bs, OCSP_CERTID *id, int *status,</span></span>
+<span id="L282"><span class="lineNum">     282</span>              :     int *reason,</span>
+<span id="L283"><span class="lineNum">     283</span>              :     ASN1_GENERALIZEDTIME **revtime,</span>
+<span id="L284"><span class="lineNum">     284</span>              :     ASN1_GENERALIZEDTIME **thisupd,</span>
+<span id="L285"><span class="lineNum">     285</span>              :     ASN1_GENERALIZEDTIME **nextupd)</span>
+<span id="L286"><span class="lineNum">     286</span>              : {</span>
+<span id="L287"><span class="lineNum">     287</span> <span class="tlaGNC">          11 :     int i = OCSP_resp_find(bs, id, -1);</span></span>
+<span id="L288"><span class="lineNum">     288</span>              :     OCSP_SINGLERESP *single;</span>
+<span id="L289"><span class="lineNum">     289</span>              : </span>
+<span id="L290"><span class="lineNum">     290</span>              :     /* Maybe check for multiple responses and give an error? */</span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">          11 :     if (i &lt; 0)</span></span>
+<span id="L292"><span class="lineNum">     292</span> <span class="tlaGNC">           8 :         return 0;</span></span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">           3 :     single = OCSP_resp_get0(bs, i);</span></span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaGNC">           3 :     i = OCSP_single_get0_status(single, reason, revtime, thisupd, nextupd);</span></span>
+<span id="L295"><span class="lineNum">     295</span> <span class="tlaGNC">           3 :     if (status != NULL)</span></span>
+<span id="L296"><span class="lineNum">     296</span> <span class="tlaGNC">           3 :         *status = i;</span></span>
+<span id="L297"><span class="lineNum">     297</span> <span class="tlaGNC">           3 :     return 1;</span></span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaGNC">          11 : }</span></span>
+<span id="L299"><span class="lineNum">     299</span>              : </span>
+<span id="L300"><span class="lineNum">     300</span> <span class="tlaUNC">           0 : static int gentime_to_posix(ASN1_GENERALIZEDTIME *time, int64_t *out_time)</span></span>
+<span id="L301"><span class="lineNum">     301</span>              : {</span>
+<span id="L302"><span class="lineNum">     302</span>              :     struct tm ctm;</span>
+<span id="L303"><span class="lineNum">     303</span>              : </span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaUNC">           0 :     if (!ASN1_GENERALIZEDTIME_check(time))</span></span>
+<span id="L305"><span class="lineNum">     305</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaUNC">           0 :     if (!ASN1_TIME_to_tm(time, &amp;ctm))</span></span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaUNC">           0 :     if (!OPENSSL_tm_to_posix(&amp;ctm, out_time))</span></span>
+<span id="L309"><span class="lineNum">     309</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L310"><span class="lineNum">     310</span>              : </span>
+<span id="L311"><span class="lineNum">     311</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L312"><span class="lineNum">     312</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L313"><span class="lineNum">     313</span>              : </span>
+<span id="L314"><span class="lineNum">     314</span>              : /*</span>
+<span id="L315"><span class="lineNum">     315</span>              :  * Check validity of thisUpdate and nextUpdate fields. It is possible that</span>
+<span id="L316"><span class="lineNum">     316</span>              :  * the request will take a few seconds to process and/or the time won't be</span>
+<span id="L317"><span class="lineNum">     317</span>              :  * totally accurate. Therefore to avoid rejecting otherwise valid time we</span>
+<span id="L318"><span class="lineNum">     318</span>              :  * allow the times to be within 'nsec' of the current time. Also to avoid</span>
+<span id="L319"><span class="lineNum">     319</span>              :  * accepting very old responses without a nextUpdate field an optional maxage</span>
+<span id="L320"><span class="lineNum">     320</span>              :  * parameter specifies the maximum age the thisUpdate field can be.</span>
+<span id="L321"><span class="lineNum">     321</span>              :  */</span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaUNC">           0 : int OCSP_check_validity(ASN1_GENERALIZEDTIME *thisupd,</span></span>
+<span id="L323"><span class="lineNum">     323</span>              :     ASN1_GENERALIZEDTIME *nextupd, long nsec, long maxsec)</span>
+<span id="L324"><span class="lineNum">     324</span>              : {</span>
+<span id="L325"><span class="lineNum">     325</span>              :     int64_t t_now, this_time, next_time;</span>
+<span id="L326"><span class="lineNum">     326</span> <span class="tlaUNC">           0 :     int ret = 0;</span></span>
+<span id="L327"><span class="lineNum">     327</span>              : </span>
+<span id="L328"><span class="lineNum">     328</span> <span class="tlaUNC">           0 :     if (nsec &lt; 0)</span></span>
+<span id="L329"><span class="lineNum">     329</span> <span class="tlaUNC">           0 :         nsec = 0;</span></span>
+<span id="L330"><span class="lineNum">     330</span>              : </span>
+<span id="L331"><span class="lineNum">     331</span> <span class="tlaUNC">           0 :     t_now = (int64_t)time(NULL);</span></span>
+<span id="L332"><span class="lineNum">     332</span>              :     /* Check thisUpdate is valid */</span>
+<span id="L333"><span class="lineNum">     333</span> <span class="tlaUNC">           0 :     if (!gentime_to_posix(thisupd, &amp;this_time)) {</span></span>
+<span id="L334"><span class="lineNum">     334</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_OCSP, OCSP_R_ERROR_IN_THISUPDATE_FIELD);</span></span>
+<span id="L335"><span class="lineNum">     335</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L336"><span class="lineNum">     336</span>              :     }</span>
+<span id="L337"><span class="lineNum">     337</span>              :     /* Check if thisUpdate is more than nsec in the future */</span>
+<span id="L338"><span class="lineNum">     338</span> <span class="tlaUNC">           0 :     if (this_time &gt; t_now + nsec) {</span></span>
+<span id="L339"><span class="lineNum">     339</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_OCSP, OCSP_R_STATUS_NOT_YET_VALID);</span></span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L341"><span class="lineNum">     341</span>              :     }</span>
+<span id="L342"><span class="lineNum">     342</span>              :     /*</span>
+<span id="L343"><span class="lineNum">     343</span>              :      * If maxsec specified check thisUpdate is not more than maxsec in</span>
+<span id="L344"><span class="lineNum">     344</span>              :      * the past</span>
+<span id="L345"><span class="lineNum">     345</span>              :      */</span>
+<span id="L346"><span class="lineNum">     346</span> <span class="tlaUNC">           0 :     if (maxsec &gt;= 0 &amp;&amp; this_time &lt; t_now - maxsec) {</span></span>
+<span id="L347"><span class="lineNum">     347</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_OCSP, OCSP_R_STATUS_TOO_OLD);</span></span>
+<span id="L348"><span class="lineNum">     348</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L349"><span class="lineNum">     349</span>              :     }</span>
+<span id="L350"><span class="lineNum">     350</span> <span class="tlaUNC">           0 :     if (nextupd != NULL) {</span></span>
+<span id="L351"><span class="lineNum">     351</span>              :         /* Check nextUpdate is valid */</span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaUNC">           0 :         if (!gentime_to_posix(nextupd, &amp;next_time)) {</span></span>
+<span id="L353"><span class="lineNum">     353</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_OCSP, OCSP_R_ERROR_IN_NEXTUPDATE_FIELD);</span></span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L355"><span class="lineNum">     355</span>              :         }</span>
+<span id="L356"><span class="lineNum">     356</span>              :         /* Check nextUpdate is not more than nsec in the past */</span>
+<span id="L357"><span class="lineNum">     357</span> <span class="tlaUNC">           0 :         if (next_time &lt; t_now - nsec) {</span></span>
+<span id="L358"><span class="lineNum">     358</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_OCSP, OCSP_R_STATUS_EXPIRED);</span></span>
+<span id="L359"><span class="lineNum">     359</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L360"><span class="lineNum">     360</span>              :         }</span>
+<span id="L361"><span class="lineNum">     361</span>              :         /* Also don't allow nextUpdate to precede thisUpdate */</span>
+<span id="L362"><span class="lineNum">     362</span> <span class="tlaUNC">           0 :         if (next_time &lt; this_time) {</span></span>
+<span id="L363"><span class="lineNum">     363</span> <span class="tlaUNC">           0 :             ERR_raise(ERR_LIB_OCSP, OCSP_R_NEXTUPDATE_BEFORE_THISUPDATE);</span></span>
+<span id="L364"><span class="lineNum">     364</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L365"><span class="lineNum">     365</span>              :         }</span>
+<span id="L366"><span class="lineNum">     366</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L367"><span class="lineNum">     367</span>              : </span>
+<span id="L368"><span class="lineNum">     368</span> <span class="tlaUNC">           0 :     ret = 1;</span></span>
+<span id="L369"><span class="lineNum">     369</span>              : </span>
+<span id="L370"><span class="lineNum">     370</span>              : err:</span>
+<span id="L371"><span class="lineNum">     371</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L372"><span class="lineNum">     372</span>              : }</span>
+<span id="L373"><span class="lineNum">     373</span>              : </span>
+<span id="L374"><span class="lineNum">     374</span> <span class="tlaUNC">           0 : const OCSP_CERTID *OCSP_SINGLERESP_get0_id(const OCSP_SINGLERESP *single)</span></span>
+<span id="L375"><span class="lineNum">     375</span>              : {</span>
+<span id="L376"><span class="lineNum">     376</span> <span class="tlaUNC">           0 :     return single-&gt;certId;</span></span>
+<span id="L377"><span class="lineNum">     377</span>              : }</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

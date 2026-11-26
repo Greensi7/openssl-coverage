@@ -1,0 +1,495 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+cms_verify) - ssl/record/methods/ssl3_cbc.c</title>
+  <link rel="stylesheet" type="text/css" href="../../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../../index.html" title="Click to go to top-level">top level</a> - <a href="../../index.html" title="Click to go to directory ssl">ssl</a>/<a href="../index.html" title="Click to go to directory record">record</a>/<a href="index.html" title="Click to go to directory methods">methods</a> - ssl3_cbc.c<span style="font-size: 80%;"> (source / <a href="ssl3_cbc.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+cms_verify)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">74.7&nbsp;%</td>
+            <td class="headerCovTableEntry">170</td>
+            <td class="headerCovTableEntry">127</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:12:15</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryMed">80.0&nbsp;%</td>
+            <td class="headerCovTableEntry">5</td>
+            <td class="headerCovTableEntry">4</td>
+          </tr>
+                  <tr><td><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2012-2026 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : /*</span>
+<span id="L11"><span class="lineNum">      11</span>              :  * This file has no dependencies on the rest of libssl because it is shared</span>
+<span id="L12"><span class="lineNum">      12</span>              :  * with the providers. It contains functions for low level MAC calculations.</span>
+<span id="L13"><span class="lineNum">      13</span>              :  * Responsibility for this lies with the HMAC implementation in the</span>
+<span id="L14"><span class="lineNum">      14</span>              :  * providers. However there are legacy code paths in libssl which also need to</span>
+<span id="L15"><span class="lineNum">      15</span>              :  * do this. In time those legacy code paths can be removed and this file can be</span>
+<span id="L16"><span class="lineNum">      16</span>              :  * moved out of libssl.</span>
+<span id="L17"><span class="lineNum">      17</span>              :  */</span>
+<span id="L18"><span class="lineNum">      18</span>              : </span>
+<span id="L19"><span class="lineNum">      19</span>              : /*</span>
+<span id="L20"><span class="lineNum">      20</span>              :  * MD5 and SHA-1 low level APIs are deprecated for public use, but still ok for</span>
+<span id="L21"><span class="lineNum">      21</span>              :  * internal use.</span>
+<span id="L22"><span class="lineNum">      22</span>              :  */</span>
+<span id="L23"><span class="lineNum">      23</span>              : #include &quot;internal/deprecated.h&quot;</span>
+<span id="L24"><span class="lineNum">      24</span>              : </span>
+<span id="L25"><span class="lineNum">      25</span>              : #include &lt;openssl/evp.h&gt;</span>
+<span id="L26"><span class="lineNum">      26</span>              : #ifndef FIPS_MODULE</span>
+<span id="L27"><span class="lineNum">      27</span>              : #include &lt;openssl/md5.h&gt;</span>
+<span id="L28"><span class="lineNum">      28</span>              : #endif</span>
+<span id="L29"><span class="lineNum">      29</span>              : #include &lt;openssl/sha.h&gt;</span>
+<span id="L30"><span class="lineNum">      30</span>              : </span>
+<span id="L31"><span class="lineNum">      31</span>              : #include &quot;internal/ssl3_cbc.h&quot;</span>
+<span id="L32"><span class="lineNum">      32</span>              : #include &quot;internal/constant_time.h&quot;</span>
+<span id="L33"><span class="lineNum">      33</span>              : #include &quot;internal/cryptlib.h&quot;</span>
+<span id="L34"><span class="lineNum">      34</span>              : </span>
+<span id="L35"><span class="lineNum">      35</span>              : /*</span>
+<span id="L36"><span class="lineNum">      36</span>              :  * MAX_HASH_BIT_COUNT_BYTES is the maximum number of bytes in the hash's</span>
+<span id="L37"><span class="lineNum">      37</span>              :  * length field. (SHA-384/512 have 128-bit length.)</span>
+<span id="L38"><span class="lineNum">      38</span>              :  */</span>
+<span id="L39"><span class="lineNum">      39</span>              : #define MAX_HASH_BIT_COUNT_BYTES 16</span>
+<span id="L40"><span class="lineNum">      40</span>              : </span>
+<span id="L41"><span class="lineNum">      41</span>              : /*</span>
+<span id="L42"><span class="lineNum">      42</span>              :  * MAX_HASH_BLOCK_SIZE is the maximum hash block size that we'll support.</span>
+<span id="L43"><span class="lineNum">      43</span>              :  * Currently SHA-384/512 has a 128-byte block size and that's the largest</span>
+<span id="L44"><span class="lineNum">      44</span>              :  * supported by TLS.)</span>
+<span id="L45"><span class="lineNum">      45</span>              :  */</span>
+<span id="L46"><span class="lineNum">      46</span>              : #define MAX_HASH_BLOCK_SIZE 128</span>
+<span id="L47"><span class="lineNum">      47</span>              : </span>
+<span id="L48"><span class="lineNum">      48</span>              : #ifndef FIPS_MODULE</span>
+<span id="L49"><span class="lineNum">      49</span>              : /*</span>
+<span id="L50"><span class="lineNum">      50</span>              :  * u32toLE serializes an unsigned, 32-bit number (n) as four bytes at (p) in</span>
+<span id="L51"><span class="lineNum">      51</span>              :  * little-endian order. The value of p is advanced by four.</span>
+<span id="L52"><span class="lineNum">      52</span>              :  */</span>
+<span id="L53"><span class="lineNum">      53</span>              : #define u32toLE(n, p)                        \</span>
+<span id="L54"><span class="lineNum">      54</span>              :     (*((p)++) = (unsigned char)(n),          \</span>
+<span id="L55"><span class="lineNum">      55</span>              :         *((p)++) = (unsigned char)(n &gt;&gt; 8),  \</span>
+<span id="L56"><span class="lineNum">      56</span>              :         *((p)++) = (unsigned char)(n &gt;&gt; 16), \</span>
+<span id="L57"><span class="lineNum">      57</span>              :         *((p)++) = (unsigned char)(n &gt;&gt; 24))</span>
+<span id="L58"><span class="lineNum">      58</span>              : </span>
+<span id="L59"><span class="lineNum">      59</span>              : /*</span>
+<span id="L60"><span class="lineNum">      60</span>              :  * These functions serialize the state of a hash and thus perform the</span>
+<span id="L61"><span class="lineNum">      61</span>              :  * standard &quot;final&quot; operation without adding the padding and length that such</span>
+<span id="L62"><span class="lineNum">      62</span>              :  * a function typically does.</span>
+<span id="L63"><span class="lineNum">      63</span>              :  */</span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaUNC">           0 : static void tls1_md5_final_raw(void *ctx, unsigned char *md_out)</span></span>
+<span id="L65"><span class="lineNum">      65</span>              : {</span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaUNC">           0 :     MD5_CTX *md5 = ctx;</span></span>
+<span id="L67"><span class="lineNum">      67</span>              : </span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaUNC">           0 :     u32toLE(md5-&gt;A, md_out);</span></span>
+<span id="L69"><span class="lineNum">      69</span> <span class="tlaUNC">           0 :     u32toLE(md5-&gt;B, md_out);</span></span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaUNC">           0 :     u32toLE(md5-&gt;C, md_out);</span></span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaUNC">           0 :     u32toLE(md5-&gt;D, md_out);</span></span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L73"><span class="lineNum">      73</span>              : #endif /* FIPS_MODULE */</span>
+<span id="L74"><span class="lineNum">      74</span>              : </span>
+<span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">         210 : static void tls1_sha1_final_raw(void *ctx, unsigned char *md_out)</span></span>
+<span id="L76"><span class="lineNum">      76</span>              : {</span>
+<span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">         210 :     SHA_CTX *sha1 = ctx;</span></span>
+<span id="L78"><span class="lineNum">      78</span>              : </span>
+<span id="L79"><span class="lineNum">      79</span> <span class="tlaGNC">         210 :     l2n(sha1-&gt;h0, md_out);</span></span>
+<span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">         210 :     l2n(sha1-&gt;h1, md_out);</span></span>
+<span id="L81"><span class="lineNum">      81</span> <span class="tlaGNC">         210 :     l2n(sha1-&gt;h2, md_out);</span></span>
+<span id="L82"><span class="lineNum">      82</span> <span class="tlaGNC">         210 :     l2n(sha1-&gt;h3, md_out);</span></span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaGNC">         210 :     l2n(sha1-&gt;h4, md_out);</span></span>
+<span id="L84"><span class="lineNum">      84</span> <span class="tlaGNC">         210 : }</span></span>
+<span id="L85"><span class="lineNum">      85</span>              : </span>
+<span id="L86"><span class="lineNum">      86</span> <span class="tlaGNC">         119 : static void tls1_sha256_final_raw(void *ctx, unsigned char *md_out)</span></span>
+<span id="L87"><span class="lineNum">      87</span>              : {</span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">         119 :     SHA256_CTX *sha256 = ctx;</span></span>
+<span id="L89"><span class="lineNum">      89</span>              :     unsigned i;</span>
+<span id="L90"><span class="lineNum">      90</span>              : </span>
+<span id="L91"><span class="lineNum">      91</span> <span class="tlaGNC">        1071 :     for (i = 0; i &lt; 8; i++)</span></span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">         952 :         l2n(sha256-&gt;h[i], md_out);</span></span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">         119 : }</span></span>
+<span id="L94"><span class="lineNum">      94</span>              : </span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">          40 : static void tls1_sha512_final_raw(void *ctx, unsigned char *md_out)</span></span>
+<span id="L96"><span class="lineNum">      96</span>              : {</span>
+<span id="L97"><span class="lineNum">      97</span> <span class="tlaGNC">          40 :     SHA512_CTX *sha512 = ctx;</span></span>
+<span id="L98"><span class="lineNum">      98</span>              :     unsigned i;</span>
+<span id="L99"><span class="lineNum">      99</span>              : </span>
+<span id="L100"><span class="lineNum">     100</span> <span class="tlaGNC">         360 :     for (i = 0; i &lt; 8; i++)</span></span>
+<span id="L101"><span class="lineNum">     101</span> <span class="tlaGNC">         320 :         l2n8(sha512-&gt;h[i], md_out);</span></span>
+<span id="L102"><span class="lineNum">     102</span> <span class="tlaGNC">          40 : }</span></span>
+<span id="L103"><span class="lineNum">     103</span>              : </span>
+<span id="L104"><span class="lineNum">     104</span>              : #undef LARGEST_DIGEST_CTX</span>
+<span id="L105"><span class="lineNum">     105</span>              : #define LARGEST_DIGEST_CTX SHA512_CTX</span>
+<span id="L106"><span class="lineNum">     106</span>              : </span>
+<span id="L107"><span class="lineNum">     107</span>              : /*-</span>
+<span id="L108"><span class="lineNum">     108</span>              :  * ssl3_cbc_digest_record computes the MAC of a decrypted, padded TLS record.</span>
+<span id="L109"><span class="lineNum">     109</span>              :  *</span>
+<span id="L110"><span class="lineNum">     110</span>              :  *   ctx: the EVP_MD_CTX from which we take the hash function.</span>
+<span id="L111"><span class="lineNum">     111</span>              :  *     ssl3_cbc_record_digest_supported must return true for this EVP_MD_CTX.</span>
+<span id="L112"><span class="lineNum">     112</span>              :  *   md_out: the digest output. At most EVP_MAX_MD_SIZE bytes will be written.</span>
+<span id="L113"><span class="lineNum">     113</span>              :  *   md_out_size: if non-NULL, the number of output bytes is written here.</span>
+<span id="L114"><span class="lineNum">     114</span>              :  *   header: the 13-byte, TLS record header.</span>
+<span id="L115"><span class="lineNum">     115</span>              :  *   data: the record data itself, less any preceding explicit IV.</span>
+<span id="L116"><span class="lineNum">     116</span>              :  *   data_size: the secret, reported length of the data once the MAC and padding</span>
+<span id="L117"><span class="lineNum">     117</span>              :  *              has been removed.</span>
+<span id="L118"><span class="lineNum">     118</span>              :  *   data_plus_mac_plus_padding_size: the public length of the whole</span>
+<span id="L119"><span class="lineNum">     119</span>              :  *     record, including MAC and padding.</span>
+<span id="L120"><span class="lineNum">     120</span>              :  *</span>
+<span id="L121"><span class="lineNum">     121</span>              :  * On entry: we know that data is data_plus_mac_plus_padding_size in length</span>
+<span id="L122"><span class="lineNum">     122</span>              :  * Returns 1 on success or 0 on error</span>
+<span id="L123"><span class="lineNum">     123</span>              :  */</span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">          55 : int ssl3_cbc_digest_record(const EVP_MD *md,</span></span>
+<span id="L125"><span class="lineNum">     125</span>              :     unsigned char *md_out,</span>
+<span id="L126"><span class="lineNum">     126</span>              :     size_t *md_out_size,</span>
+<span id="L127"><span class="lineNum">     127</span>              :     const unsigned char *header,</span>
+<span id="L128"><span class="lineNum">     128</span>              :     const unsigned char *data,</span>
+<span id="L129"><span class="lineNum">     129</span>              :     size_t data_size,</span>
+<span id="L130"><span class="lineNum">     130</span>              :     size_t data_plus_mac_plus_padding_size,</span>
+<span id="L131"><span class="lineNum">     131</span>              :     const unsigned char *mac_secret,</span>
+<span id="L132"><span class="lineNum">     132</span>              :     size_t mac_secret_length)</span>
+<span id="L133"><span class="lineNum">     133</span>              : {</span>
+<span id="L134"><span class="lineNum">     134</span>              :     union {</span>
+<span id="L135"><span class="lineNum">     135</span>              :         OSSL_UNION_ALIGN;</span>
+<span id="L136"><span class="lineNum">     136</span>              :         unsigned char c[sizeof(LARGEST_DIGEST_CTX)];</span>
+<span id="L137"><span class="lineNum">     137</span>              :     } md_state;</span>
+<span id="L138"><span class="lineNum">     138</span>              :     void (*md_final_raw)(void *ctx, unsigned char *md_out);</span>
+<span id="L139"><span class="lineNum">     139</span>              :     void (*md_transform)(void *ctx, const unsigned char *block);</span>
+<span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">          55 :     size_t md_size, md_block_size = 64;</span></span>
+<span id="L141"><span class="lineNum">     141</span>              :     size_t header_length, variance_blocks, len, max_mac_bytes, num_blocks,</span>
+<span id="L142"><span class="lineNum">     142</span>              :         num_starting_blocks, k, mac_end_offset, c, index_a, index_b;</span>
+<span id="L143"><span class="lineNum">     143</span>              :     size_t bits; /* at most 18 bits */</span>
+<span id="L144"><span class="lineNum">     144</span>              :     unsigned char length_bytes[MAX_HASH_BIT_COUNT_BYTES];</span>
+<span id="L145"><span class="lineNum">     145</span>              :     /* hmac_pad is the masked HMAC key. */</span>
+<span id="L146"><span class="lineNum">     146</span>              :     unsigned char hmac_pad[MAX_HASH_BLOCK_SIZE];</span>
+<span id="L147"><span class="lineNum">     147</span>              :     unsigned char first_block[MAX_HASH_BLOCK_SIZE];</span>
+<span id="L148"><span class="lineNum">     148</span>              :     unsigned char mac_out[EVP_MAX_MD_SIZE];</span>
+<span id="L149"><span class="lineNum">     149</span>              :     size_t i, j;</span>
+<span id="L150"><span class="lineNum">     150</span>              :     unsigned md_out_size_u;</span>
+<span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">          55 :     EVP_MD_CTX *md_ctx = NULL;</span></span>
+<span id="L152"><span class="lineNum">     152</span>              :     /*</span>
+<span id="L153"><span class="lineNum">     153</span>              :      * mdLengthSize is the number of bytes in the length field that</span>
+<span id="L154"><span class="lineNum">     154</span>              :      * terminates * the hash.</span>
+<span id="L155"><span class="lineNum">     155</span>              :      */</span>
+<span id="L156"><span class="lineNum">     156</span> <span class="tlaGNC">          55 :     size_t md_length_size = 8;</span></span>
+<span id="L157"><span class="lineNum">     157</span> <span class="tlaGNC">          55 :     char length_is_big_endian = 1;</span></span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">          55 :     int ret = 0;</span></span>
+<span id="L159"><span class="lineNum">     159</span>              : </span>
+<span id="L160"><span class="lineNum">     160</span>              :     /*</span>
+<span id="L161"><span class="lineNum">     161</span>              :      * This is a, hopefully redundant, check that allows us to forget about</span>
+<span id="L162"><span class="lineNum">     162</span>              :      * many possible overflows later in this function.</span>
+<span id="L163"><span class="lineNum">     163</span>              :      */</span>
+<span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">          55 :     if (!ossl_assert(data_plus_mac_plus_padding_size &lt; 1024 * 1024))</span></span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L166"><span class="lineNum">     166</span>              : </span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">          55 :     if (EVP_MD_is_a(md, &quot;MD5&quot;)) {</span></span>
+<span id="L168"><span class="lineNum">     168</span>              : #ifdef FIPS_MODULE</span>
+<span id="L169"><span class="lineNum">     169</span>              :         return 0;</span>
+<span id="L170"><span class="lineNum">     170</span>              : #else</span>
+<span id="L171"><span class="lineNum">     171</span> <span class="tlaUNC">           0 :         if (MD5_Init((MD5_CTX *)md_state.c) &lt;= 0)</span></span>
+<span id="L172"><span class="lineNum">     172</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L173"><span class="lineNum">     173</span> <span class="tlaUNC">           0 :         md_final_raw = tls1_md5_final_raw;</span></span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaUNC">           0 :         md_transform = (void (*)(void *ctx, const unsigned char *block))MD5_Transform;</span></span>
+<span id="L175"><span class="lineNum">     175</span> <span class="tlaUNC">           0 :         md_size = 16;</span></span>
+<span id="L176"><span class="lineNum">     176</span> <span class="tlaUNC">           0 :         length_is_big_endian = 0;</span></span>
+<span id="L177"><span class="lineNum">     177</span>              : #endif</span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">          55 :     } else if (EVP_MD_is_a(md, &quot;SHA1&quot;)) {</span></span>
+<span id="L179"><span class="lineNum">     179</span> <span class="tlaGNC">          30 :         if (SHA1_Init((SHA_CTX *)md_state.c) &lt;= 0)</span></span>
+<span id="L180"><span class="lineNum">     180</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L181"><span class="lineNum">     181</span> <span class="tlaGNC">          30 :         md_final_raw = tls1_sha1_final_raw;</span></span>
+<span id="L182"><span class="lineNum">     182</span> <span class="tlaGNC">          30 :         md_transform = (void (*)(void *ctx, const unsigned char *block))SHA1_Transform;</span></span>
+<span id="L183"><span class="lineNum">     183</span> <span class="tlaGNC">          30 :         md_size = 20;</span></span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaGNC">          55 :     } else if (EVP_MD_is_a(md, &quot;SHA2-224&quot;)) {</span></span>
+<span id="L185"><span class="lineNum">     185</span> <span class="tlaUNC">           0 :         if (SHA224_Init((SHA256_CTX *)md_state.c) &lt;= 0)</span></span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L187"><span class="lineNum">     187</span> <span class="tlaUNC">           0 :         md_final_raw = tls1_sha256_final_raw;</span></span>
+<span id="L188"><span class="lineNum">     188</span> <span class="tlaUNC">           0 :         md_transform = (void (*)(void *ctx, const unsigned char *block))SHA256_Transform;</span></span>
+<span id="L189"><span class="lineNum">     189</span> <span class="tlaUNC">           0 :         md_size = 224 / 8;</span></span>
+<span id="L190"><span class="lineNum">     190</span> <span class="tlaGNC">          25 :     } else if (EVP_MD_is_a(md, &quot;SHA2-256&quot;)) {</span></span>
+<span id="L191"><span class="lineNum">     191</span> <span class="tlaGNC">          17 :         if (SHA256_Init((SHA256_CTX *)md_state.c) &lt;= 0)</span></span>
+<span id="L192"><span class="lineNum">     192</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L193"><span class="lineNum">     193</span> <span class="tlaGNC">          17 :         md_final_raw = tls1_sha256_final_raw;</span></span>
+<span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">          17 :         md_transform = (void (*)(void *ctx, const unsigned char *block))SHA256_Transform;</span></span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaGNC">          17 :         md_size = 32;</span></span>
+<span id="L196"><span class="lineNum">     196</span> <span class="tlaGNC">          25 :     } else if (EVP_MD_is_a(md, &quot;SHA2-384&quot;)) {</span></span>
+<span id="L197"><span class="lineNum">     197</span> <span class="tlaGNC">           8 :         if (SHA384_Init((SHA512_CTX *)md_state.c) &lt;= 0)</span></span>
+<span id="L198"><span class="lineNum">     198</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L199"><span class="lineNum">     199</span> <span class="tlaGNC">           8 :         md_final_raw = tls1_sha512_final_raw;</span></span>
+<span id="L200"><span class="lineNum">     200</span> <span class="tlaGNC">           8 :         md_transform = (void (*)(void *ctx, const unsigned char *block))SHA512_Transform;</span></span>
+<span id="L201"><span class="lineNum">     201</span> <span class="tlaGNC">           8 :         md_size = 384 / 8;</span></span>
+<span id="L202"><span class="lineNum">     202</span> <span class="tlaGNC">           8 :         md_block_size = 128;</span></span>
+<span id="L203"><span class="lineNum">     203</span> <span class="tlaGNC">           8 :         md_length_size = 16;</span></span>
+<span id="L204"><span class="lineNum">     204</span> <span class="tlaGNC">           8 :     } else if (EVP_MD_is_a(md, &quot;SHA2-512&quot;)) {</span></span>
+<span id="L205"><span class="lineNum">     205</span> <span class="tlaUNC">           0 :         if (SHA512_Init((SHA512_CTX *)md_state.c) &lt;= 0)</span></span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L207"><span class="lineNum">     207</span> <span class="tlaUNC">           0 :         md_final_raw = tls1_sha512_final_raw;</span></span>
+<span id="L208"><span class="lineNum">     208</span> <span class="tlaUNC">           0 :         md_transform = (void (*)(void *ctx, const unsigned char *block))SHA512_Transform;</span></span>
+<span id="L209"><span class="lineNum">     209</span> <span class="tlaUNC">           0 :         md_size = 64;</span></span>
+<span id="L210"><span class="lineNum">     210</span> <span class="tlaUNC">           0 :         md_block_size = 128;</span></span>
+<span id="L211"><span class="lineNum">     211</span> <span class="tlaUNC">           0 :         md_length_size = 16;</span></span>
+<span id="L212"><span class="lineNum">     212</span> <span class="tlaUNC">           0 :     } else {</span></span>
+<span id="L213"><span class="lineNum">     213</span>              :         /*</span>
+<span id="L214"><span class="lineNum">     214</span>              :          * ssl3_cbc_record_digest_supported should have been called first to</span>
+<span id="L215"><span class="lineNum">     215</span>              :          * check that the hash function is supported.</span>
+<span id="L216"><span class="lineNum">     216</span>              :          */</span>
+<span id="L217"><span class="lineNum">     217</span> <span class="tlaUNC">           0 :         if (md_out_size != NULL)</span></span>
+<span id="L218"><span class="lineNum">     218</span> <span class="tlaUNC">           0 :             *md_out_size = 0;</span></span>
+<span id="L219"><span class="lineNum">     219</span> <span class="tlaUNC">           0 :         return ossl_assert(0);</span></span>
+<span id="L220"><span class="lineNum">     220</span>              :     }</span>
+<span id="L221"><span class="lineNum">     221</span>              : </span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaGNC">          55 :     if (!ossl_assert(md_length_size &lt;= MAX_HASH_BIT_COUNT_BYTES)</span></span>
+<span id="L223"><span class="lineNum">     223</span> <span class="tlaGNC">          55 :         || !ossl_assert(md_block_size &lt;= MAX_HASH_BLOCK_SIZE)</span></span>
+<span id="L224"><span class="lineNum">     224</span> <span class="tlaGNC">          55 :         || !ossl_assert(md_size &lt;= EVP_MAX_MD_SIZE))</span></span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L226"><span class="lineNum">     226</span>              : </span>
+<span id="L227"><span class="lineNum">     227</span> <span class="tlaGNC">          55 :     header_length = 13;</span></span>
+<span id="L228"><span class="lineNum">     228</span>              : </span>
+<span id="L229"><span class="lineNum">     229</span>              :     /*</span>
+<span id="L230"><span class="lineNum">     230</span>              :      * variance_blocks is the number of blocks of the hash that we have to</span>
+<span id="L231"><span class="lineNum">     231</span>              :      * calculate in constant time because they could be altered by the</span>
+<span id="L232"><span class="lineNum">     232</span>              :      * padding value.</span>
+<span id="L233"><span class="lineNum">     233</span>              :      * TLSv1 has MACs up to 48 bytes long (SHA-384) and the padding is not</span>
+<span id="L234"><span class="lineNum">     234</span>              :      * required to be minimal. Therefore we say that the final |variance_blocks|</span>
+<span id="L235"><span class="lineNum">     235</span>              :      * blocks can</span>
+<span id="L236"><span class="lineNum">     236</span>              :      * vary based on the padding. Later in the function, if the message is</span>
+<span id="L237"><span class="lineNum">     237</span>              :      * short and there obviously cannot be this many blocks then</span>
+<span id="L238"><span class="lineNum">     238</span>              :      * variance_blocks can be reduced.</span>
+<span id="L239"><span class="lineNum">     239</span>              :      */</span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">          55 :     variance_blocks = ((255 + 1 + md_size + md_block_size - 1) / md_block_size) + 1;</span></span>
+<span id="L241"><span class="lineNum">     241</span>              : </span>
+<span id="L242"><span class="lineNum">     242</span>              :     /*</span>
+<span id="L243"><span class="lineNum">     243</span>              :      * From now on we're dealing with the MAC, which conceptually has 13</span>
+<span id="L244"><span class="lineNum">     244</span>              :      * bytes of `header' before the start of the data (TLS)</span>
+<span id="L245"><span class="lineNum">     245</span>              :      */</span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaGNC">          55 :     len = data_plus_mac_plus_padding_size + header_length;</span></span>
+<span id="L247"><span class="lineNum">     247</span>              :     /*</span>
+<span id="L248"><span class="lineNum">     248</span>              :      * max_mac_bytes contains the maximum bytes of bytes in the MAC,</span>
+<span id="L249"><span class="lineNum">     249</span>              :      * including * |header|, assuming that there's no padding.</span>
+<span id="L250"><span class="lineNum">     250</span>              :      */</span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">          55 :     max_mac_bytes = len - md_size - 1;</span></span>
+<span id="L252"><span class="lineNum">     252</span>              :     /* num_blocks is the maximum number of hash blocks. */</span>
+<span id="L253"><span class="lineNum">     253</span> <span class="tlaGNC">          55 :     num_blocks = (max_mac_bytes + 1 + md_length_size + md_block_size - 1) / md_block_size;</span></span>
+<span id="L254"><span class="lineNum">     254</span>              :     /*</span>
+<span id="L255"><span class="lineNum">     255</span>              :      * In order to calculate the MAC in constant time we have to handle the</span>
+<span id="L256"><span class="lineNum">     256</span>              :      * final blocks specially because the padding value could cause the end</span>
+<span id="L257"><span class="lineNum">     257</span>              :      * to appear somewhere in the final |variance_blocks| blocks and we can't</span>
+<span id="L258"><span class="lineNum">     258</span>              :      * leak where. However, |num_starting_blocks| worth of data can be hashed</span>
+<span id="L259"><span class="lineNum">     259</span>              :      * right away because no padding value can affect whether they are</span>
+<span id="L260"><span class="lineNum">     260</span>              :      * plaintext.</span>
+<span id="L261"><span class="lineNum">     261</span>              :      */</span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaGNC">          55 :     num_starting_blocks = 0;</span></span>
+<span id="L263"><span class="lineNum">     263</span>              :     /*</span>
+<span id="L264"><span class="lineNum">     264</span>              :      * k is the starting byte offset into the conceptual header||data where</span>
+<span id="L265"><span class="lineNum">     265</span>              :      * we start processing.</span>
+<span id="L266"><span class="lineNum">     266</span>              :      */</span>
+<span id="L267"><span class="lineNum">     267</span> <span class="tlaGNC">          55 :     k = 0;</span></span>
+<span id="L268"><span class="lineNum">     268</span>              :     /*</span>
+<span id="L269"><span class="lineNum">     269</span>              :      * mac_end_offset is the index just past the end of the data to be MACed.</span>
+<span id="L270"><span class="lineNum">     270</span>              :      */</span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaGNC">          55 :     mac_end_offset = data_size + header_length;</span></span>
+<span id="L272"><span class="lineNum">     272</span>              :     /*</span>
+<span id="L273"><span class="lineNum">     273</span>              :      * c is the index of the 0x80 byte in the final hash block that contains</span>
+<span id="L274"><span class="lineNum">     274</span>              :      * application data.</span>
+<span id="L275"><span class="lineNum">     275</span>              :      */</span>
+<span id="L276"><span class="lineNum">     276</span> <span class="tlaGNC">          55 :     c = mac_end_offset % md_block_size;</span></span>
+<span id="L277"><span class="lineNum">     277</span>              :     /*</span>
+<span id="L278"><span class="lineNum">     278</span>              :      * index_a is the hash block number that contains the 0x80 terminating</span>
+<span id="L279"><span class="lineNum">     279</span>              :      * value.</span>
+<span id="L280"><span class="lineNum">     280</span>              :      */</span>
+<span id="L281"><span class="lineNum">     281</span> <span class="tlaGNC">          55 :     index_a = mac_end_offset / md_block_size;</span></span>
+<span id="L282"><span class="lineNum">     282</span>              :     /*</span>
+<span id="L283"><span class="lineNum">     283</span>              :      * index_b is the hash block number that contains the 64-bit hash length,</span>
+<span id="L284"><span class="lineNum">     284</span>              :      * in bits.</span>
+<span id="L285"><span class="lineNum">     285</span>              :      */</span>
+<span id="L286"><span class="lineNum">     286</span> <span class="tlaGNC">          55 :     index_b = (mac_end_offset + md_length_size) / md_block_size;</span></span>
+<span id="L287"><span class="lineNum">     287</span>              : </span>
+<span id="L288"><span class="lineNum">     288</span> <span class="tlaGNC">          55 :     if (num_blocks &gt; variance_blocks) {</span></span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">          21 :         num_starting_blocks = num_blocks - variance_blocks;</span></span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaGNC">          21 :         k = md_block_size * num_starting_blocks;</span></span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">          21 :     }</span></span>
+<span id="L292"><span class="lineNum">     292</span>              : </span>
+<span id="L293"><span class="lineNum">     293</span>              :     /*</span>
+<span id="L294"><span class="lineNum">     294</span>              :      * bits is the hash-length in bits. It includes the additional hash block</span>
+<span id="L295"><span class="lineNum">     295</span>              :      * for the masked HMAC key, or whole of |header| in the case of SSLv3.</span>
+<span id="L296"><span class="lineNum">     296</span>              :      */</span>
+<span id="L297"><span class="lineNum">     297</span> <span class="tlaGNC">          55 :     bits = 8 * mac_end_offset;</span></span>
+<span id="L298"><span class="lineNum">     298</span>              : </span>
+<span id="L299"><span class="lineNum">     299</span>              :     /*</span>
+<span id="L300"><span class="lineNum">     300</span>              :      * Compute the initial HMAC block.</span>
+<span id="L301"><span class="lineNum">     301</span>              :      */</span>
+<span id="L302"><span class="lineNum">     302</span> <span class="tlaGNC">          55 :     bits += 8 * md_block_size;</span></span>
+<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">          55 :     memset(hmac_pad, 0, md_block_size);</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">          55 :     if (!ossl_assert(mac_secret_length &lt;= sizeof(hmac_pad)))</span></span>
+<span id="L305"><span class="lineNum">     305</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">          55 :     memcpy(hmac_pad, mac_secret, mac_secret_length);</span></span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaGNC">        4087 :     for (i = 0; i &lt; md_block_size; i++)</span></span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaGNC">        4032 :         hmac_pad[i] ^= 0x36;</span></span>
+<span id="L309"><span class="lineNum">     309</span>              : </span>
+<span id="L310"><span class="lineNum">     310</span> <span class="tlaGNC">          55 :     md_transform(md_state.c, hmac_pad);</span></span>
+<span id="L311"><span class="lineNum">     311</span>              : </span>
+<span id="L312"><span class="lineNum">     312</span> <span class="tlaGNC">          55 :     if (length_is_big_endian) {</span></span>
+<span id="L313"><span class="lineNum">     313</span> <span class="tlaGNC">          55 :         memset(length_bytes, 0, md_length_size - 4);</span></span>
+<span id="L314"><span class="lineNum">     314</span> <span class="tlaGNC">          55 :         length_bytes[md_length_size - 4] = (unsigned char)(bits &gt;&gt; 24);</span></span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaGNC">          55 :         length_bytes[md_length_size - 3] = (unsigned char)(bits &gt;&gt; 16);</span></span>
+<span id="L316"><span class="lineNum">     316</span> <span class="tlaGNC">          55 :         length_bytes[md_length_size - 2] = (unsigned char)(bits &gt;&gt; 8);</span></span>
+<span id="L317"><span class="lineNum">     317</span> <span class="tlaGNC">          55 :         length_bytes[md_length_size - 1] = (unsigned char)bits;</span></span>
+<span id="L318"><span class="lineNum">     318</span> <span class="tlaGNC">          55 :     } else {</span></span>
+<span id="L319"><span class="lineNum">     319</span> <span class="tlaUNC">           0 :         memset(length_bytes, 0, md_length_size);</span></span>
+<span id="L320"><span class="lineNum">     320</span> <span class="tlaUNC">           0 :         length_bytes[md_length_size - 5] = (unsigned char)(bits &gt;&gt; 24);</span></span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaUNC">           0 :         length_bytes[md_length_size - 6] = (unsigned char)(bits &gt;&gt; 16);</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaUNC">           0 :         length_bytes[md_length_size - 7] = (unsigned char)(bits &gt;&gt; 8);</span></span>
+<span id="L323"><span class="lineNum">     323</span> <span class="tlaUNC">           0 :         length_bytes[md_length_size - 8] = (unsigned char)bits;</span></span>
+<span id="L324"><span class="lineNum">     324</span>              :     }</span>
+<span id="L325"><span class="lineNum">     325</span>              : </span>
+<span id="L326"><span class="lineNum">     326</span> <span class="tlaGNC">          55 :     if (k &gt; 0) {</span></span>
+<span id="L327"><span class="lineNum">     327</span>              :         /* k is a multiple of md_block_size. */</span>
+<span id="L328"><span class="lineNum">     328</span> <span class="tlaGNC">          21 :         memcpy(first_block, header, 13);</span></span>
+<span id="L329"><span class="lineNum">     329</span> <span class="tlaGNC">          21 :         memcpy(first_block + 13, data, md_block_size - 13);</span></span>
+<span id="L330"><span class="lineNum">     330</span> <span class="tlaGNC">          21 :         md_transform(md_state.c, first_block);</span></span>
+<span id="L331"><span class="lineNum">     331</span> <span class="tlaGNC">         377 :         for (i = 1; i &lt; k / md_block_size; i++)</span></span>
+<span id="L332"><span class="lineNum">     332</span> <span class="tlaGNC">         356 :             md_transform(md_state.c, data + md_block_size * i - 13);</span></span>
+<span id="L333"><span class="lineNum">     333</span> <span class="tlaGNC">          21 :     }</span></span>
+<span id="L334"><span class="lineNum">     334</span>              : </span>
+<span id="L335"><span class="lineNum">     335</span> <span class="tlaGNC">          55 :     memset(mac_out, 0, sizeof(mac_out));</span></span>
+<span id="L336"><span class="lineNum">     336</span>              : </span>
+<span id="L337"><span class="lineNum">     337</span>              :     /*</span>
+<span id="L338"><span class="lineNum">     338</span>              :      * We now process the final hash blocks. For each block, we construct it</span>
+<span id="L339"><span class="lineNum">     339</span>              :      * in constant time. If the |i==index_a| then we'll include the 0x80</span>
+<span id="L340"><span class="lineNum">     340</span>              :      * bytes and zero pad etc. For each block we selectively copy it, in</span>
+<span id="L341"><span class="lineNum">     341</span>              :      * constant time, to |mac_out|.</span>
+<span id="L342"><span class="lineNum">     342</span>              :      */</span>
+<span id="L343"><span class="lineNum">     343</span> <span class="tlaGNC">         424 :     for (i = num_starting_blocks; i &lt;= num_starting_blocks + variance_blocks;</span></span>
+<span id="L344"><span class="lineNum">     344</span> <span class="tlaGNC">         369 :         i++) {</span></span>
+<span id="L345"><span class="lineNum">     345</span>              :         unsigned char block[MAX_HASH_BLOCK_SIZE];</span>
+<span id="L346"><span class="lineNum">     346</span> <span class="tlaGNC">         369 :         unsigned char is_block_a = constant_time_eq_8_s(i, index_a);</span></span>
+<span id="L347"><span class="lineNum">     347</span> <span class="tlaGNC">         369 :         unsigned char is_block_b = constant_time_eq_8_s(i, index_b);</span></span>
+<span id="L348"><span class="lineNum">     348</span>              : </span>
+<span id="L349"><span class="lineNum">     349</span> <span class="tlaGNC">       26545 :         for (j = 0; j &lt; md_block_size; j++) {</span></span>
+<span id="L350"><span class="lineNum">     350</span> <span class="tlaGNC">       26176 :             unsigned char b = 0, is_past_c, is_past_cp1;</span></span>
+<span id="L351"><span class="lineNum">     351</span>              : </span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaGNC">       26176 :             if (k &lt; header_length)</span></span>
+<span id="L353"><span class="lineNum">     353</span> <span class="tlaGNC">         442 :                 b = header[k];</span></span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaGNC">       25734 :             else if (k &lt; data_plus_mac_plus_padding_size + header_length)</span></span>
+<span id="L355"><span class="lineNum">     355</span> <span class="tlaGNC">       13577 :                 b = data[k - header_length];</span></span>
+<span id="L356"><span class="lineNum">     356</span> <span class="tlaGNC">       26176 :             k++;</span></span>
+<span id="L357"><span class="lineNum">     357</span>              : </span>
+<span id="L358"><span class="lineNum">     358</span> <span class="tlaGNC">       26176 :             is_past_c = is_block_a &amp; constant_time_ge_8_s(j, c);</span></span>
+<span id="L359"><span class="lineNum">     359</span> <span class="tlaGNC">       26176 :             is_past_cp1 = is_block_a &amp; constant_time_ge_8_s(j, c + 1);</span></span>
+<span id="L360"><span class="lineNum">     360</span>              :             /*</span>
+<span id="L361"><span class="lineNum">     361</span>              :              * If this is the block containing the end of the application</span>
+<span id="L362"><span class="lineNum">     362</span>              :              * data, and we are at the offset for the 0x80 value, then</span>
+<span id="L363"><span class="lineNum">     363</span>              :              * overwrite b with 0x80.</span>
+<span id="L364"><span class="lineNum">     364</span>              :              */</span>
+<span id="L365"><span class="lineNum">     365</span> <span class="tlaGNC">       26176 :             b = constant_time_select_8(is_past_c, 0x80, b);</span></span>
+<span id="L366"><span class="lineNum">     366</span>              :             /*</span>
+<span id="L367"><span class="lineNum">     367</span>              :              * If this block contains the end of the application data</span>
+<span id="L368"><span class="lineNum">     368</span>              :              * and we're past the 0x80 value then just write zero.</span>
+<span id="L369"><span class="lineNum">     369</span>              :              */</span>
+<span id="L370"><span class="lineNum">     370</span> <span class="tlaGNC">       26176 :             b = b &amp; ~is_past_cp1;</span></span>
+<span id="L371"><span class="lineNum">     371</span>              :             /*</span>
+<span id="L372"><span class="lineNum">     372</span>              :              * If this is index_b (the final block), but not index_a (the end</span>
+<span id="L373"><span class="lineNum">     373</span>              :              * of the data), then the 64-bit length didn't fit into index_a</span>
+<span id="L374"><span class="lineNum">     374</span>              :              * and we're having to add an extra block of zeros.</span>
+<span id="L375"><span class="lineNum">     375</span>              :              */</span>
+<span id="L376"><span class="lineNum">     376</span> <span class="tlaGNC">       26176 :             b &amp;= ~is_block_b | is_block_a;</span></span>
+<span id="L377"><span class="lineNum">     377</span>              : </span>
+<span id="L378"><span class="lineNum">     378</span>              :             /*</span>
+<span id="L379"><span class="lineNum">     379</span>              :              * The final bytes of one of the blocks contains the length.</span>
+<span id="L380"><span class="lineNum">     380</span>              :              */</span>
+<span id="L381"><span class="lineNum">     381</span> <span class="tlaGNC">       26176 :             if (j &gt;= md_block_size - md_length_size) {</span></span>
+<span id="L382"><span class="lineNum">     382</span>              :                 /* If this is index_b, write a length byte. */</span>
+<span id="L383"><span class="lineNum">     383</span> <span class="tlaGNC">        6544 :                 b = constant_time_select_8(is_block_b,</span></span>
+<span id="L384"><span class="lineNum">     384</span> <span class="tlaGNC">        3272 :                     length_bytes[j - (md_block_size - md_length_size)], b);</span></span>
+<span id="L385"><span class="lineNum">     385</span> <span class="tlaGNC">        3272 :             }</span></span>
+<span id="L386"><span class="lineNum">     386</span> <span class="tlaGNC">       26176 :             block[j] = b;</span></span>
+<span id="L387"><span class="lineNum">     387</span> <span class="tlaGNC">       26176 :         }</span></span>
+<span id="L388"><span class="lineNum">     388</span>              : </span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaGNC">         369 :         md_transform(md_state.c, block);</span></span>
+<span id="L390"><span class="lineNum">     390</span> <span class="tlaGNC">         369 :         md_final_raw(md_state.c, block);</span></span>
+<span id="L391"><span class="lineNum">     391</span>              :         /* If this is index_b, copy the hash value to |mac_out|. */</span>
+<span id="L392"><span class="lineNum">     392</span> <span class="tlaGNC">       10297 :         for (j = 0; j &lt; md_size; j++)</span></span>
+<span id="L393"><span class="lineNum">     393</span> <span class="tlaGNC">        9928 :             mac_out[j] |= block[j] &amp; is_block_b;</span></span>
+<span id="L394"><span class="lineNum">     394</span> <span class="tlaGNC">         369 :     }</span></span>
+<span id="L395"><span class="lineNum">     395</span>              : </span>
+<span id="L396"><span class="lineNum">     396</span> <span class="tlaGNC">          55 :     md_ctx = EVP_MD_CTX_new();</span></span>
+<span id="L397"><span class="lineNum">     397</span> <span class="tlaGNC">          55 :     if (md_ctx == NULL)</span></span>
+<span id="L398"><span class="lineNum">     398</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L399"><span class="lineNum">     399</span>              : </span>
+<span id="L400"><span class="lineNum">     400</span> <span class="tlaGNC">          55 :     if (EVP_DigestInit_ex(md_ctx, md, NULL) &lt;= 0)</span></span>
+<span id="L401"><span class="lineNum">     401</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L402"><span class="lineNum">     402</span>              : </span>
+<span id="L403"><span class="lineNum">     403</span>              :     /* Complete the HMAC in the standard manner. */</span>
+<span id="L404"><span class="lineNum">     404</span> <span class="tlaGNC">        4087 :     for (i = 0; i &lt; md_block_size; i++)</span></span>
+<span id="L405"><span class="lineNum">     405</span> <span class="tlaGNC">        4032 :         hmac_pad[i] ^= 0x6a;</span></span>
+<span id="L406"><span class="lineNum">     406</span>              : </span>
+<span id="L407"><span class="lineNum">     407</span> <span class="tlaGNC">          55 :     if (EVP_DigestUpdate(md_ctx, hmac_pad, md_block_size) &lt;= 0</span></span>
+<span id="L408"><span class="lineNum">     408</span> <span class="tlaGNC">          55 :         || EVP_DigestUpdate(md_ctx, mac_out, md_size) &lt;= 0)</span></span>
+<span id="L409"><span class="lineNum">     409</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L410"><span class="lineNum">     410</span>              : </span>
+<span id="L411"><span class="lineNum">     411</span> <span class="tlaGNC">          55 :     ret = EVP_DigestFinal(md_ctx, md_out, &amp;md_out_size_u);</span></span>
+<span id="L412"><span class="lineNum">     412</span> <span class="tlaGNC">          55 :     if (ret &amp;&amp; md_out_size)</span></span>
+<span id="L413"><span class="lineNum">     413</span> <span class="tlaGNC">          55 :         *md_out_size = md_out_size_u;</span></span>
+<span id="L414"><span class="lineNum">     414</span>              : </span>
+<span id="L415"><span class="lineNum">     415</span> <span class="tlaGNC">          55 :     ret = 1;</span></span>
+<span id="L416"><span class="lineNum">     416</span>              : err:</span>
+<span id="L417"><span class="lineNum">     417</span> <span class="tlaGNC">          55 :     EVP_MD_CTX_free(md_ctx);</span></span>
+<span id="L418"><span class="lineNum">     418</span> <span class="tlaGNC">          55 :     return ret;</span></span>
+<span id="L419"><span class="lineNum">     419</span> <span class="tlaGNC">          55 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

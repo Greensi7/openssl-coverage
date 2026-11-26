@@ -1,0 +1,1605 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+x509v3) - crypto</title>
+  <link rel="stylesheet" type="text/css" href="../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../index.html" title="Click to go to top-level">top level</a> - crypto</td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+x509v3)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">36.6&nbsp;%</td>
+            <td class="headerCovTableEntry">130239</td>
+            <td class="headerCovTableEntry">47618</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:24:59</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">41.2&nbsp;%</td>
+            <td class="headerCovTableEntry">10861</td>
+            <td class="headerCovTableEntry">4477</td>
+          </tr>
+                  <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <center>
+          <table width="80%" cellpadding=1 cellspacing=1 border=0>
+
+            <tr>
+              <td width="40%"><br></td>
+            <td width="8%"></td>
+            <td width="8%"></td>
+            <td width="8%"></td>
+            <td width="8%"></td>
+            <td width="8%"></td>
+            <td width="8%"></td>
+            <td width="8%"></td>
+            </tr>
+
+            <tr>
+              <td class="tableHead" rowspan=2>File <span  title="Click to sort table by file name" class="tableHeadSort"><a href="index.html"><img src="../updown.png" width=10 height=14 alt="Sort by file name" title="Click to sort table by file name" border=0></a></span></td>
+        <td class="tableHead" colspan=4>Line Coverage <span  title="Click to sort table by line coverage" class="tableHeadSort"><a href="index-sort-l.html"><img src="../updown.png" width=10 height=14 alt="Sort by line coverage" title="Click to sort table by line coverage" border=0></a></span></td>
+        <td class="tableHead" colspan=3>Function Coverage <span  title="Click to sort table by function coverage" class="tableHeadSort"><img src="../glass.png" width=10 height=14 alt="Sort by function coverage" title="Click to sort table by function coverage" border=0></span></td>
+            </tr>
+            <tr>
+                    <td class="tableHead" colspan=2> Rate</td>
+                    <td class="tableHead"> Total</td>
+                    <td class="tableHead"> Hit</td>
+                    <td class="tableHead"> Rate</td>
+                    <td class="tableHead"> Total</td>
+                    <td class="tableHead"> Hit</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="kdf/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/kdf">kdf/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">2</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">1</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="md4/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/md4">md4/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">109</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">3</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="rc4/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/rc4">rc4/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">63</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">3</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="mdc2/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/mdc2">mdc2/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">78</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">5</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="md2/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/md2">md2/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">84</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">6</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="txt_db/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/txt_db">txt_db/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">229</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">6</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="whrlpool/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/whrlpool">whrlpool/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">315</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">6</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="cast/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/cast">cast/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">283</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">7</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="rc2/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/rc2">rc2/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">253</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">7</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="rc5/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/rc5">rc5/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">264</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">7</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="seed/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/seed">seed/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">107</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">7</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="bf/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/bf">bf/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">254</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">8</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="idea/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/idea">idea/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">270</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">9</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="cmac/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/cmac">cmac/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">168</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">11</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="ascon/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/ascon">ascon/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">130</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">13</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="srp/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/srp">srp/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">630</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">40</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="ui/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/ui">ui/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=1 height=10 alt="0.5%"><img src="../snow.png" width=99 height=10 alt="0.5%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.5&nbsp;%</td>
+              <td class="coverNumDflt">805</td>
+              <td class="coverNumDflt">4</td>
+              <td class="coverPerLo">1.1&nbsp;%</td>
+              <td class="coverNumDflt">89</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="hpke/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/hpke">hpke/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=1 height=10 alt="0.4%"><img src="../snow.png" width=99 height=10 alt="0.4%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.4&nbsp;%</td>
+              <td class="coverNumDflt">1129</td>
+              <td class="coverNumDflt">4</td>
+              <td class="coverPerLo">2.1&nbsp;%</td>
+              <td class="coverNumDflt">47</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="store/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/store">store/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=1 height=10 alt="0.7%"><img src="../snow.png" width=99 height=10 alt="0.7%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.7&nbsp;%</td>
+              <td class="coverNumDflt">1499</td>
+              <td class="coverNumDflt">11</td>
+              <td class="coverPerLo">2.1&nbsp;%</td>
+              <td class="coverNumDflt">140</td>
+              <td class="coverNumDflt">3</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="http/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/http">http/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=1 height=10 alt="0.4%"><img src="../snow.png" width=99 height=10 alt="0.4%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.4&nbsp;%</td>
+              <td class="coverNumDflt">1095</td>
+              <td class="coverNumDflt">4</td>
+              <td class="coverPerLo">2.4&nbsp;%</td>
+              <td class="coverNumDflt">42</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="dso/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/dso">dso/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=1 height=10 alt="1.2%"><img src="../snow.png" width=99 height=10 alt="1.2%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">1.2&nbsp;%</td>
+              <td class="coverNumDflt">321</td>
+              <td class="coverNumDflt">4</td>
+              <td class="coverPerLo">4.2&nbsp;%</td>
+              <td class="coverNumDflt">24</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="sm2/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/sm2">sm2/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=4 height=10 alt="4.0%"><img src="../snow.png" width=96 height=10 alt="4.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">4.0&nbsp;%</td>
+              <td class="coverNumDflt">632</td>
+              <td class="coverNumDflt">25</td>
+              <td class="coverPerLo">9.5&nbsp;%</td>
+              <td class="coverNumDflt">21</td>
+              <td class="coverNumDflt">2</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="async/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/async">async/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=4 height=10 alt="4.5%"><img src="../snow.png" width=96 height=10 alt="4.5%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">4.5&nbsp;%</td>
+              <td class="coverNumDflt">468</td>
+              <td class="coverNumDflt">21</td>
+              <td class="coverPerLo">11.8&nbsp;%</td>
+              <td class="coverNumDflt">51</td>
+              <td class="coverNumDflt">6</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="pem/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/pem">pem/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=17 height=10 alt="16.8%"><img src="../snow.png" width=83 height=10 alt="16.8%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">16.8&nbsp;%</td>
+              <td class="coverNumDflt">1960</td>
+              <td class="coverNumDflt">330</td>
+              <td class="coverPerLo">12.5&nbsp;%</td>
+              <td class="coverNumDflt">192</td>
+              <td class="coverNumDflt">24</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="aes/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/aes">aes/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=15 height=10 alt="14.7%"><img src="../snow.png" width=85 height=10 alt="14.7%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">14.7&nbsp;%</td>
+              <td class="coverNumDflt">334</td>
+              <td class="coverNumDflt">49</td>
+              <td class="coverPerLo">13.3&nbsp;%</td>
+              <td class="coverNumDflt">15</td>
+              <td class="coverNumDflt">2</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="cms/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/cms">cms/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=3 height=10 alt="3.2%"><img src="../snow.png" width=97 height=10 alt="3.2%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">3.2&nbsp;%</td>
+              <td class="coverNumDflt">5406</td>
+              <td class="coverNumDflt">173</td>
+              <td class="coverPerLo">15.6&nbsp;%</td>
+              <td class="coverNumDflt">353</td>
+              <td class="coverNumDflt">55</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="ts/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/ts">ts/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=9 height=10 alt="9.1%"><img src="../snow.png" width=91 height=10 alt="9.1%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">9.1&nbsp;%</td>
+              <td class="coverNumDflt">1809</td>
+              <td class="coverNumDflt">165</td>
+              <td class="coverPerLo">16.2&nbsp;%</td>
+              <td class="coverNumDflt">234</td>
+              <td class="coverNumDflt">38</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="des/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/des">des/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=17 height=10 alt="17.5%"><img src="../snow.png" width=83 height=10 alt="17.5%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">17.5&nbsp;%</td>
+              <td class="coverNumDflt">1047</td>
+              <td class="coverNumDflt">183</td>
+              <td class="coverPerLo">17.6&nbsp;%</td>
+              <td class="coverNumDflt">34</td>
+              <td class="coverNumDflt">6</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="pkcs12/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/pkcs12">pkcs12/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=15 height=10 alt="15.4%"><img src="../snow.png" width=85 height=10 alt="15.4%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">15.4&nbsp;%</td>
+              <td class="coverNumDflt">1942</td>
+              <td class="coverNumDflt">299</td>
+              <td class="coverPerLo">18.2&nbsp;%</td>
+              <td class="coverNumDflt">154</td>
+              <td class="coverNumDflt">28</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="comp/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/comp">comp/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=17 height=10 alt="17.2%"><img src="../snow.png" width=83 height=10 alt="17.2%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">17.2&nbsp;%</td>
+              <td class="coverNumDflt">87</td>
+              <td class="coverNumDflt">15</td>
+              <td class="coverPerLo">19.0&nbsp;%</td>
+              <td class="coverNumDflt">21</td>
+              <td class="coverNumDflt">4</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="thread/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/thread">thread/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=13 height=10 alt="12.7%"><img src="../snow.png" width=87 height=10 alt="12.7%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">12.7&nbsp;%</td>
+              <td class="coverNumDflt">283</td>
+              <td class="coverNumDflt">36</td>
+              <td class="coverPerLo">20.7&nbsp;%</td>
+              <td class="coverNumDflt">29</td>
+              <td class="coverNumDflt">6</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="pkcs7/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/pkcs7">pkcs7/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=6 height=10 alt="5.9%"><img src="../snow.png" width=94 height=10 alt="5.9%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">5.9&nbsp;%</td>
+              <td class="coverNumDflt">1855</td>
+              <td class="coverNumDflt">109</td>
+              <td class="coverPerLo">21.0&nbsp;%</td>
+              <td class="coverNumDflt">143</td>
+              <td class="coverNumDflt">30</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="ocsp/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/ocsp">ocsp/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=23 height=10 alt="22.8%"><img src="../snow.png" width=77 height=10 alt="22.8%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">22.8&nbsp;%</td>
+              <td class="coverNumDflt">1212</td>
+              <td class="coverNumDflt">276</td>
+              <td class="coverPerLo">23.8&nbsp;%</td>
+              <td class="coverNumDflt">193</td>
+              <td class="coverNumDflt">46</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="crmf/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/crmf">crmf/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=25 height=10 alt="24.8%"><img src="../snow.png" width=75 height=10 alt="24.8%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">24.8&nbsp;%</td>
+              <td class="coverNumDflt">654</td>
+              <td class="coverNumDflt">162</td>
+              <td class="coverPerLo">26.1&nbsp;%</td>
+              <td class="coverNumDflt">165</td>
+              <td class="coverNumDflt">43</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="modes/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/modes">modes/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=29 height=10 alt="29.4%"><img src="../snow.png" width=71 height=10 alt="29.4%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">29.4&nbsp;%</td>
+              <td class="coverNumDflt">2097</td>
+              <td class="coverNumDflt">616</td>
+              <td class="coverPerLo">27.5&nbsp;%</td>
+              <td class="coverNumDflt">91</td>
+              <td class="coverNumDflt">25</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="bio/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/bio">bio/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=20 height=10 alt="20.2%"><img src="../snow.png" width=80 height=10 alt="20.2%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">20.2&nbsp;%</td>
+              <td class="coverNumDflt">6014</td>
+              <td class="coverNumDflt">1214</td>
+              <td class="coverPerLo">31.2&nbsp;%</td>
+              <td class="coverNumDflt">429</td>
+              <td class="coverNumDflt">134</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="conf/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/conf">conf/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=47 height=10 alt="46.6%"><img src="../snow.png" width=53 height=10 alt="46.6%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">46.6&nbsp;%</td>
+              <td class="coverNumDflt">1475</td>
+              <td class="coverNumDflt">687</td>
+              <td class="coverPerLo">32.1&nbsp;%</td>
+              <td class="coverNumDflt">140</td>
+              <td class="coverNumDflt">45</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="ct/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/ct">ct/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=33 height=10 alt="32.7%"><img src="../snow.png" width=67 height=10 alt="32.7%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">32.7&nbsp;%</td>
+              <td class="coverNumDflt">1102</td>
+              <td class="coverNumDflt">360</td>
+              <td class="coverPerLo">32.6&nbsp;%</td>
+              <td class="coverNumDflt">92</td>
+              <td class="coverNumDflt">30</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="x509/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/x509">x509/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=37 height=10 alt="36.7%"><img src="../snow.png" width=63 height=10 alt="36.7%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">36.7&nbsp;%</td>
+              <td class="coverNumDflt">17486</td>
+              <td class="coverNumDflt">6420</td>
+              <td class="coverPerLo">33.2&nbsp;%</td>
+              <td class="coverNumDflt">1893</td>
+              <td class="coverNumDflt">628</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="cmp/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/cmp">cmp/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=30 height=10 alt="30.2%"><img src="../snow.png" width=70 height=10 alt="30.2%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">30.2&nbsp;%</td>
+              <td class="coverNumDflt">4356</td>
+              <td class="coverNumDflt">1317</td>
+              <td class="coverPerLo">34.3&nbsp;%</td>
+              <td class="coverNumDflt">431</td>
+              <td class="coverNumDflt">148</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="dsa/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/dsa">dsa/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=30 height=10 alt="30.3%"><img src="../snow.png" width=70 height=10 alt="30.3%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">30.3&nbsp;%</td>
+              <td class="coverNumDflt">1269</td>
+              <td class="coverNumDflt">384</td>
+              <td class="coverPerLo">37.4&nbsp;%</td>
+              <td class="coverNumDflt">139</td>
+              <td class="coverNumDflt">52</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="rsa/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/rsa">rsa/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=28 height=10 alt="28.1%"><img src="../snow.png" width=72 height=10 alt="28.1%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">28.1&nbsp;%</td>
+              <td class="coverNumDflt">4748</td>
+              <td class="coverNumDflt">1334</td>
+              <td class="coverPerLo">41.6&nbsp;%</td>
+              <td class="coverNumDflt">356</td>
+              <td class="coverNumDflt">148</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="dh/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/dh">dh/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=42 height=10 alt="42.3%"><img src="../snow.png" width=58 height=10 alt="42.3%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">42.3&nbsp;%</td>
+              <td class="coverNumDflt">1443</td>
+              <td class="coverNumDflt">610</td>
+              <td class="coverPerLo">46.2&nbsp;%</td>
+              <td class="coverNumDflt">145</td>
+              <td class="coverNumDflt">67</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="camellia/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/camellia">camellia/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../amber.png" width=84 height=10 alt="84.3%"><img src="../snow.png" width=16 height=10 alt="84.3%"></td></tr></table>
+              </td>
+              <td class="coverPerMed">84.3&nbsp;%</td>
+              <td class="coverNumDflt">191</td>
+              <td class="coverNumDflt">161</td>
+              <td class="coverPerLo">46.7&nbsp;%</td>
+              <td class="coverNumDflt">15</td>
+              <td class="coverNumDflt">7</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="rand/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/rand">rand/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=35 height=10 alt="35.3%"><img src="../snow.png" width=65 height=10 alt="35.3%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">35.3&nbsp;%</td>
+              <td class="coverNumDflt">1080</td>
+              <td class="coverNumDflt">381</td>
+              <td class="coverPerLo">49.4&nbsp;%</td>
+              <td class="coverNumDflt">87</td>
+              <td class="coverNumDflt">43</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="evp/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/evp">evp/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=39 height=10 alt="38.9%"><img src="../snow.png" width=61 height=10 alt="38.9%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">38.9&nbsp;%</td>
+              <td class="coverNumDflt">13162</td>
+              <td class="coverNumDflt">5122</td>
+              <td class="coverPerLo">49.9&nbsp;%</td>
+              <td class="coverNumDflt">1222</td>
+              <td class="coverNumDflt">610</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="sm4/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/sm4">sm4/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=39 height=10 alt="39.0%"><img src="../snow.png" width=61 height=10 alt="39.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">39.0&nbsp;%</td>
+              <td class="coverNumDflt">77</td>
+              <td class="coverNumDflt">30</td>
+              <td class="coverPerLo">50.0&nbsp;%</td>
+              <td class="coverNumDflt">10</td>
+              <td class="coverNumDflt">5</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="err/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/err">err/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=73 height=10 alt="72.8%"><img src="../snow.png" width=27 height=10 alt="72.8%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">72.8&nbsp;%</td>
+              <td class="coverNumDflt">794</td>
+              <td class="coverNumDflt">578</td>
+              <td class="coverPerLo">50.0&nbsp;%</td>
+              <td class="coverNumDflt">102</td>
+              <td class="coverNumDflt">51</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="ess/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/ess">ess/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=6 height=10 alt="5.9%"><img src="../snow.png" width=94 height=10 alt="5.9%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">5.9&nbsp;%</td>
+              <td class="coverNumDflt">236</td>
+              <td class="coverNumDflt">14</td>
+              <td class="coverPerLo">53.8&nbsp;%</td>
+              <td class="coverNumDflt">39</td>
+              <td class="coverNumDflt">21</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="asn1/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/asn1">asn1/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=58 height=10 alt="57.9%"><img src="../snow.png" width=42 height=10 alt="57.9%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">57.9&nbsp;%</td>
+              <td class="coverNumDflt">8544</td>
+              <td class="coverNumDflt">4947</td>
+              <td class="coverPerLo">54.1&nbsp;%</td>
+              <td class="coverNumDflt">711</td>
+              <td class="coverNumDflt">385</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="slh_dsa/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/slh_dsa">slh_dsa/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=34 height=10 alt="33.7%"><img src="../snow.png" width=66 height=10 alt="33.7%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">33.7&nbsp;%</td>
+              <td class="coverNumDflt">1263</td>
+              <td class="coverNumDflt">425</td>
+              <td class="coverPerLo">54.7&nbsp;%</td>
+              <td class="coverNumDflt">95</td>
+              <td class="coverNumDflt">52</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="objects/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/objects">objects/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=52 height=10 alt="52.1%"><img src="../snow.png" width=48 height=10 alt="52.1%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">52.1&nbsp;%</td>
+              <td class="coverNumDflt">869</td>
+              <td class="coverNumDflt">453</td>
+              <td class="coverPerLo">55.6&nbsp;%</td>
+              <td class="coverNumDflt">124</td>
+              <td class="coverNumDflt">69</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="ec/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/ec">ec/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=48 height=10 alt="48.1%"><img src="../snow.png" width=52 height=10 alt="48.1%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">48.1&nbsp;%</td>
+              <td class="coverNumDflt">14715</td>
+              <td class="coverNumDflt">7084</td>
+              <td class="coverPerLo">57.4&nbsp;%</td>
+              <td class="coverNumDflt">798</td>
+              <td class="coverNumDflt">458</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="rbtree/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/rbtree">rbtree/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=59 height=10 alt="59.2%"><img src="../snow.png" width=41 height=10 alt="59.2%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">59.2&nbsp;%</td>
+              <td class="coverNumDflt">326</td>
+              <td class="coverNumDflt">193</td>
+              <td class="coverPerLo">60.0&nbsp;%</td>
+              <td class="coverNumDflt">25</td>
+              <td class="coverNumDflt">15</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="sha/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/sha">sha/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=59 height=10 alt="58.8%"><img src="../snow.png" width=41 height=10 alt="58.8%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">58.8&nbsp;%</td>
+              <td class="coverNumDflt">425</td>
+              <td class="coverNumDflt">250</td>
+              <td class="coverPerLo">61.0&nbsp;%</td>
+              <td class="coverNumDflt">41</td>
+              <td class="coverNumDflt">25</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="ffc/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/ffc">ffc/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=36 height=10 alt="36.5%"><img src="../snow.png" width=64 height=10 alt="36.5%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">36.5&nbsp;%</td>
+              <td class="coverNumDflt">1099</td>
+              <td class="coverNumDflt">401</td>
+              <td class="coverPerLo">64.6&nbsp;%</td>
+              <td class="coverNumDflt">48</td>
+              <td class="coverNumDflt">31</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="property/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/property">property/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=47 height=10 alt="46.9%"><img src="../snow.png" width=53 height=10 alt="46.9%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">46.9&nbsp;%</td>
+              <td class="coverNumDflt">1289</td>
+              <td class="coverNumDflt">605</td>
+              <td class="coverPerLo">65.6&nbsp;%</td>
+              <td class="coverNumDflt">154</td>
+              <td class="coverNumDflt">101</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="aria/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/aria">aria/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=67 height=10 alt="66.8%"><img src="../snow.png" width=33 height=10 alt="66.8%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">66.8&nbsp;%</td>
+              <td class="coverNumDflt">187</td>
+              <td class="coverNumDflt">125</td>
+              <td class="coverPerLo">66.7&nbsp;%</td>
+              <td class="coverNumDflt">3</td>
+              <td class="coverNumDflt">2</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="ripemd/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/ripemd">ripemd/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../emerald.png" width=96 height=10 alt="95.7%"><img src="../snow.png" width=4 height=10 alt="95.7%"></td></tr></table>
+              </td>
+              <td class="coverPerHi">95.7&nbsp;%</td>
+              <td class="coverNumDflt">235</td>
+              <td class="coverNumDflt">225</td>
+              <td class="coverPerLo">66.7&nbsp;%</td>
+              <td class="coverNumDflt">3</td>
+              <td class="coverNumDflt">2</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="sm3/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/sm3">sm3/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=8 height=10 alt="7.9%"><img src="../snow.png" width=92 height=10 alt="7.9%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">7.9&nbsp;%</td>
+              <td class="coverNumDflt">165</td>
+              <td class="coverNumDflt">13</td>
+              <td class="coverPerLo">66.7&nbsp;%</td>
+              <td class="coverNumDflt">3</td>
+              <td class="coverNumDflt">2</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="bn/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/bn">bn/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=68 height=10 alt="68.3%"><img src="../snow.png" width=32 height=10 alt="68.3%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">68.3&nbsp;%</td>
+              <td class="coverNumDflt">6453</td>
+              <td class="coverNumDflt">4407</td>
+              <td class="coverPerLo">68.6&nbsp;%</td>
+              <td class="coverNumDflt">303</td>
+              <td class="coverNumDflt">208</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="siphash/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/siphash">siphash/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../amber.png" width=75 height=10 alt="75.4%"><img src="../snow.png" width=25 height=10 alt="75.4%"></td></tr></table>
+              </td>
+              <td class="coverPerMed">75.4&nbsp;%</td>
+              <td class="coverNumDflt">114</td>
+              <td class="coverNumDflt">86</td>
+              <td class="coverPerLo">71.4&nbsp;%</td>
+              <td class="coverNumDflt">7</td>
+              <td class="coverNumDflt">5</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="hmac/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/hmac">hmac/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=65 height=10 alt="64.8%"><img src="../snow.png" width=35 height=10 alt="64.8%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">64.8&nbsp;%</td>
+              <td class="coverNumDflt">159</td>
+              <td class="coverNumDflt">103</td>
+              <td class="coverPerLo">71.4&nbsp;%</td>
+              <td class="coverNumDflt">14</td>
+              <td class="coverNumDflt">10</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="lhash/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/lhash">lhash/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=69 height=10 alt="68.8%"><img src="../snow.png" width=31 height=10 alt="68.8%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">68.8&nbsp;%</td>
+              <td class="coverNumDflt">301</td>
+              <td class="coverNumDflt">207</td>
+              <td class="coverPerLo">73.1&nbsp;%</td>
+              <td class="coverNumDflt">26</td>
+              <td class="coverNumDflt">19</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="encode_decode/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/encode_decode">encode_decode/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=64 height=10 alt="64.4%"><img src="../snow.png" width=36 height=10 alt="64.4%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">64.4&nbsp;%</td>
+              <td class="coverNumDflt">2463</td>
+              <td class="coverNumDflt">1585</td>
+              <td class="coverPerLo">74.9&nbsp;%</td>
+              <td class="coverNumDflt">211</td>
+              <td class="coverNumDflt">158</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="poly1305/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/poly1305">poly1305/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../amber.png" width=80 height=10 alt="80.4%"><img src="../snow.png" width=20 height=10 alt="80.4%"></td></tr></table>
+              </td>
+              <td class="coverPerMed">80.4&nbsp;%</td>
+              <td class="coverNumDflt">51</td>
+              <td class="coverNumDflt">41</td>
+              <td class="coverPerMed">80.0&nbsp;%</td>
+              <td class="coverNumDflt">5</td>
+              <td class="coverNumDflt">4</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="md5/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/md5">md5/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=37 height=10 alt="37.3%"><img src="../snow.png" width=63 height=10 alt="37.3%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">37.3&nbsp;%</td>
+              <td class="coverNumDflt">67</td>
+              <td class="coverNumDflt">25</td>
+              <td class="coverPerMed">83.3&nbsp;%</td>
+              <td class="coverNumDflt">6</td>
+              <td class="coverNumDflt">5</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="stack/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/stack">stack/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../amber.png" width=76 height=10 alt="75.7%"><img src="../snow.png" width=24 height=10 alt="75.7%"></td></tr></table>
+              </td>
+              <td class="coverPerMed">75.7&nbsp;%</td>
+              <td class="coverNumDflt">300</td>
+              <td class="coverNumDflt">227</td>
+              <td class="coverPerMed">85.0&nbsp;%</td>
+              <td class="coverNumDflt">40</td>
+              <td class="coverNumDflt">34</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="ml_kem/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/ml_kem">ml_kem/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=73 height=10 alt="72.7%"><img src="../snow.png" width=27 height=10 alt="72.7%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">72.7&nbsp;%</td>
+              <td class="coverNumDflt">874</td>
+              <td class="coverNumDflt">635</td>
+              <td class="coverPerMed">85.5&nbsp;%</td>
+              <td class="coverNumDflt">69</td>
+              <td class="coverNumDflt">59</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="buffer/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/buffer">buffer/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../amber.png" width=77 height=10 alt="76.8%"><img src="../snow.png" width=23 height=10 alt="76.8%"></td></tr></table>
+              </td>
+              <td class="coverPerMed">76.8&nbsp;%</td>
+              <td class="coverNumDflt">99</td>
+              <td class="coverNumDflt">76</td>
+              <td class="coverPerMed">87.5&nbsp;%</td>
+              <td class="coverNumDflt">8</td>
+              <td class="coverNumDflt">7</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="hashtable/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/hashtable">hashtable/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../amber.png" width=80 height=10 alt="79.8%"><img src="../snow.png" width=20 height=10 alt="79.8%"></td></tr></table>
+              </td>
+              <td class="coverPerMed">79.8&nbsp;%</td>
+              <td class="coverNumDflt">471</td>
+              <td class="coverNumDflt">376</td>
+              <td class="coverPerHi">90.3&nbsp;%</td>
+              <td class="coverNumDflt">31</td>
+              <td class="coverNumDflt">28</td>
+            </tr>
+            <tr>
+              <td class="coverDirectory"><a href="ml_dsa/index.html" title="Click to go to directory /Users/adamtabak/Documents/fuzzing/coverage_collection/openss/crypto/ml_dsa">ml_dsa/</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../amber.png" width=78 height=10 alt="78.3%"><img src="../snow.png" width=22 height=10 alt="78.3%"></td></tr></table>
+              </td>
+              <td class="coverPerMed">78.3&nbsp;%</td>
+              <td class="coverNumDflt">1550</td>
+              <td class="coverNumDflt">1213</td>
+              <td class="coverPerHi">94.1&nbsp;%</td>
+              <td class="coverNumDflt">135</td>
+              <td class="coverNumDflt">127</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="o_init.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/o_init.c">o_init.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">2</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">1</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="sleep.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/sleep.c">sleep.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">15</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">2</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="cryptlib.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/cryptlib.c">cryptlib.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">11</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">3</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="defaults.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/defaults.c">defaults.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">6</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">3</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="threads_lib.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/threads_lib.c">threads_lib.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">6</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">3</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="info.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/info.c">info.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">32</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">4</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="params_from_text.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/params_from_text.c">params_from_text.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">148</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">4</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="deterministic_nonce.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/deterministic_nonce.c">deterministic_nonce.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">97</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">6</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="cversion.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/cversion.c">cversion.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">29</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">7</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="trace.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/trace.c">trace.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../snow.png" width=100 height=10 alt="0.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">50</td>
+              <td class="coverNumDflt"></td>
+              <td class="coverPerLo">0.0&nbsp;%</td>
+              <td class="coverNumDflt">11</td>
+              <td class="coverNumDflt"></td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="provider_conf.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/provider_conf.c">provider_conf.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=3 height=10 alt="3.3%"><img src="../snow.png" width=97 height=10 alt="3.3%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">3.3&nbsp;%</td>
+              <td class="coverNumDflt">211</td>
+              <td class="coverNumDflt">7</td>
+              <td class="coverPerLo">5.3&nbsp;%</td>
+              <td class="coverNumDflt">19</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="self_test_core.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/self_test_core.c">self_test_core.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=4 height=10 alt="3.8%"><img src="../snow.png" width=96 height=10 alt="3.8%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">3.8&nbsp;%</td>
+              <td class="coverNumDflt">78</td>
+              <td class="coverNumDflt">3</td>
+              <td class="coverPerLo">9.1&nbsp;%</td>
+              <td class="coverNumDflt">11</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="provider_child.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/provider_child.c">provider_child.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=1 height=10 alt="1.4%"><img src="../snow.png" width=99 height=10 alt="1.4%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">1.4&nbsp;%</td>
+              <td class="coverNumDflt">145</td>
+              <td class="coverNumDflt">2</td>
+              <td class="coverPerLo">10.0&nbsp;%</td>
+              <td class="coverNumDflt">10</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="indicator_core.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/indicator_core.c">indicator_core.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=17 height=10 alt="16.7%"><img src="../snow.png" width=83 height=10 alt="16.7%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">16.7&nbsp;%</td>
+              <td class="coverNumDflt">18</td>
+              <td class="coverNumDflt">3</td>
+              <td class="coverPerLo">20.0&nbsp;%</td>
+              <td class="coverNumDflt">5</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="mem_sec.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/mem_sec.c">mem_sec.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=10 height=10 alt="9.5%"><img src="../snow.png" width=90 height=10 alt="9.5%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">9.5&nbsp;%</td>
+              <td class="coverNumDflt">305</td>
+              <td class="coverNumDflt">29</td>
+              <td class="coverPerLo">21.7&nbsp;%</td>
+              <td class="coverNumDflt">23</td>
+              <td class="coverNumDflt">5</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="provider_local.h.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/provider_local.h">provider_local.h</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../emerald.png" width=100 height=10 alt="100.0%"></td></tr></table>
+              </td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">1</td>
+              <td class="coverNumDflt">1</td>
+              <td class="coverPerLo">22.2&nbsp;%</td>
+              <td class="coverNumDflt">9</td>
+              <td class="coverNumDflt">2</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="comp_methods.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/comp_methods.c">comp_methods.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=29 height=10 alt="29.2%"><img src="../snow.png" width=71 height=10 alt="29.2%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">29.2&nbsp;%</td>
+              <td class="coverNumDflt">24</td>
+              <td class="coverNumDflt">7</td>
+              <td class="coverPerLo">25.0&nbsp;%</td>
+              <td class="coverNumDflt">4</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="packet.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/packet.c">packet.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=29 height=10 alt="28.6%"><img src="../snow.png" width=71 height=10 alt="28.6%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">28.6&nbsp;%</td>
+              <td class="coverNumDflt">28</td>
+              <td class="coverNumDflt">8</td>
+              <td class="coverPerLo">25.0&nbsp;%</td>
+              <td class="coverNumDflt">4</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="der_writer.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/der_writer.c">der_writer.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=22 height=10 alt="22.0%"><img src="../snow.png" width=78 height=10 alt="22.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">22.0&nbsp;%</td>
+              <td class="coverNumDflt">100</td>
+              <td class="coverNumDflt">22</td>
+              <td class="coverPerLo">35.7&nbsp;%</td>
+              <td class="coverNumDflt">14</td>
+              <td class="coverNumDflt">5</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="provider_core.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/provider_core.c">provider_core.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=33 height=10 alt="33.3%"><img src="../snow.png" width=67 height=10 alt="33.3%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">33.3&nbsp;%</td>
+              <td class="coverNumDflt">1132</td>
+              <td class="coverNumDflt">377</td>
+              <td class="coverPerLo">37.4&nbsp;%</td>
+              <td class="coverNumDflt">115</td>
+              <td class="coverNumDflt">43</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="initthread.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/initthread.c">initthread.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=30 height=10 alt="29.9%"><img src="../snow.png" width=70 height=10 alt="29.9%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">29.9&nbsp;%</td>
+              <td class="coverNumDflt">197</td>
+              <td class="coverNumDflt">59</td>
+              <td class="coverPerLo">40.0&nbsp;%</td>
+              <td class="coverNumDflt">30</td>
+              <td class="coverNumDflt">12</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="armcap.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/armcap.c">armcap.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=70 height=10 alt="70.4%"><img src="../snow.png" width=30 height=10 alt="70.4%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">70.4&nbsp;%</td>
+              <td class="coverNumDflt">98</td>
+              <td class="coverNumDflt">69</td>
+              <td class="coverPerLo">42.9&nbsp;%</td>
+              <td class="coverNumDflt">7</td>
+              <td class="coverNumDflt">3</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="provider.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/provider.c">provider.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=44 height=10 alt="43.8%"><img src="../snow.png" width=56 height=10 alt="43.8%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">43.8&nbsp;%</td>
+              <td class="coverNumDflt">73</td>
+              <td class="coverNumDflt">32</td>
+              <td class="coverPerLo">43.8&nbsp;%</td>
+              <td class="coverNumDflt">16</td>
+              <td class="coverNumDflt">7</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="passphrase.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/passphrase.c">passphrase.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=25 height=10 alt="25.5%"><img src="../snow.png" width=75 height=10 alt="25.5%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">25.5&nbsp;%</td>
+              <td class="coverNumDflt">204</td>
+              <td class="coverNumDflt">52</td>
+              <td class="coverPerLo">46.7&nbsp;%</td>
+              <td class="coverNumDflt">15</td>
+              <td class="coverNumDflt">7</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="param_build.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/param_build.c">param_build.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=43 height=10 alt="43.2%"><img src="../snow.png" width=57 height=10 alt="43.2%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">43.2&nbsp;%</td>
+              <td class="coverNumDflt">273</td>
+              <td class="coverNumDflt">118</td>
+              <td class="coverPerLo">47.1&nbsp;%</td>
+              <td class="coverNumDflt">34</td>
+              <td class="coverNumDflt">16</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="init.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/init.c">init.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=48 height=10 alt="47.7%"><img src="../snow.png" width=52 height=10 alt="47.7%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">47.7&nbsp;%</td>
+              <td class="coverNumDflt">172</td>
+              <td class="coverNumDflt">82</td>
+              <td class="coverPerLo">51.7&nbsp;%</td>
+              <td class="coverNumDflt">29</td>
+              <td class="coverNumDflt">15</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="params.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/params.c">params.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=31 height=10 alt="30.8%"><img src="../snow.png" width=69 height=10 alt="30.8%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">30.8&nbsp;%</td>
+              <td class="coverNumDflt">905</td>
+              <td class="coverNumDflt">279</td>
+              <td class="coverPerLo">58.2&nbsp;%</td>
+              <td class="coverNumDflt">79</td>
+              <td class="coverNumDflt">46</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="threads_common.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/threads_common.c">threads_common.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=52 height=10 alt="52.3%"><img src="../snow.png" width=48 height=10 alt="52.3%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">52.3&nbsp;%</td>
+              <td class="coverNumDflt">65</td>
+              <td class="coverNumDflt">34</td>
+              <td class="coverPerLo">60.0&nbsp;%</td>
+              <td class="coverNumDflt">10</td>
+              <td class="coverNumDflt">6</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="ex_data.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/ex_data.c">ex_data.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=51 height=10 alt="50.7%"><img src="../snow.png" width=49 height=10 alt="50.7%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">50.7&nbsp;%</td>
+              <td class="coverNumDflt">272</td>
+              <td class="coverNumDflt">138</td>
+              <td class="coverPerLo">60.0&nbsp;%</td>
+              <td class="coverNumDflt">20</td>
+              <td class="coverNumDflt">12</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="context.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/context.c">context.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=40 height=10 alt="40.4%"><img src="../snow.png" width=60 height=10 alt="40.4%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">40.4&nbsp;%</td>
+              <td class="coverNumDflt">399</td>
+              <td class="coverNumDflt">161</td>
+              <td class="coverPerLo">60.0&nbsp;%</td>
+              <td class="coverNumDflt">40</td>
+              <td class="coverNumDflt">24</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="core_namemap.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/core_namemap.c">core_namemap.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=70 height=10 alt="69.8%"><img src="../snow.png" width=30 height=10 alt="69.8%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">69.8&nbsp;%</td>
+              <td class="coverNumDflt">258</td>
+              <td class="coverNumDflt">180</td>
+              <td class="coverPerLo">67.9&nbsp;%</td>
+              <td class="coverNumDflt">28</td>
+              <td class="coverNumDflt">19</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="sparse_array.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/sparse_array.c">sparse_array.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../amber.png" width=83 height=10 alt="83.0%"><img src="../snow.png" width=17 height=10 alt="83.0%"></td></tr></table>
+              </td>
+              <td class="coverPerMed">83.0&nbsp;%</td>
+              <td class="coverNumDflt">106</td>
+              <td class="coverNumDflt">88</td>
+              <td class="coverPerLo">69.2&nbsp;%</td>
+              <td class="coverNumDflt">13</td>
+              <td class="coverNumDflt">9</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="ctype.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/ctype.c">ctype.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=71 height=10 alt="71.4%"><img src="../snow.png" width=29 height=10 alt="71.4%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">71.4&nbsp;%</td>
+              <td class="coverNumDflt">21</td>
+              <td class="coverNumDflt">15</td>
+              <td class="coverPerLo">71.4&nbsp;%</td>
+              <td class="coverNumDflt">7</td>
+              <td class="coverNumDflt">5</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="o_str.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/o_str.c">o_str.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=70 height=10 alt="69.5%"><img src="../snow.png" width=30 height=10 alt="69.5%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">69.5&nbsp;%</td>
+              <td class="coverNumDflt">220</td>
+              <td class="coverNumDflt">153</td>
+              <td class="coverPerLo">72.7&nbsp;%</td>
+              <td class="coverNumDflt">22</td>
+              <td class="coverNumDflt">16</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="quic_vlint.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/quic_vlint.c">quic_vlint.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../amber.png" width=82 height=10 alt="82.1%"><img src="../snow.png" width=18 height=10 alt="82.1%"></td></tr></table>
+              </td>
+              <td class="coverPerMed">82.1&nbsp;%</td>
+              <td class="coverNumDflt">56</td>
+              <td class="coverNumDflt">46</td>
+              <td class="coverPerMed">75.0&nbsp;%</td>
+              <td class="coverNumDflt">4</td>
+              <td class="coverNumDflt">3</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="mem.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/mem.c">mem.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=59 height=10 alt="58.8%"><img src="../snow.png" width=41 height=10 alt="58.8%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">58.8&nbsp;%</td>
+              <td class="coverNumDflt">97</td>
+              <td class="coverNumDflt">57</td>
+              <td class="coverPerMed">77.8&nbsp;%</td>
+              <td class="coverNumDflt">9</td>
+              <td class="coverNumDflt">7</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="threads_pthread.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/threads_pthread.c">threads_pthread.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=73 height=10 alt="73.3%"><img src="../snow.png" width=27 height=10 alt="73.3%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">73.3&nbsp;%</td>
+              <td class="coverNumDflt">285</td>
+              <td class="coverNumDflt">209</td>
+              <td class="coverPerMed">82.6&nbsp;%</td>
+              <td class="coverNumDflt">46</td>
+              <td class="coverNumDflt">38</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="param_build_set.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/param_build_set.c">param_build_set.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=60 height=10 alt="60.0%"><img src="../snow.png" width=40 height=10 alt="60.0%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">60.0&nbsp;%</td>
+              <td class="coverNumDflt">55</td>
+              <td class="coverNumDflt">33</td>
+              <td class="coverPerMed">83.3&nbsp;%</td>
+              <td class="coverNumDflt">6</td>
+              <td class="coverNumDflt">5</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="array_alloc.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/array_alloc.c">array_alloc.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=65 height=10 alt="64.9%"><img src="../snow.png" width=35 height=10 alt="64.9%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">64.9&nbsp;%</td>
+              <td class="coverNumDflt">37</td>
+              <td class="coverNumDflt">24</td>
+              <td class="coverPerMed">85.7&nbsp;%</td>
+              <td class="coverNumDflt">7</td>
+              <td class="coverNumDflt">6</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="params_dup.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/params_dup.c">params_dup.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=74 height=10 alt="73.9%"><img src="../snow.png" width=26 height=10 alt="73.9%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">73.9&nbsp;%</td>
+              <td class="coverNumDflt">142</td>
+              <td class="coverNumDflt">105</td>
+              <td class="coverPerMed">88.9&nbsp;%</td>
+              <td class="coverNumDflt">9</td>
+              <td class="coverNumDflt">8</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="aligned_alloc.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/aligned_alloc.c">aligned_alloc.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=73 height=10 alt="73.3%"><img src="../snow.png" width=27 height=10 alt="73.3%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">73.3&nbsp;%</td>
+              <td class="coverNumDflt">15</td>
+              <td class="coverNumDflt">11</td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">1</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="bsearch.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/bsearch.c">bsearch.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../amber.png" width=85 height=10 alt="85.3%"><img src="../snow.png" width=15 height=10 alt="85.3%"></td></tr></table>
+              </td>
+              <td class="coverPerMed">85.3&nbsp;%</td>
+              <td class="coverNumDflt">34</td>
+              <td class="coverNumDflt">29</td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">1</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="cpt_err.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/cpt_err.c">cpt_err.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../emerald.png" width=100 height=10 alt="100.0%"></td></tr></table>
+              </td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">4</td>
+              <td class="coverNumDflt">4</td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">1</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="getenv.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/getenv.c">getenv.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../amber.png" width=80 height=10 alt="80.0%"><img src="../snow.png" width=20 height=10 alt="80.0%"></td></tr></table>
+              </td>
+              <td class="coverPerMed">80.0&nbsp;%</td>
+              <td class="coverNumDflt">5</td>
+              <td class="coverNumDflt">4</td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">1</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="o_fopen.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/o_fopen.c">o_fopen.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../amber.png" width=86 height=10 alt="85.7%"><img src="../snow.png" width=14 height=10 alt="85.7%"></td></tr></table>
+              </td>
+              <td class="coverPerMed">85.7&nbsp;%</td>
+              <td class="coverNumDflt">7</td>
+              <td class="coverNumDflt">6</td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">1</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="ssl_err.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/ssl_err.c">ssl_err.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../emerald.png" width=100 height=10 alt="100.0%"></td></tr></table>
+              </td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">4</td>
+              <td class="coverNumDflt">4</td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">1</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="time.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/time.c">time.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=67 height=10 alt="66.7%"><img src="../snow.png" width=33 height=10 alt="66.7%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">66.7&nbsp;%</td>
+              <td class="coverNumDflt">9</td>
+              <td class="coverNumDflt">6</td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">1</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="uid.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/uid.c">uid.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../emerald.png" width=100 height=10 alt="100.0%"></td></tr></table>
+              </td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">2</td>
+              <td class="coverNumDflt">2</td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">1</td>
+              <td class="coverNumDflt">1</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="LPdir_unix.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/LPdir_unix.c">LPdir_unix.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=63 height=10 alt="63.2%"><img src="../snow.png" width=37 height=10 alt="63.2%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">63.2&nbsp;%</td>
+              <td class="coverNumDflt">38</td>
+              <td class="coverNumDflt">24</td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">2</td>
+              <td class="coverNumDflt">2</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="asprintf.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/asprintf.c">asprintf.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../amber.png" width=78 height=10 alt="77.8%"><img src="../snow.png" width=22 height=10 alt="77.8%"></td></tr></table>
+              </td>
+              <td class="coverPerMed">77.8&nbsp;%</td>
+              <td class="coverNumDflt">36</td>
+              <td class="coverNumDflt">28</td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">2</td>
+              <td class="coverNumDflt">2</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="core_algorithm.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/core_algorithm.c">core_algorithm.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../amber.png" width=86 height=10 alt="86.1%"><img src="../snow.png" width=14 height=10 alt="86.1%"></td></tr></table>
+              </td>
+              <td class="coverPerMed">86.1&nbsp;%</td>
+              <td class="coverNumDflt">79</td>
+              <td class="coverNumDflt">68</td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">4</td>
+              <td class="coverNumDflt">4</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="asn1_dsa.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/asn1_dsa.c">asn1_dsa.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../amber.png" width=86 height=10 alt="85.9%"><img src="../snow.png" width=14 height=10 alt="85.9%"></td></tr></table>
+              </td>
+              <td class="coverPerMed">85.9&nbsp;%</td>
+              <td class="coverNumDflt">99</td>
+              <td class="coverNumDflt">85</td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">6</td>
+              <td class="coverNumDflt">6</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="punycode.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/punycode.c">punycode.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../ruby.png" width=70 height=10 alt="70.1%"><img src="../snow.png" width=30 height=10 alt="70.1%"></td></tr></table>
+              </td>
+              <td class="coverPerLo">70.1&nbsp;%</td>
+              <td class="coverNumDflt">144</td>
+              <td class="coverNumDflt">101</td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">6</td>
+              <td class="coverNumDflt">6</td>
+            </tr>
+            <tr>
+              <td class="coverFile"><a href="core_fetch.c.gcov.html" title="Click to go to file /Users/adamtabak/Documents/fuzzing/coverage_collection/openssl/crypto/core_fetch.c">core_fetch.c</a></td>
+              <td class="coverBar" align="center">
+                                <table border=0 cellspacing=0 cellpadding=1><tr><td class="coverBarOutline"><img src="../amber.png" width=83 height=10 alt="82.8%"><img src="../snow.png" width=17 height=10 alt="82.8%"></td></tr></table>
+              </td>
+              <td class="coverPerMed">82.8&nbsp;%</td>
+              <td class="coverNumDflt">64</td>
+              <td class="coverNumDflt">53</td>
+              <td class="coverPerHi">100.0&nbsp;%</td>
+              <td class="coverNumDflt">7</td>
+              <td class="coverNumDflt">7</td>
+            </tr>
+          </table>
+          </center>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

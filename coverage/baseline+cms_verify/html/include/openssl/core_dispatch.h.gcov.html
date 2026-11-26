@@ -1,0 +1,1170 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+cms_verify) - include/openssl/core_dispatch.h</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory include">include</a>/<a href="index.html" title="Click to go to directory openssl">openssl</a> - core_dispatch.h<span style="font-size: 80%;"> (source / <a href="core_dispatch.h.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+cms_verify)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryMed">76.2&nbsp;%</td>
+            <td class="headerCovTableEntry">269</td>
+            <td class="headerCovTableEntry">205</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:12:15</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryMed">76.2&nbsp;%</td>
+            <td class="headerCovTableEntry">269</td>
+            <td class="headerCovTableEntry">205</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2019-2026 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #ifndef OPENSSL_CORE_NUMBERS_H</span>
+<span id="L11"><span class="lineNum">      11</span>              : #define OPENSSL_CORE_NUMBERS_H</span>
+<span id="L12"><span class="lineNum">      12</span>              : #pragma once</span>
+<span id="L13"><span class="lineNum">      13</span>              : </span>
+<span id="L14"><span class="lineNum">      14</span>              : #include &lt;stdarg.h&gt;</span>
+<span id="L15"><span class="lineNum">      15</span>              : #include &lt;openssl/core.h&gt;</span>
+<span id="L16"><span class="lineNum">      16</span>              : #include &lt;openssl/indicator.h&gt;</span>
+<span id="L17"><span class="lineNum">      17</span>              : </span>
+<span id="L18"><span class="lineNum">      18</span>              : #ifdef __cplusplus</span>
+<span id="L19"><span class="lineNum">      19</span>              : extern &quot;C&quot; {</span>
+<span id="L20"><span class="lineNum">      20</span>              : #endif</span>
+<span id="L21"><span class="lineNum">      21</span>              : </span>
+<span id="L22"><span class="lineNum">      22</span>              : /*</span>
+<span id="L23"><span class="lineNum">      23</span>              :  * Generic function pointer for provider method arrays, or other contexts where</span>
+<span id="L24"><span class="lineNum">      24</span>              :  * functions of various signatures must occupy a common slot in an array of</span>
+<span id="L25"><span class="lineNum">      25</span>              :  * structures.</span>
+<span id="L26"><span class="lineNum">      26</span>              :  */</span>
+<span id="L27"><span class="lineNum">      27</span>              : typedef void (*OSSL_FUNC)(void);</span>
+<span id="L28"><span class="lineNum">      28</span>              : </span>
+<span id="L29"><span class="lineNum">      29</span>              : /*-</span>
+<span id="L30"><span class="lineNum">      30</span>              :  * Identities</span>
+<span id="L31"><span class="lineNum">      31</span>              :  * ----------</span>
+<span id="L32"><span class="lineNum">      32</span>              :  *</span>
+<span id="L33"><span class="lineNum">      33</span>              :  * All series start with 1, to allow 0 to be an array terminator.</span>
+<span id="L34"><span class="lineNum">      34</span>              :  * For any FUNC identity, we also provide a function signature typedef</span>
+<span id="L35"><span class="lineNum">      35</span>              :  * and a static inline function to extract a function pointer from a</span>
+<span id="L36"><span class="lineNum">      36</span>              :  * OSSL_DISPATCH element in a type safe manner.</span>
+<span id="L37"><span class="lineNum">      37</span>              :  *</span>
+<span id="L38"><span class="lineNum">      38</span>              :  * Names:</span>
+<span id="L39"><span class="lineNum">      39</span>              :  * for any function base name 'foo' (uppercase form 'FOO'), we will have</span>
+<span id="L40"><span class="lineNum">      40</span>              :  * the following:</span>
+<span id="L41"><span class="lineNum">      41</span>              :  * - a macro for the identity with the name OSSL_FUNC_'FOO' or derivatives</span>
+<span id="L42"><span class="lineNum">      42</span>              :  *   thereof (to be specified further down)</span>
+<span id="L43"><span class="lineNum">      43</span>              :  * - a function signature typedef with the name OSSL_FUNC_'foo'_fn</span>
+<span id="L44"><span class="lineNum">      44</span>              :  * - a function pointer extractor function with the name OSSL_FUNC_'foo'</span>
+<span id="L45"><span class="lineNum">      45</span>              :  */</span>
+<span id="L46"><span class="lineNum">      46</span>              : </span>
+<span id="L47"><span class="lineNum">      47</span>              : /*</span>
+<span id="L48"><span class="lineNum">      48</span>              :  * Helper macro to create the function signature typedef and the extractor</span>
+<span id="L49"><span class="lineNum">      49</span>              :  * |type| is the return-type of the function, |name| is the name of the</span>
+<span id="L50"><span class="lineNum">      50</span>              :  * function to fetch, and |args| is a parenthesized list of parameters</span>
+<span id="L51"><span class="lineNum">      51</span>              :  * for the function (that is, it is |name|'s function signature).</span>
+<span id="L52"><span class="lineNum">      52</span>              :  * Note: This is considered a &quot;reserved&quot; internal macro. Applications should</span>
+<span id="L53"><span class="lineNum">      53</span>              :  * not use this or assume its existence.</span>
+<span id="L54"><span class="lineNum">      54</span>              :  */</span>
+<span id="L55"><span class="lineNum">      55</span>              : #define OSSL_CORE_MAKE_FUNC(type, name, args)          \</span>
+<span id="L56"><span class="lineNum">      56</span>              :     typedef type(OSSL_FUNC_##name##_fn) args;          \</span>
+<span id="L57"><span class="lineNum">      57</span>              :     static ossl_unused ossl_inline                     \</span>
+<span id="L58"><span class="lineNum">      58</span>              :         OSSL_FUNC_##name##_fn *                        \</span>
+<span id="L59"><span class="lineNum">      59</span>              :         OSSL_FUNC_##name(const OSSL_DISPATCH *opf)     \</span>
+<span id="L60"><span class="lineNum">      60</span>              :     {                                                  \</span>
+<span id="L61"><span class="lineNum">      61</span>              :         return (OSSL_FUNC_##name##_fn *)opf-&gt;function; \</span>
+<span id="L62"><span class="lineNum">      62</span>              :     }</span>
+<span id="L63"><span class="lineNum">      63</span>              : </span>
+<span id="L64"><span class="lineNum">      64</span>              : /*</span>
+<span id="L65"><span class="lineNum">      65</span>              :  * Core function identities, for the two OSSL_DISPATCH tables being passed</span>
+<span id="L66"><span class="lineNum">      66</span>              :  * in the OSSL_provider_init call.</span>
+<span id="L67"><span class="lineNum">      67</span>              :  *</span>
+<span id="L68"><span class="lineNum">      68</span>              :  * 0 serves as a marker for the end of the OSSL_DISPATCH array, and must</span>
+<span id="L69"><span class="lineNum">      69</span>              :  * therefore NEVER be used as a function identity.</span>
+<span id="L70"><span class="lineNum">      70</span>              :  */</span>
+<span id="L71"><span class="lineNum">      71</span>              : /* Functions provided by the Core to the provider, reserved numbers 1-1023 */</span>
+<span id="L72"><span class="lineNum">      72</span>              : #define OSSL_FUNC_CORE_GETTABLE_PARAMS 1</span>
+<span id="L73"><span class="lineNum">      73</span>              : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *,</span>
+<span id="L74"><span class="lineNum">      74</span>              :     core_gettable_params, (const OSSL_CORE_HANDLE *prov))</span>
+<span id="L75"><span class="lineNum">      75</span>              : #define OSSL_FUNC_CORE_GET_PARAMS 2</span>
+<span id="L76"><span class="lineNum">      76</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(int, core_get_params, (const OSSL_CORE_HANDLE *prov, OSSL_PARAM params[]))</span></span>
+<span id="L77"><span class="lineNum">      77</span>              : #define OSSL_FUNC_CORE_THREAD_START 3</span>
+<span id="L78"><span class="lineNum">      78</span>              : OSSL_CORE_MAKE_FUNC(int, core_thread_start, (const OSSL_CORE_HANDLE *prov, OSSL_thread_stop_handler_fn handfn, void *arg))</span>
+<span id="L79"><span class="lineNum">      79</span>              : #define OSSL_FUNC_CORE_GET_LIBCTX 4</span>
+<span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(OPENSSL_CORE_CTX *, core_get_libctx,</span></span>
+<span id="L81"><span class="lineNum">      81</span>              :     (const OSSL_CORE_HANDLE *prov))</span>
+<span id="L82"><span class="lineNum">      82</span>              : #define OSSL_FUNC_CORE_NEW_ERROR 5</span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(void, core_new_error, (const OSSL_CORE_HANDLE *prov))</span></span>
+<span id="L84"><span class="lineNum">      84</span>              : #define OSSL_FUNC_CORE_SET_ERROR_DEBUG 6</span>
+<span id="L85"><span class="lineNum">      85</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(void, core_set_error_debug,</span></span>
+<span id="L86"><span class="lineNum">      86</span>              :     (const OSSL_CORE_HANDLE *prov,</span>
+<span id="L87"><span class="lineNum">      87</span>              :         const char *file, int line, const char *func))</span>
+<span id="L88"><span class="lineNum">      88</span>              : #define OSSL_FUNC_CORE_VSET_ERROR 7</span>
+<span id="L89"><span class="lineNum">      89</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(void, core_vset_error,</span></span>
+<span id="L90"><span class="lineNum">      90</span>              :     (const OSSL_CORE_HANDLE *prov,</span>
+<span id="L91"><span class="lineNum">      91</span>              :         uint32_t reason, const char *fmt, va_list args))</span>
+<span id="L92"><span class="lineNum">      92</span>              : #define OSSL_FUNC_CORE_SET_ERROR_MARK 8</span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, core_set_error_mark, (const OSSL_CORE_HANDLE *prov))</span></span>
+<span id="L94"><span class="lineNum">      94</span>              : #define OSSL_FUNC_CORE_CLEAR_LAST_ERROR_MARK 9</span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, core_clear_last_error_mark,</span></span>
+<span id="L96"><span class="lineNum">      96</span>              :     (const OSSL_CORE_HANDLE *prov))</span>
+<span id="L97"><span class="lineNum">      97</span>              : #define OSSL_FUNC_CORE_POP_ERROR_TO_MARK 10</span>
+<span id="L98"><span class="lineNum">      98</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, core_pop_error_to_mark, (const OSSL_CORE_HANDLE *prov))</span></span>
+<span id="L99"><span class="lineNum">      99</span>              : </span>
+<span id="L100"><span class="lineNum">     100</span>              : /* Functions to access the OBJ database */</span>
+<span id="L101"><span class="lineNum">     101</span>              : </span>
+<span id="L102"><span class="lineNum">     102</span>              : #define OSSL_FUNC_CORE_OBJ_ADD_SIGID 11</span>
+<span id="L103"><span class="lineNum">     103</span>              : #define OSSL_FUNC_CORE_OBJ_CREATE 12</span>
+<span id="L104"><span class="lineNum">     104</span>              : </span>
+<span id="L105"><span class="lineNum">     105</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, core_obj_add_sigid,</span></span>
+<span id="L106"><span class="lineNum">     106</span>              :     (const OSSL_CORE_HANDLE *prov, const char *sign_name,</span>
+<span id="L107"><span class="lineNum">     107</span>              :         const char *digest_name, const char *pkey_name))</span>
+<span id="L108"><span class="lineNum">     108</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, core_obj_create,</span></span>
+<span id="L109"><span class="lineNum">     109</span>              :     (const OSSL_CORE_HANDLE *prov, const char *oid,</span>
+<span id="L110"><span class="lineNum">     110</span>              :         const char *sn, const char *ln))</span>
+<span id="L111"><span class="lineNum">     111</span>              : </span>
+<span id="L112"><span class="lineNum">     112</span>              : /* Memory allocation, freeing, clearing. */</span>
+<span id="L113"><span class="lineNum">     113</span>              : #define OSSL_FUNC_CRYPTO_MALLOC 20</span>
+<span id="L114"><span class="lineNum">     114</span>              : OSSL_CORE_MAKE_FUNC(void *,</span>
+<span id="L115"><span class="lineNum">     115</span>              :     CRYPTO_malloc, (size_t num, const char *file, int line))</span>
+<span id="L116"><span class="lineNum">     116</span>              : #define OSSL_FUNC_CRYPTO_ZALLOC 21</span>
+<span id="L117"><span class="lineNum">     117</span>              : OSSL_CORE_MAKE_FUNC(void *,</span>
+<span id="L118"><span class="lineNum">     118</span>              :     CRYPTO_zalloc, (size_t num, const char *file, int line))</span>
+<span id="L119"><span class="lineNum">     119</span>              : #define OSSL_FUNC_CRYPTO_FREE 22</span>
+<span id="L120"><span class="lineNum">     120</span>              : OSSL_CORE_MAKE_FUNC(void,</span>
+<span id="L121"><span class="lineNum">     121</span>              :     CRYPTO_free, (void *ptr, const char *file, int line))</span>
+<span id="L122"><span class="lineNum">     122</span>              : #define OSSL_FUNC_CRYPTO_CLEAR_FREE 23</span>
+<span id="L123"><span class="lineNum">     123</span>              : OSSL_CORE_MAKE_FUNC(void,</span>
+<span id="L124"><span class="lineNum">     124</span>              :     CRYPTO_clear_free, (void *ptr, size_t num, const char *file, int line))</span>
+<span id="L125"><span class="lineNum">     125</span>              : #define OSSL_FUNC_CRYPTO_REALLOC 24</span>
+<span id="L126"><span class="lineNum">     126</span>              : OSSL_CORE_MAKE_FUNC(void *,</span>
+<span id="L127"><span class="lineNum">     127</span>              :     CRYPTO_realloc, (void *addr, size_t num, const char *file, int line))</span>
+<span id="L128"><span class="lineNum">     128</span>              : #define OSSL_FUNC_CRYPTO_CLEAR_REALLOC 25</span>
+<span id="L129"><span class="lineNum">     129</span>              : OSSL_CORE_MAKE_FUNC(void *,</span>
+<span id="L130"><span class="lineNum">     130</span>              :     CRYPTO_clear_realloc, (void *addr, size_t old_num, size_t num, const char *file, int line))</span>
+<span id="L131"><span class="lineNum">     131</span>              : #define OSSL_FUNC_CRYPTO_SECURE_MALLOC 26</span>
+<span id="L132"><span class="lineNum">     132</span>              : OSSL_CORE_MAKE_FUNC(void *,</span>
+<span id="L133"><span class="lineNum">     133</span>              :     CRYPTO_secure_malloc, (size_t num, const char *file, int line))</span>
+<span id="L134"><span class="lineNum">     134</span>              : #define OSSL_FUNC_CRYPTO_SECURE_ZALLOC 27</span>
+<span id="L135"><span class="lineNum">     135</span>              : OSSL_CORE_MAKE_FUNC(void *,</span>
+<span id="L136"><span class="lineNum">     136</span>              :     CRYPTO_secure_zalloc, (size_t num, const char *file, int line))</span>
+<span id="L137"><span class="lineNum">     137</span>              : #define OSSL_FUNC_CRYPTO_SECURE_FREE 28</span>
+<span id="L138"><span class="lineNum">     138</span>              : OSSL_CORE_MAKE_FUNC(void,</span>
+<span id="L139"><span class="lineNum">     139</span>              :     CRYPTO_secure_free, (void *ptr, const char *file, int line))</span>
+<span id="L140"><span class="lineNum">     140</span>              : #define OSSL_FUNC_CRYPTO_SECURE_CLEAR_FREE 29</span>
+<span id="L141"><span class="lineNum">     141</span>              : OSSL_CORE_MAKE_FUNC(void,</span>
+<span id="L142"><span class="lineNum">     142</span>              :     CRYPTO_secure_clear_free, (void *ptr, size_t num, const char *file, int line))</span>
+<span id="L143"><span class="lineNum">     143</span>              : #define OSSL_FUNC_CRYPTO_SECURE_ALLOCATED 30</span>
+<span id="L144"><span class="lineNum">     144</span>              : OSSL_CORE_MAKE_FUNC(int,</span>
+<span id="L145"><span class="lineNum">     145</span>              :     CRYPTO_secure_allocated, (const void *ptr))</span>
+<span id="L146"><span class="lineNum">     146</span>              : #define OSSL_FUNC_OPENSSL_CLEANSE 31</span>
+<span id="L147"><span class="lineNum">     147</span>              : OSSL_CORE_MAKE_FUNC(void,</span>
+<span id="L148"><span class="lineNum">     148</span>              :     OPENSSL_cleanse, (void *ptr, size_t len))</span>
+<span id="L149"><span class="lineNum">     149</span>              : </span>
+<span id="L150"><span class="lineNum">     150</span>              : /* Bio functions provided by the core */</span>
+<span id="L151"><span class="lineNum">     151</span>              : #define OSSL_FUNC_BIO_NEW_FILE 40</span>
+<span id="L152"><span class="lineNum">     152</span>              : #define OSSL_FUNC_BIO_NEW_MEMBUF 41</span>
+<span id="L153"><span class="lineNum">     153</span>              : #define OSSL_FUNC_BIO_READ_EX 42</span>
+<span id="L154"><span class="lineNum">     154</span>              : #define OSSL_FUNC_BIO_WRITE_EX 43</span>
+<span id="L155"><span class="lineNum">     155</span>              : #define OSSL_FUNC_BIO_UP_REF 44</span>
+<span id="L156"><span class="lineNum">     156</span>              : #define OSSL_FUNC_BIO_FREE 45</span>
+<span id="L157"><span class="lineNum">     157</span>              : #define OSSL_FUNC_BIO_VPRINTF 46</span>
+<span id="L158"><span class="lineNum">     158</span>              : #define OSSL_FUNC_BIO_VSNPRINTF 47</span>
+<span id="L159"><span class="lineNum">     159</span>              : #define OSSL_FUNC_BIO_PUTS 48</span>
+<span id="L160"><span class="lineNum">     160</span>              : #define OSSL_FUNC_BIO_GETS 49</span>
+<span id="L161"><span class="lineNum">     161</span>              : #define OSSL_FUNC_BIO_CTRL 50</span>
+<span id="L162"><span class="lineNum">     162</span>              : </span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(OSSL_CORE_BIO *, BIO_new_file, (const char *filename, const char *mode))</span></span>
+<span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(OSSL_CORE_BIO *, BIO_new_membuf, (const void *buf, int len))</span></span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(int, BIO_read_ex, (OSSL_CORE_BIO *bio, void *data, size_t data_len, size_t *bytes_read))</span></span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(int, BIO_write_ex, (OSSL_CORE_BIO *bio, const void *data, size_t data_len, size_t *written))</span></span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(int, BIO_gets, (OSSL_CORE_BIO *bio, char *buf, int size))</span></span>
+<span id="L168"><span class="lineNum">     168</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(int, BIO_puts, (OSSL_CORE_BIO *bio, const char *str))</span></span>
+<span id="L169"><span class="lineNum">     169</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(int, BIO_up_ref, (OSSL_CORE_BIO *bio))</span></span>
+<span id="L170"><span class="lineNum">     170</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(int, BIO_free, (OSSL_CORE_BIO *bio))</span></span>
+<span id="L171"><span class="lineNum">     171</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(int, BIO_vprintf, (OSSL_CORE_BIO *bio, const char *format, va_list args))</span></span>
+<span id="L172"><span class="lineNum">     172</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, BIO_vsnprintf,</span></span>
+<span id="L173"><span class="lineNum">     173</span>              :     (char *buf, size_t n, const char *fmt, va_list args))</span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(int, BIO_ctrl, (OSSL_CORE_BIO *bio, int cmd, long num, void *ptr))</span></span>
+<span id="L175"><span class="lineNum">     175</span>              : </span>
+<span id="L176"><span class="lineNum">     176</span>              : /* New seeding functions prototypes with the 101-104 series */</span>
+<span id="L177"><span class="lineNum">     177</span>              : #define OSSL_FUNC_CLEANUP_USER_ENTROPY 96</span>
+<span id="L178"><span class="lineNum">     178</span>              : #define OSSL_FUNC_CLEANUP_USER_NONCE 97</span>
+<span id="L179"><span class="lineNum">     179</span>              : #define OSSL_FUNC_GET_USER_ENTROPY 98</span>
+<span id="L180"><span class="lineNum">     180</span>              : #define OSSL_FUNC_GET_USER_NONCE 99</span>
+<span id="L181"><span class="lineNum">     181</span>              : </span>
+<span id="L182"><span class="lineNum">     182</span>              : #define OSSL_FUNC_INDICATOR_CB 95</span>
+<span id="L183"><span class="lineNum">     183</span>              : OSSL_CORE_MAKE_FUNC(void, indicator_cb, (OPENSSL_CORE_CTX *ctx, OSSL_INDICATOR_CALLBACK **cb))</span>
+<span id="L184"><span class="lineNum">     184</span>              : #define OSSL_FUNC_SELF_TEST_CB 100</span>
+<span id="L185"><span class="lineNum">     185</span>              : OSSL_CORE_MAKE_FUNC(void, self_test_cb, (OPENSSL_CORE_CTX *ctx, OSSL_CALLBACK **cb, void **cbarg))</span>
+<span id="L186"><span class="lineNum">     186</span>              : </span>
+<span id="L187"><span class="lineNum">     187</span>              : /* Functions to get seed material from the operating system */</span>
+<span id="L188"><span class="lineNum">     188</span>              : #define OSSL_FUNC_GET_ENTROPY 101</span>
+<span id="L189"><span class="lineNum">     189</span>              : #define OSSL_FUNC_CLEANUP_ENTROPY 102</span>
+<span id="L190"><span class="lineNum">     190</span>              : #define OSSL_FUNC_GET_NONCE 103</span>
+<span id="L191"><span class="lineNum">     191</span>              : #define OSSL_FUNC_CLEANUP_NONCE 104</span>
+<span id="L192"><span class="lineNum">     192</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(size_t, get_entropy, (const OSSL_CORE_HANDLE *handle, unsigned char **pout, int entropy, size_t min_len, size_t max_len))</span></span>
+<span id="L193"><span class="lineNum">     193</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(size_t, get_user_entropy, (const OSSL_CORE_HANDLE *handle, unsigned char **pout, int entropy, size_t min_len, size_t max_len))</span></span>
+<span id="L194"><span class="lineNum">     194</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(void, cleanup_entropy, (const OSSL_CORE_HANDLE *handle, unsigned char *buf, size_t len))</span></span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(void, cleanup_user_entropy, (const OSSL_CORE_HANDLE *handle, unsigned char *buf, size_t len))</span></span>
+<span id="L196"><span class="lineNum">     196</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(size_t, get_nonce, (const OSSL_CORE_HANDLE *handle, unsigned char **pout, size_t min_len, size_t max_len, const void *salt, size_t salt_len))</span></span>
+<span id="L197"><span class="lineNum">     197</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(size_t, get_user_nonce, (const OSSL_CORE_HANDLE *handle, unsigned char **pout, size_t min_len, size_t max_len, const void *salt, size_t salt_len))</span></span>
+<span id="L198"><span class="lineNum">     198</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(void, cleanup_nonce, (const OSSL_CORE_HANDLE *handle, unsigned char *buf, size_t len))</span></span>
+<span id="L199"><span class="lineNum">     199</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(void, cleanup_user_nonce, (const OSSL_CORE_HANDLE *handle, unsigned char *buf, size_t len))</span></span>
+<span id="L200"><span class="lineNum">     200</span>              : </span>
+<span id="L201"><span class="lineNum">     201</span>              : /* Functions to access the core's providers */</span>
+<span id="L202"><span class="lineNum">     202</span>              : #define OSSL_FUNC_PROVIDER_REGISTER_CHILD_CB 105</span>
+<span id="L203"><span class="lineNum">     203</span>              : #define OSSL_FUNC_PROVIDER_DEREGISTER_CHILD_CB 106</span>
+<span id="L204"><span class="lineNum">     204</span>              : #define OSSL_FUNC_PROVIDER_NAME 107</span>
+<span id="L205"><span class="lineNum">     205</span>              : #define OSSL_FUNC_PROVIDER_GET0_PROVIDER_CTX 108</span>
+<span id="L206"><span class="lineNum">     206</span>              : #define OSSL_FUNC_PROVIDER_GET0_DISPATCH 109</span>
+<span id="L207"><span class="lineNum">     207</span>              : #define OSSL_FUNC_PROVIDER_UP_REF 110</span>
+<span id="L208"><span class="lineNum">     208</span>              : #define OSSL_FUNC_PROVIDER_FREE 111</span>
+<span id="L209"><span class="lineNum">     209</span>              : </span>
+<span id="L210"><span class="lineNum">     210</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, provider_register_child_cb,</span></span>
+<span id="L211"><span class="lineNum">     211</span>              :     (const OSSL_CORE_HANDLE *handle,</span>
+<span id="L212"><span class="lineNum">     212</span>              :         int (*create_cb)(const OSSL_CORE_HANDLE *provider, void *cbdata),</span>
+<span id="L213"><span class="lineNum">     213</span>              :         int (*remove_cb)(const OSSL_CORE_HANDLE *provider, void *cbdata),</span>
+<span id="L214"><span class="lineNum">     214</span>              :         int (*global_props_cb)(const char *props, void *cbdata),</span>
+<span id="L215"><span class="lineNum">     215</span>              :         void *cbdata))</span>
+<span id="L216"><span class="lineNum">     216</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(void, provider_deregister_child_cb,</span></span>
+<span id="L217"><span class="lineNum">     217</span>              :     (const OSSL_CORE_HANDLE *handle))</span>
+<span id="L218"><span class="lineNum">     218</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(const char *, provider_name,</span></span>
+<span id="L219"><span class="lineNum">     219</span>              :     (const OSSL_CORE_HANDLE *prov))</span>
+<span id="L220"><span class="lineNum">     220</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(void *, provider_get0_provider_ctx,</span></span>
+<span id="L221"><span class="lineNum">     221</span>              :     (const OSSL_CORE_HANDLE *prov))</span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(const OSSL_DISPATCH *, provider_get0_dispatch,</span></span>
+<span id="L223"><span class="lineNum">     223</span>              :     (const OSSL_CORE_HANDLE *prov))</span>
+<span id="L224"><span class="lineNum">     224</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, provider_up_ref,</span></span>
+<span id="L225"><span class="lineNum">     225</span>              :     (const OSSL_CORE_HANDLE *prov, int activate))</span>
+<span id="L226"><span class="lineNum">     226</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, provider_free,</span></span>
+<span id="L227"><span class="lineNum">     227</span>              :     (const OSSL_CORE_HANDLE *prov, int deactivate))</span>
+<span id="L228"><span class="lineNum">     228</span>              : </span>
+<span id="L229"><span class="lineNum">     229</span>              : /* Additional error functions provided by the core */</span>
+<span id="L230"><span class="lineNum">     230</span>              : #define OSSL_FUNC_CORE_COUNT_TO_MARK 120</span>
+<span id="L231"><span class="lineNum">     231</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, core_count_to_mark, (const OSSL_CORE_HANDLE *prov))</span></span>
+<span id="L232"><span class="lineNum">     232</span>              : </span>
+<span id="L233"><span class="lineNum">     233</span>              : /* Functions provided by the provider to the Core, reserved numbers 1024-1535 */</span>
+<span id="L234"><span class="lineNum">     234</span>              : #define OSSL_FUNC_PROVIDER_TEARDOWN 1024</span>
+<span id="L235"><span class="lineNum">     235</span> <span class="tlaGNC">          32 : OSSL_CORE_MAKE_FUNC(void, provider_teardown, (void *provctx))</span></span>
+<span id="L236"><span class="lineNum">     236</span>              : #define OSSL_FUNC_PROVIDER_GETTABLE_PARAMS 1025</span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *,</span></span>
+<span id="L238"><span class="lineNum">     238</span>              :     provider_gettable_params, (void *provctx))</span>
+<span id="L239"><span class="lineNum">     239</span>              : #define OSSL_FUNC_PROVIDER_GET_PARAMS 1026</span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(int, provider_get_params, (void *provctx, OSSL_PARAM params[]))</span></span>
+<span id="L241"><span class="lineNum">     241</span>              : #define OSSL_FUNC_PROVIDER_QUERY_OPERATION 1027</span>
+<span id="L242"><span class="lineNum">     242</span> <span class="tlaGNC">          32 : OSSL_CORE_MAKE_FUNC(const OSSL_ALGORITHM *, provider_query_operation,</span></span>
+<span id="L243"><span class="lineNum">     243</span>              :     (void *provctx, int operation_id, int *no_store))</span>
+<span id="L244"><span class="lineNum">     244</span>              : #define OSSL_FUNC_PROVIDER_UNQUERY_OPERATION 1028</span>
+<span id="L245"><span class="lineNum">     245</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(void, provider_unquery_operation,</span></span>
+<span id="L246"><span class="lineNum">     246</span>              :     (void *provctx, int operation_id, const OSSL_ALGORITHM *))</span>
+<span id="L247"><span class="lineNum">     247</span>              : #define OSSL_FUNC_PROVIDER_GET_REASON_STRINGS 1029</span>
+<span id="L248"><span class="lineNum">     248</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(const OSSL_ITEM *, provider_get_reason_strings,</span></span>
+<span id="L249"><span class="lineNum">     249</span>              :     (void *provctx))</span>
+<span id="L250"><span class="lineNum">     250</span>              : #define OSSL_FUNC_PROVIDER_GET_CAPABILITIES 1030</span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaGNC">          19 : OSSL_CORE_MAKE_FUNC(int, provider_get_capabilities, (void *provctx, const char *capability, OSSL_CALLBACK *cb, void *arg))</span></span>
+<span id="L252"><span class="lineNum">     252</span>              : #define OSSL_FUNC_PROVIDER_SELF_TEST 1031</span>
+<span id="L253"><span class="lineNum">     253</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, provider_self_test, (void *provctx))</span></span>
+<span id="L254"><span class="lineNum">     254</span>              : #define OSSL_FUNC_PROVIDER_RANDOM_BYTES 1032</span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, provider_random_bytes, (void *provctx, int which, void *buf, size_t n, unsigned int strength))</span></span>
+<span id="L256"><span class="lineNum">     256</span>              : </span>
+<span id="L257"><span class="lineNum">     257</span>              : /* Libssl related functions */</span>
+<span id="L258"><span class="lineNum">     258</span>              : #define OSSL_FUNC_SSL_QUIC_TLS_CRYPTO_SEND 2001</span>
+<span id="L259"><span class="lineNum">     259</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, SSL_QUIC_TLS_crypto_send,</span></span>
+<span id="L260"><span class="lineNum">     260</span>              :     (SSL *s, const unsigned char *buf, size_t buf_len,</span>
+<span id="L261"><span class="lineNum">     261</span>              :         size_t *consumed, void *arg))</span>
+<span id="L262"><span class="lineNum">     262</span>              : #define OSSL_FUNC_SSL_QUIC_TLS_CRYPTO_RECV_RCD 2002</span>
+<span id="L263"><span class="lineNum">     263</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, SSL_QUIC_TLS_crypto_recv_rcd,</span></span>
+<span id="L264"><span class="lineNum">     264</span>              :     (SSL *s, const unsigned char **buf, size_t *bytes_read,</span>
+<span id="L265"><span class="lineNum">     265</span>              :         void *arg))</span>
+<span id="L266"><span class="lineNum">     266</span>              : #define OSSL_FUNC_SSL_QUIC_TLS_CRYPTO_RELEASE_RCD 2003</span>
+<span id="L267"><span class="lineNum">     267</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, SSL_QUIC_TLS_crypto_release_rcd,</span></span>
+<span id="L268"><span class="lineNum">     268</span>              :     (SSL *s, size_t bytes_read, void *arg))</span>
+<span id="L269"><span class="lineNum">     269</span>              : #define OSSL_FUNC_SSL_QUIC_TLS_YIELD_SECRET 2004</span>
+<span id="L270"><span class="lineNum">     270</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, SSL_QUIC_TLS_yield_secret,</span></span>
+<span id="L271"><span class="lineNum">     271</span>              :     (SSL *s, uint32_t prot_level, int direction,</span>
+<span id="L272"><span class="lineNum">     272</span>              :         const unsigned char *secret, size_t secret_len, void *arg))</span>
+<span id="L273"><span class="lineNum">     273</span>              : #define OSSL_FUNC_SSL_QUIC_TLS_GOT_TRANSPORT_PARAMS 2005</span>
+<span id="L274"><span class="lineNum">     274</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, SSL_QUIC_TLS_got_transport_params,</span></span>
+<span id="L275"><span class="lineNum">     275</span>              :     (SSL *s, const unsigned char *params, size_t params_len,</span>
+<span id="L276"><span class="lineNum">     276</span>              :         void *arg))</span>
+<span id="L277"><span class="lineNum">     277</span>              : #define OSSL_FUNC_SSL_QUIC_TLS_ALERT 2006</span>
+<span id="L278"><span class="lineNum">     278</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, SSL_QUIC_TLS_alert,</span></span>
+<span id="L279"><span class="lineNum">     279</span>              :     (SSL *s, unsigned char alert_code, void *arg))</span>
+<span id="L280"><span class="lineNum">     280</span>              : </span>
+<span id="L281"><span class="lineNum">     281</span>              : /* Operations */</span>
+<span id="L282"><span class="lineNum">     282</span>              : </span>
+<span id="L283"><span class="lineNum">     283</span>              : #define OSSL_OP_DIGEST 1</span>
+<span id="L284"><span class="lineNum">     284</span>              : #define OSSL_OP_CIPHER 2 /* Symmetric Ciphers */</span>
+<span id="L285"><span class="lineNum">     285</span>              : #define OSSL_OP_MAC 3</span>
+<span id="L286"><span class="lineNum">     286</span>              : #define OSSL_OP_KDF 4</span>
+<span id="L287"><span class="lineNum">     287</span>              : #define OSSL_OP_RAND 5</span>
+<span id="L288"><span class="lineNum">     288</span>              : #define OSSL_OP_KEYMGMT 10</span>
+<span id="L289"><span class="lineNum">     289</span>              : #define OSSL_OP_KEYEXCH 11</span>
+<span id="L290"><span class="lineNum">     290</span>              : #define OSSL_OP_SIGNATURE 12</span>
+<span id="L291"><span class="lineNum">     291</span>              : #define OSSL_OP_ASYM_CIPHER 13</span>
+<span id="L292"><span class="lineNum">     292</span>              : #define OSSL_OP_KEM 14</span>
+<span id="L293"><span class="lineNum">     293</span>              : #define OSSL_OP_SKEYMGMT 15</span>
+<span id="L294"><span class="lineNum">     294</span>              : /* New section for non-EVP operations */</span>
+<span id="L295"><span class="lineNum">     295</span>              : #define OSSL_OP_ENCODER 20</span>
+<span id="L296"><span class="lineNum">     296</span>              : #define OSSL_OP_DECODER 21</span>
+<span id="L297"><span class="lineNum">     297</span>              : #define OSSL_OP_STORE 22</span>
+<span id="L298"><span class="lineNum">     298</span>              : /* Highest known operation number */</span>
+<span id="L299"><span class="lineNum">     299</span>              : #define OSSL_OP__HIGHEST 22</span>
+<span id="L300"><span class="lineNum">     300</span>              : </span>
+<span id="L301"><span class="lineNum">     301</span>              : /* Digests */</span>
+<span id="L302"><span class="lineNum">     302</span>              : </span>
+<span id="L303"><span class="lineNum">     303</span>              : #define OSSL_FUNC_DIGEST_NEWCTX 1</span>
+<span id="L304"><span class="lineNum">     304</span>              : #define OSSL_FUNC_DIGEST_INIT 2</span>
+<span id="L305"><span class="lineNum">     305</span>              : #define OSSL_FUNC_DIGEST_UPDATE 3</span>
+<span id="L306"><span class="lineNum">     306</span>              : #define OSSL_FUNC_DIGEST_FINAL 4</span>
+<span id="L307"><span class="lineNum">     307</span>              : #define OSSL_FUNC_DIGEST_DIGEST 5</span>
+<span id="L308"><span class="lineNum">     308</span>              : #define OSSL_FUNC_DIGEST_FREECTX 6</span>
+<span id="L309"><span class="lineNum">     309</span>              : #define OSSL_FUNC_DIGEST_DUPCTX 7</span>
+<span id="L310"><span class="lineNum">     310</span>              : #define OSSL_FUNC_DIGEST_GET_PARAMS 8</span>
+<span id="L311"><span class="lineNum">     311</span>              : #define OSSL_FUNC_DIGEST_SET_CTX_PARAMS 9</span>
+<span id="L312"><span class="lineNum">     312</span>              : #define OSSL_FUNC_DIGEST_GET_CTX_PARAMS 10</span>
+<span id="L313"><span class="lineNum">     313</span>              : #define OSSL_FUNC_DIGEST_GETTABLE_PARAMS 11</span>
+<span id="L314"><span class="lineNum">     314</span>              : #define OSSL_FUNC_DIGEST_SETTABLE_CTX_PARAMS 12</span>
+<span id="L315"><span class="lineNum">     315</span>              : #define OSSL_FUNC_DIGEST_GETTABLE_CTX_PARAMS 13</span>
+<span id="L316"><span class="lineNum">     316</span>              : #define OSSL_FUNC_DIGEST_SQUEEZE 14</span>
+<span id="L317"><span class="lineNum">     317</span>              : #define OSSL_FUNC_DIGEST_COPYCTX 15</span>
+<span id="L318"><span class="lineNum">     318</span>              : #define OSSL_FUNC_DIGEST_SERIALIZE 16</span>
+<span id="L319"><span class="lineNum">     319</span>              : #define OSSL_FUNC_DIGEST_DESERIALIZE 17</span>
+<span id="L320"><span class="lineNum">     320</span>              : </span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaGNC">         510 : OSSL_CORE_MAKE_FUNC(void *, digest_newctx, (void *provctx))</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaGNC">         510 : OSSL_CORE_MAKE_FUNC(int, digest_init, (void *dctx, const OSSL_PARAM params[]))</span></span>
+<span id="L323"><span class="lineNum">     323</span> <span class="tlaGNC">         510 : OSSL_CORE_MAKE_FUNC(int, digest_update,</span></span>
+<span id="L324"><span class="lineNum">     324</span>              :     (void *dctx, const unsigned char *in, size_t inl))</span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaGNC">         510 : OSSL_CORE_MAKE_FUNC(int, digest_final,</span></span>
+<span id="L326"><span class="lineNum">     326</span>              :     (void *dctx,</span>
+<span id="L327"><span class="lineNum">     327</span>              :         unsigned char *out, size_t *outl, size_t outsz))</span>
+<span id="L328"><span class="lineNum">     328</span> <span class="tlaGNC">         150 : OSSL_CORE_MAKE_FUNC(int, digest_squeeze,</span></span>
+<span id="L329"><span class="lineNum">     329</span>              :     (void *dctx,</span>
+<span id="L330"><span class="lineNum">     330</span>              :         unsigned char *out, size_t *outl, size_t outsz))</span>
+<span id="L331"><span class="lineNum">     331</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, digest_digest,</span></span>
+<span id="L332"><span class="lineNum">     332</span>              :     (void *provctx, const unsigned char *in, size_t inl,</span>
+<span id="L333"><span class="lineNum">     333</span>              :         unsigned char *out, size_t *outl, size_t outsz))</span>
+<span id="L334"><span class="lineNum">     334</span>              : </span>
+<span id="L335"><span class="lineNum">     335</span> <span class="tlaGNC">         510 : OSSL_CORE_MAKE_FUNC(void, digest_freectx, (void *dctx))</span></span>
+<span id="L336"><span class="lineNum">     336</span> <span class="tlaGNC">         510 : OSSL_CORE_MAKE_FUNC(void *, digest_dupctx, (void *dctx))</span></span>
+<span id="L337"><span class="lineNum">     337</span> <span class="tlaGNC">         435 : OSSL_CORE_MAKE_FUNC(void, digest_copyctx, (void *outctx, void *inctx))</span></span>
+<span id="L338"><span class="lineNum">     338</span>              : </span>
+<span id="L339"><span class="lineNum">     339</span> <span class="tlaGNC">         510 : OSSL_CORE_MAKE_FUNC(int, digest_get_params, (OSSL_PARAM params[]))</span></span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaGNC">         225 : OSSL_CORE_MAKE_FUNC(int, digest_set_ctx_params,</span></span>
+<span id="L341"><span class="lineNum">     341</span>              :     (void *vctx, const OSSL_PARAM params[]))</span>
+<span id="L342"><span class="lineNum">     342</span> <span class="tlaGNC">         195 : OSSL_CORE_MAKE_FUNC(int, digest_get_ctx_params,</span></span>
+<span id="L343"><span class="lineNum">     343</span>              :     (void *vctx, OSSL_PARAM params[]))</span>
+<span id="L344"><span class="lineNum">     344</span> <span class="tlaGNC">         510 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, digest_gettable_params,</span></span>
+<span id="L345"><span class="lineNum">     345</span>              :     (void *provctx))</span>
+<span id="L346"><span class="lineNum">     346</span> <span class="tlaGNC">         225 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, digest_settable_ctx_params,</span></span>
+<span id="L347"><span class="lineNum">     347</span>              :     (void *dctx, void *provctx))</span>
+<span id="L348"><span class="lineNum">     348</span> <span class="tlaGNC">         195 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, digest_gettable_ctx_params,</span></span>
+<span id="L349"><span class="lineNum">     349</span>              :     (void *dctx, void *provctx))</span>
+<span id="L350"><span class="lineNum">     350</span> <span class="tlaGNC">         285 : OSSL_CORE_MAKE_FUNC(int, digest_serialize,</span></span>
+<span id="L351"><span class="lineNum">     351</span>              :     (void *dctx, unsigned char *out, size_t *outl))</span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaGNC">         285 : OSSL_CORE_MAKE_FUNC(int, digest_deserialize,</span></span>
+<span id="L353"><span class="lineNum">     353</span>              :     (void *dctx, const unsigned char *in, size_t inl))</span>
+<span id="L354"><span class="lineNum">     354</span>              : </span>
+<span id="L355"><span class="lineNum">     355</span>              : /* Symmetric Ciphers */</span>
+<span id="L356"><span class="lineNum">     356</span>              : </span>
+<span id="L357"><span class="lineNum">     357</span>              : #define OSSL_FUNC_CIPHER_NEWCTX 1</span>
+<span id="L358"><span class="lineNum">     358</span>              : #define OSSL_FUNC_CIPHER_ENCRYPT_INIT 2</span>
+<span id="L359"><span class="lineNum">     359</span>              : #define OSSL_FUNC_CIPHER_DECRYPT_INIT 3</span>
+<span id="L360"><span class="lineNum">     360</span>              : #define OSSL_FUNC_CIPHER_UPDATE 4</span>
+<span id="L361"><span class="lineNum">     361</span>              : #define OSSL_FUNC_CIPHER_FINAL 5</span>
+<span id="L362"><span class="lineNum">     362</span>              : #define OSSL_FUNC_CIPHER_CIPHER 6</span>
+<span id="L363"><span class="lineNum">     363</span>              : #define OSSL_FUNC_CIPHER_FREECTX 7</span>
+<span id="L364"><span class="lineNum">     364</span>              : #define OSSL_FUNC_CIPHER_DUPCTX 8</span>
+<span id="L365"><span class="lineNum">     365</span>              : #define OSSL_FUNC_CIPHER_GET_PARAMS 9</span>
+<span id="L366"><span class="lineNum">     366</span>              : #define OSSL_FUNC_CIPHER_GET_CTX_PARAMS 10</span>
+<span id="L367"><span class="lineNum">     367</span>              : #define OSSL_FUNC_CIPHER_SET_CTX_PARAMS 11</span>
+<span id="L368"><span class="lineNum">     368</span>              : #define OSSL_FUNC_CIPHER_GETTABLE_PARAMS 12</span>
+<span id="L369"><span class="lineNum">     369</span>              : #define OSSL_FUNC_CIPHER_GETTABLE_CTX_PARAMS 13</span>
+<span id="L370"><span class="lineNum">     370</span>              : #define OSSL_FUNC_CIPHER_SETTABLE_CTX_PARAMS 14</span>
+<span id="L371"><span class="lineNum">     371</span>              : #define OSSL_FUNC_CIPHER_PIPELINE_ENCRYPT_INIT 15</span>
+<span id="L372"><span class="lineNum">     372</span>              : #define OSSL_FUNC_CIPHER_PIPELINE_DECRYPT_INIT 16</span>
+<span id="L373"><span class="lineNum">     373</span>              : #define OSSL_FUNC_CIPHER_PIPELINE_UPDATE 17</span>
+<span id="L374"><span class="lineNum">     374</span>              : #define OSSL_FUNC_CIPHER_PIPELINE_FINAL 18</span>
+<span id="L375"><span class="lineNum">     375</span>              : #define OSSL_FUNC_CIPHER_ENCRYPT_SKEY_INIT 19</span>
+<span id="L376"><span class="lineNum">     376</span>              : #define OSSL_FUNC_CIPHER_DECRYPT_SKEY_INIT 20</span>
+<span id="L377"><span class="lineNum">     377</span>              : </span>
+<span id="L378"><span class="lineNum">     378</span> <span class="tlaGNC">        1632 : OSSL_CORE_MAKE_FUNC(void *, cipher_newctx, (void *provctx))</span></span>
+<span id="L379"><span class="lineNum">     379</span> <span class="tlaGNC">        1632 : OSSL_CORE_MAKE_FUNC(int, cipher_encrypt_init, (void *cctx, const unsigned char *key, size_t keylen, const unsigned char *iv, size_t ivlen, const OSSL_PARAM params[]))</span></span>
+<span id="L380"><span class="lineNum">     380</span> <span class="tlaGNC">        1632 : OSSL_CORE_MAKE_FUNC(int, cipher_decrypt_init, (void *cctx, const unsigned char *key, size_t keylen, const unsigned char *iv, size_t ivlen, const OSSL_PARAM params[]))</span></span>
+<span id="L381"><span class="lineNum">     381</span> <span class="tlaGNC">        1632 : OSSL_CORE_MAKE_FUNC(int, cipher_update,</span></span>
+<span id="L382"><span class="lineNum">     382</span>              :     (void *cctx,</span>
+<span id="L383"><span class="lineNum">     383</span>              :         unsigned char *out, size_t *outl, size_t outsize,</span>
+<span id="L384"><span class="lineNum">     384</span>              :         const unsigned char *in, size_t inl))</span>
+<span id="L385"><span class="lineNum">     385</span> <span class="tlaGNC">        1632 : OSSL_CORE_MAKE_FUNC(int, cipher_final,</span></span>
+<span id="L386"><span class="lineNum">     386</span>              :     (void *cctx,</span>
+<span id="L387"><span class="lineNum">     387</span>              :         unsigned char *out, size_t *outl, size_t outsize))</span>
+<span id="L388"><span class="lineNum">     388</span> <span class="tlaGNC">        1488 : OSSL_CORE_MAKE_FUNC(int, cipher_cipher,</span></span>
+<span id="L389"><span class="lineNum">     389</span>              :     (void *cctx,</span>
+<span id="L390"><span class="lineNum">     390</span>              :         unsigned char *out, size_t *outl, size_t outsize,</span>
+<span id="L391"><span class="lineNum">     391</span>              :         const unsigned char *in, size_t inl))</span>
+<span id="L392"><span class="lineNum">     392</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, cipher_pipeline_encrypt_init,</span></span>
+<span id="L393"><span class="lineNum">     393</span>              :     (void *cctx,</span>
+<span id="L394"><span class="lineNum">     394</span>              :         const unsigned char *key, size_t keylen,</span>
+<span id="L395"><span class="lineNum">     395</span>              :         size_t numpipes, const unsigned char **iv, size_t ivlen,</span>
+<span id="L396"><span class="lineNum">     396</span>              :         const OSSL_PARAM params[]))</span>
+<span id="L397"><span class="lineNum">     397</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, cipher_pipeline_decrypt_init,</span></span>
+<span id="L398"><span class="lineNum">     398</span>              :     (void *cctx,</span>
+<span id="L399"><span class="lineNum">     399</span>              :         const unsigned char *key, size_t keylen,</span>
+<span id="L400"><span class="lineNum">     400</span>              :         size_t numpipes, const unsigned char **iv, size_t ivlen,</span>
+<span id="L401"><span class="lineNum">     401</span>              :         const OSSL_PARAM params[]))</span>
+<span id="L402"><span class="lineNum">     402</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, cipher_pipeline_update,</span></span>
+<span id="L403"><span class="lineNum">     403</span>              :     (void *cctx, size_t numpipes,</span>
+<span id="L404"><span class="lineNum">     404</span>              :         unsigned char **out, size_t *outl, const size_t *outsize,</span>
+<span id="L405"><span class="lineNum">     405</span>              :         const unsigned char **in, const size_t *inl))</span>
+<span id="L406"><span class="lineNum">     406</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, cipher_pipeline_final,</span></span>
+<span id="L407"><span class="lineNum">     407</span>              :     (void *cctx, size_t numpipes,</span>
+<span id="L408"><span class="lineNum">     408</span>              :         unsigned char **out, size_t *outl, const size_t *outsize))</span>
+<span id="L409"><span class="lineNum">     409</span> <span class="tlaGNC">        1632 : OSSL_CORE_MAKE_FUNC(void, cipher_freectx, (void *cctx))</span></span>
+<span id="L410"><span class="lineNum">     410</span> <span class="tlaGNC">        1620 : OSSL_CORE_MAKE_FUNC(void *, cipher_dupctx, (void *cctx))</span></span>
+<span id="L411"><span class="lineNum">     411</span> <span class="tlaGNC">        1632 : OSSL_CORE_MAKE_FUNC(int, cipher_get_params, (OSSL_PARAM params[]))</span></span>
+<span id="L412"><span class="lineNum">     412</span> <span class="tlaGNC">        1632 : OSSL_CORE_MAKE_FUNC(int, cipher_get_ctx_params, (void *cctx, OSSL_PARAM params[]))</span></span>
+<span id="L413"><span class="lineNum">     413</span> <span class="tlaGNC">        1632 : OSSL_CORE_MAKE_FUNC(int, cipher_set_ctx_params, (void *cctx, const OSSL_PARAM params[]))</span></span>
+<span id="L414"><span class="lineNum">     414</span> <span class="tlaGNC">        1632 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, cipher_gettable_params,</span></span>
+<span id="L415"><span class="lineNum">     415</span>              :     (void *provctx))</span>
+<span id="L416"><span class="lineNum">     416</span> <span class="tlaGNC">        1632 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, cipher_settable_ctx_params,</span></span>
+<span id="L417"><span class="lineNum">     417</span>              :     (void *cctx, void *provctx))</span>
+<span id="L418"><span class="lineNum">     418</span> <span class="tlaGNC">        1632 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, cipher_gettable_ctx_params,</span></span>
+<span id="L419"><span class="lineNum">     419</span>              :     (void *cctx, void *provctx))</span>
+<span id="L420"><span class="lineNum">     420</span> <span class="tlaGNC">         816 : OSSL_CORE_MAKE_FUNC(int, cipher_encrypt_skey_init, (void *cctx, void *skeydata, const unsigned char *iv, size_t ivlen, const OSSL_PARAM params[]))</span></span>
+<span id="L421"><span class="lineNum">     421</span> <span class="tlaGNC">         816 : OSSL_CORE_MAKE_FUNC(int, cipher_decrypt_skey_init, (void *cctx, void *skeydata, const unsigned char *iv, size_t ivlen, const OSSL_PARAM params[]))</span></span>
+<span id="L422"><span class="lineNum">     422</span>              : </span>
+<span id="L423"><span class="lineNum">     423</span>              : /* MACs */</span>
+<span id="L424"><span class="lineNum">     424</span>              : </span>
+<span id="L425"><span class="lineNum">     425</span>              : #define OSSL_FUNC_MAC_NEWCTX 1</span>
+<span id="L426"><span class="lineNum">     426</span>              : #define OSSL_FUNC_MAC_DUPCTX 2</span>
+<span id="L427"><span class="lineNum">     427</span>              : #define OSSL_FUNC_MAC_FREECTX 3</span>
+<span id="L428"><span class="lineNum">     428</span>              : #define OSSL_FUNC_MAC_INIT 4</span>
+<span id="L429"><span class="lineNum">     429</span>              : #define OSSL_FUNC_MAC_UPDATE 5</span>
+<span id="L430"><span class="lineNum">     430</span>              : #define OSSL_FUNC_MAC_FINAL 6</span>
+<span id="L431"><span class="lineNum">     431</span>              : #define OSSL_FUNC_MAC_GET_PARAMS 7</span>
+<span id="L432"><span class="lineNum">     432</span>              : #define OSSL_FUNC_MAC_GET_CTX_PARAMS 8</span>
+<span id="L433"><span class="lineNum">     433</span>              : #define OSSL_FUNC_MAC_SET_CTX_PARAMS 9</span>
+<span id="L434"><span class="lineNum">     434</span>              : #define OSSL_FUNC_MAC_GETTABLE_PARAMS 10</span>
+<span id="L435"><span class="lineNum">     435</span>              : #define OSSL_FUNC_MAC_GETTABLE_CTX_PARAMS 11</span>
+<span id="L436"><span class="lineNum">     436</span>              : #define OSSL_FUNC_MAC_SETTABLE_CTX_PARAMS 12</span>
+<span id="L437"><span class="lineNum">     437</span>              : #define OSSL_FUNC_MAC_INIT_SKEY 13</span>
+<span id="L438"><span class="lineNum">     438</span>              : </span>
+<span id="L439"><span class="lineNum">     439</span> <span class="tlaGNC">          99 : OSSL_CORE_MAKE_FUNC(void *, mac_newctx, (void *provctx))</span></span>
+<span id="L440"><span class="lineNum">     440</span> <span class="tlaGNC">          99 : OSSL_CORE_MAKE_FUNC(void *, mac_dupctx, (void *src))</span></span>
+<span id="L441"><span class="lineNum">     441</span> <span class="tlaGNC">          99 : OSSL_CORE_MAKE_FUNC(void, mac_freectx, (void *mctx))</span></span>
+<span id="L442"><span class="lineNum">     442</span> <span class="tlaGNC">          99 : OSSL_CORE_MAKE_FUNC(int, mac_init, (void *mctx, const unsigned char *key, size_t keylen, const OSSL_PARAM params[]))</span></span>
+<span id="L443"><span class="lineNum">     443</span> <span class="tlaGNC">          99 : OSSL_CORE_MAKE_FUNC(int, mac_update,</span></span>
+<span id="L444"><span class="lineNum">     444</span>              :     (void *mctx, const unsigned char *in, size_t inl))</span>
+<span id="L445"><span class="lineNum">     445</span> <span class="tlaGNC">          99 : OSSL_CORE_MAKE_FUNC(int, mac_final,</span></span>
+<span id="L446"><span class="lineNum">     446</span>              :     (void *mctx,</span>
+<span id="L447"><span class="lineNum">     447</span>              :         unsigned char *out, size_t *outl, size_t outsize))</span>
+<span id="L448"><span class="lineNum">     448</span> <span class="tlaGNC">          22 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, mac_gettable_params, (void *provctx))</span></span>
+<span id="L449"><span class="lineNum">     449</span> <span class="tlaGNC">          77 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, mac_gettable_ctx_params,</span></span>
+<span id="L450"><span class="lineNum">     450</span>              :     (void *mctx, void *provctx))</span>
+<span id="L451"><span class="lineNum">     451</span> <span class="tlaGNC">          99 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, mac_settable_ctx_params,</span></span>
+<span id="L452"><span class="lineNum">     452</span>              :     (void *mctx, void *provctx))</span>
+<span id="L453"><span class="lineNum">     453</span> <span class="tlaGNC">          22 : OSSL_CORE_MAKE_FUNC(int, mac_get_params, (OSSL_PARAM params[]))</span></span>
+<span id="L454"><span class="lineNum">     454</span> <span class="tlaGNC">          77 : OSSL_CORE_MAKE_FUNC(int, mac_get_ctx_params,</span></span>
+<span id="L455"><span class="lineNum">     455</span>              :     (void *mctx, OSSL_PARAM params[]))</span>
+<span id="L456"><span class="lineNum">     456</span> <span class="tlaGNC">          99 : OSSL_CORE_MAKE_FUNC(int, mac_set_ctx_params,</span></span>
+<span id="L457"><span class="lineNum">     457</span>              :     (void *mctx, const OSSL_PARAM params[]))</span>
+<span id="L458"><span class="lineNum">     458</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, mac_init_skey, (void *mctx, void *key, const OSSL_PARAM params[]))</span></span>
+<span id="L459"><span class="lineNum">     459</span>              : </span>
+<span id="L460"><span class="lineNum">     460</span>              : /*-</span>
+<span id="L461"><span class="lineNum">     461</span>              :  * Symmetric key management</span>
+<span id="L462"><span class="lineNum">     462</span>              :  *</span>
+<span id="L463"><span class="lineNum">     463</span>              :  * The Key Management takes care of provider side of symmetric key objects, and</span>
+<span id="L464"><span class="lineNum">     464</span>              :  * includes essentially everything that manipulates the keys  themselves and</span>
+<span id="L465"><span class="lineNum">     465</span>              :  * their parameters.</span>
+<span id="L466"><span class="lineNum">     466</span>              :  *</span>
+<span id="L467"><span class="lineNum">     467</span>              :  * The key objects are commonly referred to as |keydata|, and it MUST be able</span>
+<span id="L468"><span class="lineNum">     468</span>              :  * to contain parameters if the key has any, and the secret key.</span>
+<span id="L469"><span class="lineNum">     469</span>              :  *</span>
+<span id="L470"><span class="lineNum">     470</span>              :  * Key objects are created with OSSL_FUNC_skeymgmt_import() (there is no</span>
+<span id="L471"><span class="lineNum">     471</span>              :  * dedicated memory allocation function), exported with</span>
+<span id="L472"><span class="lineNum">     472</span>              :  * OSSL_FUNC_skeymgmt_export() and destroyed with OSSL_FUNC_keymgmt_free().</span>
+<span id="L473"><span class="lineNum">     473</span>              :  *</span>
+<span id="L474"><span class="lineNum">     474</span>              :  */</span>
+<span id="L475"><span class="lineNum">     475</span>              : </span>
+<span id="L476"><span class="lineNum">     476</span>              : /* Key data subset selection - individual bits */</span>
+<span id="L477"><span class="lineNum">     477</span>              : #define OSSL_SKEYMGMT_SELECT_PARAMETERS 0x01</span>
+<span id="L478"><span class="lineNum">     478</span>              : #define OSSL_SKEYMGMT_SELECT_SECRET_KEY 0x02</span>
+<span id="L479"><span class="lineNum">     479</span>              : </span>
+<span id="L480"><span class="lineNum">     480</span>              : /* Key data subset selection - combinations */</span>
+<span id="L481"><span class="lineNum">     481</span>              : #define OSSL_SKEYMGMT_SELECT_ALL \</span>
+<span id="L482"><span class="lineNum">     482</span>              :     (OSSL_SKEYMGMT_SELECT_PARAMETERS | OSSL_SKEYMGMT_SELECT_SECRET_KEY)</span>
+<span id="L483"><span class="lineNum">     483</span>              : </span>
+<span id="L484"><span class="lineNum">     484</span>              : #define OSSL_FUNC_SKEYMGMT_FREE 1</span>
+<span id="L485"><span class="lineNum">     485</span>              : #define OSSL_FUNC_SKEYMGMT_IMPORT 2</span>
+<span id="L486"><span class="lineNum">     486</span>              : #define OSSL_FUNC_SKEYMGMT_EXPORT 3</span>
+<span id="L487"><span class="lineNum">     487</span>              : #define OSSL_FUNC_SKEYMGMT_GENERATE 4</span>
+<span id="L488"><span class="lineNum">     488</span>              : #define OSSL_FUNC_SKEYMGMT_GET_KEY_ID 5</span>
+<span id="L489"><span class="lineNum">     489</span>              : #define OSSL_FUNC_SKEYMGMT_IMP_SETTABLE_PARAMS 6</span>
+<span id="L490"><span class="lineNum">     490</span>              : #define OSSL_FUNC_SKEYMGMT_GEN_SETTABLE_PARAMS 7</span>
+<span id="L491"><span class="lineNum">     491</span>              : #define OSSL_FUNC_SKEYMGMT_GET_LOCAL_KEYID 8</span>
+<span id="L492"><span class="lineNum">     492</span>              : #define OSSL_FUNC_SKEYMGMT_GET_ALGORITHM_ID 9</span>
+<span id="L493"><span class="lineNum">     493</span>              : </span>
+<span id="L494"><span class="lineNum">     494</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(void, skeymgmt_free, (void *keydata))</span></span>
+<span id="L495"><span class="lineNum">     495</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *,</span></span>
+<span id="L496"><span class="lineNum">     496</span>              :     skeymgmt_imp_settable_params, (void *provctx))</span>
+<span id="L497"><span class="lineNum">     497</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(void *, skeymgmt_import, (void *provctx, int selection, const OSSL_PARAM params[]))</span></span>
+<span id="L498"><span class="lineNum">     498</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, skeymgmt_export,</span></span>
+<span id="L499"><span class="lineNum">     499</span>              :     (void *keydata, int selection,</span>
+<span id="L500"><span class="lineNum">     500</span>              :         OSSL_CALLBACK *param_cb, void *cbarg))</span>
+<span id="L501"><span class="lineNum">     501</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *,</span></span>
+<span id="L502"><span class="lineNum">     502</span>              :     skeymgmt_gen_settable_params, (void *provctx))</span>
+<span id="L503"><span class="lineNum">     503</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(void *, skeymgmt_generate, (void *provctx, const OSSL_PARAM params[]))</span></span>
+<span id="L504"><span class="lineNum">     504</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(const char *, skeymgmt_get_key_id, (void *keydata))</span></span>
+<span id="L505"><span class="lineNum">     505</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, skeymgmt_get_local_keyid,</span></span>
+<span id="L506"><span class="lineNum">     506</span>              :     (void *keydata, const unsigned char **id, size_t *len))</span>
+<span id="L507"><span class="lineNum">     507</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, skeymgmt_get_algorithm_id,</span></span>
+<span id="L508"><span class="lineNum">     508</span>              :     (void *keydata,</span>
+<span id="L509"><span class="lineNum">     509</span>              :         const unsigned char **oid, size_t *oid_len,</span>
+<span id="L510"><span class="lineNum">     510</span>              :         const unsigned char **params, size_t *params_len))</span>
+<span id="L511"><span class="lineNum">     511</span>              : </span>
+<span id="L512"><span class="lineNum">     512</span>              : /* KDFs and PRFs */</span>
+<span id="L513"><span class="lineNum">     513</span>              : </span>
+<span id="L514"><span class="lineNum">     514</span>              : #define OSSL_FUNC_KDF_NEWCTX 1</span>
+<span id="L515"><span class="lineNum">     515</span>              : #define OSSL_FUNC_KDF_DUPCTX 2</span>
+<span id="L516"><span class="lineNum">     516</span>              : #define OSSL_FUNC_KDF_FREECTX 3</span>
+<span id="L517"><span class="lineNum">     517</span>              : #define OSSL_FUNC_KDF_RESET 4</span>
+<span id="L518"><span class="lineNum">     518</span>              : #define OSSL_FUNC_KDF_DERIVE 5</span>
+<span id="L519"><span class="lineNum">     519</span>              : #define OSSL_FUNC_KDF_GETTABLE_PARAMS 6</span>
+<span id="L520"><span class="lineNum">     520</span>              : #define OSSL_FUNC_KDF_GETTABLE_CTX_PARAMS 7</span>
+<span id="L521"><span class="lineNum">     521</span>              : #define OSSL_FUNC_KDF_SETTABLE_CTX_PARAMS 8</span>
+<span id="L522"><span class="lineNum">     522</span>              : #define OSSL_FUNC_KDF_GET_PARAMS 9</span>
+<span id="L523"><span class="lineNum">     523</span>              : #define OSSL_FUNC_KDF_GET_CTX_PARAMS 10</span>
+<span id="L524"><span class="lineNum">     524</span>              : #define OSSL_FUNC_KDF_SET_CTX_PARAMS 11</span>
+<span id="L525"><span class="lineNum">     525</span>              : #define OSSL_FUNC_KDF_SET_SKEY 12</span>
+<span id="L526"><span class="lineNum">     526</span>              : #define OSSL_FUNC_KDF_DERIVE_SKEY 13</span>
+<span id="L527"><span class="lineNum">     527</span>              : #define OSSL_FUNC_KDF_DERIVE_MULTI 14</span>
+<span id="L528"><span class="lineNum">     528</span>              : #define OSSL_FUNC_KDF_GET_SKEY 15</span>
+<span id="L529"><span class="lineNum">     529</span>              : #define OSSL_FUNC_KDF_GET_IV 16</span>
+<span id="L530"><span class="lineNum">     530</span>              : </span>
+<span id="L531"><span class="lineNum">     531</span> <span class="tlaGNC">         176 : OSSL_CORE_MAKE_FUNC(void *, kdf_newctx, (void *provctx))</span></span>
+<span id="L532"><span class="lineNum">     532</span> <span class="tlaGNC">         152 : OSSL_CORE_MAKE_FUNC(void *, kdf_dupctx, (void *src))</span></span>
+<span id="L533"><span class="lineNum">     533</span> <span class="tlaGNC">         176 : OSSL_CORE_MAKE_FUNC(void, kdf_freectx, (void *kctx))</span></span>
+<span id="L534"><span class="lineNum">     534</span> <span class="tlaGNC">         176 : OSSL_CORE_MAKE_FUNC(void, kdf_reset, (void *kctx))</span></span>
+<span id="L535"><span class="lineNum">     535</span> <span class="tlaGNC">         176 : OSSL_CORE_MAKE_FUNC(int, kdf_derive, (void *kctx, unsigned char *key, size_t keylen, const OSSL_PARAM params[]))</span></span>
+<span id="L536"><span class="lineNum">     536</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, kdf_gettable_params, (void *provctx))</span></span>
+<span id="L537"><span class="lineNum">     537</span> <span class="tlaGNC">         176 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, kdf_gettable_ctx_params,</span></span>
+<span id="L538"><span class="lineNum">     538</span>              :     (void *kctx, void *provctx))</span>
+<span id="L539"><span class="lineNum">     539</span> <span class="tlaGNC">         176 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, kdf_settable_ctx_params,</span></span>
+<span id="L540"><span class="lineNum">     540</span>              :     (void *kctx, void *provctx))</span>
+<span id="L541"><span class="lineNum">     541</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, kdf_get_params, (OSSL_PARAM params[]))</span></span>
+<span id="L542"><span class="lineNum">     542</span> <span class="tlaGNC">         176 : OSSL_CORE_MAKE_FUNC(int, kdf_get_ctx_params,</span></span>
+<span id="L543"><span class="lineNum">     543</span>              :     (void *kctx, OSSL_PARAM params[]))</span>
+<span id="L544"><span class="lineNum">     544</span> <span class="tlaGNC">         176 : OSSL_CORE_MAKE_FUNC(int, kdf_set_ctx_params,</span></span>
+<span id="L545"><span class="lineNum">     545</span>              :     (void *kctx, const OSSL_PARAM params[]))</span>
+<span id="L546"><span class="lineNum">     546</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, kdf_set_skey,</span></span>
+<span id="L547"><span class="lineNum">     547</span>              :     (void *kctx, void *skeydata, const char *paramname))</span>
+<span id="L548"><span class="lineNum">     548</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(void *, kdf_derive_skey, (void *ctx, const char *key_type, void *provctx, OSSL_FUNC_skeymgmt_import_fn *import, size_t keylen, const OSSL_PARAM params[]))</span></span>
+<span id="L549"><span class="lineNum">     549</span>              : /*</span>
+<span id="L550"><span class="lineNum">     550</span>              :  * Multi-key derivation.  kdf_derive_multi() derives every key and IV at once</span>
+<span id="L551"><span class="lineNum">     551</span>              :  * and retains them in the KDF context, where kdf_freectx() releases them and</span>
+<span id="L552"><span class="lineNum">     552</span>              :  * kdf_dupctx() copies them.  The key type chosen for each purpose is reported</span>
+<span id="L553"><span class="lineNum">     553</span>              :  * through kdf_get_ctx_params(), in a parameter named after that purpose.</span>
+<span id="L554"><span class="lineNum">     554</span>              :  */</span>
+<span id="L555"><span class="lineNum">     555</span> <span class="tlaGNC">          16 : OSSL_CORE_MAKE_FUNC(int, kdf_derive_multi,</span></span>
+<span id="L556"><span class="lineNum">     556</span>              :     (void *kctx, const OSSL_PARAM params[]))</span>
+<span id="L557"><span class="lineNum">     557</span> <span class="tlaGNC">          16 : OSSL_CORE_MAKE_FUNC(void *, kdf_get_skey,</span></span>
+<span id="L558"><span class="lineNum">     558</span>              :     (void *kctx, const char *purpose, void *provctx,</span>
+<span id="L559"><span class="lineNum">     559</span>              :         OSSL_FUNC_skeymgmt_import_fn *import))</span>
+<span id="L560"><span class="lineNum">     560</span> <span class="tlaGNC">          16 : OSSL_CORE_MAKE_FUNC(int, kdf_get_iv,</span></span>
+<span id="L561"><span class="lineNum">     561</span>              :     (void *kctx, const char *purpose,</span>
+<span id="L562"><span class="lineNum">     562</span>              :         const unsigned char **pIV, size_t *pIVlen))</span>
+<span id="L563"><span class="lineNum">     563</span>              : </span>
+<span id="L564"><span class="lineNum">     564</span>              : /* RAND */</span>
+<span id="L565"><span class="lineNum">     565</span>              : </span>
+<span id="L566"><span class="lineNum">     566</span>              : #define OSSL_FUNC_RAND_NEWCTX 1</span>
+<span id="L567"><span class="lineNum">     567</span>              : #define OSSL_FUNC_RAND_FREECTX 2</span>
+<span id="L568"><span class="lineNum">     568</span>              : #define OSSL_FUNC_RAND_INSTANTIATE 3</span>
+<span id="L569"><span class="lineNum">     569</span>              : #define OSSL_FUNC_RAND_UNINSTANTIATE 4</span>
+<span id="L570"><span class="lineNum">     570</span>              : #define OSSL_FUNC_RAND_GENERATE 5</span>
+<span id="L571"><span class="lineNum">     571</span>              : #define OSSL_FUNC_RAND_RESEED 6</span>
+<span id="L572"><span class="lineNum">     572</span>              : #define OSSL_FUNC_RAND_NONCE 7</span>
+<span id="L573"><span class="lineNum">     573</span>              : #define OSSL_FUNC_RAND_ENABLE_LOCKING 8</span>
+<span id="L574"><span class="lineNum">     574</span>              : #define OSSL_FUNC_RAND_LOCK 9</span>
+<span id="L575"><span class="lineNum">     575</span>              : #define OSSL_FUNC_RAND_UNLOCK 10</span>
+<span id="L576"><span class="lineNum">     576</span>              : #define OSSL_FUNC_RAND_GETTABLE_PARAMS 11</span>
+<span id="L577"><span class="lineNum">     577</span>              : #define OSSL_FUNC_RAND_GETTABLE_CTX_PARAMS 12</span>
+<span id="L578"><span class="lineNum">     578</span>              : #define OSSL_FUNC_RAND_SETTABLE_CTX_PARAMS 13</span>
+<span id="L579"><span class="lineNum">     579</span>              : #define OSSL_FUNC_RAND_GET_PARAMS 14</span>
+<span id="L580"><span class="lineNum">     580</span>              : #define OSSL_FUNC_RAND_GET_CTX_PARAMS 15</span>
+<span id="L581"><span class="lineNum">     581</span>              : #define OSSL_FUNC_RAND_SET_CTX_PARAMS 16</span>
+<span id="L582"><span class="lineNum">     582</span>              : #define OSSL_FUNC_RAND_VERIFY_ZEROIZATION 17</span>
+<span id="L583"><span class="lineNum">     583</span>              : #define OSSL_FUNC_RAND_GET_SEED 18</span>
+<span id="L584"><span class="lineNum">     584</span>              : #define OSSL_FUNC_RAND_CLEAR_SEED 19</span>
+<span id="L585"><span class="lineNum">     585</span>              : </span>
+<span id="L586"><span class="lineNum">     586</span> <span class="tlaGNC">          97 : OSSL_CORE_MAKE_FUNC(void *, rand_newctx,</span></span>
+<span id="L587"><span class="lineNum">     587</span>              :     (void *provctx, void *parent,</span>
+<span id="L588"><span class="lineNum">     588</span>              :         const OSSL_DISPATCH *parent_calls))</span>
+<span id="L589"><span class="lineNum">     589</span> <span class="tlaGNC">          97 : OSSL_CORE_MAKE_FUNC(void, rand_freectx, (void *vctx))</span></span>
+<span id="L590"><span class="lineNum">     590</span> <span class="tlaGNC">          97 : OSSL_CORE_MAKE_FUNC(int, rand_instantiate,</span></span>
+<span id="L591"><span class="lineNum">     591</span>              :     (void *vdrbg, unsigned int strength,</span>
+<span id="L592"><span class="lineNum">     592</span>              :         int prediction_resistance,</span>
+<span id="L593"><span class="lineNum">     593</span>              :         const unsigned char *pstr, size_t pstr_len,</span>
+<span id="L594"><span class="lineNum">     594</span>              :         const OSSL_PARAM params[]))</span>
+<span id="L595"><span class="lineNum">     595</span> <span class="tlaGNC">          97 : OSSL_CORE_MAKE_FUNC(int, rand_uninstantiate, (void *vdrbg))</span></span>
+<span id="L596"><span class="lineNum">     596</span> <span class="tlaGNC">          97 : OSSL_CORE_MAKE_FUNC(int, rand_generate,</span></span>
+<span id="L597"><span class="lineNum">     597</span>              :     (void *vctx, unsigned char *out, size_t outlen,</span>
+<span id="L598"><span class="lineNum">     598</span>              :         unsigned int strength, int prediction_resistance,</span>
+<span id="L599"><span class="lineNum">     599</span>              :         const unsigned char *addin, size_t addin_len))</span>
+<span id="L600"><span class="lineNum">     600</span> <span class="tlaGNC">          85 : OSSL_CORE_MAKE_FUNC(int, rand_reseed,</span></span>
+<span id="L601"><span class="lineNum">     601</span>              :     (void *vctx, int prediction_resistance,</span>
+<span id="L602"><span class="lineNum">     602</span>              :         const unsigned char *ent, size_t ent_len,</span>
+<span id="L603"><span class="lineNum">     603</span>              :         const unsigned char *addin, size_t addin_len))</span>
+<span id="L604"><span class="lineNum">     604</span> <span class="tlaGNC">          17 : OSSL_CORE_MAKE_FUNC(size_t, rand_nonce,</span></span>
+<span id="L605"><span class="lineNum">     605</span>              :     (void *vctx, unsigned char *out, unsigned int strength,</span>
+<span id="L606"><span class="lineNum">     606</span>              :         size_t min_noncelen, size_t max_noncelen))</span>
+<span id="L607"><span class="lineNum">     607</span> <span class="tlaGNC">         109 : OSSL_CORE_MAKE_FUNC(int, rand_enable_locking, (void *vctx))</span></span>
+<span id="L608"><span class="lineNum">     608</span> <span class="tlaGNC">          97 : OSSL_CORE_MAKE_FUNC(int, rand_lock, (void *vctx))</span></span>
+<span id="L609"><span class="lineNum">     609</span> <span class="tlaGNC">          97 : OSSL_CORE_MAKE_FUNC(void, rand_unlock, (void *vctx))</span></span>
+<span id="L610"><span class="lineNum">     610</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, rand_gettable_params, (void *provctx))</span></span>
+<span id="L611"><span class="lineNum">     611</span> <span class="tlaGNC">          97 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, rand_gettable_ctx_params,</span></span>
+<span id="L612"><span class="lineNum">     612</span>              :     (void *vctx, void *provctx))</span>
+<span id="L613"><span class="lineNum">     613</span> <span class="tlaGNC">          68 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, rand_settable_ctx_params,</span></span>
+<span id="L614"><span class="lineNum">     614</span>              :     (void *vctx, void *provctx))</span>
+<span id="L615"><span class="lineNum">     615</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, rand_get_params, (OSSL_PARAM params[]))</span></span>
+<span id="L616"><span class="lineNum">     616</span> <span class="tlaGNC">         109 : OSSL_CORE_MAKE_FUNC(int, rand_get_ctx_params,</span></span>
+<span id="L617"><span class="lineNum">     617</span>              :     (void *vctx, OSSL_PARAM params[]))</span>
+<span id="L618"><span class="lineNum">     618</span> <span class="tlaGNC">          68 : OSSL_CORE_MAKE_FUNC(int, rand_set_ctx_params,</span></span>
+<span id="L619"><span class="lineNum">     619</span>              :     (void *vctx, const OSSL_PARAM params[]))</span>
+<span id="L620"><span class="lineNum">     620</span>              : OSSL_CORE_MAKE_FUNC(void, rand_set_callbacks,</span>
+<span id="L621"><span class="lineNum">     621</span>              :     (void *vctx, OSSL_INOUT_CALLBACK *get_entropy,</span>
+<span id="L622"><span class="lineNum">     622</span>              :         OSSL_CALLBACK *cleanup_entropy,</span>
+<span id="L623"><span class="lineNum">     623</span>              :         OSSL_INOUT_CALLBACK *get_nonce,</span>
+<span id="L624"><span class="lineNum">     624</span>              :         OSSL_CALLBACK *cleanup_nonce, void *arg))</span>
+<span id="L625"><span class="lineNum">     625</span> <span class="tlaGNC">          85 : OSSL_CORE_MAKE_FUNC(int, rand_verify_zeroization,</span></span>
+<span id="L626"><span class="lineNum">     626</span>              :     (void *vctx))</span>
+<span id="L627"><span class="lineNum">     627</span> <span class="tlaGNC">          97 : OSSL_CORE_MAKE_FUNC(size_t, rand_get_seed,</span></span>
+<span id="L628"><span class="lineNum">     628</span>              :     (void *vctx, unsigned char **buffer,</span>
+<span id="L629"><span class="lineNum">     629</span>              :         int entropy, size_t min_len, size_t max_len,</span>
+<span id="L630"><span class="lineNum">     630</span>              :         int prediction_resistance,</span>
+<span id="L631"><span class="lineNum">     631</span>              :         const unsigned char *adin, size_t adin_len))</span>
+<span id="L632"><span class="lineNum">     632</span> <span class="tlaGNC">          80 : OSSL_CORE_MAKE_FUNC(void, rand_clear_seed,</span></span>
+<span id="L633"><span class="lineNum">     633</span>              :     (void *vctx, unsigned char *buffer, size_t b_len))</span>
+<span id="L634"><span class="lineNum">     634</span>              : </span>
+<span id="L635"><span class="lineNum">     635</span>              : /*-</span>
+<span id="L636"><span class="lineNum">     636</span>              :  * Key management</span>
+<span id="L637"><span class="lineNum">     637</span>              :  *</span>
+<span id="L638"><span class="lineNum">     638</span>              :  * The Key Management takes care of provider side key objects, and includes</span>
+<span id="L639"><span class="lineNum">     639</span>              :  * all current functionality to create them, destroy them, set parameters</span>
+<span id="L640"><span class="lineNum">     640</span>              :  * and key material, etc, essentially everything that manipulates the keys</span>
+<span id="L641"><span class="lineNum">     641</span>              :  * themselves and their parameters.</span>
+<span id="L642"><span class="lineNum">     642</span>              :  *</span>
+<span id="L643"><span class="lineNum">     643</span>              :  * The key objects are commonly referred to as |keydata|, and it MUST be able</span>
+<span id="L644"><span class="lineNum">     644</span>              :  * to contain parameters if the key has any, the public key and the private</span>
+<span id="L645"><span class="lineNum">     645</span>              :  * key.  All parts are optional, but their presence determines what can be</span>
+<span id="L646"><span class="lineNum">     646</span>              :  * done with the key object in terms of encryption, signature, and so on.</span>
+<span id="L647"><span class="lineNum">     647</span>              :  * The assumption from libcrypto is that the key object contains any of the</span>
+<span id="L648"><span class="lineNum">     648</span>              :  * following data combinations:</span>
+<span id="L649"><span class="lineNum">     649</span>              :  *</span>
+<span id="L650"><span class="lineNum">     650</span>              :  * - parameters only</span>
+<span id="L651"><span class="lineNum">     651</span>              :  * - public key only</span>
+<span id="L652"><span class="lineNum">     652</span>              :  * - public key + private key</span>
+<span id="L653"><span class="lineNum">     653</span>              :  * - parameters + public key</span>
+<span id="L654"><span class="lineNum">     654</span>              :  * - parameters + public key + private key</span>
+<span id="L655"><span class="lineNum">     655</span>              :  *</span>
+<span id="L656"><span class="lineNum">     656</span>              :  * What &quot;parameters&quot;, &quot;public key&quot; and &quot;private key&quot; means in detail is left</span>
+<span id="L657"><span class="lineNum">     657</span>              :  * to the implementation.  In the case of DH and DSA, they would typically</span>
+<span id="L658"><span class="lineNum">     658</span>              :  * include domain parameters, while for certain variants of RSA, they would</span>
+<span id="L659"><span class="lineNum">     659</span>              :  * typically include PSS or OAEP parameters.</span>
+<span id="L660"><span class="lineNum">     660</span>              :  *</span>
+<span id="L661"><span class="lineNum">     661</span>              :  * Key objects are created with OSSL_FUNC_keymgmt_new() and destroyed with</span>
+<span id="L662"><span class="lineNum">     662</span>              :  * OSSL_FUNC_keymgmt_free().  Key objects can have data filled in with</span>
+<span id="L663"><span class="lineNum">     663</span>              :  * OSSL_FUNC_keymgmt_import().</span>
+<span id="L664"><span class="lineNum">     664</span>              :  *</span>
+<span id="L665"><span class="lineNum">     665</span>              :  * Three functions are made available to check what selection of data is</span>
+<span id="L666"><span class="lineNum">     666</span>              :  * present in a key object: OSSL_FUNC_keymgmt_has_parameters(),</span>
+<span id="L667"><span class="lineNum">     667</span>              :  * OSSL_FUNC_keymgmt_has_public_key(), and OSSL_FUNC_keymgmt_has_private_key(),</span>
+<span id="L668"><span class="lineNum">     668</span>              :  */</span>
+<span id="L669"><span class="lineNum">     669</span>              : </span>
+<span id="L670"><span class="lineNum">     670</span>              : /* Key data subset selection - individual bits */</span>
+<span id="L671"><span class="lineNum">     671</span>              : #define OSSL_KEYMGMT_SELECT_PRIVATE_KEY 0x01</span>
+<span id="L672"><span class="lineNum">     672</span>              : #define OSSL_KEYMGMT_SELECT_PUBLIC_KEY 0x02</span>
+<span id="L673"><span class="lineNum">     673</span>              : #define OSSL_KEYMGMT_SELECT_DOMAIN_PARAMETERS 0x04</span>
+<span id="L674"><span class="lineNum">     674</span>              : #define OSSL_KEYMGMT_SELECT_OTHER_PARAMETERS 0x80</span>
+<span id="L675"><span class="lineNum">     675</span>              : </span>
+<span id="L676"><span class="lineNum">     676</span>              : /* Key data subset selection - combinations */</span>
+<span id="L677"><span class="lineNum">     677</span>              : #define OSSL_KEYMGMT_SELECT_ALL_PARAMETERS \</span>
+<span id="L678"><span class="lineNum">     678</span>              :     (OSSL_KEYMGMT_SELECT_DOMAIN_PARAMETERS \</span>
+<span id="L679"><span class="lineNum">     679</span>              :         | OSSL_KEYMGMT_SELECT_OTHER_PARAMETERS)</span>
+<span id="L680"><span class="lineNum">     680</span>              : #define OSSL_KEYMGMT_SELECT_KEYPAIR \</span>
+<span id="L681"><span class="lineNum">     681</span>              :     (OSSL_KEYMGMT_SELECT_PRIVATE_KEY | OSSL_KEYMGMT_SELECT_PUBLIC_KEY)</span>
+<span id="L682"><span class="lineNum">     682</span>              : #define OSSL_KEYMGMT_SELECT_ALL \</span>
+<span id="L683"><span class="lineNum">     683</span>              :     (OSSL_KEYMGMT_SELECT_KEYPAIR | OSSL_KEYMGMT_SELECT_ALL_PARAMETERS)</span>
+<span id="L684"><span class="lineNum">     684</span>              : </span>
+<span id="L685"><span class="lineNum">     685</span>              : #define OSSL_KEYMGMT_VALIDATE_FULL_CHECK 0</span>
+<span id="L686"><span class="lineNum">     686</span>              : #define OSSL_KEYMGMT_VALIDATE_QUICK_CHECK 1</span>
+<span id="L687"><span class="lineNum">     687</span>              : </span>
+<span id="L688"><span class="lineNum">     688</span>              : /* Basic key object creation */</span>
+<span id="L689"><span class="lineNum">     689</span>              : #define OSSL_FUNC_KEYMGMT_NEW 1</span>
+<span id="L690"><span class="lineNum">     690</span> <span class="tlaGNC">         704 : OSSL_CORE_MAKE_FUNC(void *, keymgmt_new, (void *provctx))</span></span>
+<span id="L691"><span class="lineNum">     691</span>              : #define OSSL_FUNC_KEYMGMT_NEW_EX 17</span>
+<span id="L692"><span class="lineNum">     692</span> <span class="tlaGNC">         144 : OSSL_CORE_MAKE_FUNC(void *, keymgmt_new_ex, (void *provctx, const OSSL_PARAM params[]))</span></span>
+<span id="L693"><span class="lineNum">     693</span>              : </span>
+<span id="L694"><span class="lineNum">     694</span>              : /* Generation, a more complex constructor */</span>
+<span id="L695"><span class="lineNum">     695</span>              : #define OSSL_FUNC_KEYMGMT_GEN_INIT 2</span>
+<span id="L696"><span class="lineNum">     696</span>              : #define OSSL_FUNC_KEYMGMT_GEN_SET_TEMPLATE 3</span>
+<span id="L697"><span class="lineNum">     697</span>              : #define OSSL_FUNC_KEYMGMT_GEN_SET_PARAMS 4</span>
+<span id="L698"><span class="lineNum">     698</span>              : #define OSSL_FUNC_KEYMGMT_GEN_SETTABLE_PARAMS 5</span>
+<span id="L699"><span class="lineNum">     699</span>              : #define OSSL_FUNC_KEYMGMT_GEN 6</span>
+<span id="L700"><span class="lineNum">     700</span>              : #define OSSL_FUNC_KEYMGMT_GEN_CLEANUP 7</span>
+<span id="L701"><span class="lineNum">     701</span>              : #define OSSL_FUNC_KEYMGMT_GEN_GET_PARAMS 15</span>
+<span id="L702"><span class="lineNum">     702</span>              : #define OSSL_FUNC_KEYMGMT_GEN_GETTABLE_PARAMS 16</span>
+<span id="L703"><span class="lineNum">     703</span>              : </span>
+<span id="L704"><span class="lineNum">     704</span> <span class="tlaGNC">         656 : OSSL_CORE_MAKE_FUNC(void *, keymgmt_gen_init,</span></span>
+<span id="L705"><span class="lineNum">     705</span>              :     (void *provctx, int selection, const OSSL_PARAM params[]))</span>
+<span id="L706"><span class="lineNum">     706</span> <span class="tlaGNC">          96 : OSSL_CORE_MAKE_FUNC(int, keymgmt_gen_set_template,</span></span>
+<span id="L707"><span class="lineNum">     707</span>              :     (void *genctx, void *templ))</span>
+<span id="L708"><span class="lineNum">     708</span> <span class="tlaGNC">         656 : OSSL_CORE_MAKE_FUNC(int, keymgmt_gen_set_params,</span></span>
+<span id="L709"><span class="lineNum">     709</span>              :     (void *genctx, const OSSL_PARAM params[]))</span>
+<span id="L710"><span class="lineNum">     710</span> <span class="tlaGNC">         656 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *,</span></span>
+<span id="L711"><span class="lineNum">     711</span>              :     keymgmt_gen_settable_params,</span>
+<span id="L712"><span class="lineNum">     712</span>              :     (void *genctx, void *provctx))</span>
+<span id="L713"><span class="lineNum">     713</span> <span class="tlaGNC">          32 : OSSL_CORE_MAKE_FUNC(int, keymgmt_gen_get_params,</span></span>
+<span id="L714"><span class="lineNum">     714</span>              :     (void *genctx, OSSL_PARAM params[]))</span>
+<span id="L715"><span class="lineNum">     715</span> <span class="tlaGNC">          32 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, keymgmt_gen_gettable_params,</span></span>
+<span id="L716"><span class="lineNum">     716</span>              :     (void *genctx, void *provctx))</span>
+<span id="L717"><span class="lineNum">     717</span> <span class="tlaGNC">         656 : OSSL_CORE_MAKE_FUNC(void *, keymgmt_gen,</span></span>
+<span id="L718"><span class="lineNum">     718</span>              :     (void *genctx, OSSL_CALLBACK *cb, void *cbarg))</span>
+<span id="L719"><span class="lineNum">     719</span> <span class="tlaGNC">         656 : OSSL_CORE_MAKE_FUNC(void, keymgmt_gen_cleanup, (void *genctx))</span></span>
+<span id="L720"><span class="lineNum">     720</span>              : </span>
+<span id="L721"><span class="lineNum">     721</span>              : /* Key loading by object reference */</span>
+<span id="L722"><span class="lineNum">     722</span>              : #define OSSL_FUNC_KEYMGMT_LOAD 8</span>
+<span id="L723"><span class="lineNum">     723</span> <span class="tlaGNC">         480 : OSSL_CORE_MAKE_FUNC(void *, keymgmt_load,</span></span>
+<span id="L724"><span class="lineNum">     724</span>              :     (const void *reference, size_t reference_sz))</span>
+<span id="L725"><span class="lineNum">     725</span>              : </span>
+<span id="L726"><span class="lineNum">     726</span>              : /* Basic key object destruction */</span>
+<span id="L727"><span class="lineNum">     727</span>              : #define OSSL_FUNC_KEYMGMT_FREE 10</span>
+<span id="L728"><span class="lineNum">     728</span> <span class="tlaGNC">         704 : OSSL_CORE_MAKE_FUNC(void, keymgmt_free, (void *keydata))</span></span>
+<span id="L729"><span class="lineNum">     729</span>              : </span>
+<span id="L730"><span class="lineNum">     730</span>              : /* Key object information, with discovery */</span>
+<span id="L731"><span class="lineNum">     731</span>              : #define OSSL_FUNC_KEYMGMT_GET_PARAMS 11</span>
+<span id="L732"><span class="lineNum">     732</span>              : #define OSSL_FUNC_KEYMGMT_GETTABLE_PARAMS 12</span>
+<span id="L733"><span class="lineNum">     733</span> <span class="tlaGNC">         656 : OSSL_CORE_MAKE_FUNC(int, keymgmt_get_params,</span></span>
+<span id="L734"><span class="lineNum">     734</span>              :     (void *keydata, OSSL_PARAM params[]))</span>
+<span id="L735"><span class="lineNum">     735</span> <span class="tlaGNC">         656 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, keymgmt_gettable_params,</span></span>
+<span id="L736"><span class="lineNum">     736</span>              :     (void *provctx))</span>
+<span id="L737"><span class="lineNum">     737</span>              : </span>
+<span id="L738"><span class="lineNum">     738</span>              : #define OSSL_FUNC_KEYMGMT_SET_PARAMS 13</span>
+<span id="L739"><span class="lineNum">     739</span>              : #define OSSL_FUNC_KEYMGMT_SETTABLE_PARAMS 14</span>
+<span id="L740"><span class="lineNum">     740</span> <span class="tlaGNC">         368 : OSSL_CORE_MAKE_FUNC(int, keymgmt_set_params,</span></span>
+<span id="L741"><span class="lineNum">     741</span>              :     (void *keydata, const OSSL_PARAM params[]))</span>
+<span id="L742"><span class="lineNum">     742</span> <span class="tlaGNC">         368 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, keymgmt_settable_params,</span></span>
+<span id="L743"><span class="lineNum">     743</span>              :     (void *provctx))</span>
+<span id="L744"><span class="lineNum">     744</span>              : </span>
+<span id="L745"><span class="lineNum">     745</span>              : /* Key checks - discovery of supported operations */</span>
+<span id="L746"><span class="lineNum">     746</span>              : #define OSSL_FUNC_KEYMGMT_QUERY_OPERATION_NAME 20</span>
+<span id="L747"><span class="lineNum">     747</span> <span class="tlaGNC">          80 : OSSL_CORE_MAKE_FUNC(const char *, keymgmt_query_operation_name,</span></span>
+<span id="L748"><span class="lineNum">     748</span>              :     (int operation_id))</span>
+<span id="L749"><span class="lineNum">     749</span>              : </span>
+<span id="L750"><span class="lineNum">     750</span>              : /* Key checks - key data content checks */</span>
+<span id="L751"><span class="lineNum">     751</span>              : #define OSSL_FUNC_KEYMGMT_HAS 21</span>
+<span id="L752"><span class="lineNum">     752</span> <span class="tlaGNC">         704 : OSSL_CORE_MAKE_FUNC(int, keymgmt_has, (const void *keydata, int selection))</span></span>
+<span id="L753"><span class="lineNum">     753</span>              : </span>
+<span id="L754"><span class="lineNum">     754</span>              : /* Key checks - validation */</span>
+<span id="L755"><span class="lineNum">     755</span>              : #define OSSL_FUNC_KEYMGMT_VALIDATE 22</span>
+<span id="L756"><span class="lineNum">     756</span> <span class="tlaGNC">         480 : OSSL_CORE_MAKE_FUNC(int, keymgmt_validate, (const void *keydata, int selection, int checktype))</span></span>
+<span id="L757"><span class="lineNum">     757</span>              : </span>
+<span id="L758"><span class="lineNum">     758</span>              : /* Key checks - matching */</span>
+<span id="L759"><span class="lineNum">     759</span>              : #define OSSL_FUNC_KEYMGMT_MATCH 23</span>
+<span id="L760"><span class="lineNum">     760</span> <span class="tlaGNC">         656 : OSSL_CORE_MAKE_FUNC(int, keymgmt_match,</span></span>
+<span id="L761"><span class="lineNum">     761</span>              :     (const void *keydata1, const void *keydata2,</span>
+<span id="L762"><span class="lineNum">     762</span>              :         int selection))</span>
+<span id="L763"><span class="lineNum">     763</span>              : </span>
+<span id="L764"><span class="lineNum">     764</span>              : /* Import and export functions, with discovery */</span>
+<span id="L765"><span class="lineNum">     765</span>              : #define OSSL_FUNC_KEYMGMT_IMPORT 40</span>
+<span id="L766"><span class="lineNum">     766</span>              : #define OSSL_FUNC_KEYMGMT_IMPORT_TYPES 41</span>
+<span id="L767"><span class="lineNum">     767</span>              : #define OSSL_FUNC_KEYMGMT_EXPORT 42</span>
+<span id="L768"><span class="lineNum">     768</span>              : #define OSSL_FUNC_KEYMGMT_EXPORT_TYPES 43</span>
+<span id="L769"><span class="lineNum">     769</span> <span class="tlaGNC">         656 : OSSL_CORE_MAKE_FUNC(int, keymgmt_import,</span></span>
+<span id="L770"><span class="lineNum">     770</span>              :     (void *keydata, int selection, const OSSL_PARAM params[]))</span>
+<span id="L771"><span class="lineNum">     771</span> <span class="tlaGNC">         656 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, keymgmt_import_types,</span></span>
+<span id="L772"><span class="lineNum">     772</span>              :     (int selection))</span>
+<span id="L773"><span class="lineNum">     773</span> <span class="tlaGNC">         656 : OSSL_CORE_MAKE_FUNC(int, keymgmt_export,</span></span>
+<span id="L774"><span class="lineNum">     774</span>              :     (void *keydata, int selection,</span>
+<span id="L775"><span class="lineNum">     775</span>              :         OSSL_CALLBACK *param_cb, void *cbarg))</span>
+<span id="L776"><span class="lineNum">     776</span> <span class="tlaGNC">         656 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, keymgmt_export_types,</span></span>
+<span id="L777"><span class="lineNum">     777</span>              :     (int selection))</span>
+<span id="L778"><span class="lineNum">     778</span>              : </span>
+<span id="L779"><span class="lineNum">     779</span>              : /* Dup function, constructor */</span>
+<span id="L780"><span class="lineNum">     780</span>              : #define OSSL_FUNC_KEYMGMT_DUP 44</span>
+<span id="L781"><span class="lineNum">     781</span> <span class="tlaGNC">         592 : OSSL_CORE_MAKE_FUNC(void *, keymgmt_dup,</span></span>
+<span id="L782"><span class="lineNum">     782</span>              :     (const void *keydata_from, int selection))</span>
+<span id="L783"><span class="lineNum">     783</span>              : </span>
+<span id="L784"><span class="lineNum">     784</span>              : /* Extended import and export functions */</span>
+<span id="L785"><span class="lineNum">     785</span>              : #define OSSL_FUNC_KEYMGMT_IMPORT_TYPES_EX 45</span>
+<span id="L786"><span class="lineNum">     786</span>              : #define OSSL_FUNC_KEYMGMT_EXPORT_TYPES_EX 46</span>
+<span id="L787"><span class="lineNum">     787</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, keymgmt_import_types_ex,</span></span>
+<span id="L788"><span class="lineNum">     788</span>              :     (void *provctx, int selection))</span>
+<span id="L789"><span class="lineNum">     789</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, keymgmt_export_types_ex,</span></span>
+<span id="L790"><span class="lineNum">     790</span>              :     (void *provctx, int selection))</span>
+<span id="L791"><span class="lineNum">     791</span>              : </span>
+<span id="L792"><span class="lineNum">     792</span>              : /* Key Exchange */</span>
+<span id="L793"><span class="lineNum">     793</span>              : </span>
+<span id="L794"><span class="lineNum">     794</span>              : #define OSSL_FUNC_KEYEXCH_NEWCTX 1</span>
+<span id="L795"><span class="lineNum">     795</span>              : #define OSSL_FUNC_KEYEXCH_INIT 2</span>
+<span id="L796"><span class="lineNum">     796</span>              : #define OSSL_FUNC_KEYEXCH_DERIVE 3</span>
+<span id="L797"><span class="lineNum">     797</span>              : #define OSSL_FUNC_KEYEXCH_SET_PEER 4</span>
+<span id="L798"><span class="lineNum">     798</span>              : #define OSSL_FUNC_KEYEXCH_FREECTX 5</span>
+<span id="L799"><span class="lineNum">     799</span>              : #define OSSL_FUNC_KEYEXCH_DUPCTX 6</span>
+<span id="L800"><span class="lineNum">     800</span>              : #define OSSL_FUNC_KEYEXCH_SET_CTX_PARAMS 7</span>
+<span id="L801"><span class="lineNum">     801</span>              : #define OSSL_FUNC_KEYEXCH_SETTABLE_CTX_PARAMS 8</span>
+<span id="L802"><span class="lineNum">     802</span>              : #define OSSL_FUNC_KEYEXCH_GET_CTX_PARAMS 9</span>
+<span id="L803"><span class="lineNum">     803</span>              : #define OSSL_FUNC_KEYEXCH_GETTABLE_CTX_PARAMS 10</span>
+<span id="L804"><span class="lineNum">     804</span>              : #define OSSL_FUNC_KEYEXCH_DERIVE_SKEY 11</span>
+<span id="L805"><span class="lineNum">     805</span>              : </span>
+<span id="L806"><span class="lineNum">     806</span> <span class="tlaGNC">          56 : OSSL_CORE_MAKE_FUNC(void *, keyexch_newctx, (void *provctx))</span></span>
+<span id="L807"><span class="lineNum">     807</span> <span class="tlaGNC">          56 : OSSL_CORE_MAKE_FUNC(int, keyexch_init, (void *ctx, void *provkey, const OSSL_PARAM params[]))</span></span>
+<span id="L808"><span class="lineNum">     808</span> <span class="tlaGNC">          56 : OSSL_CORE_MAKE_FUNC(int, keyexch_derive, (void *ctx, unsigned char *secret, size_t *secretlen, size_t outlen))</span></span>
+<span id="L809"><span class="lineNum">     809</span> <span class="tlaGNC">          32 : OSSL_CORE_MAKE_FUNC(int, keyexch_set_peer, (void *ctx, void *provkey))</span></span>
+<span id="L810"><span class="lineNum">     810</span> <span class="tlaGNC">          56 : OSSL_CORE_MAKE_FUNC(void, keyexch_freectx, (void *ctx))</span></span>
+<span id="L811"><span class="lineNum">     811</span> <span class="tlaGNC">          56 : OSSL_CORE_MAKE_FUNC(void *, keyexch_dupctx, (void *ctx))</span></span>
+<span id="L812"><span class="lineNum">     812</span> <span class="tlaGNC">          40 : OSSL_CORE_MAKE_FUNC(int, keyexch_set_ctx_params, (void *ctx, const OSSL_PARAM params[]))</span></span>
+<span id="L813"><span class="lineNum">     813</span> <span class="tlaGNC">          40 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, keyexch_settable_ctx_params,</span></span>
+<span id="L814"><span class="lineNum">     814</span>              :     (void *ctx, void *provctx))</span>
+<span id="L815"><span class="lineNum">     815</span> <span class="tlaGNC">          56 : OSSL_CORE_MAKE_FUNC(int, keyexch_get_ctx_params, (void *ctx, OSSL_PARAM params[]))</span></span>
+<span id="L816"><span class="lineNum">     816</span> <span class="tlaGNC">          56 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, keyexch_gettable_ctx_params,</span></span>
+<span id="L817"><span class="lineNum">     817</span>              :     (void *ctx, void *provctx))</span>
+<span id="L818"><span class="lineNum">     818</span> <span class="tlaGNC">           8 : OSSL_CORE_MAKE_FUNC(void *, keyexch_derive_skey, (void *ctx, const char *key_type, void *provctx, OSSL_FUNC_skeymgmt_import_fn *import, size_t keylen, const OSSL_PARAM params[]))</span></span>
+<span id="L819"><span class="lineNum">     819</span>              : </span>
+<span id="L820"><span class="lineNum">     820</span>              : /* Signature */</span>
+<span id="L821"><span class="lineNum">     821</span>              : </span>
+<span id="L822"><span class="lineNum">     822</span>              : #define OSSL_FUNC_SIGNATURE_NEWCTX 1</span>
+<span id="L823"><span class="lineNum">     823</span>              : #define OSSL_FUNC_SIGNATURE_SIGN_INIT 2</span>
+<span id="L824"><span class="lineNum">     824</span>              : #define OSSL_FUNC_SIGNATURE_SIGN 3</span>
+<span id="L825"><span class="lineNum">     825</span>              : #define OSSL_FUNC_SIGNATURE_VERIFY_INIT 4</span>
+<span id="L826"><span class="lineNum">     826</span>              : #define OSSL_FUNC_SIGNATURE_VERIFY 5</span>
+<span id="L827"><span class="lineNum">     827</span>              : #define OSSL_FUNC_SIGNATURE_VERIFY_RECOVER_INIT 6</span>
+<span id="L828"><span class="lineNum">     828</span>              : #define OSSL_FUNC_SIGNATURE_VERIFY_RECOVER 7</span>
+<span id="L829"><span class="lineNum">     829</span>              : #define OSSL_FUNC_SIGNATURE_DIGEST_SIGN_INIT 8</span>
+<span id="L830"><span class="lineNum">     830</span>              : #define OSSL_FUNC_SIGNATURE_DIGEST_SIGN_UPDATE 9</span>
+<span id="L831"><span class="lineNum">     831</span>              : #define OSSL_FUNC_SIGNATURE_DIGEST_SIGN_FINAL 10</span>
+<span id="L832"><span class="lineNum">     832</span>              : #define OSSL_FUNC_SIGNATURE_DIGEST_SIGN 11</span>
+<span id="L833"><span class="lineNum">     833</span>              : #define OSSL_FUNC_SIGNATURE_DIGEST_VERIFY_INIT 12</span>
+<span id="L834"><span class="lineNum">     834</span>              : #define OSSL_FUNC_SIGNATURE_DIGEST_VERIFY_UPDATE 13</span>
+<span id="L835"><span class="lineNum">     835</span>              : #define OSSL_FUNC_SIGNATURE_DIGEST_VERIFY_FINAL 14</span>
+<span id="L836"><span class="lineNum">     836</span>              : #define OSSL_FUNC_SIGNATURE_DIGEST_VERIFY 15</span>
+<span id="L837"><span class="lineNum">     837</span>              : #define OSSL_FUNC_SIGNATURE_FREECTX 16</span>
+<span id="L838"><span class="lineNum">     838</span>              : #define OSSL_FUNC_SIGNATURE_DUPCTX 17</span>
+<span id="L839"><span class="lineNum">     839</span>              : #define OSSL_FUNC_SIGNATURE_GET_CTX_PARAMS 18</span>
+<span id="L840"><span class="lineNum">     840</span>              : #define OSSL_FUNC_SIGNATURE_GETTABLE_CTX_PARAMS 19</span>
+<span id="L841"><span class="lineNum">     841</span>              : #define OSSL_FUNC_SIGNATURE_SET_CTX_PARAMS 20</span>
+<span id="L842"><span class="lineNum">     842</span>              : #define OSSL_FUNC_SIGNATURE_SETTABLE_CTX_PARAMS 21</span>
+<span id="L843"><span class="lineNum">     843</span>              : #define OSSL_FUNC_SIGNATURE_GET_CTX_MD_PARAMS 22</span>
+<span id="L844"><span class="lineNum">     844</span>              : #define OSSL_FUNC_SIGNATURE_GETTABLE_CTX_MD_PARAMS 23</span>
+<span id="L845"><span class="lineNum">     845</span>              : #define OSSL_FUNC_SIGNATURE_SET_CTX_MD_PARAMS 24</span>
+<span id="L846"><span class="lineNum">     846</span>              : #define OSSL_FUNC_SIGNATURE_SETTABLE_CTX_MD_PARAMS 25</span>
+<span id="L847"><span class="lineNum">     847</span>              : #define OSSL_FUNC_SIGNATURE_QUERY_KEY_TYPES 26</span>
+<span id="L848"><span class="lineNum">     848</span>              : #define OSSL_FUNC_SIGNATURE_SIGN_MESSAGE_INIT 27</span>
+<span id="L849"><span class="lineNum">     849</span>              : #define OSSL_FUNC_SIGNATURE_SIGN_MESSAGE_UPDATE 28</span>
+<span id="L850"><span class="lineNum">     850</span>              : #define OSSL_FUNC_SIGNATURE_SIGN_MESSAGE_FINAL 29</span>
+<span id="L851"><span class="lineNum">     851</span>              : #define OSSL_FUNC_SIGNATURE_VERIFY_MESSAGE_INIT 30</span>
+<span id="L852"><span class="lineNum">     852</span>              : #define OSSL_FUNC_SIGNATURE_VERIFY_MESSAGE_UPDATE 31</span>
+<span id="L853"><span class="lineNum">     853</span>              : #define OSSL_FUNC_SIGNATURE_VERIFY_MESSAGE_FINAL 32</span>
+<span id="L854"><span class="lineNum">     854</span>              : </span>
+<span id="L855"><span class="lineNum">     855</span> <span class="tlaGNC">         649 : OSSL_CORE_MAKE_FUNC(void *, signature_newctx, (void *provctx, const char *propq))</span></span>
+<span id="L856"><span class="lineNum">     856</span> <span class="tlaGNC">         440 : OSSL_CORE_MAKE_FUNC(int, signature_sign_init, (void *ctx, void *provkey, const OSSL_PARAM params[]))</span></span>
+<span id="L857"><span class="lineNum">     857</span> <span class="tlaGNC">         605 : OSSL_CORE_MAKE_FUNC(int, signature_sign, (void *ctx, unsigned char *sig, size_t *siglen, size_t sigsize, const unsigned char *tbs, size_t tbslen))</span></span>
+<span id="L858"><span class="lineNum">     858</span> <span class="tlaGNC">         561 : OSSL_CORE_MAKE_FUNC(int, signature_sign_message_init,</span></span>
+<span id="L859"><span class="lineNum">     859</span>              :     (void *ctx, void *provkey, const OSSL_PARAM params[]))</span>
+<span id="L860"><span class="lineNum">     860</span> <span class="tlaGNC">         374 : OSSL_CORE_MAKE_FUNC(int, signature_sign_message_update,</span></span>
+<span id="L861"><span class="lineNum">     861</span>              :     (void *ctx, const unsigned char *in, size_t inlen))</span>
+<span id="L862"><span class="lineNum">     862</span> <span class="tlaGNC">         374 : OSSL_CORE_MAKE_FUNC(int, signature_sign_message_final,</span></span>
+<span id="L863"><span class="lineNum">     863</span>              :     (void *ctx, unsigned char *sig,</span>
+<span id="L864"><span class="lineNum">     864</span>              :         size_t *siglen, size_t sigsize))</span>
+<span id="L865"><span class="lineNum">     865</span> <span class="tlaGNC">         440 : OSSL_CORE_MAKE_FUNC(int, signature_verify_init, (void *ctx, void *provkey, const OSSL_PARAM params[]))</span></span>
+<span id="L866"><span class="lineNum">     866</span> <span class="tlaGNC">         605 : OSSL_CORE_MAKE_FUNC(int, signature_verify, (void *ctx, const unsigned char *sig, size_t siglen, const unsigned char *tbs, size_t tbslen))</span></span>
+<span id="L867"><span class="lineNum">     867</span> <span class="tlaGNC">         561 : OSSL_CORE_MAKE_FUNC(int, signature_verify_message_init,</span></span>
+<span id="L868"><span class="lineNum">     868</span>              :     (void *ctx, void *provkey, const OSSL_PARAM params[]))</span>
+<span id="L869"><span class="lineNum">     869</span> <span class="tlaGNC">         374 : OSSL_CORE_MAKE_FUNC(int, signature_verify_message_update,</span></span>
+<span id="L870"><span class="lineNum">     870</span>              :     (void *ctx, const unsigned char *in, size_t inlen))</span>
+<span id="L871"><span class="lineNum">     871</span>              : /*</span>
+<span id="L872"><span class="lineNum">     872</span>              :  * signature_verify_final requires that the signature to be verified against</span>
+<span id="L873"><span class="lineNum">     873</span>              :  * is specified via an OSSL_PARAM.</span>
+<span id="L874"><span class="lineNum">     874</span>              :  */</span>
+<span id="L875"><span class="lineNum">     875</span> <span class="tlaGNC">         374 : OSSL_CORE_MAKE_FUNC(int, signature_verify_message_final, (void *ctx))</span></span>
+<span id="L876"><span class="lineNum">     876</span> <span class="tlaGNC">         154 : OSSL_CORE_MAKE_FUNC(int, signature_verify_recover_init,</span></span>
+<span id="L877"><span class="lineNum">     877</span>              :     (void *ctx, void *provkey, const OSSL_PARAM params[]))</span>
+<span id="L878"><span class="lineNum">     878</span> <span class="tlaGNC">         154 : OSSL_CORE_MAKE_FUNC(int, signature_verify_recover,</span></span>
+<span id="L879"><span class="lineNum">     879</span>              :     (void *ctx, unsigned char *rout, size_t *routlen,</span>
+<span id="L880"><span class="lineNum">     880</span>              :         size_t routsize, const unsigned char *sig, size_t siglen))</span>
+<span id="L881"><span class="lineNum">     881</span> <span class="tlaGNC">         275 : OSSL_CORE_MAKE_FUNC(int, signature_digest_sign_init,</span></span>
+<span id="L882"><span class="lineNum">     882</span>              :     (void *ctx, const char *mdname, void *provkey,</span>
+<span id="L883"><span class="lineNum">     883</span>              :         const OSSL_PARAM params[]))</span>
+<span id="L884"><span class="lineNum">     884</span> <span class="tlaGNC">          88 : OSSL_CORE_MAKE_FUNC(int, signature_digest_sign_update,</span></span>
+<span id="L885"><span class="lineNum">     885</span>              :     (void *ctx, const unsigned char *data, size_t datalen))</span>
+<span id="L886"><span class="lineNum">     886</span> <span class="tlaGNC">          88 : OSSL_CORE_MAKE_FUNC(int, signature_digest_sign_final,</span></span>
+<span id="L887"><span class="lineNum">     887</span>              :     (void *ctx, unsigned char *sig, size_t *siglen,</span>
+<span id="L888"><span class="lineNum">     888</span>              :         size_t sigsize))</span>
+<span id="L889"><span class="lineNum">     889</span> <span class="tlaGNC">         187 : OSSL_CORE_MAKE_FUNC(int, signature_digest_sign,</span></span>
+<span id="L890"><span class="lineNum">     890</span>              :     (void *ctx, unsigned char *sigret, size_t *siglen,</span>
+<span id="L891"><span class="lineNum">     891</span>              :         size_t sigsize, const unsigned char *tbs, size_t tbslen))</span>
+<span id="L892"><span class="lineNum">     892</span> <span class="tlaGNC">         231 : OSSL_CORE_MAKE_FUNC(int, signature_digest_verify_init,</span></span>
+<span id="L893"><span class="lineNum">     893</span>              :     (void *ctx, const char *mdname, void *provkey,</span>
+<span id="L894"><span class="lineNum">     894</span>              :         const OSSL_PARAM params[]))</span>
+<span id="L895"><span class="lineNum">     895</span> <span class="tlaGNC">          44 : OSSL_CORE_MAKE_FUNC(int, signature_digest_verify_update,</span></span>
+<span id="L896"><span class="lineNum">     896</span>              :     (void *ctx, const unsigned char *data, size_t datalen))</span>
+<span id="L897"><span class="lineNum">     897</span> <span class="tlaGNC">          44 : OSSL_CORE_MAKE_FUNC(int, signature_digest_verify_final,</span></span>
+<span id="L898"><span class="lineNum">     898</span>              :     (void *ctx, const unsigned char *sig, size_t siglen))</span>
+<span id="L899"><span class="lineNum">     899</span> <span class="tlaGNC">         187 : OSSL_CORE_MAKE_FUNC(int, signature_digest_verify,</span></span>
+<span id="L900"><span class="lineNum">     900</span>              :     (void *ctx, const unsigned char *sig, size_t siglen,</span>
+<span id="L901"><span class="lineNum">     901</span>              :         const unsigned char *tbs, size_t tbslen))</span>
+<span id="L902"><span class="lineNum">     902</span> <span class="tlaGNC">         649 : OSSL_CORE_MAKE_FUNC(void, signature_freectx, (void *ctx))</span></span>
+<span id="L903"><span class="lineNum">     903</span> <span class="tlaGNC">         649 : OSSL_CORE_MAKE_FUNC(void *, signature_dupctx, (void *ctx))</span></span>
+<span id="L904"><span class="lineNum">     904</span> <span class="tlaGNC">         649 : OSSL_CORE_MAKE_FUNC(int, signature_get_ctx_params,</span></span>
+<span id="L905"><span class="lineNum">     905</span>              :     (void *ctx, OSSL_PARAM params[]))</span>
+<span id="L906"><span class="lineNum">     906</span> <span class="tlaGNC">         649 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, signature_gettable_ctx_params,</span></span>
+<span id="L907"><span class="lineNum">     907</span>              :     (void *ctx, void *provctx))</span>
+<span id="L908"><span class="lineNum">     908</span> <span class="tlaGNC">         649 : OSSL_CORE_MAKE_FUNC(int, signature_set_ctx_params,</span></span>
+<span id="L909"><span class="lineNum">     909</span>              :     (void *ctx, const OSSL_PARAM params[]))</span>
+<span id="L910"><span class="lineNum">     910</span> <span class="tlaGNC">         649 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, signature_settable_ctx_params,</span></span>
+<span id="L911"><span class="lineNum">     911</span>              :     (void *ctx, void *provctx))</span>
+<span id="L912"><span class="lineNum">     912</span> <span class="tlaGNC">          44 : OSSL_CORE_MAKE_FUNC(int, signature_get_ctx_md_params,</span></span>
+<span id="L913"><span class="lineNum">     913</span>              :     (void *ctx, OSSL_PARAM params[]))</span>
+<span id="L914"><span class="lineNum">     914</span> <span class="tlaGNC">          44 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, signature_gettable_ctx_md_params,</span></span>
+<span id="L915"><span class="lineNum">     915</span>              :     (void *ctx))</span>
+<span id="L916"><span class="lineNum">     916</span> <span class="tlaGNC">          44 : OSSL_CORE_MAKE_FUNC(int, signature_set_ctx_md_params,</span></span>
+<span id="L917"><span class="lineNum">     917</span>              :     (void *ctx, const OSSL_PARAM params[]))</span>
+<span id="L918"><span class="lineNum">     918</span> <span class="tlaGNC">          44 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, signature_settable_ctx_md_params,</span></span>
+<span id="L919"><span class="lineNum">     919</span>              :     (void *ctx))</span>
+<span id="L920"><span class="lineNum">     920</span> <span class="tlaGNC">         396 : OSSL_CORE_MAKE_FUNC(const char **, signature_query_key_types, (void))</span></span>
+<span id="L921"><span class="lineNum">     921</span>              : </span>
+<span id="L922"><span class="lineNum">     922</span>              : /* Asymmetric Ciphers */</span>
+<span id="L923"><span class="lineNum">     923</span>              : </span>
+<span id="L924"><span class="lineNum">     924</span>              : #define OSSL_FUNC_ASYM_CIPHER_NEWCTX 1</span>
+<span id="L925"><span class="lineNum">     925</span>              : #define OSSL_FUNC_ASYM_CIPHER_ENCRYPT_INIT 2</span>
+<span id="L926"><span class="lineNum">     926</span>              : #define OSSL_FUNC_ASYM_CIPHER_ENCRYPT 3</span>
+<span id="L927"><span class="lineNum">     927</span>              : #define OSSL_FUNC_ASYM_CIPHER_DECRYPT_INIT 4</span>
+<span id="L928"><span class="lineNum">     928</span>              : #define OSSL_FUNC_ASYM_CIPHER_DECRYPT 5</span>
+<span id="L929"><span class="lineNum">     929</span>              : #define OSSL_FUNC_ASYM_CIPHER_FREECTX 6</span>
+<span id="L930"><span class="lineNum">     930</span>              : #define OSSL_FUNC_ASYM_CIPHER_DUPCTX 7</span>
+<span id="L931"><span class="lineNum">     931</span>              : #define OSSL_FUNC_ASYM_CIPHER_GET_CTX_PARAMS 8</span>
+<span id="L932"><span class="lineNum">     932</span>              : #define OSSL_FUNC_ASYM_CIPHER_GETTABLE_CTX_PARAMS 9</span>
+<span id="L933"><span class="lineNum">     933</span>              : #define OSSL_FUNC_ASYM_CIPHER_SET_CTX_PARAMS 10</span>
+<span id="L934"><span class="lineNum">     934</span>              : #define OSSL_FUNC_ASYM_CIPHER_SETTABLE_CTX_PARAMS 11</span>
+<span id="L935"><span class="lineNum">     935</span>              : </span>
+<span id="L936"><span class="lineNum">     936</span> <span class="tlaGNC">           6 : OSSL_CORE_MAKE_FUNC(void *, asym_cipher_newctx, (void *provctx))</span></span>
+<span id="L937"><span class="lineNum">     937</span> <span class="tlaGNC">           6 : OSSL_CORE_MAKE_FUNC(int, asym_cipher_encrypt_init, (void *ctx, void *provkey, const OSSL_PARAM params[]))</span></span>
+<span id="L938"><span class="lineNum">     938</span> <span class="tlaGNC">           6 : OSSL_CORE_MAKE_FUNC(int, asym_cipher_encrypt, (void *ctx, unsigned char *out, size_t *outlen, size_t outsize, const unsigned char *in, size_t inlen))</span></span>
+<span id="L939"><span class="lineNum">     939</span> <span class="tlaGNC">           6 : OSSL_CORE_MAKE_FUNC(int, asym_cipher_decrypt_init, (void *ctx, void *provkey, const OSSL_PARAM params[]))</span></span>
+<span id="L940"><span class="lineNum">     940</span> <span class="tlaGNC">           6 : OSSL_CORE_MAKE_FUNC(int, asym_cipher_decrypt, (void *ctx, unsigned char *out, size_t *outlen, size_t outsize, const unsigned char *in, size_t inlen))</span></span>
+<span id="L941"><span class="lineNum">     941</span> <span class="tlaGNC">           6 : OSSL_CORE_MAKE_FUNC(void, asym_cipher_freectx, (void *ctx))</span></span>
+<span id="L942"><span class="lineNum">     942</span> <span class="tlaGNC">           6 : OSSL_CORE_MAKE_FUNC(void *, asym_cipher_dupctx, (void *ctx))</span></span>
+<span id="L943"><span class="lineNum">     943</span> <span class="tlaGNC">           6 : OSSL_CORE_MAKE_FUNC(int, asym_cipher_get_ctx_params,</span></span>
+<span id="L944"><span class="lineNum">     944</span>              :     (void *ctx, OSSL_PARAM params[]))</span>
+<span id="L945"><span class="lineNum">     945</span> <span class="tlaGNC">           6 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, asym_cipher_gettable_ctx_params,</span></span>
+<span id="L946"><span class="lineNum">     946</span>              :     (void *ctx, void *provctx))</span>
+<span id="L947"><span class="lineNum">     947</span> <span class="tlaGNC">           6 : OSSL_CORE_MAKE_FUNC(int, asym_cipher_set_ctx_params,</span></span>
+<span id="L948"><span class="lineNum">     948</span>              :     (void *ctx, const OSSL_PARAM params[]))</span>
+<span id="L949"><span class="lineNum">     949</span> <span class="tlaGNC">           6 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, asym_cipher_settable_ctx_params,</span></span>
+<span id="L950"><span class="lineNum">     950</span>              :     (void *ctx, void *provctx))</span>
+<span id="L951"><span class="lineNum">     951</span>              : </span>
+<span id="L952"><span class="lineNum">     952</span>              : /* Asymmetric Key encapsulation */</span>
+<span id="L953"><span class="lineNum">     953</span>              : #define OSSL_FUNC_KEM_NEWCTX 1</span>
+<span id="L954"><span class="lineNum">     954</span>              : #define OSSL_FUNC_KEM_ENCAPSULATE_INIT 2</span>
+<span id="L955"><span class="lineNum">     955</span>              : #define OSSL_FUNC_KEM_ENCAPSULATE 3</span>
+<span id="L956"><span class="lineNum">     956</span>              : #define OSSL_FUNC_KEM_DECAPSULATE_INIT 4</span>
+<span id="L957"><span class="lineNum">     957</span>              : #define OSSL_FUNC_KEM_DECAPSULATE 5</span>
+<span id="L958"><span class="lineNum">     958</span>              : #define OSSL_FUNC_KEM_FREECTX 6</span>
+<span id="L959"><span class="lineNum">     959</span>              : #define OSSL_FUNC_KEM_DUPCTX 7</span>
+<span id="L960"><span class="lineNum">     960</span>              : #define OSSL_FUNC_KEM_GET_CTX_PARAMS 8</span>
+<span id="L961"><span class="lineNum">     961</span>              : #define OSSL_FUNC_KEM_GETTABLE_CTX_PARAMS 9</span>
+<span id="L962"><span class="lineNum">     962</span>              : #define OSSL_FUNC_KEM_SET_CTX_PARAMS 10</span>
+<span id="L963"><span class="lineNum">     963</span>              : #define OSSL_FUNC_KEM_SETTABLE_CTX_PARAMS 11</span>
+<span id="L964"><span class="lineNum">     964</span>              : #define OSSL_FUNC_KEM_AUTH_ENCAPSULATE_INIT 12</span>
+<span id="L965"><span class="lineNum">     965</span>              : #define OSSL_FUNC_KEM_AUTH_DECAPSULATE_INIT 13</span>
+<span id="L966"><span class="lineNum">     966</span>              : </span>
+<span id="L967"><span class="lineNum">     967</span> <span class="tlaGNC">          28 : OSSL_CORE_MAKE_FUNC(void *, kem_newctx, (void *provctx))</span></span>
+<span id="L968"><span class="lineNum">     968</span> <span class="tlaGNC">          28 : OSSL_CORE_MAKE_FUNC(int, kem_encapsulate_init, (void *ctx, void *provkey, const OSSL_PARAM params[]))</span></span>
+<span id="L969"><span class="lineNum">     969</span> <span class="tlaGNC">           6 : OSSL_CORE_MAKE_FUNC(int, kem_auth_encapsulate_init, (void *ctx, void *provkey, void *authprivkey, const OSSL_PARAM params[]))</span></span>
+<span id="L970"><span class="lineNum">     970</span> <span class="tlaGNC">          28 : OSSL_CORE_MAKE_FUNC(int, kem_encapsulate, (void *ctx, unsigned char *out, size_t *outlen, unsigned char *secret, size_t *secretlen))</span></span>
+<span id="L971"><span class="lineNum">     971</span> <span class="tlaGNC">          28 : OSSL_CORE_MAKE_FUNC(int, kem_decapsulate_init, (void *ctx, void *provkey, const OSSL_PARAM params[]))</span></span>
+<span id="L972"><span class="lineNum">     972</span> <span class="tlaGNC">           6 : OSSL_CORE_MAKE_FUNC(int, kem_auth_decapsulate_init, (void *ctx, void *provkey, void *authpubkey, const OSSL_PARAM params[]))</span></span>
+<span id="L973"><span class="lineNum">     973</span> <span class="tlaGNC">          28 : OSSL_CORE_MAKE_FUNC(int, kem_decapsulate, (void *ctx, unsigned char *out, size_t *outlen, const unsigned char *in, size_t inlen))</span></span>
+<span id="L974"><span class="lineNum">     974</span> <span class="tlaGNC">          28 : OSSL_CORE_MAKE_FUNC(void, kem_freectx, (void *ctx))</span></span>
+<span id="L975"><span class="lineNum">     975</span> <span class="tlaGNC">           2 : OSSL_CORE_MAKE_FUNC(void *, kem_dupctx, (void *ctx))</span></span>
+<span id="L976"><span class="lineNum">     976</span> <span class="tlaGNC">           2 : OSSL_CORE_MAKE_FUNC(int, kem_get_ctx_params, (void *ctx, OSSL_PARAM params[]))</span></span>
+<span id="L977"><span class="lineNum">     977</span> <span class="tlaGNC">           2 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, kem_gettable_ctx_params,</span></span>
+<span id="L978"><span class="lineNum">     978</span>              :     (void *ctx, void *provctx))</span>
+<span id="L979"><span class="lineNum">     979</span> <span class="tlaGNC">          28 : OSSL_CORE_MAKE_FUNC(int, kem_set_ctx_params,</span></span>
+<span id="L980"><span class="lineNum">     980</span>              :     (void *ctx, const OSSL_PARAM params[]))</span>
+<span id="L981"><span class="lineNum">     981</span> <span class="tlaGNC">          28 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, kem_settable_ctx_params,</span></span>
+<span id="L982"><span class="lineNum">     982</span>              :     (void *ctx, void *provctx))</span>
+<span id="L983"><span class="lineNum">     983</span>              : </span>
+<span id="L984"><span class="lineNum">     984</span>              : /* Encoders and decoders */</span>
+<span id="L985"><span class="lineNum">     985</span>              : #define OSSL_FUNC_ENCODER_NEWCTX 1</span>
+<span id="L986"><span class="lineNum">     986</span>              : #define OSSL_FUNC_ENCODER_FREECTX 2</span>
+<span id="L987"><span class="lineNum">     987</span>              : #define OSSL_FUNC_ENCODER_GET_PARAMS 3</span>
+<span id="L988"><span class="lineNum">     988</span>              : #define OSSL_FUNC_ENCODER_GETTABLE_PARAMS 4</span>
+<span id="L989"><span class="lineNum">     989</span>              : #define OSSL_FUNC_ENCODER_SET_CTX_PARAMS 5</span>
+<span id="L990"><span class="lineNum">     990</span>              : #define OSSL_FUNC_ENCODER_SETTABLE_CTX_PARAMS 6</span>
+<span id="L991"><span class="lineNum">     991</span>              : #define OSSL_FUNC_ENCODER_DOES_SELECTION 10</span>
+<span id="L992"><span class="lineNum">     992</span>              : #define OSSL_FUNC_ENCODER_ENCODE 11</span>
+<span id="L993"><span class="lineNum">     993</span>              : #define OSSL_FUNC_ENCODER_IMPORT_OBJECT 20</span>
+<span id="L994"><span class="lineNum">     994</span>              : #define OSSL_FUNC_ENCODER_FREE_OBJECT 21</span>
+<span id="L995"><span class="lineNum">     995</span> <span class="tlaGNC">         723 : OSSL_CORE_MAKE_FUNC(void *, encoder_newctx, (void *provctx))</span></span>
+<span id="L996"><span class="lineNum">     996</span> <span class="tlaGNC">         723 : OSSL_CORE_MAKE_FUNC(void, encoder_freectx, (void *ctx))</span></span>
+<span id="L997"><span class="lineNum">     997</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, encoder_get_params, (OSSL_PARAM params[]))</span></span>
+<span id="L998"><span class="lineNum">     998</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, encoder_gettable_params,</span></span>
+<span id="L999"><span class="lineNum">     999</span>              :     (void *provctx))</span>
+<span id="L1000"><span class="lineNum">    1000</span> <span class="tlaGNC">         624 : OSSL_CORE_MAKE_FUNC(int, encoder_set_ctx_params,</span></span>
+<span id="L1001"><span class="lineNum">    1001</span>              :     (void *ctx, const OSSL_PARAM params[]))</span>
+<span id="L1002"><span class="lineNum">    1002</span> <span class="tlaGNC">         624 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, encoder_settable_ctx_params,</span></span>
+<span id="L1003"><span class="lineNum">    1003</span>              :     (void *provctx))</span>
+<span id="L1004"><span class="lineNum">    1004</span>              : </span>
+<span id="L1005"><span class="lineNum">    1005</span> <span class="tlaGNC">         636 : OSSL_CORE_MAKE_FUNC(int, encoder_does_selection,</span></span>
+<span id="L1006"><span class="lineNum">    1006</span>              :     (void *provctx, int selection))</span>
+<span id="L1007"><span class="lineNum">    1007</span> <span class="tlaGNC">         723 : OSSL_CORE_MAKE_FUNC(int, encoder_encode,</span></span>
+<span id="L1008"><span class="lineNum">    1008</span>              :     (void *ctx, OSSL_CORE_BIO *out,</span>
+<span id="L1009"><span class="lineNum">    1009</span>              :         const void *obj_raw, const OSSL_PARAM obj_abstract[],</span>
+<span id="L1010"><span class="lineNum">    1010</span>              :         int selection,</span>
+<span id="L1011"><span class="lineNum">    1011</span>              :         OSSL_PASSPHRASE_CALLBACK *cb, void *cbarg))</span>
+<span id="L1012"><span class="lineNum">    1012</span>              : </span>
+<span id="L1013"><span class="lineNum">    1013</span> <span class="tlaGNC">         723 : OSSL_CORE_MAKE_FUNC(void *, encoder_import_object,</span></span>
+<span id="L1014"><span class="lineNum">    1014</span>              :     (void *ctx, int selection, const OSSL_PARAM params[]))</span>
+<span id="L1015"><span class="lineNum">    1015</span> <span class="tlaGNC">         723 : OSSL_CORE_MAKE_FUNC(void, encoder_free_object, (void *obj))</span></span>
+<span id="L1016"><span class="lineNum">    1016</span>              : </span>
+<span id="L1017"><span class="lineNum">    1017</span>              : #define OSSL_FUNC_DECODER_NEWCTX 1</span>
+<span id="L1018"><span class="lineNum">    1018</span>              : #define OSSL_FUNC_DECODER_FREECTX 2</span>
+<span id="L1019"><span class="lineNum">    1019</span>              : #define OSSL_FUNC_DECODER_GET_PARAMS 3</span>
+<span id="L1020"><span class="lineNum">    1020</span>              : #define OSSL_FUNC_DECODER_GETTABLE_PARAMS 4</span>
+<span id="L1021"><span class="lineNum">    1021</span>              : #define OSSL_FUNC_DECODER_SET_CTX_PARAMS 5</span>
+<span id="L1022"><span class="lineNum">    1022</span>              : #define OSSL_FUNC_DECODER_SETTABLE_CTX_PARAMS 6</span>
+<span id="L1023"><span class="lineNum">    1023</span>              : #define OSSL_FUNC_DECODER_DOES_SELECTION 10</span>
+<span id="L1024"><span class="lineNum">    1024</span>              : #define OSSL_FUNC_DECODER_DECODE 11</span>
+<span id="L1025"><span class="lineNum">    1025</span>              : #define OSSL_FUNC_DECODER_EXPORT_OBJECT 20</span>
+<span id="L1026"><span class="lineNum">    1026</span> <span class="tlaGNC">         760 : OSSL_CORE_MAKE_FUNC(void *, decoder_newctx, (void *provctx))</span></span>
+<span id="L1027"><span class="lineNum">    1027</span> <span class="tlaGNC">         760 : OSSL_CORE_MAKE_FUNC(void, decoder_freectx, (void *ctx))</span></span>
+<span id="L1028"><span class="lineNum">    1028</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, decoder_get_params, (OSSL_PARAM params[]))</span></span>
+<span id="L1029"><span class="lineNum">    1029</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, decoder_gettable_params,</span></span>
+<span id="L1030"><span class="lineNum">    1030</span>              :     (void *provctx))</span>
+<span id="L1031"><span class="lineNum">    1031</span> <span class="tlaGNC">         740 : OSSL_CORE_MAKE_FUNC(int, decoder_set_ctx_params,</span></span>
+<span id="L1032"><span class="lineNum">    1032</span>              :     (void *ctx, const OSSL_PARAM params[]))</span>
+<span id="L1033"><span class="lineNum">    1033</span> <span class="tlaGNC">         740 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, decoder_settable_ctx_params,</span></span>
+<span id="L1034"><span class="lineNum">    1034</span>              :     (void *provctx))</span>
+<span id="L1035"><span class="lineNum">    1035</span>              : </span>
+<span id="L1036"><span class="lineNum">    1036</span> <span class="tlaGNC">         730 : OSSL_CORE_MAKE_FUNC(int, decoder_does_selection,</span></span>
+<span id="L1037"><span class="lineNum">    1037</span>              :     (void *provctx, int selection))</span>
+<span id="L1038"><span class="lineNum">    1038</span> <span class="tlaGNC">         760 : OSSL_CORE_MAKE_FUNC(int, decoder_decode,</span></span>
+<span id="L1039"><span class="lineNum">    1039</span>              :     (void *ctx, OSSL_CORE_BIO *in, int selection,</span>
+<span id="L1040"><span class="lineNum">    1040</span>              :         OSSL_CALLBACK *data_cb, void *data_cbarg,</span>
+<span id="L1041"><span class="lineNum">    1041</span>              :         OSSL_PASSPHRASE_CALLBACK *pw_cb, void *pw_cbarg))</span>
+<span id="L1042"><span class="lineNum">    1042</span> <span class="tlaGNC">         730 : OSSL_CORE_MAKE_FUNC(int, decoder_export_object,</span></span>
+<span id="L1043"><span class="lineNum">    1043</span>              :     (void *ctx, const void *objref, size_t objref_sz,</span>
+<span id="L1044"><span class="lineNum">    1044</span>              :         OSSL_CALLBACK *export_cb, void *export_cbarg))</span>
+<span id="L1045"><span class="lineNum">    1045</span>              : </span>
+<span id="L1046"><span class="lineNum">    1046</span>              : /*-</span>
+<span id="L1047"><span class="lineNum">    1047</span>              :  * Store</span>
+<span id="L1048"><span class="lineNum">    1048</span>              :  *</span>
+<span id="L1049"><span class="lineNum">    1049</span>              :  * Objects are scanned by using the 'open', 'load', 'eof' and 'close'</span>
+<span id="L1050"><span class="lineNum">    1050</span>              :  * functions, which implement an OSSL_STORE loader.</span>
+<span id="L1051"><span class="lineNum">    1051</span>              :  *</span>
+<span id="L1052"><span class="lineNum">    1052</span>              :  * store_load() works in a way that's very similar to the decoders, in</span>
+<span id="L1053"><span class="lineNum">    1053</span>              :  * that they pass an abstract object through a callback, either as a DER</span>
+<span id="L1054"><span class="lineNum">    1054</span>              :  * octet string or as an object reference, which libcrypto will have to</span>
+<span id="L1055"><span class="lineNum">    1055</span>              :  * deal with.</span>
+<span id="L1056"><span class="lineNum">    1056</span>              :  */</span>
+<span id="L1057"><span class="lineNum">    1057</span>              : </span>
+<span id="L1058"><span class="lineNum">    1058</span>              : #define OSSL_FUNC_STORE_OPEN 1</span>
+<span id="L1059"><span class="lineNum">    1059</span>              : #define OSSL_FUNC_STORE_ATTACH 2</span>
+<span id="L1060"><span class="lineNum">    1060</span>              : #define OSSL_FUNC_STORE_SETTABLE_CTX_PARAMS 3</span>
+<span id="L1061"><span class="lineNum">    1061</span>              : #define OSSL_FUNC_STORE_SET_CTX_PARAMS 4</span>
+<span id="L1062"><span class="lineNum">    1062</span>              : #define OSSL_FUNC_STORE_LOAD 5</span>
+<span id="L1063"><span class="lineNum">    1063</span>              : #define OSSL_FUNC_STORE_EOF 6</span>
+<span id="L1064"><span class="lineNum">    1064</span>              : #define OSSL_FUNC_STORE_CLOSE 7</span>
+<span id="L1065"><span class="lineNum">    1065</span>              : #define OSSL_FUNC_STORE_EXPORT_OBJECT 8</span>
+<span id="L1066"><span class="lineNum">    1066</span>              : #define OSSL_FUNC_STORE_DELETE 9</span>
+<span id="L1067"><span class="lineNum">    1067</span>              : #define OSSL_FUNC_STORE_OPEN_EX 10</span>
+<span id="L1068"><span class="lineNum">    1068</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(void *, store_open, (void *provctx, const char *uri))</span></span>
+<span id="L1069"><span class="lineNum">    1069</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(void *, store_attach, (void *provctx, OSSL_CORE_BIO *in))</span></span>
+<span id="L1070"><span class="lineNum">    1070</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(const OSSL_PARAM *, store_settable_ctx_params,</span></span>
+<span id="L1071"><span class="lineNum">    1071</span>              :     (void *provctx))</span>
+<span id="L1072"><span class="lineNum">    1072</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, store_set_ctx_params,</span></span>
+<span id="L1073"><span class="lineNum">    1073</span>              :     (void *loaderctx, const OSSL_PARAM params[]))</span>
+<span id="L1074"><span class="lineNum">    1074</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, store_load,</span></span>
+<span id="L1075"><span class="lineNum">    1075</span>              :     (void *loaderctx,</span>
+<span id="L1076"><span class="lineNum">    1076</span>              :         OSSL_CALLBACK *object_cb, void *object_cbarg,</span>
+<span id="L1077"><span class="lineNum">    1077</span>              :         OSSL_PASSPHRASE_CALLBACK *pw_cb, void *pw_cbarg))</span>
+<span id="L1078"><span class="lineNum">    1078</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, store_eof, (void *loaderctx))</span></span>
+<span id="L1079"><span class="lineNum">    1079</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, store_close, (void *loaderctx))</span></span>
+<span id="L1080"><span class="lineNum">    1080</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, store_export_object,</span></span>
+<span id="L1081"><span class="lineNum">    1081</span>              :     (void *loaderctx, const void *objref, size_t objref_sz,</span>
+<span id="L1082"><span class="lineNum">    1082</span>              :         OSSL_CALLBACK *export_cb, void *export_cbarg))</span>
+<span id="L1083"><span class="lineNum">    1083</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(int, store_delete,</span></span>
+<span id="L1084"><span class="lineNum">    1084</span>              :     (void *provctx, const char *uri, const OSSL_PARAM params[],</span>
+<span id="L1085"><span class="lineNum">    1085</span>              :         OSSL_PASSPHRASE_CALLBACK *pw_cb, void *pw_cbarg))</span>
+<span id="L1086"><span class="lineNum">    1086</span> <span class="tlaUNC">           0 : OSSL_CORE_MAKE_FUNC(void *, store_open_ex,</span></span>
+<span id="L1087"><span class="lineNum">    1087</span>              :     (void *provctx, const char *uri, const OSSL_PARAM params[],</span>
+<span id="L1088"><span class="lineNum">    1088</span>              :         OSSL_PASSPHRASE_CALLBACK *pw_cb, void *pw_cbarg))</span>
+<span id="L1089"><span class="lineNum">    1089</span>              : </span>
+<span id="L1090"><span class="lineNum">    1090</span>              : #ifdef __cplusplus</span>
+<span id="L1091"><span class="lineNum">    1091</span>              : }</span>
+<span id="L1092"><span class="lineNum">    1092</span>              : #endif</span>
+<span id="L1093"><span class="lineNum">    1093</span>              : </span>
+<span id="L1094"><span class="lineNum">    1094</span>              : #endif</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

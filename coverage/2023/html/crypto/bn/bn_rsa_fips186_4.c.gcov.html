@@ -1,0 +1,482 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2023) - crypto/bn/bn_rsa_fips186_4.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory crypto">crypto</a>/<a href="index.html" title="Click to go to directory bn">bn</a> - bn_rsa_fips186_4.c<span style="font-size: 80%;"> (source / <a href="bn_rsa_fips186_4.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2023)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">0.0&nbsp;%</td>
+            <td class="headerCovTableEntry">172</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:51:59</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">0.0&nbsp;%</td>
+            <td class="headerCovTableEntry">7</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2018-2023 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  * Copyright (c) 2018-2019, Oracle and/or its affiliates.  All rights reserved.</span>
+<span id="L4"><span class="lineNum">       4</span>              :  *</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L8"><span class="lineNum">       8</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L9"><span class="lineNum">       9</span>              :  */</span>
+<span id="L10"><span class="lineNum">      10</span>              : </span>
+<span id="L11"><span class="lineNum">      11</span>              : /*</span>
+<span id="L12"><span class="lineNum">      12</span>              :  * According to NIST SP800-131A &quot;Transitioning the use of cryptographic</span>
+<span id="L13"><span class="lineNum">      13</span>              :  * algorithms and key lengths&quot; Generation of 1024 bit RSA keys are no longer</span>
+<span id="L14"><span class="lineNum">      14</span>              :  * allowed for signatures (Table 2) or key transport (Table 5). In the code</span>
+<span id="L15"><span class="lineNum">      15</span>              :  * below any attempt to generate 1024 bit RSA keys will result in an error (Note</span>
+<span id="L16"><span class="lineNum">      16</span>              :  * that digital signature verification can still use deprecated 1024 bit keys).</span>
+<span id="L17"><span class="lineNum">      17</span>              :  *</span>
+<span id="L18"><span class="lineNum">      18</span>              :  * FIPS 186-4 relies on the use of the auxiliary primes p1, p2, q1 and q2 that</span>
+<span id="L19"><span class="lineNum">      19</span>              :  * must be generated before the module generates the RSA primes p and q.</span>
+<span id="L20"><span class="lineNum">      20</span>              :  * Table B.1 in FIPS 186-4 specifies RSA modulus lengths of 2048 and</span>
+<span id="L21"><span class="lineNum">      21</span>              :  * 3072 bits only, the min/max total length of the auxiliary primes.</span>
+<span id="L22"><span class="lineNum">      22</span>              :  * FIPS 186-5 Table A.1 includes an additional entry for 4096 which has been</span>
+<span id="L23"><span class="lineNum">      23</span>              :  * included here.</span>
+<span id="L24"><span class="lineNum">      24</span>              :  */</span>
+<span id="L25"><span class="lineNum">      25</span>              : #include &lt;stdio.h&gt;</span>
+<span id="L26"><span class="lineNum">      26</span>              : #include &lt;openssl/bn.h&gt;</span>
+<span id="L27"><span class="lineNum">      27</span>              : #include &quot;bn_local.h&quot;</span>
+<span id="L28"><span class="lineNum">      28</span>              : #include &quot;crypto/bn.h&quot;</span>
+<span id="L29"><span class="lineNum">      29</span>              : #include &quot;internal/nelem.h&quot;</span>
+<span id="L30"><span class="lineNum">      30</span>              : </span>
+<span id="L31"><span class="lineNum">      31</span>              : #if BN_BITS2 == 64</span>
+<span id="L32"><span class="lineNum">      32</span>              : # define BN_DEF(lo, hi) (BN_ULONG)hi&lt;&lt;32|lo</span>
+<span id="L33"><span class="lineNum">      33</span>              : #else</span>
+<span id="L34"><span class="lineNum">      34</span>              : # define BN_DEF(lo, hi) lo, hi</span>
+<span id="L35"><span class="lineNum">      35</span>              : #endif</span>
+<span id="L36"><span class="lineNum">      36</span>              : </span>
+<span id="L37"><span class="lineNum">      37</span>              : /* 1 / sqrt(2) * 2^256, rounded up */</span>
+<span id="L38"><span class="lineNum">      38</span>              : static const BN_ULONG inv_sqrt_2_val[] = {</span>
+<span id="L39"><span class="lineNum">      39</span>              :     BN_DEF(0x83339916UL, 0xED17AC85UL), BN_DEF(0x893BA84CUL, 0x1D6F60BAUL),</span>
+<span id="L40"><span class="lineNum">      40</span>              :     BN_DEF(0x754ABE9FUL, 0x597D89B3UL), BN_DEF(0xF9DE6484UL, 0xB504F333UL)</span>
+<span id="L41"><span class="lineNum">      41</span>              : };</span>
+<span id="L42"><span class="lineNum">      42</span>              : </span>
+<span id="L43"><span class="lineNum">      43</span>              : const BIGNUM ossl_bn_inv_sqrt_2 = {</span>
+<span id="L44"><span class="lineNum">      44</span>              :     (BN_ULONG *)inv_sqrt_2_val,</span>
+<span id="L45"><span class="lineNum">      45</span>              :     OSSL_NELEM(inv_sqrt_2_val),</span>
+<span id="L46"><span class="lineNum">      46</span>              :     OSSL_NELEM(inv_sqrt_2_val),</span>
+<span id="L47"><span class="lineNum">      47</span>              :     0,</span>
+<span id="L48"><span class="lineNum">      48</span>              :     BN_FLG_STATIC_DATA</span>
+<span id="L49"><span class="lineNum">      49</span>              : };</span>
+<span id="L50"><span class="lineNum">      50</span>              : </span>
+<span id="L51"><span class="lineNum">      51</span>              : /*</span>
+<span id="L52"><span class="lineNum">      52</span>              :  * Refer to FIPS 186-5 Table B.1 for minimum rounds of Miller Rabin</span>
+<span id="L53"><span class="lineNum">      53</span>              :  * required for generation of RSA aux primes (p1, p2, q1 and q2).</span>
+<span id="L54"><span class="lineNum">      54</span>              :  */</span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaUNC">           0 : static int bn_rsa_fips186_5_aux_prime_MR_rounds(int nbits)</span></span>
+<span id="L56"><span class="lineNum">      56</span>              : {</span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaUNC">           0 :     if (nbits &gt;= 4096)</span></span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaUNC">           0 :         return 44;</span></span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaUNC">           0 :     if (nbits &gt;= 3072)</span></span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaUNC">           0 :         return 41;</span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaUNC">           0 :     if (nbits &gt;= 2048)</span></span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaUNC">           0 :         return 38;</span></span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaUNC">           0 :     return 0; /* Error */</span></span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L65"><span class="lineNum">      65</span>              : </span>
+<span id="L66"><span class="lineNum">      66</span>              : /*</span>
+<span id="L67"><span class="lineNum">      67</span>              :  * Refer to FIPS 186-5 Table B.1 for minimum rounds of Miller Rabin</span>
+<span id="L68"><span class="lineNum">      68</span>              :  * required for generation of RSA primes (p and q)</span>
+<span id="L69"><span class="lineNum">      69</span>              :  */</span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaUNC">           0 : static int bn_rsa_fips186_5_prime_MR_rounds(int nbits)</span></span>
+<span id="L71"><span class="lineNum">      71</span>              : {</span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaUNC">           0 :     if (nbits &gt;= 3072)</span></span>
+<span id="L73"><span class="lineNum">      73</span> <span class="tlaUNC">           0 :         return 4;</span></span>
+<span id="L74"><span class="lineNum">      74</span> <span class="tlaUNC">           0 :     if (nbits &gt;= 2048)</span></span>
+<span id="L75"><span class="lineNum">      75</span> <span class="tlaUNC">           0 :         return 5;</span></span>
+<span id="L76"><span class="lineNum">      76</span> <span class="tlaUNC">           0 :     return 0; /* Error */</span></span>
+<span id="L77"><span class="lineNum">      77</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L78"><span class="lineNum">      78</span>              : </span>
+<span id="L79"><span class="lineNum">      79</span>              : /*</span>
+<span id="L80"><span class="lineNum">      80</span>              :  * FIPS 186-5 Table A.1. &quot;Min length of auxiliary primes p1, p2, q1, q2&quot;.</span>
+<span id="L81"><span class="lineNum">      81</span>              :  * (FIPS 186-5 has an entry for &gt;= 4096 bits).</span>
+<span id="L82"><span class="lineNum">      82</span>              :  *</span>
+<span id="L83"><span class="lineNum">      83</span>              :  * Params:</span>
+<span id="L84"><span class="lineNum">      84</span>              :  *     nbits The key size in bits.</span>
+<span id="L85"><span class="lineNum">      85</span>              :  * Returns:</span>
+<span id="L86"><span class="lineNum">      86</span>              :  *     The minimum size of the auxiliary primes or 0 if nbits is invalid.</span>
+<span id="L87"><span class="lineNum">      87</span>              :  */</span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaUNC">           0 : static int bn_rsa_fips186_5_aux_prime_min_size(int nbits)</span></span>
+<span id="L89"><span class="lineNum">      89</span>              : {</span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaUNC">           0 :     if (nbits &gt;= 4096)</span></span>
+<span id="L91"><span class="lineNum">      91</span> <span class="tlaUNC">           0 :         return 201;</span></span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaUNC">           0 :     if (nbits &gt;= 3072)</span></span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaUNC">           0 :         return 171;</span></span>
+<span id="L94"><span class="lineNum">      94</span> <span class="tlaUNC">           0 :     if (nbits &gt;= 2048)</span></span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaUNC">           0 :         return 141;</span></span>
+<span id="L96"><span class="lineNum">      96</span> <span class="tlaUNC">           0 :     return 0;</span></span>
+<span id="L97"><span class="lineNum">      97</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L98"><span class="lineNum">      98</span>              : </span>
+<span id="L99"><span class="lineNum">      99</span>              : /*</span>
+<span id="L100"><span class="lineNum">     100</span>              :  * FIPS 186-5 Table A.1 &quot;Max of len(p1) + len(p2) and</span>
+<span id="L101"><span class="lineNum">     101</span>              :  * len(q1) + len(q2) for p,q Probable Primes&quot;.</span>
+<span id="L102"><span class="lineNum">     102</span>              :  * (FIPS 186-5 has an entry for &gt;= 4096 bits).</span>
+<span id="L103"><span class="lineNum">     103</span>              :  * Params:</span>
+<span id="L104"><span class="lineNum">     104</span>              :  *     nbits The key size in bits.</span>
+<span id="L105"><span class="lineNum">     105</span>              :  * Returns:</span>
+<span id="L106"><span class="lineNum">     106</span>              :  *     The maximum length or 0 if nbits is invalid.</span>
+<span id="L107"><span class="lineNum">     107</span>              :  */</span>
+<span id="L108"><span class="lineNum">     108</span> <span class="tlaUNC">           0 : static int bn_rsa_fips186_5_aux_prime_max_sum_size_for_prob_primes(int nbits)</span></span>
+<span id="L109"><span class="lineNum">     109</span>              : {</span>
+<span id="L110"><span class="lineNum">     110</span> <span class="tlaUNC">           0 :     if (nbits &gt;= 4096)</span></span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaUNC">           0 :         return 2030;</span></span>
+<span id="L112"><span class="lineNum">     112</span> <span class="tlaUNC">           0 :     if (nbits &gt;= 3072)</span></span>
+<span id="L113"><span class="lineNum">     113</span> <span class="tlaUNC">           0 :         return 1518;</span></span>
+<span id="L114"><span class="lineNum">     114</span> <span class="tlaUNC">           0 :     if (nbits &gt;= 2048)</span></span>
+<span id="L115"><span class="lineNum">     115</span> <span class="tlaUNC">           0 :         return 1007;</span></span>
+<span id="L116"><span class="lineNum">     116</span> <span class="tlaUNC">           0 :     return 0;</span></span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L118"><span class="lineNum">     118</span>              : </span>
+<span id="L119"><span class="lineNum">     119</span>              : /*</span>
+<span id="L120"><span class="lineNum">     120</span>              :  * Find the first odd integer that is a probable prime.</span>
+<span id="L121"><span class="lineNum">     121</span>              :  *</span>
+<span id="L122"><span class="lineNum">     122</span>              :  * See section FIPS 186-4 B.3.6 (Steps 4.2/5.2).</span>
+<span id="L123"><span class="lineNum">     123</span>              :  *</span>
+<span id="L124"><span class="lineNum">     124</span>              :  * Params:</span>
+<span id="L125"><span class="lineNum">     125</span>              :  *     Xp1 The passed in starting point to find a probably prime.</span>
+<span id="L126"><span class="lineNum">     126</span>              :  *     p1 The returned probable prime (first odd integer &gt;= Xp1)</span>
+<span id="L127"><span class="lineNum">     127</span>              :  *     ctx A BN_CTX object.</span>
+<span id="L128"><span class="lineNum">     128</span>              :  *     rounds The number of Miller Rabin rounds</span>
+<span id="L129"><span class="lineNum">     129</span>              :  *     cb An optional BIGNUM callback.</span>
+<span id="L130"><span class="lineNum">     130</span>              :  * Returns: 1 on success otherwise it returns 0.</span>
+<span id="L131"><span class="lineNum">     131</span>              :  */</span>
+<span id="L132"><span class="lineNum">     132</span> <span class="tlaUNC">           0 : static int bn_rsa_fips186_4_find_aux_prob_prime(const BIGNUM *Xp1,</span></span>
+<span id="L133"><span class="lineNum">     133</span>              :                                                 BIGNUM *p1, BN_CTX *ctx,</span>
+<span id="L134"><span class="lineNum">     134</span>              :                                                 int rounds,</span>
+<span id="L135"><span class="lineNum">     135</span>              :                                                 BN_GENCB *cb)</span>
+<span id="L136"><span class="lineNum">     136</span>              : {</span>
+<span id="L137"><span class="lineNum">     137</span> <span class="tlaUNC">           0 :     int ret = 0;</span></span>
+<span id="L138"><span class="lineNum">     138</span> <span class="tlaUNC">           0 :     int i = 0;</span></span>
+<span id="L139"><span class="lineNum">     139</span> <span class="tlaUNC">           0 :     int tmp = 0;</span></span>
+<span id="L140"><span class="lineNum">     140</span>              : </span>
+<span id="L141"><span class="lineNum">     141</span> <span class="tlaUNC">           0 :     if (BN_copy(p1, Xp1) == NULL)</span></span>
+<span id="L142"><span class="lineNum">     142</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L143"><span class="lineNum">     143</span> <span class="tlaUNC">           0 :     BN_set_flags(p1, BN_FLG_CONSTTIME);</span></span>
+<span id="L144"><span class="lineNum">     144</span>              : </span>
+<span id="L145"><span class="lineNum">     145</span>              :     /* Find the first odd number &gt;= Xp1 that is probably prime */</span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaUNC">           0 :     for (;;) {</span></span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaUNC">           0 :         i++;</span></span>
+<span id="L148"><span class="lineNum">     148</span> <span class="tlaUNC">           0 :         BN_GENCB_call(cb, 0, i);</span></span>
+<span id="L149"><span class="lineNum">     149</span>              :         /* MR test with trial division */</span>
+<span id="L150"><span class="lineNum">     150</span> <span class="tlaUNC">           0 :         tmp = ossl_bn_check_generated_prime(p1, rounds, ctx, cb);</span></span>
+<span id="L151"><span class="lineNum">     151</span> <span class="tlaUNC">           0 :         if (tmp &gt; 0)</span></span>
+<span id="L152"><span class="lineNum">     152</span> <span class="tlaUNC">           0 :             break;</span></span>
+<span id="L153"><span class="lineNum">     153</span> <span class="tlaUNC">           0 :         if (tmp &lt; 0)</span></span>
+<span id="L154"><span class="lineNum">     154</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L155"><span class="lineNum">     155</span>              :         /* Get next odd number */</span>
+<span id="L156"><span class="lineNum">     156</span> <span class="tlaUNC">           0 :         if (!BN_add_word(p1, 2))</span></span>
+<span id="L157"><span class="lineNum">     157</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L158"><span class="lineNum">     158</span>              :     }</span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaUNC">           0 :     BN_GENCB_call(cb, 2, i);</span></span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaUNC">           0 :     ret = 1;</span></span>
+<span id="L161"><span class="lineNum">     161</span>              : err:</span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L164"><span class="lineNum">     164</span>              : </span>
+<span id="L165"><span class="lineNum">     165</span>              : /*</span>
+<span id="L166"><span class="lineNum">     166</span>              :  * Generate a probable prime (p or q).</span>
+<span id="L167"><span class="lineNum">     167</span>              :  *</span>
+<span id="L168"><span class="lineNum">     168</span>              :  * See FIPS 186-4 B.3.6 (Steps 4 &amp; 5)</span>
+<span id="L169"><span class="lineNum">     169</span>              :  *</span>
+<span id="L170"><span class="lineNum">     170</span>              :  * Params:</span>
+<span id="L171"><span class="lineNum">     171</span>              :  *     p The returned probable prime.</span>
+<span id="L172"><span class="lineNum">     172</span>              :  *     Xpout An optionally returned random number used during generation of p.</span>
+<span id="L173"><span class="lineNum">     173</span>              :  *     p1, p2 The returned auxiliary primes. If NULL they are not returned.</span>
+<span id="L174"><span class="lineNum">     174</span>              :  *     Xp An optional passed in value (that is random number used during</span>
+<span id="L175"><span class="lineNum">     175</span>              :  *        generation of p).</span>
+<span id="L176"><span class="lineNum">     176</span>              :  *     Xp1, Xp2 Optional passed in values that are normally generated</span>
+<span id="L177"><span class="lineNum">     177</span>              :  *              internally. Used to find p1, p2.</span>
+<span id="L178"><span class="lineNum">     178</span>              :  *     nlen The bit length of the modulus (the key size).</span>
+<span id="L179"><span class="lineNum">     179</span>              :  *     e The public exponent.</span>
+<span id="L180"><span class="lineNum">     180</span>              :  *     ctx A BN_CTX object.</span>
+<span id="L181"><span class="lineNum">     181</span>              :  *     cb An optional BIGNUM callback.</span>
+<span id="L182"><span class="lineNum">     182</span>              :  * Returns: 1 on success otherwise it returns 0.</span>
+<span id="L183"><span class="lineNum">     183</span>              :  */</span>
+<span id="L184"><span class="lineNum">     184</span> <span class="tlaUNC">           0 : int ossl_bn_rsa_fips186_4_gen_prob_primes(BIGNUM *p, BIGNUM *Xpout,</span></span>
+<span id="L185"><span class="lineNum">     185</span>              :                                           BIGNUM *p1, BIGNUM *p2,</span>
+<span id="L186"><span class="lineNum">     186</span>              :                                           const BIGNUM *Xp, const BIGNUM *Xp1,</span>
+<span id="L187"><span class="lineNum">     187</span>              :                                           const BIGNUM *Xp2, int nlen,</span>
+<span id="L188"><span class="lineNum">     188</span>              :                                           const BIGNUM *e, BN_CTX *ctx,</span>
+<span id="L189"><span class="lineNum">     189</span>              :                                           BN_GENCB *cb)</span>
+<span id="L190"><span class="lineNum">     190</span>              : {</span>
+<span id="L191"><span class="lineNum">     191</span> <span class="tlaUNC">           0 :     int ret = 0;</span></span>
+<span id="L192"><span class="lineNum">     192</span> <span class="tlaUNC">           0 :     BIGNUM *p1i = NULL, *p2i = NULL, *Xp1i = NULL, *Xp2i = NULL;</span></span>
+<span id="L193"><span class="lineNum">     193</span>              :     int bitlen, rounds;</span>
+<span id="L194"><span class="lineNum">     194</span>              : </span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaUNC">           0 :     if (p == NULL || Xpout == NULL)</span></span>
+<span id="L196"><span class="lineNum">     196</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L197"><span class="lineNum">     197</span>              : </span>
+<span id="L198"><span class="lineNum">     198</span> <span class="tlaUNC">           0 :     BN_CTX_start(ctx);</span></span>
+<span id="L199"><span class="lineNum">     199</span>              : </span>
+<span id="L200"><span class="lineNum">     200</span> <span class="tlaUNC">           0 :     p1i = (p1 != NULL) ? p1 : BN_CTX_get(ctx);</span></span>
+<span id="L201"><span class="lineNum">     201</span> <span class="tlaUNC">           0 :     p2i = (p2 != NULL) ? p2 : BN_CTX_get(ctx);</span></span>
+<span id="L202"><span class="lineNum">     202</span> <span class="tlaUNC">           0 :     Xp1i = (Xp1 != NULL) ? (BIGNUM *)Xp1 : BN_CTX_get(ctx);</span></span>
+<span id="L203"><span class="lineNum">     203</span> <span class="tlaUNC">           0 :     Xp2i = (Xp2 != NULL) ? (BIGNUM *)Xp2 : BN_CTX_get(ctx);</span></span>
+<span id="L204"><span class="lineNum">     204</span> <span class="tlaUNC">           0 :     if (p1i == NULL || p2i == NULL || Xp1i == NULL || Xp2i == NULL)</span></span>
+<span id="L205"><span class="lineNum">     205</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L206"><span class="lineNum">     206</span>              : </span>
+<span id="L207"><span class="lineNum">     207</span> <span class="tlaUNC">           0 :     bitlen = bn_rsa_fips186_5_aux_prime_min_size(nlen);</span></span>
+<span id="L208"><span class="lineNum">     208</span> <span class="tlaUNC">           0 :     if (bitlen == 0)</span></span>
+<span id="L209"><span class="lineNum">     209</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L210"><span class="lineNum">     210</span> <span class="tlaUNC">           0 :     rounds = bn_rsa_fips186_5_aux_prime_MR_rounds(nlen);</span></span>
+<span id="L211"><span class="lineNum">     211</span>              : </span>
+<span id="L212"><span class="lineNum">     212</span>              :     /* (Steps 4.1/5.1): Randomly generate Xp1 if it is not passed in */</span>
+<span id="L213"><span class="lineNum">     213</span> <span class="tlaUNC">           0 :     if (Xp1 == NULL) {</span></span>
+<span id="L214"><span class="lineNum">     214</span>              :         /* Set the top and bottom bits to make it odd and the correct size */</span>
+<span id="L215"><span class="lineNum">     215</span> <span class="tlaUNC">           0 :         if (!BN_priv_rand_ex(Xp1i, bitlen, BN_RAND_TOP_ONE, BN_RAND_BOTTOM_ODD,</span></span>
+<span id="L216"><span class="lineNum">     216</span> <span class="tlaUNC">           0 :                              0, ctx))</span></span>
+<span id="L217"><span class="lineNum">     217</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L218"><span class="lineNum">     218</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L219"><span class="lineNum">     219</span>              :     /* (Steps 4.1/5.1): Randomly generate Xp2 if it is not passed in */</span>
+<span id="L220"><span class="lineNum">     220</span> <span class="tlaUNC">           0 :     if (Xp2 == NULL) {</span></span>
+<span id="L221"><span class="lineNum">     221</span>              :         /* Set the top and bottom bits to make it odd and the correct size */</span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaUNC">           0 :         if (!BN_priv_rand_ex(Xp2i, bitlen, BN_RAND_TOP_ONE, BN_RAND_BOTTOM_ODD,</span></span>
+<span id="L223"><span class="lineNum">     223</span> <span class="tlaUNC">           0 :                              0, ctx))</span></span>
+<span id="L224"><span class="lineNum">     224</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L226"><span class="lineNum">     226</span>              : </span>
+<span id="L227"><span class="lineNum">     227</span>              :     /* (Steps 4.2/5.2) - find first auxiliary probable primes */</span>
+<span id="L228"><span class="lineNum">     228</span> <span class="tlaUNC">           0 :     if (!bn_rsa_fips186_4_find_aux_prob_prime(Xp1i, p1i, ctx, rounds, cb)</span></span>
+<span id="L229"><span class="lineNum">     229</span> <span class="tlaUNC">           0 :             || !bn_rsa_fips186_4_find_aux_prob_prime(Xp2i, p2i, ctx, rounds, cb))</span></span>
+<span id="L230"><span class="lineNum">     230</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L231"><span class="lineNum">     231</span>              :     /* (Table B.1) auxiliary prime Max length check */</span>
+<span id="L232"><span class="lineNum">     232</span> <span class="tlaUNC">           0 :     if ((BN_num_bits(p1i) + BN_num_bits(p2i)) &gt;=</span></span>
+<span id="L233"><span class="lineNum">     233</span> <span class="tlaUNC">           0 :             bn_rsa_fips186_5_aux_prime_max_sum_size_for_prob_primes(nlen))</span></span>
+<span id="L234"><span class="lineNum">     234</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L235"><span class="lineNum">     235</span>              :     /* (Steps 4.3/5.3) - generate prime */</span>
+<span id="L236"><span class="lineNum">     236</span> <span class="tlaUNC">           0 :     if (!ossl_bn_rsa_fips186_4_derive_prime(p, Xpout, Xp, p1i, p2i, nlen, e,</span></span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaUNC">           0 :                                             ctx, cb))</span></span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaUNC">           0 :     ret = 1;</span></span>
+<span id="L240"><span class="lineNum">     240</span>              : err:</span>
+<span id="L241"><span class="lineNum">     241</span>              :     /* Zeroize any internally generated values that are not returned */</span>
+<span id="L242"><span class="lineNum">     242</span> <span class="tlaUNC">           0 :     if (p1 == NULL)</span></span>
+<span id="L243"><span class="lineNum">     243</span> <span class="tlaUNC">           0 :         BN_clear(p1i);</span></span>
+<span id="L244"><span class="lineNum">     244</span> <span class="tlaUNC">           0 :     if (p2 == NULL)</span></span>
+<span id="L245"><span class="lineNum">     245</span> <span class="tlaUNC">           0 :         BN_clear(p2i);</span></span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaUNC">           0 :     if (Xp1 == NULL)</span></span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaUNC">           0 :         BN_clear(Xp1i);</span></span>
+<span id="L248"><span class="lineNum">     248</span> <span class="tlaUNC">           0 :     if (Xp2 == NULL)</span></span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaUNC">           0 :         BN_clear(Xp2i);</span></span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaUNC">           0 :     BN_CTX_end(ctx);</span></span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L252"><span class="lineNum">     252</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L253"><span class="lineNum">     253</span>              : </span>
+<span id="L254"><span class="lineNum">     254</span>              : /*</span>
+<span id="L255"><span class="lineNum">     255</span>              :  * Constructs a probable prime (a candidate for p or q) using 2 auxiliary</span>
+<span id="L256"><span class="lineNum">     256</span>              :  * prime numbers and the Chinese Remainder Theorem.</span>
+<span id="L257"><span class="lineNum">     257</span>              :  *</span>
+<span id="L258"><span class="lineNum">     258</span>              :  * See FIPS 186-4 C.9 &quot;Compute a Probable Prime Factor Based on Auxiliary</span>
+<span id="L259"><span class="lineNum">     259</span>              :  * Primes&quot;. Used by FIPS 186-4 B.3.6 Section (4.3) for p and Section (5.3) for q.</span>
+<span id="L260"><span class="lineNum">     260</span>              :  *</span>
+<span id="L261"><span class="lineNum">     261</span>              :  * Params:</span>
+<span id="L262"><span class="lineNum">     262</span>              :  *     Y The returned prime factor (private_prime_factor) of the modulus n.</span>
+<span id="L263"><span class="lineNum">     263</span>              :  *     X The returned random number used during generation of the prime factor.</span>
+<span id="L264"><span class="lineNum">     264</span>              :  *     Xin An optional passed in value for X used for testing purposes.</span>
+<span id="L265"><span class="lineNum">     265</span>              :  *     r1 An auxiliary prime.</span>
+<span id="L266"><span class="lineNum">     266</span>              :  *     r2 An auxiliary prime.</span>
+<span id="L267"><span class="lineNum">     267</span>              :  *     nlen The desired length of n (the RSA modulus).</span>
+<span id="L268"><span class="lineNum">     268</span>              :  *     e The public exponent.</span>
+<span id="L269"><span class="lineNum">     269</span>              :  *     ctx A BN_CTX object.</span>
+<span id="L270"><span class="lineNum">     270</span>              :  *     cb An optional BIGNUM callback object.</span>
+<span id="L271"><span class="lineNum">     271</span>              :  * Returns: 1 on success otherwise it returns 0.</span>
+<span id="L272"><span class="lineNum">     272</span>              :  * Assumptions:</span>
+<span id="L273"><span class="lineNum">     273</span>              :  *     Y, X, r1, r2, e are not NULL.</span>
+<span id="L274"><span class="lineNum">     274</span>              :  */</span>
+<span id="L275"><span class="lineNum">     275</span> <span class="tlaUNC">           0 : int ossl_bn_rsa_fips186_4_derive_prime(BIGNUM *Y, BIGNUM *X, const BIGNUM *Xin,</span></span>
+<span id="L276"><span class="lineNum">     276</span>              :                                        const BIGNUM *r1, const BIGNUM *r2,</span>
+<span id="L277"><span class="lineNum">     277</span>              :                                        int nlen, const BIGNUM *e,</span>
+<span id="L278"><span class="lineNum">     278</span>              :                                        BN_CTX *ctx, BN_GENCB *cb)</span>
+<span id="L279"><span class="lineNum">     279</span>              : {</span>
+<span id="L280"><span class="lineNum">     280</span> <span class="tlaUNC">           0 :     int ret = 0;</span></span>
+<span id="L281"><span class="lineNum">     281</span>              :     int i, imax, rounds;</span>
+<span id="L282"><span class="lineNum">     282</span> <span class="tlaUNC">           0 :     int bits = nlen &gt;&gt; 1;</span></span>
+<span id="L283"><span class="lineNum">     283</span>              :     BIGNUM *tmp, *R, *r1r2x2, *y1, *r1x2;</span>
+<span id="L284"><span class="lineNum">     284</span>              :     BIGNUM *base, *range;</span>
+<span id="L285"><span class="lineNum">     285</span>              : </span>
+<span id="L286"><span class="lineNum">     286</span> <span class="tlaUNC">           0 :     BN_CTX_start(ctx);</span></span>
+<span id="L287"><span class="lineNum">     287</span>              : </span>
+<span id="L288"><span class="lineNum">     288</span> <span class="tlaUNC">           0 :     base = BN_CTX_get(ctx);</span></span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaUNC">           0 :     range = BN_CTX_get(ctx);</span></span>
+<span id="L290"><span class="lineNum">     290</span> <span class="tlaUNC">           0 :     R = BN_CTX_get(ctx);</span></span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaUNC">           0 :     tmp = BN_CTX_get(ctx);</span></span>
+<span id="L292"><span class="lineNum">     292</span> <span class="tlaUNC">           0 :     r1r2x2 = BN_CTX_get(ctx);</span></span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaUNC">           0 :     y1 = BN_CTX_get(ctx);</span></span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaUNC">           0 :     r1x2 = BN_CTX_get(ctx);</span></span>
+<span id="L295"><span class="lineNum">     295</span> <span class="tlaUNC">           0 :     if (r1x2 == NULL)</span></span>
+<span id="L296"><span class="lineNum">     296</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L297"><span class="lineNum">     297</span>              : </span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaUNC">           0 :     if (Xin != NULL &amp;&amp; BN_copy(X, Xin) == NULL)</span></span>
+<span id="L299"><span class="lineNum">     299</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L300"><span class="lineNum">     300</span>              : </span>
+<span id="L301"><span class="lineNum">     301</span>              :     /*</span>
+<span id="L302"><span class="lineNum">     302</span>              :      * We need to generate a random number X in the range</span>
+<span id="L303"><span class="lineNum">     303</span>              :      * 1/sqrt(2) * 2^(nlen/2) &lt;= X &lt; 2^(nlen/2).</span>
+<span id="L304"><span class="lineNum">     304</span>              :      * We can rewrite that as:</span>
+<span id="L305"><span class="lineNum">     305</span>              :      * base = 1/sqrt(2) * 2^(nlen/2)</span>
+<span id="L306"><span class="lineNum">     306</span>              :      * range = ((2^(nlen/2))) - (1/sqrt(2) * 2^(nlen/2))</span>
+<span id="L307"><span class="lineNum">     307</span>              :      * X = base + random(range)</span>
+<span id="L308"><span class="lineNum">     308</span>              :      * We only have the first 256 bit of 1/sqrt(2)</span>
+<span id="L309"><span class="lineNum">     309</span>              :      */</span>
+<span id="L310"><span class="lineNum">     310</span> <span class="tlaUNC">           0 :     if (Xin == NULL) {</span></span>
+<span id="L311"><span class="lineNum">     311</span> <span class="tlaUNC">           0 :         if (bits &lt; BN_num_bits(&amp;ossl_bn_inv_sqrt_2))</span></span>
+<span id="L312"><span class="lineNum">     312</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L313"><span class="lineNum">     313</span> <span class="tlaUNC">           0 :         if (!BN_lshift(base, &amp;ossl_bn_inv_sqrt_2,</span></span>
+<span id="L314"><span class="lineNum">     314</span> <span class="tlaUNC">           0 :                        bits - BN_num_bits(&amp;ossl_bn_inv_sqrt_2))</span></span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaUNC">           0 :             || !BN_lshift(range, BN_value_one(), bits)</span></span>
+<span id="L316"><span class="lineNum">     316</span> <span class="tlaUNC">           0 :             || !BN_sub(range, range, base))</span></span>
+<span id="L317"><span class="lineNum">     317</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L318"><span class="lineNum">     318</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L319"><span class="lineNum">     319</span>              : </span>
+<span id="L320"><span class="lineNum">     320</span>              :     /*</span>
+<span id="L321"><span class="lineNum">     321</span>              :      * (Step 1) GCD(2r1, r2) = 1.</span>
+<span id="L322"><span class="lineNum">     322</span>              :      *    Note: This algorithm was doing a gcd(2r1, r2)=1 test before doing an</span>
+<span id="L323"><span class="lineNum">     323</span>              :      *    mod_inverse(2r1, r2) which are effectively the same operation.</span>
+<span id="L324"><span class="lineNum">     324</span>              :      *    (The algorithm assumed that the gcd test would be faster). Since the</span>
+<span id="L325"><span class="lineNum">     325</span>              :      *    mod_inverse is currently faster than calling the constant time</span>
+<span id="L326"><span class="lineNum">     326</span>              :      *    BN_gcd(), the call to BN_gcd() has been omitted. The inverse result</span>
+<span id="L327"><span class="lineNum">     327</span>              :      *    is used further down.</span>
+<span id="L328"><span class="lineNum">     328</span>              :      */</span>
+<span id="L329"><span class="lineNum">     329</span> <span class="tlaUNC">           0 :     if (!(BN_lshift1(r1x2, r1)</span></span>
+<span id="L330"><span class="lineNum">     330</span> <span class="tlaUNC">           0 :             &amp;&amp; (BN_mod_inverse(tmp, r1x2, r2, ctx) != NULL)</span></span>
+<span id="L331"><span class="lineNum">     331</span>              :             /* (Step 2) R = ((r2^-1 mod 2r1) * r2) - ((2r1^-1 mod r2)*2r1) */</span>
+<span id="L332"><span class="lineNum">     332</span> <span class="tlaUNC">           0 :             &amp;&amp; (BN_mod_inverse(R, r2, r1x2, ctx) != NULL)</span></span>
+<span id="L333"><span class="lineNum">     333</span> <span class="tlaUNC">           0 :             &amp;&amp; BN_mul(R, R, r2, ctx) /* R = (r2^-1 mod 2r1) * r2 */</span></span>
+<span id="L334"><span class="lineNum">     334</span> <span class="tlaUNC">           0 :             &amp;&amp; BN_mul(tmp, tmp, r1x2, ctx) /* tmp = (2r1^-1 mod r2)*2r1 */</span></span>
+<span id="L335"><span class="lineNum">     335</span> <span class="tlaUNC">           0 :             &amp;&amp; BN_sub(R, R, tmp)</span></span>
+<span id="L336"><span class="lineNum">     336</span>              :             /* Calculate 2r1r2 */</span>
+<span id="L337"><span class="lineNum">     337</span> <span class="tlaUNC">           0 :             &amp;&amp; BN_mul(r1r2x2, r1x2, r2, ctx)))</span></span>
+<span id="L338"><span class="lineNum">     338</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L339"><span class="lineNum">     339</span>              :     /* Make positive by adding the modulus */</span>
+<span id="L340"><span class="lineNum">     340</span> <span class="tlaUNC">           0 :     if (BN_is_negative(R) &amp;&amp; !BN_add(R, R, r1r2x2))</span></span>
+<span id="L341"><span class="lineNum">     341</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L342"><span class="lineNum">     342</span>              : </span>
+<span id="L343"><span class="lineNum">     343</span>              :     /*</span>
+<span id="L344"><span class="lineNum">     344</span>              :      * In FIPS 186-4 imax was set to 5 * nlen/2.</span>
+<span id="L345"><span class="lineNum">     345</span>              :      * Analysis by Allen Roginsky</span>
+<span id="L346"><span class="lineNum">     346</span>              :      * (See https://csrc.nist.gov/CSRC/media/Publications/fips/186/4/final/documents/comments-received-fips186-4-december-2015.pdf</span>
+<span id="L347"><span class="lineNum">     347</span>              :      * page 68) indicates this has a 1 in 2 million chance of failure.</span>
+<span id="L348"><span class="lineNum">     348</span>              :      * The number has been updated to 20 * nlen/2 as used in</span>
+<span id="L349"><span class="lineNum">     349</span>              :      * FIPS186-5 Appendix B.9 Step 9.</span>
+<span id="L350"><span class="lineNum">     350</span>              :      */</span>
+<span id="L351"><span class="lineNum">     351</span> <span class="tlaUNC">           0 :     rounds = bn_rsa_fips186_5_prime_MR_rounds(nlen);</span></span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaUNC">           0 :     imax = 20 * bits; /* max = 20/2 * nbits */</span></span>
+<span id="L353"><span class="lineNum">     353</span> <span class="tlaUNC">           0 :     for (;;) {</span></span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaUNC">           0 :         if (Xin == NULL) {</span></span>
+<span id="L355"><span class="lineNum">     355</span>              :             /*</span>
+<span id="L356"><span class="lineNum">     356</span>              :              * (Step 3) Choose Random X such that</span>
+<span id="L357"><span class="lineNum">     357</span>              :              *    sqrt(2) * 2^(nlen/2-1) &lt;= Random X &lt;= (2^(nlen/2)) - 1.</span>
+<span id="L358"><span class="lineNum">     358</span>              :              */</span>
+<span id="L359"><span class="lineNum">     359</span> <span class="tlaUNC">           0 :             if (!BN_priv_rand_range_ex(X, range, 0, ctx) || !BN_add(X, X, base))</span></span>
+<span id="L360"><span class="lineNum">     360</span> <span class="tlaUNC">           0 :                 goto err;</span></span>
+<span id="L361"><span class="lineNum">     361</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L362"><span class="lineNum">     362</span>              :         /* (Step 4) Y = X + ((R - X) mod 2r1r2) */</span>
+<span id="L363"><span class="lineNum">     363</span> <span class="tlaUNC">           0 :         if (!BN_mod_sub(Y, R, X, r1r2x2, ctx) || !BN_add(Y, Y, X))</span></span>
+<span id="L364"><span class="lineNum">     364</span> <span class="tlaUNC">           0 :             goto err;</span></span>
+<span id="L365"><span class="lineNum">     365</span>              :         /* (Step 5) */</span>
+<span id="L366"><span class="lineNum">     366</span> <span class="tlaUNC">           0 :         i = 0;</span></span>
+<span id="L367"><span class="lineNum">     367</span> <span class="tlaUNC">           0 :         for (;;) {</span></span>
+<span id="L368"><span class="lineNum">     368</span>              :             /* (Step 6) */</span>
+<span id="L369"><span class="lineNum">     369</span> <span class="tlaUNC">           0 :             if (BN_num_bits(Y) &gt; bits) {</span></span>
+<span id="L370"><span class="lineNum">     370</span> <span class="tlaUNC">           0 :                 if (Xin == NULL)</span></span>
+<span id="L371"><span class="lineNum">     371</span> <span class="tlaUNC">           0 :                     break; /* Randomly Generated X so Go back to Step 3 */</span></span>
+<span id="L372"><span class="lineNum">     372</span>              :                 else</span>
+<span id="L373"><span class="lineNum">     373</span> <span class="tlaUNC">           0 :                     goto err; /* X is not random so it will always fail */</span></span>
+<span id="L374"><span class="lineNum">     374</span>              :             }</span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaUNC">           0 :             BN_GENCB_call(cb, 0, 2);</span></span>
+<span id="L376"><span class="lineNum">     376</span>              : </span>
+<span id="L377"><span class="lineNum">     377</span>              :             /* (Step 7) If GCD(Y-1) == 1 &amp; Y is probably prime then return Y */</span>
+<span id="L378"><span class="lineNum">     378</span> <span class="tlaUNC">           0 :             if (BN_copy(y1, Y) == NULL</span></span>
+<span id="L379"><span class="lineNum">     379</span> <span class="tlaUNC">           0 :                     || !BN_sub_word(y1, 1))</span></span>
+<span id="L380"><span class="lineNum">     380</span> <span class="tlaUNC">           0 :                 goto err;</span></span>
+<span id="L381"><span class="lineNum">     381</span>              : </span>
+<span id="L382"><span class="lineNum">     382</span> <span class="tlaUNC">           0 :             if (BN_are_coprime(y1, e, ctx)) {</span></span>
+<span id="L383"><span class="lineNum">     383</span> <span class="tlaUNC">           0 :                 int rv = ossl_bn_check_generated_prime(Y, rounds, ctx, cb);</span></span>
+<span id="L384"><span class="lineNum">     384</span>              : </span>
+<span id="L385"><span class="lineNum">     385</span> <span class="tlaUNC">           0 :                 if (rv &gt; 0)</span></span>
+<span id="L386"><span class="lineNum">     386</span> <span class="tlaUNC">           0 :                     goto end;</span></span>
+<span id="L387"><span class="lineNum">     387</span> <span class="tlaUNC">           0 :                 if (rv &lt; 0)</span></span>
+<span id="L388"><span class="lineNum">     388</span> <span class="tlaUNC">           0 :                     goto err;</span></span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaUNC">           0 :             }</span></span>
+<span id="L390"><span class="lineNum">     390</span>              :             /* (Step 8-10) */</span>
+<span id="L391"><span class="lineNum">     391</span> <span class="tlaUNC">           0 :             if (++i &gt;= imax) {</span></span>
+<span id="L392"><span class="lineNum">     392</span> <span class="tlaUNC">           0 :                 ERR_raise(ERR_LIB_BN, BN_R_NO_PRIME_CANDIDATE);</span></span>
+<span id="L393"><span class="lineNum">     393</span> <span class="tlaUNC">           0 :                 goto err;</span></span>
+<span id="L394"><span class="lineNum">     394</span>              :             }</span>
+<span id="L395"><span class="lineNum">     395</span> <span class="tlaUNC">           0 :             if (!BN_add(Y, Y, r1r2x2))</span></span>
+<span id="L396"><span class="lineNum">     396</span> <span class="tlaUNC">           0 :                 goto err;</span></span>
+<span id="L397"><span class="lineNum">     397</span>              :         }</span>
+<span id="L398"><span class="lineNum">     398</span>              :     }</span>
+<span id="L399"><span class="lineNum">     399</span>              : end:</span>
+<span id="L400"><span class="lineNum">     400</span> <span class="tlaUNC">           0 :     ret = 1;</span></span>
+<span id="L401"><span class="lineNum">     401</span> <span class="tlaUNC">           0 :     BN_GENCB_call(cb, 3, 0);</span></span>
+<span id="L402"><span class="lineNum">     402</span>              : err:</span>
+<span id="L403"><span class="lineNum">     403</span> <span class="tlaUNC">           0 :     BN_clear(y1);</span></span>
+<span id="L404"><span class="lineNum">     404</span> <span class="tlaUNC">           0 :     BN_CTX_end(ctx);</span></span>
+<span id="L405"><span class="lineNum">     405</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L406"><span class="lineNum">     406</span>              : }</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

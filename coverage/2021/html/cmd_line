@@ -1,0 +1,1 @@
+genhtml /Users/adamtabak/Documents/fuzzing/coverage_collection/coverage/2021/coverage.info --output-directory /Users/adamtabak/Documents/fuzzing/coverage_collection/coverage/2021/html --hierarchical --title 'OpenSSL fuzz coverage: openssl (2021)'

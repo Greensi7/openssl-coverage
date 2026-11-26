@@ -1,0 +1,462 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2023) - ssl/quic/quic_reactor.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory ssl">ssl</a>/<a href="index.html" title="Click to go to directory quic">quic</a> - quic_reactor.c<span style="font-size: 80%;"> (source / <a href="quic_reactor.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2023)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">31.6&nbsp;%</td>
+            <td class="headerCovTableEntry">114</td>
+            <td class="headerCovTableEntry">36</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:51:59</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">43.8&nbsp;%</td>
+            <td class="headerCovTableEntry">16</td>
+            <td class="headerCovTableEntry">7</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2022-2023 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : #include &quot;internal/quic_reactor.h&quot;</span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &quot;internal/common.h&quot;</span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &quot;internal/thread_arch.h&quot;</span>
+<span id="L12"><span class="lineNum">      12</span>              : </span>
+<span id="L13"><span class="lineNum">      13</span>              : /*</span>
+<span id="L14"><span class="lineNum">      14</span>              :  * Core I/O Reactor Framework</span>
+<span id="L15"><span class="lineNum">      15</span>              :  * ==========================</span>
+<span id="L16"><span class="lineNum">      16</span>              :  */</span>
+<span id="L17"><span class="lineNum">      17</span> <span class="tlaGNC">         633 : void ossl_quic_reactor_init(QUIC_REACTOR *rtor,</span></span>
+<span id="L18"><span class="lineNum">      18</span>              :                             void (*tick_cb)(QUIC_TICK_RESULT *res, void *arg,</span>
+<span id="L19"><span class="lineNum">      19</span>              :                                             uint32_t flags),</span>
+<span id="L20"><span class="lineNum">      20</span>              :                             void *tick_cb_arg,</span>
+<span id="L21"><span class="lineNum">      21</span>              :                             OSSL_TIME initial_tick_deadline)</span>
+<span id="L22"><span class="lineNum">      22</span>              : {</span>
+<span id="L23"><span class="lineNum">      23</span> <span class="tlaGNC">         633 :     rtor-&gt;poll_r.type       = BIO_POLL_DESCRIPTOR_TYPE_NONE;</span></span>
+<span id="L24"><span class="lineNum">      24</span> <span class="tlaGNC">         633 :     rtor-&gt;poll_w.type       = BIO_POLL_DESCRIPTOR_TYPE_NONE;</span></span>
+<span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">         633 :     rtor-&gt;net_read_desired  = 0;</span></span>
+<span id="L26"><span class="lineNum">      26</span> <span class="tlaGNC">         633 :     rtor-&gt;net_write_desired = 0;</span></span>
+<span id="L27"><span class="lineNum">      27</span> <span class="tlaGNC">         633 :     rtor-&gt;can_poll_r        = 0;</span></span>
+<span id="L28"><span class="lineNum">      28</span> <span class="tlaGNC">         633 :     rtor-&gt;can_poll_w        = 0;</span></span>
+<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">         633 :     rtor-&gt;tick_deadline     = initial_tick_deadline;</span></span>
+<span id="L30"><span class="lineNum">      30</span>              : </span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaGNC">         633 :     rtor-&gt;tick_cb           = tick_cb;</span></span>
+<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">         633 :     rtor-&gt;tick_cb_arg       = tick_cb_arg;</span></span>
+<span id="L33"><span class="lineNum">      33</span> <span class="tlaGNC">         633 : }</span></span>
+<span id="L34"><span class="lineNum">      34</span>              : </span>
+<span id="L35"><span class="lineNum">      35</span> <span class="tlaGNC">        4262 : void ossl_quic_reactor_set_poll_r(QUIC_REACTOR *rtor, const BIO_POLL_DESCRIPTOR *r)</span></span>
+<span id="L36"><span class="lineNum">      36</span>              : {</span>
+<span id="L37"><span class="lineNum">      37</span> <span class="tlaGNC">        4262 :     if (r == NULL)</span></span>
+<span id="L38"><span class="lineNum">      38</span> <span class="tlaUNC">           0 :         rtor-&gt;poll_r.type = BIO_POLL_DESCRIPTOR_TYPE_NONE;</span></span>
+<span id="L39"><span class="lineNum">      39</span>              :     else</span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaGNC">        4262 :         rtor-&gt;poll_r = *r;</span></span>
+<span id="L41"><span class="lineNum">      41</span>              : </span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">        4262 :     rtor-&gt;can_poll_r</span></span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaGNC">        8524 :         = ossl_quic_reactor_can_support_poll_descriptor(rtor, &amp;rtor-&gt;poll_r);</span></span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaGNC">        4262 : }</span></span>
+<span id="L45"><span class="lineNum">      45</span>              : </span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaGNC">        4262 : void ossl_quic_reactor_set_poll_w(QUIC_REACTOR *rtor, const BIO_POLL_DESCRIPTOR *w)</span></span>
+<span id="L47"><span class="lineNum">      47</span>              : {</span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaGNC">        4262 :     if (w == NULL)</span></span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaUNC">           0 :         rtor-&gt;poll_w.type = BIO_POLL_DESCRIPTOR_TYPE_NONE;</span></span>
+<span id="L50"><span class="lineNum">      50</span>              :     else</span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaGNC">        4262 :         rtor-&gt;poll_w = *w;</span></span>
+<span id="L52"><span class="lineNum">      52</span>              : </span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaGNC">        4262 :     rtor-&gt;can_poll_w</span></span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaGNC">        8524 :         = ossl_quic_reactor_can_support_poll_descriptor(rtor, &amp;rtor-&gt;poll_w);</span></span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaGNC">        4262 : }</span></span>
+<span id="L56"><span class="lineNum">      56</span>              : </span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaUNC">           0 : const BIO_POLL_DESCRIPTOR *ossl_quic_reactor_get_poll_r(const QUIC_REACTOR *rtor)</span></span>
+<span id="L58"><span class="lineNum">      58</span>              : {</span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaUNC">           0 :     return &amp;rtor-&gt;poll_r;</span></span>
+<span id="L60"><span class="lineNum">      60</span>              : }</span>
+<span id="L61"><span class="lineNum">      61</span>              : </span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaUNC">           0 : const BIO_POLL_DESCRIPTOR *ossl_quic_reactor_get_poll_w(const QUIC_REACTOR *rtor)</span></span>
+<span id="L63"><span class="lineNum">      63</span>              : {</span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaUNC">           0 :     return &amp;rtor-&gt;poll_w;</span></span>
+<span id="L65"><span class="lineNum">      65</span>              : }</span>
+<span id="L66"><span class="lineNum">      66</span>              : </span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaGNC">        8524 : int ossl_quic_reactor_can_support_poll_descriptor(const QUIC_REACTOR *rtor,</span></span>
+<span id="L68"><span class="lineNum">      68</span>              :                                                   const BIO_POLL_DESCRIPTOR *d)</span>
+<span id="L69"><span class="lineNum">      69</span>              : {</span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">        8524 :     return d-&gt;type == BIO_POLL_DESCRIPTOR_TYPE_SOCK_FD;</span></span>
+<span id="L71"><span class="lineNum">      71</span>              : }</span>
+<span id="L72"><span class="lineNum">      72</span>              : </span>
+<span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">        3629 : int ossl_quic_reactor_can_poll_r(const QUIC_REACTOR *rtor)</span></span>
+<span id="L74"><span class="lineNum">      74</span>              : {</span>
+<span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">        3629 :     return rtor-&gt;can_poll_r;</span></span>
+<span id="L76"><span class="lineNum">      76</span>              : }</span>
+<span id="L77"><span class="lineNum">      77</span>              : </span>
+<span id="L78"><span class="lineNum">      78</span> <span class="tlaUNC">           0 : int ossl_quic_reactor_can_poll_w(const QUIC_REACTOR *rtor)</span></span>
+<span id="L79"><span class="lineNum">      79</span>              : {</span>
+<span id="L80"><span class="lineNum">      80</span> <span class="tlaUNC">           0 :     return rtor-&gt;can_poll_w;</span></span>
+<span id="L81"><span class="lineNum">      81</span>              : }</span>
+<span id="L82"><span class="lineNum">      82</span>              : </span>
+<span id="L83"><span class="lineNum">      83</span> <span class="tlaUNC">           0 : int ossl_quic_reactor_net_read_desired(QUIC_REACTOR *rtor)</span></span>
+<span id="L84"><span class="lineNum">      84</span>              : {</span>
+<span id="L85"><span class="lineNum">      85</span> <span class="tlaUNC">           0 :     return rtor-&gt;net_read_desired;</span></span>
+<span id="L86"><span class="lineNum">      86</span>              : }</span>
+<span id="L87"><span class="lineNum">      87</span>              : </span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaUNC">           0 : int ossl_quic_reactor_net_write_desired(QUIC_REACTOR *rtor)</span></span>
+<span id="L89"><span class="lineNum">      89</span>              : {</span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaUNC">           0 :     return rtor-&gt;net_write_desired;</span></span>
+<span id="L91"><span class="lineNum">      91</span>              : }</span>
+<span id="L92"><span class="lineNum">      92</span>              : </span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">        3824 : OSSL_TIME ossl_quic_reactor_get_tick_deadline(QUIC_REACTOR *rtor)</span></span>
+<span id="L94"><span class="lineNum">      94</span>              : {</span>
+<span id="L95"><span class="lineNum">      95</span> <span class="tlaGNC">        3824 :     return rtor-&gt;tick_deadline;</span></span>
+<span id="L96"><span class="lineNum">      96</span>              : }</span>
+<span id="L97"><span class="lineNum">      97</span>              : </span>
+<span id="L98"><span class="lineNum">      98</span> <span class="tlaGNC">        4984 : int ossl_quic_reactor_tick(QUIC_REACTOR *rtor, uint32_t flags)</span></span>
+<span id="L99"><span class="lineNum">      99</span>              : {</span>
+<span id="L100"><span class="lineNum">     100</span> <span class="tlaGNC">        4984 :     QUIC_TICK_RESULT res = {0};</span></span>
+<span id="L101"><span class="lineNum">     101</span>              : </span>
+<span id="L102"><span class="lineNum">     102</span>              :     /*</span>
+<span id="L103"><span class="lineNum">     103</span>              :      * Note that the tick callback cannot fail; this is intentional. Arguably it</span>
+<span id="L104"><span class="lineNum">     104</span>              :      * does not make that much sense for ticking to 'fail' (in the sense of an</span>
+<span id="L105"><span class="lineNum">     105</span>              :      * explicit error indicated to the user) because ticking is by its nature</span>
+<span id="L106"><span class="lineNum">     106</span>              :      * best effort. If something fatal happens with a connection we can report</span>
+<span id="L107"><span class="lineNum">     107</span>              :      * it on the next actual application I/O call.</span>
+<span id="L108"><span class="lineNum">     108</span>              :      */</span>
+<span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">        4984 :     rtor-&gt;tick_cb(&amp;res, rtor-&gt;tick_cb_arg, flags);</span></span>
+<span id="L110"><span class="lineNum">     110</span>              : </span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">        4984 :     rtor-&gt;net_read_desired  = res.net_read_desired;</span></span>
+<span id="L112"><span class="lineNum">     112</span> <span class="tlaGNC">        4984 :     rtor-&gt;net_write_desired = res.net_write_desired;</span></span>
+<span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">        4984 :     rtor-&gt;tick_deadline     = res.tick_deadline;</span></span>
+<span id="L114"><span class="lineNum">     114</span> <span class="tlaGNC">        4984 :     return 1;</span></span>
+<span id="L115"><span class="lineNum">     115</span>              : }</span>
+<span id="L116"><span class="lineNum">     116</span>              : </span>
+<span id="L117"><span class="lineNum">     117</span>              : /*</span>
+<span id="L118"><span class="lineNum">     118</span>              :  * Blocking I/O Adaptation Layer</span>
+<span id="L119"><span class="lineNum">     119</span>              :  * =============================</span>
+<span id="L120"><span class="lineNum">     120</span>              :  */</span>
+<span id="L121"><span class="lineNum">     121</span>              : </span>
+<span id="L122"><span class="lineNum">     122</span>              : /*</span>
+<span id="L123"><span class="lineNum">     123</span>              :  * Utility which can be used to poll on up to two FDs. This is designed to</span>
+<span id="L124"><span class="lineNum">     124</span>              :  * support use of split FDs (e.g. with SSL_set_rfd and SSL_set_wfd where</span>
+<span id="L125"><span class="lineNum">     125</span>              :  * different FDs are used for read and write).</span>
+<span id="L126"><span class="lineNum">     126</span>              :  *</span>
+<span id="L127"><span class="lineNum">     127</span>              :  * Generally use of poll(2) is preferred where available. Windows, however,</span>
+<span id="L128"><span class="lineNum">     128</span>              :  * hasn't traditionally offered poll(2), only select(2). WSAPoll() was</span>
+<span id="L129"><span class="lineNum">     129</span>              :  * introduced in Vista but has seemingly been buggy until relatively recent</span>
+<span id="L130"><span class="lineNum">     130</span>              :  * versions of Windows 10. Moreover we support XP so this is not a suitable</span>
+<span id="L131"><span class="lineNum">     131</span>              :  * target anyway. However, the traditional issues with select(2) turn out not to</span>
+<span id="L132"><span class="lineNum">     132</span>              :  * be an issue on Windows; whereas traditional *NIX select(2) uses a bitmap of</span>
+<span id="L133"><span class="lineNum">     133</span>              :  * FDs (and thus is limited in the magnitude of the FDs expressible), Windows</span>
+<span id="L134"><span class="lineNum">     134</span>              :  * select(2) is very different. In Windows, socket handles are not allocated</span>
+<span id="L135"><span class="lineNum">     135</span>              :  * contiguously from zero and thus this bitmap approach was infeasible. Thus in</span>
+<span id="L136"><span class="lineNum">     136</span>              :  * adapting the Berkeley sockets API to Windows a different approach was taken</span>
+<span id="L137"><span class="lineNum">     137</span>              :  * whereby the fd_set contains a fixed length array of socket handles and an</span>
+<span id="L138"><span class="lineNum">     138</span>              :  * integer indicating how many entries are valid; thus Windows select()</span>
+<span id="L139"><span class="lineNum">     139</span>              :  * ironically is actually much more like *NIX poll(2) than *NIX select(2). In</span>
+<span id="L140"><span class="lineNum">     140</span>              :  * any case, this means that the relevant limit for Windows select() is the</span>
+<span id="L141"><span class="lineNum">     141</span>              :  * number of FDs being polled, not the magnitude of those FDs. Since we only</span>
+<span id="L142"><span class="lineNum">     142</span>              :  * poll for two FDs here, this limit does not concern us.</span>
+<span id="L143"><span class="lineNum">     143</span>              :  *</span>
+<span id="L144"><span class="lineNum">     144</span>              :  * Usage: rfd and wfd may be the same or different. Either or both may also be</span>
+<span id="L145"><span class="lineNum">     145</span>              :  * -1. If rfd_want_read is 1, rfd is polled for readability, and if</span>
+<span id="L146"><span class="lineNum">     146</span>              :  * wfd_want_write is 1, wfd is polled for writability. Note that since any</span>
+<span id="L147"><span class="lineNum">     147</span>              :  * passed FD is always polled for error conditions, setting rfd_want_read=0 and</span>
+<span id="L148"><span class="lineNum">     148</span>              :  * wfd_want_write=0 is not the same as passing -1 for both FDs.</span>
+<span id="L149"><span class="lineNum">     149</span>              :  *</span>
+<span id="L150"><span class="lineNum">     150</span>              :  * deadline is a timestamp to return at. If it is ossl_time_infinite(), the call</span>
+<span id="L151"><span class="lineNum">     151</span>              :  * never times out.</span>
+<span id="L152"><span class="lineNum">     152</span>              :  *</span>
+<span id="L153"><span class="lineNum">     153</span>              :  * Returns 0 on error and 1 on success. Timeout expiry is considered a success</span>
+<span id="L154"><span class="lineNum">     154</span>              :  * condition. We don't elaborate our return values here because the way we are</span>
+<span id="L155"><span class="lineNum">     155</span>              :  * actually using this doesn't currently care.</span>
+<span id="L156"><span class="lineNum">     156</span>              :  *</span>
+<span id="L157"><span class="lineNum">     157</span>              :  * If mutex is non-NULL, it is assumed to be held for write and is unlocked for</span>
+<span id="L158"><span class="lineNum">     158</span>              :  * the duration of the call.</span>
+<span id="L159"><span class="lineNum">     159</span>              :  *</span>
+<span id="L160"><span class="lineNum">     160</span>              :  * Precondition:   mutex is NULL or is held for write (unchecked)</span>
+<span id="L161"><span class="lineNum">     161</span>              :  * Postcondition:  mutex is NULL or is held for write (unless</span>
+<span id="L162"><span class="lineNum">     162</span>              :  *                   CRYPTO_THREAD_write_lock fails)</span>
+<span id="L163"><span class="lineNum">     163</span>              :  */</span>
+<span id="L164"><span class="lineNum">     164</span> <span class="tlaUNC">           0 : static int poll_two_fds(int rfd, int rfd_want_read,</span></span>
+<span id="L165"><span class="lineNum">     165</span>              :                         int wfd, int wfd_want_write,</span>
+<span id="L166"><span class="lineNum">     166</span>              :                         OSSL_TIME deadline,</span>
+<span id="L167"><span class="lineNum">     167</span>              :                         CRYPTO_MUTEX *mutex)</span>
+<span id="L168"><span class="lineNum">     168</span>              : {</span>
+<span id="L169"><span class="lineNum">     169</span>              : #if defined(OPENSSL_SYS_WINDOWS) || !defined(POLLIN)</span>
+<span id="L170"><span class="lineNum">     170</span>              :     fd_set rfd_set, wfd_set, efd_set;</span>
+<span id="L171"><span class="lineNum">     171</span>              :     OSSL_TIME now, timeout;</span>
+<span id="L172"><span class="lineNum">     172</span>              :     struct timeval tv, *ptv;</span>
+<span id="L173"><span class="lineNum">     173</span>              :     int maxfd, pres;</span>
+<span id="L174"><span class="lineNum">     174</span>              : </span>
+<span id="L175"><span class="lineNum">     175</span>              : # ifndef OPENSSL_SYS_WINDOWS</span>
+<span id="L176"><span class="lineNum">     176</span>              :     /*</span>
+<span id="L177"><span class="lineNum">     177</span>              :      * On Windows there is no relevant limit to the magnitude of a fd value (see</span>
+<span id="L178"><span class="lineNum">     178</span>              :      * above). On *NIX the fd_set uses a bitmap and we must check the limit.</span>
+<span id="L179"><span class="lineNum">     179</span>              :      */</span>
+<span id="L180"><span class="lineNum">     180</span>              :     if (rfd &gt;= FD_SETSIZE || wfd &gt;= FD_SETSIZE)</span>
+<span id="L181"><span class="lineNum">     181</span>              :         return 0;</span>
+<span id="L182"><span class="lineNum">     182</span>              : # endif</span>
+<span id="L183"><span class="lineNum">     183</span>              : </span>
+<span id="L184"><span class="lineNum">     184</span>              :     FD_ZERO(&amp;rfd_set);</span>
+<span id="L185"><span class="lineNum">     185</span>              :     FD_ZERO(&amp;wfd_set);</span>
+<span id="L186"><span class="lineNum">     186</span>              :     FD_ZERO(&amp;efd_set);</span>
+<span id="L187"><span class="lineNum">     187</span>              : </span>
+<span id="L188"><span class="lineNum">     188</span>              :     if (rfd != -1 &amp;&amp; rfd_want_read)</span>
+<span id="L189"><span class="lineNum">     189</span>              :         openssl_fdset(rfd, &amp;rfd_set);</span>
+<span id="L190"><span class="lineNum">     190</span>              :     if (wfd != -1 &amp;&amp; wfd_want_write)</span>
+<span id="L191"><span class="lineNum">     191</span>              :         openssl_fdset(wfd, &amp;wfd_set);</span>
+<span id="L192"><span class="lineNum">     192</span>              : </span>
+<span id="L193"><span class="lineNum">     193</span>              :     /* Always check for error conditions. */</span>
+<span id="L194"><span class="lineNum">     194</span>              :     if (rfd != -1)</span>
+<span id="L195"><span class="lineNum">     195</span>              :         openssl_fdset(rfd, &amp;efd_set);</span>
+<span id="L196"><span class="lineNum">     196</span>              :     if (wfd != -1)</span>
+<span id="L197"><span class="lineNum">     197</span>              :         openssl_fdset(wfd, &amp;efd_set);</span>
+<span id="L198"><span class="lineNum">     198</span>              : </span>
+<span id="L199"><span class="lineNum">     199</span>              :     maxfd = rfd;</span>
+<span id="L200"><span class="lineNum">     200</span>              :     if (wfd &gt; maxfd)</span>
+<span id="L201"><span class="lineNum">     201</span>              :         maxfd = wfd;</span>
+<span id="L202"><span class="lineNum">     202</span>              : </span>
+<span id="L203"><span class="lineNum">     203</span>              :     if (!ossl_assert(rfd != -1 || wfd != -1</span>
+<span id="L204"><span class="lineNum">     204</span>              :                      || !ossl_time_is_infinite(deadline)))</span>
+<span id="L205"><span class="lineNum">     205</span>              :         /* Do not block forever; should not happen. */</span>
+<span id="L206"><span class="lineNum">     206</span>              :         return 0;</span>
+<span id="L207"><span class="lineNum">     207</span>              : </span>
+<span id="L208"><span class="lineNum">     208</span>              : # if defined(OPENSSL_THREADS)</span>
+<span id="L209"><span class="lineNum">     209</span>              :     if (mutex != NULL)</span>
+<span id="L210"><span class="lineNum">     210</span>              :         ossl_crypto_mutex_unlock(mutex);</span>
+<span id="L211"><span class="lineNum">     211</span>              : # endif</span>
+<span id="L212"><span class="lineNum">     212</span>              : </span>
+<span id="L213"><span class="lineNum">     213</span>              :     do {</span>
+<span id="L214"><span class="lineNum">     214</span>              :         /*</span>
+<span id="L215"><span class="lineNum">     215</span>              :          * select expects a timeout, not a deadline, so do the conversion.</span>
+<span id="L216"><span class="lineNum">     216</span>              :          * Update for each call to ensure the correct value is used if we repeat</span>
+<span id="L217"><span class="lineNum">     217</span>              :          * due to EINTR.</span>
+<span id="L218"><span class="lineNum">     218</span>              :          */</span>
+<span id="L219"><span class="lineNum">     219</span>              :         if (ossl_time_is_infinite(deadline)) {</span>
+<span id="L220"><span class="lineNum">     220</span>              :             ptv = NULL;</span>
+<span id="L221"><span class="lineNum">     221</span>              :         } else {</span>
+<span id="L222"><span class="lineNum">     222</span>              :             now = ossl_time_now();</span>
+<span id="L223"><span class="lineNum">     223</span>              :             /*</span>
+<span id="L224"><span class="lineNum">     224</span>              :              * ossl_time_subtract saturates to zero so we don't need to check if</span>
+<span id="L225"><span class="lineNum">     225</span>              :              * now &gt; deadline.</span>
+<span id="L226"><span class="lineNum">     226</span>              :              */</span>
+<span id="L227"><span class="lineNum">     227</span>              :             timeout = ossl_time_subtract(deadline, now);</span>
+<span id="L228"><span class="lineNum">     228</span>              :             tv      = ossl_time_to_timeval(timeout);</span>
+<span id="L229"><span class="lineNum">     229</span>              :             ptv     = &amp;tv;</span>
+<span id="L230"><span class="lineNum">     230</span>              :         }</span>
+<span id="L231"><span class="lineNum">     231</span>              : </span>
+<span id="L232"><span class="lineNum">     232</span>              :         pres = select(maxfd + 1, &amp;rfd_set, &amp;wfd_set, &amp;efd_set, ptv);</span>
+<span id="L233"><span class="lineNum">     233</span>              :     } while (pres == -1 &amp;&amp; get_last_socket_error_is_eintr());</span>
+<span id="L234"><span class="lineNum">     234</span>              : </span>
+<span id="L235"><span class="lineNum">     235</span>              : # if defined(OPENSSL_THREADS)</span>
+<span id="L236"><span class="lineNum">     236</span>              :     if (mutex != NULL)</span>
+<span id="L237"><span class="lineNum">     237</span>              :         ossl_crypto_mutex_lock(mutex);</span>
+<span id="L238"><span class="lineNum">     238</span>              : # endif</span>
+<span id="L239"><span class="lineNum">     239</span>              : </span>
+<span id="L240"><span class="lineNum">     240</span>              :     return pres &lt; 0 ? 0 : 1;</span>
+<span id="L241"><span class="lineNum">     241</span>              : #else</span>
+<span id="L242"><span class="lineNum">     242</span>              :     int pres, timeout_ms;</span>
+<span id="L243"><span class="lineNum">     243</span>              :     OSSL_TIME now, timeout;</span>
+<span id="L244"><span class="lineNum">     244</span> <span class="tlaUNC">           0 :     struct pollfd pfds[2] = {0};</span></span>
+<span id="L245"><span class="lineNum">     245</span> <span class="tlaUNC">           0 :     size_t npfd = 0;</span></span>
+<span id="L246"><span class="lineNum">     246</span>              : </span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaUNC">           0 :     if (rfd == wfd) {</span></span>
+<span id="L248"><span class="lineNum">     248</span> <span class="tlaUNC">           0 :         pfds[npfd].fd = rfd;</span></span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaUNC">           0 :         pfds[npfd].events = (rfd_want_read  ? POLLIN  : 0)</span></span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaUNC">           0 :                           | (wfd_want_write ? POLLOUT : 0);</span></span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaUNC">           0 :         if (rfd &gt;= 0 &amp;&amp; pfds[npfd].events != 0)</span></span>
+<span id="L252"><span class="lineNum">     252</span> <span class="tlaUNC">           0 :             ++npfd;</span></span>
+<span id="L253"><span class="lineNum">     253</span> <span class="tlaUNC">           0 :     } else {</span></span>
+<span id="L254"><span class="lineNum">     254</span> <span class="tlaUNC">           0 :         pfds[npfd].fd     = rfd;</span></span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaUNC">           0 :         pfds[npfd].events = (rfd_want_read ? POLLIN : 0);</span></span>
+<span id="L256"><span class="lineNum">     256</span> <span class="tlaUNC">           0 :         if (rfd &gt;= 0 &amp;&amp; pfds[npfd].events != 0)</span></span>
+<span id="L257"><span class="lineNum">     257</span> <span class="tlaUNC">           0 :             ++npfd;</span></span>
+<span id="L258"><span class="lineNum">     258</span>              : </span>
+<span id="L259"><span class="lineNum">     259</span> <span class="tlaUNC">           0 :         pfds[npfd].fd     = wfd;</span></span>
+<span id="L260"><span class="lineNum">     260</span> <span class="tlaUNC">           0 :         pfds[npfd].events = (wfd_want_write ? POLLOUT : 0);</span></span>
+<span id="L261"><span class="lineNum">     261</span> <span class="tlaUNC">           0 :         if (wfd &gt;= 0 &amp;&amp; pfds[npfd].events != 0)</span></span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaUNC">           0 :             ++npfd;</span></span>
+<span id="L263"><span class="lineNum">     263</span>              :     }</span>
+<span id="L264"><span class="lineNum">     264</span>              : </span>
+<span id="L265"><span class="lineNum">     265</span> <span class="tlaUNC">           0 :     if (!ossl_assert(npfd != 0 || !ossl_time_is_infinite(deadline)))</span></span>
+<span id="L266"><span class="lineNum">     266</span>              :         /* Do not block forever; should not happen. */</span>
+<span id="L267"><span class="lineNum">     267</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L268"><span class="lineNum">     268</span>              : </span>
+<span id="L269"><span class="lineNum">     269</span>              : # if defined(OPENSSL_THREADS)</span>
+<span id="L270"><span class="lineNum">     270</span> <span class="tlaUNC">           0 :     if (mutex != NULL)</span></span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaUNC">           0 :         ossl_crypto_mutex_unlock(mutex);</span></span>
+<span id="L272"><span class="lineNum">     272</span>              : # endif</span>
+<span id="L273"><span class="lineNum">     273</span>              : </span>
+<span id="L274"><span class="lineNum">     274</span> <span class="tlaUNC">           0 :     do {</span></span>
+<span id="L275"><span class="lineNum">     275</span> <span class="tlaUNC">           0 :         if (ossl_time_is_infinite(deadline)) {</span></span>
+<span id="L276"><span class="lineNum">     276</span> <span class="tlaUNC">           0 :             timeout_ms = -1;</span></span>
+<span id="L277"><span class="lineNum">     277</span> <span class="tlaUNC">           0 :         } else {</span></span>
+<span id="L278"><span class="lineNum">     278</span> <span class="tlaUNC">           0 :             now         = ossl_time_now();</span></span>
+<span id="L279"><span class="lineNum">     279</span> <span class="tlaUNC">           0 :             timeout     = ossl_time_subtract(deadline, now);</span></span>
+<span id="L280"><span class="lineNum">     280</span> <span class="tlaUNC">           0 :             timeout_ms  = ossl_time2ms(timeout);</span></span>
+<span id="L281"><span class="lineNum">     281</span>              :         }</span>
+<span id="L282"><span class="lineNum">     282</span>              : </span>
+<span id="L283"><span class="lineNum">     283</span> <span class="tlaUNC">           0 :         pres = poll(pfds, npfd, timeout_ms);</span></span>
+<span id="L284"><span class="lineNum">     284</span> <span class="tlaUNC">           0 :     } while (pres == -1 &amp;&amp; get_last_socket_error_is_eintr());</span></span>
+<span id="L285"><span class="lineNum">     285</span>              : </span>
+<span id="L286"><span class="lineNum">     286</span>              : # if defined(OPENSSL_THREADS)</span>
+<span id="L287"><span class="lineNum">     287</span> <span class="tlaUNC">           0 :     if (mutex != NULL)</span></span>
+<span id="L288"><span class="lineNum">     288</span> <span class="tlaUNC">           0 :         ossl_crypto_mutex_lock(mutex);</span></span>
+<span id="L289"><span class="lineNum">     289</span>              : # endif</span>
+<span id="L290"><span class="lineNum">     290</span>              : </span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaUNC">           0 :     return pres &lt; 0 ? 0 : 1;</span></span>
+<span id="L292"><span class="lineNum">     292</span>              : #endif</span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L294"><span class="lineNum">     294</span>              : </span>
+<span id="L295"><span class="lineNum">     295</span> <span class="tlaUNC">           0 : static int poll_descriptor_to_fd(const BIO_POLL_DESCRIPTOR *d, int *fd)</span></span>
+<span id="L296"><span class="lineNum">     296</span>              : {</span>
+<span id="L297"><span class="lineNum">     297</span> <span class="tlaUNC">           0 :     if (d == NULL || d-&gt;type == BIO_POLL_DESCRIPTOR_TYPE_NONE) {</span></span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaUNC">           0 :         *fd = INVALID_SOCKET;</span></span>
+<span id="L299"><span class="lineNum">     299</span> <span class="tlaUNC">           0 :         return 1;</span></span>
+<span id="L300"><span class="lineNum">     300</span>              :     }</span>
+<span id="L301"><span class="lineNum">     301</span>              : </span>
+<span id="L302"><span class="lineNum">     302</span> <span class="tlaUNC">           0 :     if (d-&gt;type != BIO_POLL_DESCRIPTOR_TYPE_SOCK_FD</span></span>
+<span id="L303"><span class="lineNum">     303</span> <span class="tlaUNC">           0 :             || d-&gt;value.fd == INVALID_SOCKET)</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L305"><span class="lineNum">     305</span>              : </span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaUNC">           0 :     *fd = d-&gt;value.fd;</span></span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaUNC">           0 :     return 1;</span></span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L309"><span class="lineNum">     309</span>              : </span>
+<span id="L310"><span class="lineNum">     310</span>              : /*</span>
+<span id="L311"><span class="lineNum">     311</span>              :  * Poll up to two abstract poll descriptors. Currently we only support</span>
+<span id="L312"><span class="lineNum">     312</span>              :  * poll descriptors which represent FDs.</span>
+<span id="L313"><span class="lineNum">     313</span>              :  *</span>
+<span id="L314"><span class="lineNum">     314</span>              :  * If mutex is non-NULL, it is assumed be a lock currently held for write and is</span>
+<span id="L315"><span class="lineNum">     315</span>              :  * unlocked for the duration of any wait.</span>
+<span id="L316"><span class="lineNum">     316</span>              :  *</span>
+<span id="L317"><span class="lineNum">     317</span>              :  * Precondition:   mutex is NULL or is held for write (unchecked)</span>
+<span id="L318"><span class="lineNum">     318</span>              :  * Postcondition:  mutex is NULL or is held for write (unless</span>
+<span id="L319"><span class="lineNum">     319</span>              :  *                   CRYPTO_THREAD_write_lock fails)</span>
+<span id="L320"><span class="lineNum">     320</span>              :  */</span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaUNC">           0 : static int poll_two_descriptors(const BIO_POLL_DESCRIPTOR *r, int r_want_read,</span></span>
+<span id="L322"><span class="lineNum">     322</span>              :                                 const BIO_POLL_DESCRIPTOR *w, int w_want_write,</span>
+<span id="L323"><span class="lineNum">     323</span>              :                                 OSSL_TIME deadline,</span>
+<span id="L324"><span class="lineNum">     324</span>              :                                 CRYPTO_MUTEX *mutex)</span>
+<span id="L325"><span class="lineNum">     325</span>              : {</span>
+<span id="L326"><span class="lineNum">     326</span>              :     int rfd, wfd;</span>
+<span id="L327"><span class="lineNum">     327</span>              : </span>
+<span id="L328"><span class="lineNum">     328</span> <span class="tlaUNC">           0 :     if (!poll_descriptor_to_fd(r, &amp;rfd)</span></span>
+<span id="L329"><span class="lineNum">     329</span> <span class="tlaUNC">           0 :         || !poll_descriptor_to_fd(w, &amp;wfd))</span></span>
+<span id="L330"><span class="lineNum">     330</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L331"><span class="lineNum">     331</span>              : </span>
+<span id="L332"><span class="lineNum">     332</span> <span class="tlaUNC">           0 :     return poll_two_fds(rfd, r_want_read, wfd, w_want_write, deadline, mutex);</span></span>
+<span id="L333"><span class="lineNum">     333</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L334"><span class="lineNum">     334</span>              : </span>
+<span id="L335"><span class="lineNum">     335</span>              : /*</span>
+<span id="L336"><span class="lineNum">     336</span>              :  * Block until a predicate function evaluates to true.</span>
+<span id="L337"><span class="lineNum">     337</span>              :  *</span>
+<span id="L338"><span class="lineNum">     338</span>              :  * If mutex is non-NULL, it is assumed be a lock currently held for write and is</span>
+<span id="L339"><span class="lineNum">     339</span>              :  * unlocked for the duration of any wait.</span>
+<span id="L340"><span class="lineNum">     340</span>              :  *</span>
+<span id="L341"><span class="lineNum">     341</span>              :  * Precondition:   Must hold channel write lock (unchecked)</span>
+<span id="L342"><span class="lineNum">     342</span>              :  * Precondition:   mutex is NULL or is held for write (unchecked)</span>
+<span id="L343"><span class="lineNum">     343</span>              :  * Postcondition:  mutex is NULL or is held for write (unless</span>
+<span id="L344"><span class="lineNum">     344</span>              :  *                   CRYPTO_THREAD_write_lock fails)</span>
+<span id="L345"><span class="lineNum">     345</span>              :  */</span>
+<span id="L346"><span class="lineNum">     346</span> <span class="tlaUNC">           0 : int ossl_quic_reactor_block_until_pred(QUIC_REACTOR *rtor,</span></span>
+<span id="L347"><span class="lineNum">     347</span>              :                                        int (*pred)(void *arg), void *pred_arg,</span>
+<span id="L348"><span class="lineNum">     348</span>              :                                        uint32_t flags,</span>
+<span id="L349"><span class="lineNum">     349</span>              :                                        CRYPTO_MUTEX *mutex)</span>
+<span id="L350"><span class="lineNum">     350</span>              : {</span>
+<span id="L351"><span class="lineNum">     351</span>              :     int res;</span>
+<span id="L352"><span class="lineNum">     352</span>              : </span>
+<span id="L353"><span class="lineNum">     353</span> <span class="tlaUNC">           0 :     for (;;) {</span></span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaUNC">           0 :         if ((flags &amp; SKIP_FIRST_TICK) != 0)</span></span>
+<span id="L355"><span class="lineNum">     355</span> <span class="tlaUNC">           0 :             flags &amp;= ~SKIP_FIRST_TICK;</span></span>
+<span id="L356"><span class="lineNum">     356</span>              :         else</span>
+<span id="L357"><span class="lineNum">     357</span>              :             /* best effort */</span>
+<span id="L358"><span class="lineNum">     358</span> <span class="tlaUNC">           0 :             ossl_quic_reactor_tick(rtor, 0);</span></span>
+<span id="L359"><span class="lineNum">     359</span>              : </span>
+<span id="L360"><span class="lineNum">     360</span> <span class="tlaUNC">           0 :         if ((res = pred(pred_arg)) != 0)</span></span>
+<span id="L361"><span class="lineNum">     361</span> <span class="tlaUNC">           0 :             return res;</span></span>
+<span id="L362"><span class="lineNum">     362</span>              : </span>
+<span id="L363"><span class="lineNum">     363</span> <span class="tlaUNC">           0 :         if (!poll_two_descriptors(ossl_quic_reactor_get_poll_r(rtor),</span></span>
+<span id="L364"><span class="lineNum">     364</span> <span class="tlaUNC">           0 :                                   ossl_quic_reactor_net_read_desired(rtor),</span></span>
+<span id="L365"><span class="lineNum">     365</span> <span class="tlaUNC">           0 :                                   ossl_quic_reactor_get_poll_w(rtor),</span></span>
+<span id="L366"><span class="lineNum">     366</span> <span class="tlaUNC">           0 :                                   ossl_quic_reactor_net_write_desired(rtor),</span></span>
+<span id="L367"><span class="lineNum">     367</span> <span class="tlaUNC">           0 :                                   ossl_quic_reactor_get_tick_deadline(rtor),</span></span>
+<span id="L368"><span class="lineNum">     368</span> <span class="tlaUNC">           0 :                                   mutex))</span></span>
+<span id="L369"><span class="lineNum">     369</span>              :             /*</span>
+<span id="L370"><span class="lineNum">     370</span>              :              * We don't actually care why the call succeeded (timeout, FD</span>
+<span id="L371"><span class="lineNum">     371</span>              :              * readiness), we just call reactor_tick and start trying to do I/O</span>
+<span id="L372"><span class="lineNum">     372</span>              :              * things again. If poll_two_fds returns 0, this is some other</span>
+<span id="L373"><span class="lineNum">     373</span>              :              * non-timeout failure and we should stop here.</span>
+<span id="L374"><span class="lineNum">     374</span>              :              *</span>
+<span id="L375"><span class="lineNum">     375</span>              :              * TODO(QUIC FUTURE): In the future we could avoid unnecessary</span>
+<span id="L376"><span class="lineNum">     376</span>              :              * syscalls by not retrying network I/O that isn't ready based</span>
+<span id="L377"><span class="lineNum">     377</span>              :              * on the result of the poll call. However this might be difficult</span>
+<span id="L378"><span class="lineNum">     378</span>              :              * because it requires we do the call to poll(2) or equivalent</span>
+<span id="L379"><span class="lineNum">     379</span>              :              * syscall ourselves, whereas in the general case the application</span>
+<span id="L380"><span class="lineNum">     380</span>              :              * does the polling and just calls SSL_handle_events().</span>
+<span id="L381"><span class="lineNum">     381</span>              :              * Implementing this optimisation in the future will probably</span>
+<span id="L382"><span class="lineNum">     382</span>              :              * therefore require API changes.</span>
+<span id="L383"><span class="lineNum">     383</span>              :              */</span>
+<span id="L384"><span class="lineNum">     384</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L385"><span class="lineNum">     385</span>              :     }</span>
+<span id="L386"><span class="lineNum">     386</span> <span class="tlaUNC">           0 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+cms_verify+pkcs7_verify) - crypto/des/fcrypt_b.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory crypto">crypto</a>/<a href="index.html" title="Click to go to directory des">des</a> - fcrypt_b.c<span style="font-size: 80%;"> (source / <a href="fcrypt_b.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+cms_verify+pkcs7_verify)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">0.0&nbsp;%</td>
+            <td class="headerCovTableEntry">37</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:15:05</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">0.0&nbsp;%</td>
+            <td class="headerCovTableEntry">1</td>
+            <td class="headerCovTableEntry">0</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 1995-2020 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : /*</span>
+<span id="L11"><span class="lineNum">      11</span>              :  * DES low level APIs are deprecated for public use, but still ok for internal</span>
+<span id="L12"><span class="lineNum">      12</span>              :  * use.</span>
+<span id="L13"><span class="lineNum">      13</span>              :  */</span>
+<span id="L14"><span class="lineNum">      14</span>              : #include &quot;internal/deprecated.h&quot;</span>
+<span id="L15"><span class="lineNum">      15</span>              : </span>
+<span id="L16"><span class="lineNum">      16</span>              : #include &lt;stdio.h&gt;</span>
+<span id="L17"><span class="lineNum">      17</span>              : </span>
+<span id="L18"><span class="lineNum">      18</span>              : #define DES_FCRYPT</span>
+<span id="L19"><span class="lineNum">      19</span>              : #include &quot;des_local.h&quot;</span>
+<span id="L20"><span class="lineNum">      20</span>              : #undef DES_FCRYPT</span>
+<span id="L21"><span class="lineNum">      21</span>              : </span>
+<span id="L22"><span class="lineNum">      22</span>              : #undef PERM_OP</span>
+<span id="L23"><span class="lineNum">      23</span>              : #define PERM_OP(a, b, t, n, m) ((t) = ((((a) &gt;&gt; (n)) ^ (b)) &amp; (m)), \</span>
+<span id="L24"><span class="lineNum">      24</span>              :     (b) ^= (t),                                                     \</span>
+<span id="L25"><span class="lineNum">      25</span>              :     (a) ^= ((t) &lt;&lt; (n)))</span>
+<span id="L26"><span class="lineNum">      26</span>              : </span>
+<span id="L27"><span class="lineNum">      27</span>              : #undef HPERM_OP</span>
+<span id="L28"><span class="lineNum">      28</span>              : #define HPERM_OP(a, t, n, m) ((t) = ((((a) &lt;&lt; (16 - (n))) ^ (a)) &amp; (m)), \</span>
+<span id="L29"><span class="lineNum">      29</span>              :     (a) = (a) ^ (t) ^ (t &gt;&gt; (16 - (n))))</span>
+<span id="L30"><span class="lineNum">      30</span>              : </span>
+<span id="L31"><span class="lineNum">      31</span> <span class="tlaUNC">           0 : void fcrypt_body(DES_LONG *out, DES_key_schedule *ks, DES_LONG Eswap0,</span></span>
+<span id="L32"><span class="lineNum">      32</span>              :     DES_LONG Eswap1)</span>
+<span id="L33"><span class="lineNum">      33</span>              : {</span>
+<span id="L34"><span class="lineNum">      34</span>              :     register DES_LONG l, r, t, u;</span>
+<span id="L35"><span class="lineNum">      35</span>              :     register DES_LONG *s;</span>
+<span id="L36"><span class="lineNum">      36</span>              :     register int j;</span>
+<span id="L37"><span class="lineNum">      37</span>              :     register DES_LONG E0, E1;</span>
+<span id="L38"><span class="lineNum">      38</span>              : </span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaUNC">           0 :     l = 0;</span></span>
+<span id="L40"><span class="lineNum">      40</span> <span class="tlaUNC">           0 :     r = 0;</span></span>
+<span id="L41"><span class="lineNum">      41</span>              : </span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaUNC">           0 :     s = (DES_LONG *)ks;</span></span>
+<span id="L43"><span class="lineNum">      43</span> <span class="tlaUNC">           0 :     E0 = Eswap0;</span></span>
+<span id="L44"><span class="lineNum">      44</span> <span class="tlaUNC">           0 :     E1 = Eswap1;</span></span>
+<span id="L45"><span class="lineNum">      45</span>              : </span>
+<span id="L46"><span class="lineNum">      46</span> <span class="tlaUNC">           0 :     for (j = 0; j &lt; 25; j++) {</span></span>
+<span id="L47"><span class="lineNum">      47</span> <span class="tlaUNC">           0 :         D_ENCRYPT(l, r, 0); /* 1 */</span></span>
+<span id="L48"><span class="lineNum">      48</span> <span class="tlaUNC">           0 :         D_ENCRYPT(r, l, 2); /* 2 */</span></span>
+<span id="L49"><span class="lineNum">      49</span> <span class="tlaUNC">           0 :         D_ENCRYPT(l, r, 4); /* 3 */</span></span>
+<span id="L50"><span class="lineNum">      50</span> <span class="tlaUNC">           0 :         D_ENCRYPT(r, l, 6); /* 4 */</span></span>
+<span id="L51"><span class="lineNum">      51</span> <span class="tlaUNC">           0 :         D_ENCRYPT(l, r, 8); /* 5 */</span></span>
+<span id="L52"><span class="lineNum">      52</span> <span class="tlaUNC">           0 :         D_ENCRYPT(r, l, 10); /* 6 */</span></span>
+<span id="L53"><span class="lineNum">      53</span> <span class="tlaUNC">           0 :         D_ENCRYPT(l, r, 12); /* 7 */</span></span>
+<span id="L54"><span class="lineNum">      54</span> <span class="tlaUNC">           0 :         D_ENCRYPT(r, l, 14); /* 8 */</span></span>
+<span id="L55"><span class="lineNum">      55</span> <span class="tlaUNC">           0 :         D_ENCRYPT(l, r, 16); /* 9 */</span></span>
+<span id="L56"><span class="lineNum">      56</span> <span class="tlaUNC">           0 :         D_ENCRYPT(r, l, 18); /* 10 */</span></span>
+<span id="L57"><span class="lineNum">      57</span> <span class="tlaUNC">           0 :         D_ENCRYPT(l, r, 20); /* 11 */</span></span>
+<span id="L58"><span class="lineNum">      58</span> <span class="tlaUNC">           0 :         D_ENCRYPT(r, l, 22); /* 12 */</span></span>
+<span id="L59"><span class="lineNum">      59</span> <span class="tlaUNC">           0 :         D_ENCRYPT(l, r, 24); /* 13 */</span></span>
+<span id="L60"><span class="lineNum">      60</span> <span class="tlaUNC">           0 :         D_ENCRYPT(r, l, 26); /* 14 */</span></span>
+<span id="L61"><span class="lineNum">      61</span> <span class="tlaUNC">           0 :         D_ENCRYPT(l, r, 28); /* 15 */</span></span>
+<span id="L62"><span class="lineNum">      62</span> <span class="tlaUNC">           0 :         D_ENCRYPT(r, l, 30); /* 16 */</span></span>
+<span id="L63"><span class="lineNum">      63</span> <span class="tlaUNC">           0 :         t = l;</span></span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaUNC">           0 :         l = r;</span></span>
+<span id="L65"><span class="lineNum">      65</span> <span class="tlaUNC">           0 :         r = t;</span></span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L67"><span class="lineNum">      67</span> <span class="tlaUNC">           0 :     l = ROTATE(l, 3) &amp; 0xffffffffL;</span></span>
+<span id="L68"><span class="lineNum">      68</span> <span class="tlaUNC">           0 :     r = ROTATE(r, 3) &amp; 0xffffffffL;</span></span>
+<span id="L69"><span class="lineNum">      69</span>              : </span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaUNC">           0 :     PERM_OP(l, r, t, 1, 0x55555555L);</span></span>
+<span id="L71"><span class="lineNum">      71</span> <span class="tlaUNC">           0 :     PERM_OP(r, l, t, 8, 0x00ff00ffL);</span></span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaUNC">           0 :     PERM_OP(l, r, t, 2, 0x33333333L);</span></span>
+<span id="L73"><span class="lineNum">      73</span> <span class="tlaUNC">           0 :     PERM_OP(r, l, t, 16, 0x0000ffffL);</span></span>
+<span id="L74"><span class="lineNum">      74</span> <span class="tlaUNC">           0 :     PERM_OP(l, r, t, 4, 0x0f0f0f0fL);</span></span>
+<span id="L75"><span class="lineNum">      75</span>              : </span>
+<span id="L76"><span class="lineNum">      76</span> <span class="tlaUNC">           0 :     out[0] = r;</span></span>
+<span id="L77"><span class="lineNum">      77</span> <span class="tlaUNC">           0 :     out[1] = l;</span></span>
+<span id="L78"><span class="lineNum">      78</span> <span class="tlaUNC">           0 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

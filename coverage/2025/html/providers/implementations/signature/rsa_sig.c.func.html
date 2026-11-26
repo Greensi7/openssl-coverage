@@ -1,0 +1,1060 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (2025) - providers/implementations/signature/rsa_sig.c - functions</title>
+  <link rel="stylesheet" type="text/css" href="../../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../../index.html" title="Click to go to top-level">top level</a> - <a href="../../index.html" title="Click to go to directory providers">providers</a>/<a href="../index.html" title="Click to go to directory implementations">implementations</a>/<a href="index.html" title="Click to go to directory signature">signature</a> - rsa_sig.c<span style="font-size: 80%;"> (<a href="rsa_sig.c.gcov.html" title="Click to go to source detail">source</a> / functions)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (2025)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">44.2&nbsp;%</td>
+            <td class="headerCovTableEntry">972</td>
+            <td class="headerCovTableEntry">430</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:48:20</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">26.4&nbsp;%</td>
+            <td class="headerCovTableEntry">110</td>
+            <td class="headerCovTableEntry">29</td>
+          </tr>
+                  <tr><td><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <center>
+          <table cellpadding=1 cellspacing=1 border=0>
+            <tr><td><br></td></tr>
+            <tr>
+              <td class="tableHead">Function Name <span  title="Click to sort table by function name" class="tableHeadSort"><img src="../../../glass.png" width=10 height=14 alt="Sort by function name" title="Click to sort table by function name" border=0></span></td>
+              
+              <td class="tableHead">Hit count <span  title="Click to sort table by function hit count" class="tableHeadSort"><a href="rsa_sig.c.func-c.html"><img src="../../../updown.png" width=10 height=14 alt="Sort by function hit count" title="Click to sort table by function hit count" border=0></a></span></td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L621">clean_tbuf</a></td>
+              
+              <td class="coverFnHi">2617</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L627">free_tbuf</a></td>
+              
+              <td class="coverFnHi">2550</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L178">rsa_check_padding</a></td>
+              
+              <td class="coverFnHi">1955</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L211">rsa_check_parameters</a></td>
+              
+              <td class="coverFnHi">4</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1246">rsa_digest_sign_final</a></td>
+              
+              <td class="coverFnHi">366</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1222">rsa_digest_sign_init</a></td>
+              
+              <td class="coverFnHi">647</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1232">rsa_digest_sign_update</a></td>
+              
+              <td class="coverFnHi">183</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1182">rsa_digest_signverify_init</a></td>
+              
+              <td class="coverFnHi">1517</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1290">rsa_digest_verify_final</a></td>
+              
+              <td class="coverFnHi">850</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1266">rsa_digest_verify_init</a></td>
+              
+              <td class="coverFnHi">870</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1276">rsa_digest_verify_update</a></td>
+              
+              <td class="coverFnHi">850</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1329">rsa_dupctx</a></td>
+              
+              <td class="coverFnHi">1033</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1311">rsa_freectx</a></td>
+              
+              <td class="coverFnHi">2550</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L310">rsa_generate_signature_aid</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1753">rsa_get_ctx_md_params</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1380">rsa_get_ctx_params</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L165">rsa_get_md_size</a></td>
+              
+              <td class="coverFnHi">509</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1763">rsa_gettable_ctx_md_params</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1476">rsa_gettable_ctx_params</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L229">rsa_newctx</a></td>
+              
+              <td class="coverFnHi">1517</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L257">rsa_pss_compute_saltlen</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L2053">rsa_ripemd160_sign_init</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2053">rsa_ripemd160_sign_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2053">rsa_ripemd160_sign_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2053">rsa_ripemd160_verify_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2053">rsa_ripemd160_verify_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2053">rsa_ripemd160_verify_recover_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1773">rsa_set_ctx_md_params</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1501">rsa_set_ctx_params</a></td>
+              
+              <td class="coverFnHi">1950</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1783">rsa_settable_ctx_md_params</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1743">rsa_settable_ctx_params</a></td>
+              
+              <td class="coverFnHi">442</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L372">rsa_setup_md</a></td>
+              
+              <td class="coverFnHi">1518</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L466">rsa_setup_mgf1_md</a></td>
+              
+              <td class="coverFnHi">19</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L2055">rsa_sha1_sign_init</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2055">rsa_sha1_sign_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2055">rsa_sha1_sign_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2055">rsa_sha1_verify_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2055">rsa_sha1_verify_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2055">rsa_sha1_verify_recover_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L2056">rsa_sha224_sign_init</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2056">rsa_sha224_sign_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2056">rsa_sha224_sign_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2056">rsa_sha224_verify_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2056">rsa_sha224_verify_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2056">rsa_sha224_verify_recover_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L2057">rsa_sha256_sign_init</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2057">rsa_sha256_sign_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2057">rsa_sha256_sign_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2057">rsa_sha256_verify_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2057">rsa_sha256_verify_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2057">rsa_sha256_verify_recover_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L2058">rsa_sha384_sign_init</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2058">rsa_sha384_sign_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2058">rsa_sha384_sign_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2058">rsa_sha384_verify_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2058">rsa_sha384_verify_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2058">rsa_sha384_verify_recover_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L2062">rsa_sha3_224_sign_init</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2062">rsa_sha3_224_sign_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2062">rsa_sha3_224_sign_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2062">rsa_sha3_224_verify_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2062">rsa_sha3_224_verify_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2062">rsa_sha3_224_verify_recover_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L2063">rsa_sha3_256_sign_init</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2063">rsa_sha3_256_sign_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2063">rsa_sha3_256_sign_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2063">rsa_sha3_256_verify_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2063">rsa_sha3_256_verify_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2063">rsa_sha3_256_verify_recover_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L2064">rsa_sha3_384_sign_init</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2064">rsa_sha3_384_sign_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2064">rsa_sha3_384_sign_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2064">rsa_sha3_384_verify_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2064">rsa_sha3_384_verify_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2064">rsa_sha3_384_verify_recover_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L2065">rsa_sha3_512_sign_init</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2065">rsa_sha3_512_sign_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2065">rsa_sha3_512_sign_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2065">rsa_sha3_512_verify_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2065">rsa_sha3_512_verify_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2065">rsa_sha3_512_verify_recover_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L2060">rsa_sha512_224_sign_init</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2060">rsa_sha512_224_sign_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2060">rsa_sha512_224_sign_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2060">rsa_sha512_224_verify_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2060">rsa_sha512_224_verify_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2060">rsa_sha512_224_verify_recover_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L2061">rsa_sha512_256_sign_init</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2061">rsa_sha512_256_sign_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2061">rsa_sha512_256_sign_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2061">rsa_sha512_256_verify_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2061">rsa_sha512_256_verify_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2061">rsa_sha512_256_verify_recover_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L2059">rsa_sha512_sign_init</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2059">rsa_sha512_sign_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2059">rsa_sha512_sign_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2059">rsa_sha512_verify_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2059">rsa_sha512_verify_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2059">rsa_sha512_verify_recover_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1896">rsa_sigalg_query_key_types</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1913">rsa_sigalg_set_ctx_params</a></td>
+              
+              <td class="coverFnHi">850</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1903">rsa_sigalg_settable_ctx_params</a></td>
+              
+              <td class="coverFnHi">4</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1850">rsa_sigalg_signverify_init</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L886">rsa_sign</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L678">rsa_sign_directly</a></td>
+              
+              <td class="coverFnHi">366</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L660">rsa_sign_init</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L846">rsa_sign_message_final</a></td>
+              
+              <td class="coverFnHi">366</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L506">rsa_signverify_init</a></td>
+              
+              <td class="coverFnHi">1517</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L828">rsa_signverify_message_update</a></td>
+              
+              <td class="coverFnHi">1033</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L2067">rsa_sm3_sign_init</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2067">rsa_sm3_sign_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2067">rsa_sm3_sign_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2067">rsa_sm3_verify_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2067">rsa_sm3_verify_message_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="rsa_sig.c.gcov.html#L2067">rsa_sm3_verify_recover_init</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1160">rsa_verify</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1024">rsa_verify_directly</a></td>
+              
+              <td class="coverFnHi">850</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1010">rsa_verify_init</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1126">rsa_verify_message_final</a></td>
+              
+              <td class="coverFnHi">850</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L930">rsa_verify_recover</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L912">rsa_verify_recover_init</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L1114">rsa_verify_set_sig</a></td>
+              
+              <td class="coverFnHi">850</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="rsa_sig.c.gcov.html#L612">setup_tbuf</a></td>
+              
+              <td class="coverFnHi">210</td>
+              
+              
+              
+            </tr>
+          </table>
+          <br>
+          </center>
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

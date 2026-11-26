@@ -1,0 +1,381 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+store) - crypto/ec/curve448/point_448.h</title>
+  <link rel="stylesheet" type="text/css" href="../../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../../index.html" title="Click to go to top-level">top level</a> - <a href="../../index.html" title="Click to go to directory crypto">crypto</a>/<a href="../index.html" title="Click to go to directory ec">ec</a>/<a href="index.html" title="Click to go to directory curve448">curve448</a> - point_448.h<span style="font-size: 80%;"> (source / <a href="point_448.h.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+store)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">6</td>
+            <td class="headerCovTableEntry">6</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:22:07</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">2</td>
+            <td class="headerCovTableEntry">2</td>
+          </tr>
+                  <tr><td><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2017-2023 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  * Copyright 2015-2016 Cryptography Research, Inc.</span>
+<span id="L4"><span class="lineNum">       4</span>              :  *</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L8"><span class="lineNum">       8</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L9"><span class="lineNum">       9</span>              :  *</span>
+<span id="L10"><span class="lineNum">      10</span>              :  * Originally written by Mike Hamburg</span>
+<span id="L11"><span class="lineNum">      11</span>              :  */</span>
+<span id="L12"><span class="lineNum">      12</span>              : </span>
+<span id="L13"><span class="lineNum">      13</span>              : #ifndef OSSL_CRYPTO_EC_CURVE448_POINT_448_H</span>
+<span id="L14"><span class="lineNum">      14</span>              : #define OSSL_CRYPTO_EC_CURVE448_POINT_448_H</span>
+<span id="L15"><span class="lineNum">      15</span>              : </span>
+<span id="L16"><span class="lineNum">      16</span>              : #include &quot;curve448utils.h&quot;</span>
+<span id="L17"><span class="lineNum">      17</span>              : #include &quot;field.h&quot;</span>
+<span id="L18"><span class="lineNum">      18</span>              : </span>
+<span id="L19"><span class="lineNum">      19</span>              : /* Comb config: number of combs, n, t, s. */</span>
+<span id="L20"><span class="lineNum">      20</span>              : #define COMBS_N 5</span>
+<span id="L21"><span class="lineNum">      21</span>              : #define COMBS_T 5</span>
+<span id="L22"><span class="lineNum">      22</span>              : #define COMBS_S 18</span>
+<span id="L23"><span class="lineNum">      23</span>              : </span>
+<span id="L24"><span class="lineNum">      24</span>              : /* Projective Niels coordinates */</span>
+<span id="L25"><span class="lineNum">      25</span>              : typedef struct {</span>
+<span id="L26"><span class="lineNum">      26</span>              :     gf a, b, c;</span>
+<span id="L27"><span class="lineNum">      27</span>              : } niels_s, niels_t[1];</span>
+<span id="L28"><span class="lineNum">      28</span>              : typedef struct {</span>
+<span id="L29"><span class="lineNum">      29</span>              :     niels_t n;</span>
+<span id="L30"><span class="lineNum">      30</span>              :     gf z;</span>
+<span id="L31"><span class="lineNum">      31</span>              : } pniels_t[1];</span>
+<span id="L32"><span class="lineNum">      32</span>              : </span>
+<span id="L33"><span class="lineNum">      33</span>              : /* Precomputed base */</span>
+<span id="L34"><span class="lineNum">      34</span>              : struct curve448_precomputed_s {</span>
+<span id="L35"><span class="lineNum">      35</span>              :     niels_t table[COMBS_N &lt;&lt; (COMBS_T - 1)];</span>
+<span id="L36"><span class="lineNum">      36</span>              : };</span>
+<span id="L37"><span class="lineNum">      37</span>              : </span>
+<span id="L38"><span class="lineNum">      38</span>              : #define C448_SCALAR_LIMBS ((446 - 1) / C448_WORD_BITS + 1)</span>
+<span id="L39"><span class="lineNum">      39</span>              : </span>
+<span id="L40"><span class="lineNum">      40</span>              : /* The number of bits in a scalar */</span>
+<span id="L41"><span class="lineNum">      41</span>              : #define C448_SCALAR_BITS 446</span>
+<span id="L42"><span class="lineNum">      42</span>              : </span>
+<span id="L43"><span class="lineNum">      43</span>              : /* Number of bytes in a serialized scalar. */</span>
+<span id="L44"><span class="lineNum">      44</span>              : #define C448_SCALAR_BYTES 56</span>
+<span id="L45"><span class="lineNum">      45</span>              : </span>
+<span id="L46"><span class="lineNum">      46</span>              : /* X448 encoding ratio. */</span>
+<span id="L47"><span class="lineNum">      47</span>              : #define X448_ENCODE_RATIO 2</span>
+<span id="L48"><span class="lineNum">      48</span>              : </span>
+<span id="L49"><span class="lineNum">      49</span>              : /* Number of bytes in an x448 public key */</span>
+<span id="L50"><span class="lineNum">      50</span>              : #define X448_PUBLIC_BYTES 56</span>
+<span id="L51"><span class="lineNum">      51</span>              : </span>
+<span id="L52"><span class="lineNum">      52</span>              : /* Number of bytes in an x448 private key */</span>
+<span id="L53"><span class="lineNum">      53</span>              : #define X448_PRIVATE_BYTES 56</span>
+<span id="L54"><span class="lineNum">      54</span>              : </span>
+<span id="L55"><span class="lineNum">      55</span>              : /* Twisted Edwards extended homogeneous coordinates */</span>
+<span id="L56"><span class="lineNum">      56</span>              : typedef struct curve448_point_s {</span>
+<span id="L57"><span class="lineNum">      57</span>              :     gf x, y, z, t;</span>
+<span id="L58"><span class="lineNum">      58</span>              : } curve448_point_t[1];</span>
+<span id="L59"><span class="lineNum">      59</span>              : </span>
+<span id="L60"><span class="lineNum">      60</span>              : /* Precomputed table based on a point.  Can be trivial implementation. */</span>
+<span id="L61"><span class="lineNum">      61</span>              : struct curve448_precomputed_s;</span>
+<span id="L62"><span class="lineNum">      62</span>              : </span>
+<span id="L63"><span class="lineNum">      63</span>              : /* Precomputed table based on a point.  Can be trivial implementation. */</span>
+<span id="L64"><span class="lineNum">      64</span>              : typedef struct curve448_precomputed_s curve448_precomputed_s;</span>
+<span id="L65"><span class="lineNum">      65</span>              : </span>
+<span id="L66"><span class="lineNum">      66</span>              : /* Scalar is stored packed, because we don't need the speed. */</span>
+<span id="L67"><span class="lineNum">      67</span>              : typedef struct curve448_scalar_s {</span>
+<span id="L68"><span class="lineNum">      68</span>              :     c448_word_t limb[C448_SCALAR_LIMBS];</span>
+<span id="L69"><span class="lineNum">      69</span>              : } curve448_scalar_t[1];</span>
+<span id="L70"><span class="lineNum">      70</span>              : </span>
+<span id="L71"><span class="lineNum">      71</span>              : /* A scalar equal to 1. */</span>
+<span id="L72"><span class="lineNum">      72</span>              : extern const curve448_scalar_t ossl_curve448_scalar_one;</span>
+<span id="L73"><span class="lineNum">      73</span>              : </span>
+<span id="L74"><span class="lineNum">      74</span>              : /* A scalar equal to 0. */</span>
+<span id="L75"><span class="lineNum">      75</span>              : extern const curve448_scalar_t ossl_curve448_scalar_zero;</span>
+<span id="L76"><span class="lineNum">      76</span>              : </span>
+<span id="L77"><span class="lineNum">      77</span>              : /* The identity point on the curve. */</span>
+<span id="L78"><span class="lineNum">      78</span>              : extern const curve448_point_t ossl_curve448_point_identity;</span>
+<span id="L79"><span class="lineNum">      79</span>              : </span>
+<span id="L80"><span class="lineNum">      80</span>              : /* Precomputed table for the base point on the curve. */</span>
+<span id="L81"><span class="lineNum">      81</span>              : extern const struct curve448_precomputed_s *ossl_curve448_precomputed_base;</span>
+<span id="L82"><span class="lineNum">      82</span>              : extern const niels_t *ossl_curve448_wnaf_base;</span>
+<span id="L83"><span class="lineNum">      83</span>              : </span>
+<span id="L84"><span class="lineNum">      84</span>              : /*</span>
+<span id="L85"><span class="lineNum">      85</span>              :  * Read a scalar from wire format or from bytes.</span>
+<span id="L86"><span class="lineNum">      86</span>              :  *</span>
+<span id="L87"><span class="lineNum">      87</span>              :  * ser (in): Serialized form of a scalar.</span>
+<span id="L88"><span class="lineNum">      88</span>              :  * out (out): Deserialized form.</span>
+<span id="L89"><span class="lineNum">      89</span>              :  *</span>
+<span id="L90"><span class="lineNum">      90</span>              :  * Returns:</span>
+<span id="L91"><span class="lineNum">      91</span>              :  * C448_SUCCESS: The scalar was correctly encoded.</span>
+<span id="L92"><span class="lineNum">      92</span>              :  * C448_FAILURE: The scalar was greater than the modulus, and has been reduced</span>
+<span id="L93"><span class="lineNum">      93</span>              :  * modulo that modulus.</span>
+<span id="L94"><span class="lineNum">      94</span>              :  */</span>
+<span id="L95"><span class="lineNum">      95</span>              : c448_error_t</span>
+<span id="L96"><span class="lineNum">      96</span>              : ossl_curve448_scalar_decode(curve448_scalar_t out,</span>
+<span id="L97"><span class="lineNum">      97</span>              :     const unsigned char ser[C448_SCALAR_BYTES]);</span>
+<span id="L98"><span class="lineNum">      98</span>              : </span>
+<span id="L99"><span class="lineNum">      99</span>              : /*</span>
+<span id="L100"><span class="lineNum">     100</span>              :  * Read a scalar from wire format or from bytes.  Reduces mod scalar prime.</span>
+<span id="L101"><span class="lineNum">     101</span>              :  *</span>
+<span id="L102"><span class="lineNum">     102</span>              :  * ser (in): Serialized form of a scalar.</span>
+<span id="L103"><span class="lineNum">     103</span>              :  * ser_len (in): Length of serialized form.</span>
+<span id="L104"><span class="lineNum">     104</span>              :  * out (out): Deserialized form.</span>
+<span id="L105"><span class="lineNum">     105</span>              :  */</span>
+<span id="L106"><span class="lineNum">     106</span>              : void ossl_curve448_scalar_decode_long(curve448_scalar_t out,</span>
+<span id="L107"><span class="lineNum">     107</span>              :     const unsigned char *ser, size_t ser_len);</span>
+<span id="L108"><span class="lineNum">     108</span>              : </span>
+<span id="L109"><span class="lineNum">     109</span>              : /*</span>
+<span id="L110"><span class="lineNum">     110</span>              :  * Serialize a scalar to wire format.</span>
+<span id="L111"><span class="lineNum">     111</span>              :  *</span>
+<span id="L112"><span class="lineNum">     112</span>              :  * ser (out): Serialized form of a scalar.</span>
+<span id="L113"><span class="lineNum">     113</span>              :  * s (in): Deserialized scalar.</span>
+<span id="L114"><span class="lineNum">     114</span>              :  */</span>
+<span id="L115"><span class="lineNum">     115</span>              : void ossl_curve448_scalar_encode(unsigned char ser[C448_SCALAR_BYTES],</span>
+<span id="L116"><span class="lineNum">     116</span>              :     const curve448_scalar_t s);</span>
+<span id="L117"><span class="lineNum">     117</span>              : </span>
+<span id="L118"><span class="lineNum">     118</span>              : /*</span>
+<span id="L119"><span class="lineNum">     119</span>              :  * Add two scalars. |a|, |b| and |out| may alias each other.</span>
+<span id="L120"><span class="lineNum">     120</span>              :  *</span>
+<span id="L121"><span class="lineNum">     121</span>              :  * a (in): One scalar.</span>
+<span id="L122"><span class="lineNum">     122</span>              :  * b (in): Another scalar.</span>
+<span id="L123"><span class="lineNum">     123</span>              :  * out (out): a+b.</span>
+<span id="L124"><span class="lineNum">     124</span>              :  */</span>
+<span id="L125"><span class="lineNum">     125</span>              : void ossl_curve448_scalar_add(curve448_scalar_t out,</span>
+<span id="L126"><span class="lineNum">     126</span>              :     const curve448_scalar_t a, const curve448_scalar_t b);</span>
+<span id="L127"><span class="lineNum">     127</span>              : </span>
+<span id="L128"><span class="lineNum">     128</span>              : /*</span>
+<span id="L129"><span class="lineNum">     129</span>              :  * Subtract two scalars.  |a|, |b| and |out| may alias each other.</span>
+<span id="L130"><span class="lineNum">     130</span>              :  * a (in): One scalar.</span>
+<span id="L131"><span class="lineNum">     131</span>              :  * b (in): Another scalar.</span>
+<span id="L132"><span class="lineNum">     132</span>              :  * out (out): a-b.</span>
+<span id="L133"><span class="lineNum">     133</span>              :  */</span>
+<span id="L134"><span class="lineNum">     134</span>              : void ossl_curve448_scalar_sub(curve448_scalar_t out,</span>
+<span id="L135"><span class="lineNum">     135</span>              :     const curve448_scalar_t a, const curve448_scalar_t b);</span>
+<span id="L136"><span class="lineNum">     136</span>              : </span>
+<span id="L137"><span class="lineNum">     137</span>              : /*</span>
+<span id="L138"><span class="lineNum">     138</span>              :  * Multiply two scalars. |a|, |b| and |out| may alias each other.</span>
+<span id="L139"><span class="lineNum">     139</span>              :  *</span>
+<span id="L140"><span class="lineNum">     140</span>              :  * a (in): One scalar.</span>
+<span id="L141"><span class="lineNum">     141</span>              :  * b (in): Another scalar.</span>
+<span id="L142"><span class="lineNum">     142</span>              :  * out (out): a*b.</span>
+<span id="L143"><span class="lineNum">     143</span>              :  */</span>
+<span id="L144"><span class="lineNum">     144</span>              : void ossl_curve448_scalar_mul(curve448_scalar_t out,</span>
+<span id="L145"><span class="lineNum">     145</span>              :     const curve448_scalar_t a, const curve448_scalar_t b);</span>
+<span id="L146"><span class="lineNum">     146</span>              : </span>
+<span id="L147"><span class="lineNum">     147</span>              : /*</span>
+<span id="L148"><span class="lineNum">     148</span>              :  * Halve a scalar.  |a| and |out| may alias each other.</span>
+<span id="L149"><span class="lineNum">     149</span>              :  *</span>
+<span id="L150"><span class="lineNum">     150</span>              :  * a (in): A scalar.</span>
+<span id="L151"><span class="lineNum">     151</span>              :  * out (out): a/2.</span>
+<span id="L152"><span class="lineNum">     152</span>              :  */</span>
+<span id="L153"><span class="lineNum">     153</span>              : void ossl_curve448_scalar_halve(curve448_scalar_t out, const curve448_scalar_t a);</span>
+<span id="L154"><span class="lineNum">     154</span>              : </span>
+<span id="L155"><span class="lineNum">     155</span>              : /*</span>
+<span id="L156"><span class="lineNum">     156</span>              :  * Copy a scalar.  The scalars may alias each other, in which case this</span>
+<span id="L157"><span class="lineNum">     157</span>              :  * function does nothing.</span>
+<span id="L158"><span class="lineNum">     158</span>              :  *</span>
+<span id="L159"><span class="lineNum">     159</span>              :  * a (in): A scalar.</span>
+<span id="L160"><span class="lineNum">     160</span>              :  * out (out): Will become a copy of a.</span>
+<span id="L161"><span class="lineNum">     161</span>              :  */</span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">          10 : static ossl_inline void curve448_scalar_copy(curve448_scalar_t out,</span></span>
+<span id="L163"><span class="lineNum">     163</span>              :     const curve448_scalar_t a)</span>
+<span id="L164"><span class="lineNum">     164</span>              : {</span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">          10 :     *out = *a;</span></span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaGNC">          10 : }</span></span>
+<span id="L167"><span class="lineNum">     167</span>              : </span>
+<span id="L168"><span class="lineNum">     168</span>              : /*</span>
+<span id="L169"><span class="lineNum">     169</span>              :  * Copy a point.  The input and output may alias, in which case this function</span>
+<span id="L170"><span class="lineNum">     170</span>              :  * does nothing.</span>
+<span id="L171"><span class="lineNum">     171</span>              :  *</span>
+<span id="L172"><span class="lineNum">     172</span>              :  * a (out): A copy of the point.</span>
+<span id="L173"><span class="lineNum">     173</span>              :  * b (in): Any point.</span>
+<span id="L174"><span class="lineNum">     174</span>              :  */</span>
+<span id="L175"><span class="lineNum">     175</span> <span class="tlaGNC">          22 : static ossl_inline void curve448_point_copy(curve448_point_t a,</span></span>
+<span id="L176"><span class="lineNum">     176</span>              :     const curve448_point_t b)</span>
+<span id="L177"><span class="lineNum">     177</span>              : {</span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">          22 :     *a = *b;</span></span>
+<span id="L179"><span class="lineNum">     179</span> <span class="tlaGNC">          22 : }</span></span>
+<span id="L180"><span class="lineNum">     180</span>              : </span>
+<span id="L181"><span class="lineNum">     181</span>              : /*</span>
+<span id="L182"><span class="lineNum">     182</span>              :  * Test whether two points are equal.  If yes, return C448_TRUE, else return</span>
+<span id="L183"><span class="lineNum">     183</span>              :  * C448_FALSE.</span>
+<span id="L184"><span class="lineNum">     184</span>              :  *</span>
+<span id="L185"><span class="lineNum">     185</span>              :  * a (in): A point.</span>
+<span id="L186"><span class="lineNum">     186</span>              :  * b (in): Another point.</span>
+<span id="L187"><span class="lineNum">     187</span>              :  *</span>
+<span id="L188"><span class="lineNum">     188</span>              :  * Returns:</span>
+<span id="L189"><span class="lineNum">     189</span>              :  * C448_TRUE: The points are equal.</span>
+<span id="L190"><span class="lineNum">     190</span>              :  * C448_FALSE: The points are not equal.</span>
+<span id="L191"><span class="lineNum">     191</span>              :  */</span>
+<span id="L192"><span class="lineNum">     192</span>              : __owur c448_bool_t</span>
+<span id="L193"><span class="lineNum">     193</span>              : ossl_curve448_point_eq(const curve448_point_t a,</span>
+<span id="L194"><span class="lineNum">     194</span>              :     const curve448_point_t b);</span>
+<span id="L195"><span class="lineNum">     195</span>              : </span>
+<span id="L196"><span class="lineNum">     196</span>              : /*</span>
+<span id="L197"><span class="lineNum">     197</span>              :  * Double a point. Equivalent to curve448_point_add(two_a,a,a), but potentially</span>
+<span id="L198"><span class="lineNum">     198</span>              :  * faster.</span>
+<span id="L199"><span class="lineNum">     199</span>              :  *</span>
+<span id="L200"><span class="lineNum">     200</span>              :  * two_a (out): The sum a+a.</span>
+<span id="L201"><span class="lineNum">     201</span>              :  * a (in): A point.</span>
+<span id="L202"><span class="lineNum">     202</span>              :  */</span>
+<span id="L203"><span class="lineNum">     203</span>              : void ossl_curve448_point_double(curve448_point_t two_a, const curve448_point_t a);</span>
+<span id="L204"><span class="lineNum">     204</span>              : </span>
+<span id="L205"><span class="lineNum">     205</span>              : /*</span>
+<span id="L206"><span class="lineNum">     206</span>              :  * RFC 7748 Diffie-Hellman scalarmul.  This function uses a different</span>
+<span id="L207"><span class="lineNum">     207</span>              :  * (non-Decaf) encoding.</span>
+<span id="L208"><span class="lineNum">     208</span>              :  *</span>
+<span id="L209"><span class="lineNum">     209</span>              :  * out (out): The scaled point base*scalar</span>
+<span id="L210"><span class="lineNum">     210</span>              :  * base (in): The point to be scaled.</span>
+<span id="L211"><span class="lineNum">     211</span>              :  * scalar (in): The scalar to multiply by.</span>
+<span id="L212"><span class="lineNum">     212</span>              :  *</span>
+<span id="L213"><span class="lineNum">     213</span>              :  * Returns:</span>
+<span id="L214"><span class="lineNum">     214</span>              :  * C448_SUCCESS: The scalarmul succeeded.</span>
+<span id="L215"><span class="lineNum">     215</span>              :  * C448_FAILURE: The scalarmul didn't succeed, because the base point is in a</span>
+<span id="L216"><span class="lineNum">     216</span>              :  * small subgroup.</span>
+<span id="L217"><span class="lineNum">     217</span>              :  */</span>
+<span id="L218"><span class="lineNum">     218</span>              : __owur c448_error_t</span>
+<span id="L219"><span class="lineNum">     219</span>              : ossl_x448_int(uint8_t out[X448_PUBLIC_BYTES],</span>
+<span id="L220"><span class="lineNum">     220</span>              :     const uint8_t base[X448_PUBLIC_BYTES],</span>
+<span id="L221"><span class="lineNum">     221</span>              :     const uint8_t scalar[X448_PRIVATE_BYTES]);</span>
+<span id="L222"><span class="lineNum">     222</span>              : </span>
+<span id="L223"><span class="lineNum">     223</span>              : /*</span>
+<span id="L224"><span class="lineNum">     224</span>              :  * Multiply a point by X448_ENCODE_RATIO, then encode it like RFC 7748.</span>
+<span id="L225"><span class="lineNum">     225</span>              :  *</span>
+<span id="L226"><span class="lineNum">     226</span>              :  * This function is mainly used internally, but is exported in case</span>
+<span id="L227"><span class="lineNum">     227</span>              :  * it will be useful.</span>
+<span id="L228"><span class="lineNum">     228</span>              :  *</span>
+<span id="L229"><span class="lineNum">     229</span>              :  * The ratio is necessary because the internal representation doesn't</span>
+<span id="L230"><span class="lineNum">     230</span>              :  * track the cofactor information, so on output we must clear the cofactor.</span>
+<span id="L231"><span class="lineNum">     231</span>              :  * This would multiply by the cofactor, but in fact internally points are always</span>
+<span id="L232"><span class="lineNum">     232</span>              :  * even, so it multiplies by half the cofactor instead.</span>
+<span id="L233"><span class="lineNum">     233</span>              :  *</span>
+<span id="L234"><span class="lineNum">     234</span>              :  * As it happens, this aligns with the base point definitions; that is,</span>
+<span id="L235"><span class="lineNum">     235</span>              :  * if you pass the Decaf/Ristretto base point to this function, the result</span>
+<span id="L236"><span class="lineNum">     236</span>              :  * will be X448_ENCODE_RATIO times the X448</span>
+<span id="L237"><span class="lineNum">     237</span>              :  * base point.</span>
+<span id="L238"><span class="lineNum">     238</span>              :  *</span>
+<span id="L239"><span class="lineNum">     239</span>              :  * out (out): The scaled and encoded point.</span>
+<span id="L240"><span class="lineNum">     240</span>              :  * p (in): The point to be scaled and encoded.</span>
+<span id="L241"><span class="lineNum">     241</span>              :  */</span>
+<span id="L242"><span class="lineNum">     242</span>              : void ossl_curve448_point_mul_by_ratio_and_encode_like_x448(</span>
+<span id="L243"><span class="lineNum">     243</span>              :     uint8_t out[X448_PUBLIC_BYTES],</span>
+<span id="L244"><span class="lineNum">     244</span>              :     const curve448_point_t p);</span>
+<span id="L245"><span class="lineNum">     245</span>              : </span>
+<span id="L246"><span class="lineNum">     246</span>              : /*</span>
+<span id="L247"><span class="lineNum">     247</span>              :  * RFC 7748 Diffie-Hellman base point scalarmul.  This function uses a different</span>
+<span id="L248"><span class="lineNum">     248</span>              :  * (non-Decaf) encoding.</span>
+<span id="L249"><span class="lineNum">     249</span>              :  *</span>
+<span id="L250"><span class="lineNum">     250</span>              :  * out (out): The scaled point base*scalar</span>
+<span id="L251"><span class="lineNum">     251</span>              :  * scalar (in): The scalar to multiply by.</span>
+<span id="L252"><span class="lineNum">     252</span>              :  */</span>
+<span id="L253"><span class="lineNum">     253</span>              : void ossl_x448_derive_public_key(uint8_t out[X448_PUBLIC_BYTES],</span>
+<span id="L254"><span class="lineNum">     254</span>              :     const uint8_t scalar[X448_PRIVATE_BYTES]);</span>
+<span id="L255"><span class="lineNum">     255</span>              : </span>
+<span id="L256"><span class="lineNum">     256</span>              : /*</span>
+<span id="L257"><span class="lineNum">     257</span>              :  * Multiply a precomputed base point by a scalar: out = scalar*base.</span>
+<span id="L258"><span class="lineNum">     258</span>              :  *</span>
+<span id="L259"><span class="lineNum">     259</span>              :  * scaled (out): The scaled point base*scalar</span>
+<span id="L260"><span class="lineNum">     260</span>              :  * base (in): The point to be scaled.</span>
+<span id="L261"><span class="lineNum">     261</span>              :  * scalar (in): The scalar to multiply by.</span>
+<span id="L262"><span class="lineNum">     262</span>              :  */</span>
+<span id="L263"><span class="lineNum">     263</span>              : void ossl_curve448_precomputed_scalarmul(curve448_point_t scaled,</span>
+<span id="L264"><span class="lineNum">     264</span>              :     const curve448_precomputed_s *base,</span>
+<span id="L265"><span class="lineNum">     265</span>              :     const curve448_scalar_t scalar);</span>
+<span id="L266"><span class="lineNum">     266</span>              : </span>
+<span id="L267"><span class="lineNum">     267</span>              : /*</span>
+<span id="L268"><span class="lineNum">     268</span>              :  * Multiply two base points by two scalars:</span>
+<span id="L269"><span class="lineNum">     269</span>              :  * combo = scalar1*curve448_point_base + scalar2*base2.</span>
+<span id="L270"><span class="lineNum">     270</span>              :  *</span>
+<span id="L271"><span class="lineNum">     271</span>              :  * Otherwise equivalent to curve448_point_double_scalarmul, but may be</span>
+<span id="L272"><span class="lineNum">     272</span>              :  * faster at the expense of being variable time.</span>
+<span id="L273"><span class="lineNum">     273</span>              :  *</span>
+<span id="L274"><span class="lineNum">     274</span>              :  * combo (out): The linear combination scalar1*base + scalar2*base2.</span>
+<span id="L275"><span class="lineNum">     275</span>              :  * scalar1 (in): A first scalar to multiply by.</span>
+<span id="L276"><span class="lineNum">     276</span>              :  * base2 (in): A second point to be scaled.</span>
+<span id="L277"><span class="lineNum">     277</span>              :  * scalar2 (in) A second scalar to multiply by.</span>
+<span id="L278"><span class="lineNum">     278</span>              :  *</span>
+<span id="L279"><span class="lineNum">     279</span>              :  * Warning: This function takes variable time, and may leak the scalars used.</span>
+<span id="L280"><span class="lineNum">     280</span>              :  * It is designed for signature verification.</span>
+<span id="L281"><span class="lineNum">     281</span>              :  */</span>
+<span id="L282"><span class="lineNum">     282</span>              : void ossl_curve448_base_double_scalarmul_non_secret(curve448_point_t combo,</span>
+<span id="L283"><span class="lineNum">     283</span>              :     const curve448_scalar_t scalar1,</span>
+<span id="L284"><span class="lineNum">     284</span>              :     const curve448_point_t base2,</span>
+<span id="L285"><span class="lineNum">     285</span>              :     const curve448_scalar_t scalar2);</span>
+<span id="L286"><span class="lineNum">     286</span>              : </span>
+<span id="L287"><span class="lineNum">     287</span>              : /*</span>
+<span id="L288"><span class="lineNum">     288</span>              :  * Test that a point is valid, for debugging purposes.</span>
+<span id="L289"><span class="lineNum">     289</span>              :  *</span>
+<span id="L290"><span class="lineNum">     290</span>              :  * to_test (in): The point to test.</span>
+<span id="L291"><span class="lineNum">     291</span>              :  *</span>
+<span id="L292"><span class="lineNum">     292</span>              :  * Returns:</span>
+<span id="L293"><span class="lineNum">     293</span>              :  * C448_TRUE The point is valid.</span>
+<span id="L294"><span class="lineNum">     294</span>              :  * C448_FALSE The point is invalid.</span>
+<span id="L295"><span class="lineNum">     295</span>              :  */</span>
+<span id="L296"><span class="lineNum">     296</span>              : __owur c448_bool_t</span>
+<span id="L297"><span class="lineNum">     297</span>              : ossl_curve448_point_valid(const curve448_point_t to_test);</span>
+<span id="L298"><span class="lineNum">     298</span>              : </span>
+<span id="L299"><span class="lineNum">     299</span>              : /* Overwrite scalar with zeros. */</span>
+<span id="L300"><span class="lineNum">     300</span>              : void ossl_curve448_scalar_destroy(curve448_scalar_t scalar);</span>
+<span id="L301"><span class="lineNum">     301</span>              : </span>
+<span id="L302"><span class="lineNum">     302</span>              : /* Overwrite point with zeros. */</span>
+<span id="L303"><span class="lineNum">     303</span>              : void ossl_curve448_point_destroy(curve448_point_t point);</span>
+<span id="L304"><span class="lineNum">     304</span>              : </span>
+<span id="L305"><span class="lineNum">     305</span>              : #endif /* OSSL_CRYPTO_EC_CURVE448_POINT_448_H */</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

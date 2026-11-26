@@ -1,0 +1,570 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline) - providers/implementations/encode_decode/ml_kem_codecs.c</title>
+  <link rel="stylesheet" type="text/css" href="../../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../../index.html" title="Click to go to top-level">top level</a> - <a href="../../index.html" title="Click to go to directory providers">providers</a>/<a href="../index.html" title="Click to go to directory implementations">implementations</a>/<a href="index.html" title="Click to go to directory encode_decode">encode_decode</a> - ml_kem_codecs.c<span style="font-size: 80%;"> (source / <a href="ml_kem_codecs.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryLo">9.5&nbsp;%</td>
+            <td class="headerCovTableEntry">263</td>
+            <td class="headerCovTableEntry">25</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 20:58:42</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">50.0&nbsp;%</td>
+            <td class="headerCovTableEntry">6</td>
+            <td class="headerCovTableEntry">3</td>
+          </tr>
+                  <tr><td><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2025-2026 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &lt;string.h&gt;</span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &lt;openssl/byteorder.h&gt;</span>
+<span id="L12"><span class="lineNum">      12</span>              : #include &lt;openssl/proverr.h&gt;</span>
+<span id="L13"><span class="lineNum">      13</span>              : #include &lt;openssl/x509.h&gt;</span>
+<span id="L14"><span class="lineNum">      14</span>              : #include &lt;openssl/core_names.h&gt;</span>
+<span id="L15"><span class="lineNum">      15</span>              : #include &quot;internal/encoder.h&quot;</span>
+<span id="L16"><span class="lineNum">      16</span>              : #include &quot;prov/ml_kem.h&quot;</span>
+<span id="L17"><span class="lineNum">      17</span>              : #include &quot;prov/ml_kem_codecs.h&quot;</span>
+<span id="L18"><span class="lineNum">      18</span>              : </span>
+<span id="L19"><span class="lineNum">      19</span>              : /* Tables describing supported ASN.1 input/output formats. */</span>
+<span id="L20"><span class="lineNum">      20</span>              : </span>
+<span id="L21"><span class="lineNum">      21</span>              : /*-</span>
+<span id="L22"><span class="lineNum">      22</span>              :  * ML-KEM-512:</span>
+<span id="L23"><span class="lineNum">      23</span>              :  * Public key bytes:   800 (0x0320)</span>
+<span id="L24"><span class="lineNum">      24</span>              :  * Private key bytes: 1632 (0x0660)</span>
+<span id="L25"><span class="lineNum">      25</span>              :  */</span>
+<span id="L26"><span class="lineNum">      26</span>              : /* clang-format off */</span>
+<span id="L27"><span class="lineNum">      27</span>              : static const ML_COMMON_SPKI_FMT ml_kem_512_spkifmt = {</span>
+<span id="L28"><span class="lineNum">      28</span>              :     { 0x30, 0x82, 0x03, 0x32, 0x30, 0x0b, 0x06, 0x09, 0x60, 0x86, 0x48,</span>
+<span id="L29"><span class="lineNum">      29</span>              :       0x01, 0x65, 0x03, 0x04, 0x04, 0x01, 0x03, 0x82, 0x03, 0x21, 0x00 }</span>
+<span id="L30"><span class="lineNum">      30</span>              : };</span>
+<span id="L31"><span class="lineNum">      31</span>              : static const ML_COMMON_PKCS8_FMT ml_kem_512_p8fmt[NUM_PKCS8_FORMATS] = {</span>
+<span id="L32"><span class="lineNum">      32</span>              :     { &quot;seed-priv&quot;,  0x06aa, 0, 0x308206a6, 0x0440, 6, 0x40, 0x04820660, 0x4a, 0x0660, 0,      0      },</span>
+<span id="L33"><span class="lineNum">      33</span>              :     { &quot;priv-only&quot;,  0x0664, 0, 0x04820660, 0,      0, 0,    0,          0x04, 0x0660, 0,      0      },</span>
+<span id="L34"><span class="lineNum">      34</span>              :     { &quot;oqskeypair&quot;, 0x0984, 0, 0x04820980, 0,      0, 0,    0,          0x04, 0x0660, 0x0664, 0x0320 },</span>
+<span id="L35"><span class="lineNum">      35</span>              :     { &quot;seed-only&quot;,  0x0042, 2, 0x8040,     0,      2, 0x40, 0,          0,    0,      0,      0      },</span>
+<span id="L36"><span class="lineNum">      36</span>              :     { &quot;bare-priv&quot;,  0x0660, 4, 0,          0,      0, 0,    0,          0,    0x0660, 0,      0      },</span>
+<span id="L37"><span class="lineNum">      37</span>              :     { &quot;bare-seed&quot;,  0x0040, 4, 0,          0,      0, 0x40, 0,          0,    0,      0,      0      },</span>
+<span id="L38"><span class="lineNum">      38</span>              : };</span>
+<span id="L39"><span class="lineNum">      39</span>              : </span>
+<span id="L40"><span class="lineNum">      40</span>              : /*-</span>
+<span id="L41"><span class="lineNum">      41</span>              :  * ML-KEM-768:</span>
+<span id="L42"><span class="lineNum">      42</span>              :  * Public key bytes:  1184 (0x04a0)</span>
+<span id="L43"><span class="lineNum">      43</span>              :  * Private key bytes: 2400 (0x0960)</span>
+<span id="L44"><span class="lineNum">      44</span>              :  */</span>
+<span id="L45"><span class="lineNum">      45</span>              : static const ML_COMMON_SPKI_FMT ml_kem_768_spkifmt = {</span>
+<span id="L46"><span class="lineNum">      46</span>              :     { 0x30, 0x82, 0x04, 0xb2, 0x30, 0x0b, 0x06, 0x09, 0x60, 0x86, 0x48,</span>
+<span id="L47"><span class="lineNum">      47</span>              :       0x01, 0x65, 0x03, 0x04, 0x04, 0x02, 0x03, 0x82, 0x04, 0xa1, 0x00 }</span>
+<span id="L48"><span class="lineNum">      48</span>              : };</span>
+<span id="L49"><span class="lineNum">      49</span>              : static const ML_COMMON_PKCS8_FMT ml_kem_768_p8fmt[NUM_PKCS8_FORMATS] = {</span>
+<span id="L50"><span class="lineNum">      50</span>              :     { &quot;seed-priv&quot;,  0x09aa, 0, 0x308209a6, 0x0440, 6, 0x40, 0x04820960, 0x4a, 0x0960, 0,      0      },</span>
+<span id="L51"><span class="lineNum">      51</span>              :     { &quot;priv-only&quot;,  0x0964, 0, 0x04820960, 0,      0, 0,    0,          0x04, 0x0960, 0,      0      },</span>
+<span id="L52"><span class="lineNum">      52</span>              :     { &quot;oqskeypair&quot;, 0x0e04, 0, 0x04820e00, 0,      0, 0,    0,          0x04, 0x0960, 0x0964, 0x04a0 },</span>
+<span id="L53"><span class="lineNum">      53</span>              :     { &quot;seed-only&quot;,  0x0042, 2, 0x8040,     0,      2, 0x40, 0,          0,    0,      0,      0      },</span>
+<span id="L54"><span class="lineNum">      54</span>              :     { &quot;bare-priv&quot;,  0x0960, 4, 0,          0,      0, 0,    0,          0,    0x0960, 0,      0      },</span>
+<span id="L55"><span class="lineNum">      55</span>              :     { &quot;bare-seed&quot;,  0x0040, 4, 0,          0,      0, 0x40, 0,          0,    0,      0,      0      },</span>
+<span id="L56"><span class="lineNum">      56</span>              : };</span>
+<span id="L57"><span class="lineNum">      57</span>              : </span>
+<span id="L58"><span class="lineNum">      58</span>              : /*-</span>
+<span id="L59"><span class="lineNum">      59</span>              :  * ML-KEM-1024:</span>
+<span id="L60"><span class="lineNum">      60</span>              :  * Private key bytes: 3168 (0x0c60)</span>
+<span id="L61"><span class="lineNum">      61</span>              :  * Public key bytes:  1568 (0x0620)</span>
+<span id="L62"><span class="lineNum">      62</span>              :  */</span>
+<span id="L63"><span class="lineNum">      63</span>              : static const ML_COMMON_SPKI_FMT ml_kem_1024_spkifmt = {</span>
+<span id="L64"><span class="lineNum">      64</span>              :     { 0x30, 0x82, 0x06, 0x32, 0x30, 0x0b, 0x06, 0x09, 0x60, 0x86, 0x48,</span>
+<span id="L65"><span class="lineNum">      65</span>              :       0x01, 0x65, 0x03, 0x04, 0x04, 0x03, 0x03, 0x82, 0x06, 0x21, 0x00 }</span>
+<span id="L66"><span class="lineNum">      66</span>              : };</span>
+<span id="L67"><span class="lineNum">      67</span>              : static const ML_COMMON_PKCS8_FMT ml_kem_1024_p8fmt[NUM_PKCS8_FORMATS] = {</span>
+<span id="L68"><span class="lineNum">      68</span>              :     { &quot;seed-priv&quot;,  0x0caa, 0, 0x30820ca6, 0x0440, 6, 0x40, 0x04820c60, 0x4a, 0x0c60, 0,      0      },</span>
+<span id="L69"><span class="lineNum">      69</span>              :     { &quot;priv-only&quot;,  0x0c64, 0, 0x04820c60, 0,      0, 0,    0,          0x04, 0x0c60, 0,      0      },</span>
+<span id="L70"><span class="lineNum">      70</span>              :     { &quot;oqskeypair&quot;, 0x1284, 0, 0x04821280, 0,      0, 0,    0,          0x04, 0x0c60, 0x0c64, 0x0620 },</span>
+<span id="L71"><span class="lineNum">      71</span>              :     { &quot;seed-only&quot;,  0x0042, 2, 0x8040,     0,      2, 0x40, 0,          0,    0,      0,      0      },</span>
+<span id="L72"><span class="lineNum">      72</span>              :     { &quot;bare-priv&quot;,  0x0c60, 4, 0,          0,      0, 0,    0,          0,    0x0c60, 0,      0      },</span>
+<span id="L73"><span class="lineNum">      73</span>              :     { &quot;bare-seed&quot;,  0x0040, 4, 0,          0,      0, 0x40, 0,          0,    0,      0,      0      },</span>
+<span id="L74"><span class="lineNum">      74</span>              : };</span>
+<span id="L75"><span class="lineNum">      75</span>              : /* clang-format on */</span>
+<span id="L76"><span class="lineNum">      76</span>              : </span>
+<span id="L77"><span class="lineNum">      77</span>              : /* Indices of slots in the `codecs` table below */</span>
+<span id="L78"><span class="lineNum">      78</span>              : #define ML_KEM_512_CODEC 0</span>
+<span id="L79"><span class="lineNum">      79</span>              : #define ML_KEM_768_CODEC 1</span>
+<span id="L80"><span class="lineNum">      80</span>              : #define ML_KEM_1024_CODEC 2</span>
+<span id="L81"><span class="lineNum">      81</span>              : </span>
+<span id="L82"><span class="lineNum">      82</span>              : /*</span>
+<span id="L83"><span class="lineNum">      83</span>              :  * Per-variant fixed parameters</span>
+<span id="L84"><span class="lineNum">      84</span>              :  */</span>
+<span id="L85"><span class="lineNum">      85</span>              : static const ML_COMMON_CODEC codecs[3] = {</span>
+<span id="L86"><span class="lineNum">      86</span>              :     { &amp;ml_kem_512_spkifmt, ml_kem_512_p8fmt },</span>
+<span id="L87"><span class="lineNum">      87</span>              :     { &amp;ml_kem_768_spkifmt, ml_kem_768_p8fmt },</span>
+<span id="L88"><span class="lineNum">      88</span>              :     { &amp;ml_kem_1024_spkifmt, ml_kem_1024_p8fmt },</span>
+<span id="L89"><span class="lineNum">      89</span>              : };</span>
+<span id="L90"><span class="lineNum">      90</span>              : </span>
+<span id="L91"><span class="lineNum">      91</span>              : /* Retrieve the parameters of one of the ML-KEM variants */</span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">        2787 : static const ML_COMMON_CODEC *ml_kem_get_codec(int evp_type)</span></span>
+<span id="L93"><span class="lineNum">      93</span>              : {</span>
+<span id="L94"><span class="lineNum">      94</span> <span class="tlaGNC">        2787 :     switch (evp_type) {</span></span>
+<span id="L95"><span class="lineNum">      95</span>              :     case EVP_PKEY_ML_KEM_512:</span>
+<span id="L96"><span class="lineNum">      96</span> <span class="tlaGNC">        1014 :         return &amp;codecs[ML_KEM_512_CODEC];</span></span>
+<span id="L97"><span class="lineNum">      97</span>              :     case EVP_PKEY_ML_KEM_768:</span>
+<span id="L98"><span class="lineNum">      98</span> <span class="tlaGNC">         828 :         return &amp;codecs[ML_KEM_768_CODEC];</span></span>
+<span id="L99"><span class="lineNum">      99</span>              :     case EVP_PKEY_ML_KEM_1024:</span>
+<span id="L100"><span class="lineNum">     100</span> <span class="tlaGNC">         945 :         return &amp;codecs[ML_KEM_1024_CODEC];</span></span>
+<span id="L101"><span class="lineNum">     101</span>              :     }</span>
+<span id="L102"><span class="lineNum">     102</span> <span class="tlaUNC">           0 :     return NULL;</span></span>
+<span id="L103"><span class="lineNum">     103</span> <span class="tlaGNC">        2787 : }</span></span>
+<span id="L104"><span class="lineNum">     104</span>              : </span>
+<span id="L105"><span class="lineNum">     105</span>              : ML_KEM_KEY *</span>
+<span id="L106"><span class="lineNum">     106</span> <span class="tlaGNC">         675 : ossl_ml_kem_d2i_PUBKEY(const uint8_t *pubenc, int publen, int evp_type,</span></span>
+<span id="L107"><span class="lineNum">     107</span>              :     PROV_CTX *provctx, const char *propq)</span>
+<span id="L108"><span class="lineNum">     108</span>              : {</span>
+<span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">         675 :     OSSL_LIB_CTX *libctx = PROV_LIBCTX_OF(provctx);</span></span>
+<span id="L110"><span class="lineNum">     110</span>              :     const ML_KEM_VINFO *v;</span>
+<span id="L111"><span class="lineNum">     111</span>              :     const ML_COMMON_CODEC *codec;</span>
+<span id="L112"><span class="lineNum">     112</span>              :     const ML_COMMON_SPKI_FMT *vspki;</span>
+<span id="L113"><span class="lineNum">     113</span>              :     ML_KEM_KEY *ret;</span>
+<span id="L114"><span class="lineNum">     114</span>              : </span>
+<span id="L115"><span class="lineNum">     115</span> <span class="tlaGNC">         675 :     if ((v = ossl_ml_kem_get_vinfo(evp_type)) == NULL</span></span>
+<span id="L116"><span class="lineNum">     116</span> <span class="tlaGNC">         675 :         || (codec = ml_kem_get_codec(evp_type)) == NULL)</span></span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L118"><span class="lineNum">     118</span> <span class="tlaGNC">         675 :     vspki = codec-&gt;spkifmt;</span></span>
+<span id="L119"><span class="lineNum">     119</span> <span class="tlaGNC">         675 :     if (publen != ML_COMMON_SPKI_OVERHEAD + (ossl_ssize_t)v-&gt;pubkey_bytes</span></span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">         675 :         || memcmp(pubenc, vspki-&gt;asn1_prefix, ML_COMMON_SPKI_OVERHEAD) != 0)</span></span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaGNC">         675 :         return NULL;</span></span>
+<span id="L122"><span class="lineNum">     122</span> <span class="tlaUNC">           0 :     publen -= ML_COMMON_SPKI_OVERHEAD;</span></span>
+<span id="L123"><span class="lineNum">     123</span> <span class="tlaUNC">           0 :     pubenc += ML_COMMON_SPKI_OVERHEAD;</span></span>
+<span id="L124"><span class="lineNum">     124</span>              : </span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaUNC">           0 :     if ((ret = ossl_ml_kem_key_new(libctx, propq, evp_type)) == NULL)</span></span>
+<span id="L126"><span class="lineNum">     126</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L127"><span class="lineNum">     127</span>              : </span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaUNC">           0 :     if (!ossl_ml_kem_parse_public_key(pubenc, (size_t)publen, ret)) {</span></span>
+<span id="L129"><span class="lineNum">     129</span> <span class="tlaUNC">           0 :         ERR_raise_data(ERR_LIB_PROV, PROV_R_BAD_ENCODING,</span></span>
+<span id="L130"><span class="lineNum">     130</span>              :             &quot;error parsing %s public key from input SPKI&quot;,</span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaUNC">           0 :             v-&gt;algorithm_name);</span></span>
+<span id="L132"><span class="lineNum">     132</span> <span class="tlaUNC">           0 :         ossl_ml_kem_key_free(ret);</span></span>
+<span id="L133"><span class="lineNum">     133</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L134"><span class="lineNum">     134</span>              :     }</span>
+<span id="L135"><span class="lineNum">     135</span>              : </span>
+<span id="L136"><span class="lineNum">     136</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L137"><span class="lineNum">     137</span> <span class="tlaGNC">         675 : }</span></span>
+<span id="L138"><span class="lineNum">     138</span>              : </span>
+<span id="L139"><span class="lineNum">     139</span>              : ML_KEM_KEY *</span>
+<span id="L140"><span class="lineNum">     140</span> <span class="tlaGNC">        2112 : ossl_ml_kem_d2i_PKCS8(const uint8_t *prvenc, int prvlen,</span></span>
+<span id="L141"><span class="lineNum">     141</span>              :     int evp_type, PROV_CTX *provctx,</span>
+<span id="L142"><span class="lineNum">     142</span>              :     const char *propq)</span>
+<span id="L143"><span class="lineNum">     143</span>              : {</span>
+<span id="L144"><span class="lineNum">     144</span>              :     const ML_KEM_VINFO *v;</span>
+<span id="L145"><span class="lineNum">     145</span>              :     const ML_COMMON_CODEC *codec;</span>
+<span id="L146"><span class="lineNum">     146</span> <span class="tlaGNC">        2112 :     ML_COMMON_PKCS8_FMT_PREF *fmt_slots = NULL, *slot;</span></span>
+<span id="L147"><span class="lineNum">     147</span>              :     const ML_COMMON_PKCS8_FMT *p8fmt;</span>
+<span id="L148"><span class="lineNum">     148</span> <span class="tlaGNC">        2112 :     ML_KEM_KEY *key = NULL, *ret = NULL;</span></span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaGNC">        2112 :     PKCS8_PRIV_KEY_INFO *p8inf = NULL;</span></span>
+<span id="L150"><span class="lineNum">     150</span>              :     const uint8_t *buf, *pos;</span>
+<span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">        2112 :     const X509_ALGOR *alg = NULL;</span></span>
+<span id="L152"><span class="lineNum">     152</span>              :     const char *formats;</span>
+<span id="L153"><span class="lineNum">     153</span>              :     int len, ptype;</span>
+<span id="L154"><span class="lineNum">     154</span>              :     uint32_t magic;</span>
+<span id="L155"><span class="lineNum">     155</span>              :     uint16_t seed_magic;</span>
+<span id="L156"><span class="lineNum">     156</span>              : </span>
+<span id="L157"><span class="lineNum">     157</span>              :     /* Which ML-KEM variant? */</span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">        2112 :     if ((v = ossl_ml_kem_get_vinfo(evp_type)) == NULL</span></span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">        2112 :         || (codec = ml_kem_get_codec(evp_type)) == NULL)</span></span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L161"><span class="lineNum">     161</span>              : </span>
+<span id="L162"><span class="lineNum">     162</span>              :     /* Extract the key OID and any parameters. */</span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">        2112 :     if ((p8inf = d2i_PKCS8_PRIV_KEY_INFO(NULL, &amp;prvenc, prvlen)) == NULL)</span></span>
+<span id="L164"><span class="lineNum">     164</span> <span class="tlaGNC">        2112 :         return 0;</span></span>
+<span id="L165"><span class="lineNum">     165</span>              :     /* Shortest prefix is 4 bytes: seq tag/len  + octet string tag/len */</span>
+<span id="L166"><span class="lineNum">     166</span> <span class="tlaUNC">           0 :     if (!PKCS8_pkey_get0(NULL, &amp;buf, &amp;len, &amp;alg, p8inf))</span></span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaUNC">           0 :         goto end;</span></span>
+<span id="L168"><span class="lineNum">     168</span>              :     /* Bail out early if this is some other key type. */</span>
+<span id="L169"><span class="lineNum">     169</span> <span class="tlaUNC">           0 :     if (OBJ_obj2nid(alg-&gt;algorithm) != evp_type)</span></span>
+<span id="L170"><span class="lineNum">     170</span> <span class="tlaUNC">           0 :         goto end;</span></span>
+<span id="L171"><span class="lineNum">     171</span>              : </span>
+<span id="L172"><span class="lineNum">     172</span>              :     /* Get the list of enabled decoders. Their order is not important here. */</span>
+<span id="L173"><span class="lineNum">     173</span> <span class="tlaUNC">           0 :     formats = ossl_prov_ctx_get_param(</span></span>
+<span id="L174"><span class="lineNum">     174</span> <span class="tlaUNC">           0 :         provctx, OSSL_PKEY_PARAM_ML_KEM_INPUT_FORMATS, NULL);</span></span>
+<span id="L175"><span class="lineNum">     175</span> <span class="tlaUNC">           0 :     fmt_slots = ossl_ml_common_pkcs8_fmt_order(v-&gt;algorithm_name, codec-&gt;p8fmt,</span></span>
+<span id="L176"><span class="lineNum">     176</span> <span class="tlaUNC">           0 :         &quot;input&quot;, formats);</span></span>
+<span id="L177"><span class="lineNum">     177</span> <span class="tlaUNC">           0 :     if (fmt_slots == NULL)</span></span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaUNC">           0 :         goto end;</span></span>
+<span id="L179"><span class="lineNum">     179</span>              : </span>
+<span id="L180"><span class="lineNum">     180</span>              :     /* Parameters must be absent. */</span>
+<span id="L181"><span class="lineNum">     181</span> <span class="tlaUNC">           0 :     X509_ALGOR_get0(NULL, &amp;ptype, NULL, alg);</span></span>
+<span id="L182"><span class="lineNum">     182</span> <span class="tlaUNC">           0 :     if (ptype != V_ASN1_UNDEF) {</span></span>
+<span id="L183"><span class="lineNum">     183</span> <span class="tlaUNC">           0 :         ERR_raise_data(ERR_LIB_PROV, PROV_R_UNEXPECTED_KEY_PARAMETERS,</span></span>
+<span id="L184"><span class="lineNum">     184</span>              :             &quot;unexpected parameters with a PKCS#8 %s private key&quot;,</span>
+<span id="L185"><span class="lineNum">     185</span> <span class="tlaUNC">           0 :             v-&gt;algorithm_name);</span></span>
+<span id="L186"><span class="lineNum">     186</span> <span class="tlaUNC">           0 :         goto end;</span></span>
+<span id="L187"><span class="lineNum">     187</span>              :     }</span>
+<span id="L188"><span class="lineNum">     188</span> <span class="tlaUNC">           0 :     if ((ossl_ssize_t)len &lt; (ossl_ssize_t)sizeof(magic))</span></span>
+<span id="L189"><span class="lineNum">     189</span> <span class="tlaUNC">           0 :         goto end;</span></span>
+<span id="L190"><span class="lineNum">     190</span>              : </span>
+<span id="L191"><span class="lineNum">     191</span>              :     /* Find the matching p8 info slot, that also has the expected length. */</span>
+<span id="L192"><span class="lineNum">     192</span> <span class="tlaUNC">           0 :     pos = OPENSSL_load_u32_be(&amp;magic, buf);</span></span>
+<span id="L193"><span class="lineNum">     193</span> <span class="tlaUNC">           0 :     for (slot = fmt_slots; (p8fmt = slot-&gt;fmt) != NULL; ++slot) {</span></span>
+<span id="L194"><span class="lineNum">     194</span> <span class="tlaUNC">           0 :         if (len != (ossl_ssize_t)p8fmt-&gt;p8_bytes)</span></span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaUNC">           0 :             continue;</span></span>
+<span id="L196"><span class="lineNum">     196</span> <span class="tlaUNC">           0 :         if (p8fmt-&gt;p8_shift == sizeof(magic)</span></span>
+<span id="L197"><span class="lineNum">     197</span> <span class="tlaUNC">           0 :             || (magic &gt;&gt; (p8fmt-&gt;p8_shift * 8)) == p8fmt-&gt;p8_magic) {</span></span>
+<span id="L198"><span class="lineNum">     198</span> <span class="tlaUNC">           0 :             pos -= p8fmt-&gt;p8_shift;</span></span>
+<span id="L199"><span class="lineNum">     199</span> <span class="tlaUNC">           0 :             break;</span></span>
+<span id="L200"><span class="lineNum">     200</span>              :         }</span>
+<span id="L201"><span class="lineNum">     201</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L202"><span class="lineNum">     202</span> <span class="tlaUNC">           0 :     if (p8fmt == NULL</span></span>
+<span id="L203"><span class="lineNum">     203</span> <span class="tlaUNC">           0 :         || (p8fmt-&gt;seed_length &gt; 0 &amp;&amp; p8fmt-&gt;seed_length != ML_KEM_SEED_BYTES)</span></span>
+<span id="L204"><span class="lineNum">     204</span> <span class="tlaUNC">           0 :         || (p8fmt-&gt;priv_length &gt; 0 &amp;&amp; p8fmt-&gt;priv_length != v-&gt;prvkey_bytes)</span></span>
+<span id="L205"><span class="lineNum">     205</span> <span class="tlaUNC">           0 :         || (p8fmt-&gt;pub_length &gt; 0 &amp;&amp; p8fmt-&gt;pub_length != v-&gt;pubkey_bytes)) {</span></span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaUNC">           0 :         ERR_raise_data(ERR_LIB_PROV, PROV_R_ML_KEM_NO_FORMAT,</span></span>
+<span id="L207"><span class="lineNum">     207</span>              :             &quot;no matching enabled %s private key input formats&quot;,</span>
+<span id="L208"><span class="lineNum">     208</span> <span class="tlaUNC">           0 :             v-&gt;algorithm_name);</span></span>
+<span id="L209"><span class="lineNum">     209</span> <span class="tlaUNC">           0 :         goto end;</span></span>
+<span id="L210"><span class="lineNum">     210</span>              :     }</span>
+<span id="L211"><span class="lineNum">     211</span>              : </span>
+<span id="L212"><span class="lineNum">     212</span> <span class="tlaUNC">           0 :     if (p8fmt-&gt;seed_length &gt; 0) {</span></span>
+<span id="L213"><span class="lineNum">     213</span>              :         /* Check |seed| tag/len, if not subsumed by |magic|. */</span>
+<span id="L214"><span class="lineNum">     214</span> <span class="tlaUNC">           0 :         if (pos + sizeof(uint16_t) == buf + p8fmt-&gt;seed_offset) {</span></span>
+<span id="L215"><span class="lineNum">     215</span> <span class="tlaUNC">           0 :             pos = OPENSSL_load_u16_be(&amp;seed_magic, pos);</span></span>
+<span id="L216"><span class="lineNum">     216</span> <span class="tlaUNC">           0 :             if (seed_magic != p8fmt-&gt;seed_magic)</span></span>
+<span id="L217"><span class="lineNum">     217</span> <span class="tlaUNC">           0 :                 goto end;</span></span>
+<span id="L218"><span class="lineNum">     218</span> <span class="tlaUNC">           0 :         } else if (pos != buf + p8fmt-&gt;seed_offset) {</span></span>
+<span id="L219"><span class="lineNum">     219</span> <span class="tlaUNC">           0 :             goto end;</span></span>
+<span id="L220"><span class="lineNum">     220</span>              :         }</span>
+<span id="L221"><span class="lineNum">     221</span> <span class="tlaUNC">           0 :         pos += ML_KEM_SEED_BYTES;</span></span>
+<span id="L222"><span class="lineNum">     222</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L223"><span class="lineNum">     223</span> <span class="tlaUNC">           0 :     if (p8fmt-&gt;priv_length &gt; 0) {</span></span>
+<span id="L224"><span class="lineNum">     224</span>              :         /* Check |priv| tag/len */</span>
+<span id="L225"><span class="lineNum">     225</span> <span class="tlaUNC">           0 :         if (pos + sizeof(uint32_t) == buf + p8fmt-&gt;priv_offset) {</span></span>
+<span id="L226"><span class="lineNum">     226</span> <span class="tlaUNC">           0 :             pos = OPENSSL_load_u32_be(&amp;magic, pos);</span></span>
+<span id="L227"><span class="lineNum">     227</span> <span class="tlaUNC">           0 :             if (magic != p8fmt-&gt;priv_magic)</span></span>
+<span id="L228"><span class="lineNum">     228</span> <span class="tlaUNC">           0 :                 goto end;</span></span>
+<span id="L229"><span class="lineNum">     229</span> <span class="tlaUNC">           0 :         } else if (pos != buf + p8fmt-&gt;priv_offset) {</span></span>
+<span id="L230"><span class="lineNum">     230</span> <span class="tlaUNC">           0 :             goto end;</span></span>
+<span id="L231"><span class="lineNum">     231</span>              :         }</span>
+<span id="L232"><span class="lineNum">     232</span> <span class="tlaUNC">           0 :         pos += v-&gt;prvkey_bytes;</span></span>
+<span id="L233"><span class="lineNum">     233</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L234"><span class="lineNum">     234</span> <span class="tlaUNC">           0 :     if (p8fmt-&gt;pub_length &gt; 0) {</span></span>
+<span id="L235"><span class="lineNum">     235</span> <span class="tlaUNC">           0 :         if (pos != buf + p8fmt-&gt;pub_offset)</span></span>
+<span id="L236"><span class="lineNum">     236</span> <span class="tlaUNC">           0 :             goto end;</span></span>
+<span id="L237"><span class="lineNum">     237</span> <span class="tlaUNC">           0 :         pos += v-&gt;pubkey_bytes;</span></span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaUNC">           0 :     if (pos != buf + len)</span></span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaUNC">           0 :         goto end;</span></span>
+<span id="L241"><span class="lineNum">     241</span>              : </span>
+<span id="L242"><span class="lineNum">     242</span>              :     /*</span>
+<span id="L243"><span class="lineNum">     243</span>              :      * Collect the seed and/or key into a &quot;decoded&quot; private key object,</span>
+<span id="L244"><span class="lineNum">     244</span>              :      * to be turned into a real key on provider &quot;load&quot; or &quot;import&quot;.</span>
+<span id="L245"><span class="lineNum">     245</span>              :      */</span>
+<span id="L246"><span class="lineNum">     246</span> <span class="tlaUNC">           0 :     if ((key = ossl_prov_ml_kem_new(provctx, propq, evp_type)) == NULL)</span></span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaUNC">           0 :         goto end;</span></span>
+<span id="L248"><span class="lineNum">     248</span>              : </span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaUNC">           0 :     if (p8fmt-&gt;seed_length &gt; 0) {</span></span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaUNC">           0 :         if (!ossl_ml_kem_set_seed(buf + p8fmt-&gt;seed_offset,</span></span>
+<span id="L251"><span class="lineNum">     251</span> <span class="tlaUNC">           0 :                 ML_KEM_SEED_BYTES, key)) {</span></span>
+<span id="L252"><span class="lineNum">     252</span> <span class="tlaUNC">           0 :             ERR_raise_data(ERR_LIB_OSSL_DECODER, ERR_R_INTERNAL_ERROR,</span></span>
+<span id="L253"><span class="lineNum">     253</span>              :                 &quot;error storing %s private key seed&quot;,</span>
+<span id="L254"><span class="lineNum">     254</span> <span class="tlaUNC">           0 :                 v-&gt;algorithm_name);</span></span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaUNC">           0 :             goto end;</span></span>
+<span id="L256"><span class="lineNum">     256</span>              :         }</span>
+<span id="L257"><span class="lineNum">     257</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L258"><span class="lineNum">     258</span> <span class="tlaUNC">           0 :     if (p8fmt-&gt;priv_length &gt; 0) {</span></span>
+<span id="L259"><span class="lineNum">     259</span> <span class="tlaUNC">           0 :         if ((key-&gt;encoded_dk = OPENSSL_secure_malloc(p8fmt-&gt;priv_length)) == NULL) {</span></span>
+<span id="L260"><span class="lineNum">     260</span> <span class="tlaUNC">           0 :             ERR_raise_data(ERR_LIB_PROV, PROV_R_INVALID_KEY,</span></span>
+<span id="L261"><span class="lineNum">     261</span>              :                 &quot;error parsing %s private key&quot;,</span>
+<span id="L262"><span class="lineNum">     262</span> <span class="tlaUNC">           0 :                 v-&gt;algorithm_name);</span></span>
+<span id="L263"><span class="lineNum">     263</span> <span class="tlaUNC">           0 :             goto end;</span></span>
+<span id="L264"><span class="lineNum">     264</span>              :         }</span>
+<span id="L265"><span class="lineNum">     265</span> <span class="tlaUNC">           0 :         memcpy(key-&gt;encoded_dk, buf + p8fmt-&gt;priv_offset, p8fmt-&gt;priv_length);</span></span>
+<span id="L266"><span class="lineNum">     266</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L267"><span class="lineNum">     267</span>              :     /* Any OQS public key content is ignored */</span>
+<span id="L268"><span class="lineNum">     268</span> <span class="tlaUNC">           0 :     ret = key;</span></span>
+<span id="L269"><span class="lineNum">     269</span>              : </span>
+<span id="L270"><span class="lineNum">     270</span>              : end:</span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaUNC">           0 :     OPENSSL_free(fmt_slots);</span></span>
+<span id="L272"><span class="lineNum">     272</span> <span class="tlaUNC">           0 :     PKCS8_PRIV_KEY_INFO_free(p8inf);</span></span>
+<span id="L273"><span class="lineNum">     273</span> <span class="tlaUNC">           0 :     if (ret == NULL)</span></span>
+<span id="L274"><span class="lineNum">     274</span> <span class="tlaUNC">           0 :         ossl_ml_kem_key_free(key);</span></span>
+<span id="L275"><span class="lineNum">     275</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L276"><span class="lineNum">     276</span> <span class="tlaGNC">        2112 : }</span></span>
+<span id="L277"><span class="lineNum">     277</span>              : </span>
+<span id="L278"><span class="lineNum">     278</span>              : /* Same as ossl_ml_kem_encode_pubkey, but allocates the output buffer. */</span>
+<span id="L279"><span class="lineNum">     279</span> <span class="tlaUNC">           0 : int ossl_ml_kem_i2d_pubkey(const ML_KEM_KEY *key, unsigned char **out)</span></span>
+<span id="L280"><span class="lineNum">     280</span>              : {</span>
+<span id="L281"><span class="lineNum">     281</span>              :     size_t publen;</span>
+<span id="L282"><span class="lineNum">     282</span>              : </span>
+<span id="L283"><span class="lineNum">     283</span> <span class="tlaUNC">           0 :     if (!ossl_ml_kem_have_pubkey(key)) {</span></span>
+<span id="L284"><span class="lineNum">     284</span> <span class="tlaUNC">           0 :         ERR_raise_data(ERR_LIB_PROV, PROV_R_NOT_A_PUBLIC_KEY,</span></span>
+<span id="L285"><span class="lineNum">     285</span>              :             &quot;no %s public key data available&quot;,</span>
+<span id="L286"><span class="lineNum">     286</span> <span class="tlaUNC">           0 :             key-&gt;vinfo-&gt;algorithm_name);</span></span>
+<span id="L287"><span class="lineNum">     287</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L288"><span class="lineNum">     288</span>              :     }</span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaUNC">           0 :     publen = key-&gt;vinfo-&gt;pubkey_bytes;</span></span>
+<span id="L290"><span class="lineNum">     290</span>              : </span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaUNC">           0 :     if ((*out = OPENSSL_malloc(publen)) == NULL)</span></span>
+<span id="L292"><span class="lineNum">     292</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaUNC">           0 :     if (!ossl_ml_kem_encode_public_key(*out, publen, key)) {</span></span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaUNC">           0 :         ERR_raise_data(ERR_LIB_OSSL_ENCODER, ERR_R_INTERNAL_ERROR,</span></span>
+<span id="L295"><span class="lineNum">     295</span>              :             &quot;error encoding %s public key&quot;,</span>
+<span id="L296"><span class="lineNum">     296</span> <span class="tlaUNC">           0 :             key-&gt;vinfo-&gt;algorithm_name);</span></span>
+<span id="L297"><span class="lineNum">     297</span> <span class="tlaUNC">           0 :         OPENSSL_free(*out);</span></span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L299"><span class="lineNum">     299</span>              :     }</span>
+<span id="L300"><span class="lineNum">     300</span>              : </span>
+<span id="L301"><span class="lineNum">     301</span> <span class="tlaUNC">           0 :     return (int)publen;</span></span>
+<span id="L302"><span class="lineNum">     302</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L303"><span class="lineNum">     303</span>              : </span>
+<span id="L304"><span class="lineNum">     304</span>              : /* Allocate and encode PKCS#8 private key payload. */</span>
+<span id="L305"><span class="lineNum">     305</span> <span class="tlaUNC">           0 : int ossl_ml_kem_i2d_prvkey(const ML_KEM_KEY *key, uint8_t **out,</span></span>
+<span id="L306"><span class="lineNum">     306</span>              :     PROV_CTX *provctx, const char *formats)</span>
+<span id="L307"><span class="lineNum">     307</span>              : {</span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaUNC">           0 :     const ML_KEM_VINFO *v = key-&gt;vinfo;</span></span>
+<span id="L309"><span class="lineNum">     309</span>              :     const ML_COMMON_CODEC *codec;</span>
+<span id="L310"><span class="lineNum">     310</span>              :     ML_COMMON_PKCS8_FMT_PREF *fmt_slots, *slot;</span>
+<span id="L311"><span class="lineNum">     311</span>              :     const ML_COMMON_PKCS8_FMT *p8fmt;</span>
+<span id="L312"><span class="lineNum">     312</span> <span class="tlaUNC">           0 :     uint8_t *buf = NULL, *pos;</span></span>
+<span id="L313"><span class="lineNum">     313</span> <span class="tlaUNC">           0 :     int len = ML_KEM_SEED_BYTES;</span></span>
+<span id="L314"><span class="lineNum">     314</span> <span class="tlaUNC">           0 :     int have_seed = ossl_ml_kem_have_seed(key);</span></span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaUNC">           0 :     int ret = 0;</span></span>
+<span id="L316"><span class="lineNum">     316</span>              : </span>
+<span id="L317"><span class="lineNum">     317</span>              :     /* Not ours to handle */</span>
+<span id="L318"><span class="lineNum">     318</span> <span class="tlaUNC">           0 :     if ((codec = ml_kem_get_codec(v-&gt;evp_type)) == NULL)</span></span>
+<span id="L319"><span class="lineNum">     319</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L320"><span class="lineNum">     320</span>              : </span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaUNC">           0 :     if (!ossl_ml_kem_have_prvkey(key)) {</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaUNC">           0 :         ERR_raise_data(ERR_LIB_PROV, PROV_R_NOT_A_PRIVATE_KEY,</span></span>
+<span id="L323"><span class="lineNum">     323</span>              :             &quot;no %s private key data available&quot;,</span>
+<span id="L324"><span class="lineNum">     324</span> <span class="tlaUNC">           0 :             key-&gt;vinfo-&gt;algorithm_name);</span></span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L326"><span class="lineNum">     326</span>              :     }</span>
+<span id="L327"><span class="lineNum">     327</span>              : </span>
+<span id="L328"><span class="lineNum">     328</span> <span class="tlaUNC">           0 :     if (formats == NULL) {</span></span>
+<span id="L329"><span class="lineNum">     329</span> <span class="tlaUNC">           0 :         if ((key-&gt;prov_flags &amp; ML_KEM_KEY_RETAIN_SEED) == 0)</span></span>
+<span id="L330"><span class="lineNum">     330</span> <span class="tlaUNC">           0 :             have_seed = 0;</span></span>
+<span id="L331"><span class="lineNum">     331</span> <span class="tlaUNC">           0 :         formats = ossl_prov_ctx_get_param(provctx,</span></span>
+<span id="L332"><span class="lineNum">     332</span>              :             OSSL_PKEY_PARAM_ML_KEM_OUTPUT_FORMATS,</span>
+<span id="L333"><span class="lineNum">     333</span>              :             NULL);</span>
+<span id="L334"><span class="lineNum">     334</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L335"><span class="lineNum">     335</span> <span class="tlaUNC">           0 :     fmt_slots = ossl_ml_common_pkcs8_fmt_order(v-&gt;algorithm_name, codec-&gt;p8fmt,</span></span>
+<span id="L336"><span class="lineNum">     336</span> <span class="tlaUNC">           0 :         &quot;output&quot;, formats);</span></span>
+<span id="L337"><span class="lineNum">     337</span> <span class="tlaUNC">           0 :     if (fmt_slots == NULL)</span></span>
+<span id="L338"><span class="lineNum">     338</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L339"><span class="lineNum">     339</span>              : </span>
+<span id="L340"><span class="lineNum">     340</span>              :     /* If we don't have a seed, skip seedful entries */</span>
+<span id="L341"><span class="lineNum">     341</span> <span class="tlaUNC">           0 :     for (slot = fmt_slots; (p8fmt = slot-&gt;fmt) != NULL; ++slot)</span></span>
+<span id="L342"><span class="lineNum">     342</span> <span class="tlaUNC">           0 :         if (have_seed || p8fmt-&gt;seed_length == 0)</span></span>
+<span id="L343"><span class="lineNum">     343</span> <span class="tlaUNC">           0 :             break;</span></span>
+<span id="L344"><span class="lineNum">     344</span>              :     /* No matching table entries, give up */</span>
+<span id="L345"><span class="lineNum">     345</span> <span class="tlaUNC">           0 :     if (p8fmt == NULL</span></span>
+<span id="L346"><span class="lineNum">     346</span> <span class="tlaUNC">           0 :         || (p8fmt-&gt;seed_length &gt; 0 &amp;&amp; p8fmt-&gt;seed_length != ML_KEM_SEED_BYTES)</span></span>
+<span id="L347"><span class="lineNum">     347</span> <span class="tlaUNC">           0 :         || (p8fmt-&gt;priv_length &gt; 0 &amp;&amp; p8fmt-&gt;priv_length != v-&gt;prvkey_bytes)</span></span>
+<span id="L348"><span class="lineNum">     348</span> <span class="tlaUNC">           0 :         || (p8fmt-&gt;pub_length &gt; 0 &amp;&amp; p8fmt-&gt;pub_length != v-&gt;pubkey_bytes)) {</span></span>
+<span id="L349"><span class="lineNum">     349</span> <span class="tlaUNC">           0 :         ERR_raise_data(ERR_LIB_PROV, PROV_R_ML_KEM_NO_FORMAT,</span></span>
+<span id="L350"><span class="lineNum">     350</span>              :             &quot;no matching enabled %s private key output formats&quot;,</span>
+<span id="L351"><span class="lineNum">     351</span> <span class="tlaUNC">           0 :             v-&gt;algorithm_name);</span></span>
+<span id="L352"><span class="lineNum">     352</span> <span class="tlaUNC">           0 :         goto end;</span></span>
+<span id="L353"><span class="lineNum">     353</span>              :     }</span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaUNC">           0 :     len = (int)p8fmt-&gt;p8_bytes;</span></span>
+<span id="L355"><span class="lineNum">     355</span>              : </span>
+<span id="L356"><span class="lineNum">     356</span> <span class="tlaUNC">           0 :     if (out == NULL) {</span></span>
+<span id="L357"><span class="lineNum">     357</span> <span class="tlaUNC">           0 :         ret = len;</span></span>
+<span id="L358"><span class="lineNum">     358</span> <span class="tlaUNC">           0 :         goto end;</span></span>
+<span id="L359"><span class="lineNum">     359</span>              :     }</span>
+<span id="L360"><span class="lineNum">     360</span>              : </span>
+<span id="L361"><span class="lineNum">     361</span> <span class="tlaUNC">           0 :     if ((pos = buf = OPENSSL_malloc((size_t)len)) == NULL)</span></span>
+<span id="L362"><span class="lineNum">     362</span> <span class="tlaUNC">           0 :         goto end;</span></span>
+<span id="L363"><span class="lineNum">     363</span>              : </span>
+<span id="L364"><span class="lineNum">     364</span> <span class="tlaUNC">           0 :     switch (p8fmt-&gt;p8_shift) {</span></span>
+<span id="L365"><span class="lineNum">     365</span>              :     case 0:</span>
+<span id="L366"><span class="lineNum">     366</span> <span class="tlaUNC">           0 :         pos = OPENSSL_store_u32_be(pos, p8fmt-&gt;p8_magic);</span></span>
+<span id="L367"><span class="lineNum">     367</span> <span class="tlaUNC">           0 :         break;</span></span>
+<span id="L368"><span class="lineNum">     368</span>              :     case 2:</span>
+<span id="L369"><span class="lineNum">     369</span> <span class="tlaUNC">           0 :         pos = OPENSSL_store_u16_be(pos, (uint16_t)p8fmt-&gt;p8_magic);</span></span>
+<span id="L370"><span class="lineNum">     370</span> <span class="tlaUNC">           0 :         break;</span></span>
+<span id="L371"><span class="lineNum">     371</span>              :     case 4:</span>
+<span id="L372"><span class="lineNum">     372</span> <span class="tlaUNC">           0 :         break;</span></span>
+<span id="L373"><span class="lineNum">     373</span>              :     default:</span>
+<span id="L374"><span class="lineNum">     374</span> <span class="tlaUNC">           0 :         ERR_raise_data(ERR_LIB_PROV, ERR_R_INTERNAL_ERROR,</span></span>
+<span id="L375"><span class="lineNum">     375</span>              :             &quot;error encoding %s private key&quot;,</span>
+<span id="L376"><span class="lineNum">     376</span> <span class="tlaUNC">           0 :             v-&gt;algorithm_name);</span></span>
+<span id="L377"><span class="lineNum">     377</span> <span class="tlaUNC">           0 :         goto end;</span></span>
+<span id="L378"><span class="lineNum">     378</span>              :     }</span>
+<span id="L379"><span class="lineNum">     379</span>              : </span>
+<span id="L380"><span class="lineNum">     380</span> <span class="tlaUNC">           0 :     if (p8fmt-&gt;seed_length != 0) {</span></span>
+<span id="L381"><span class="lineNum">     381</span>              :         /*</span>
+<span id="L382"><span class="lineNum">     382</span>              :          * Either the tag/len were already included in |magic| or they require</span>
+<span id="L383"><span class="lineNum">     383</span>              :          * us to write two bytes now.</span>
+<span id="L384"><span class="lineNum">     384</span>              :          */</span>
+<span id="L385"><span class="lineNum">     385</span> <span class="tlaUNC">           0 :         if (pos + sizeof(uint16_t) == buf + p8fmt-&gt;seed_offset)</span></span>
+<span id="L386"><span class="lineNum">     386</span> <span class="tlaUNC">           0 :             pos = OPENSSL_store_u16_be(pos, p8fmt-&gt;seed_magic);</span></span>
+<span id="L387"><span class="lineNum">     387</span> <span class="tlaUNC">           0 :         if (pos != buf + p8fmt-&gt;seed_offset</span></span>
+<span id="L388"><span class="lineNum">     388</span> <span class="tlaUNC">           0 :             || !ossl_ml_kem_encode_seed(pos, ML_KEM_SEED_BYTES, key)) {</span></span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaUNC">           0 :             ERR_raise_data(ERR_LIB_PROV, ERR_R_INTERNAL_ERROR,</span></span>
+<span id="L390"><span class="lineNum">     390</span>              :                 &quot;error encoding %s private key&quot;,</span>
+<span id="L391"><span class="lineNum">     391</span> <span class="tlaUNC">           0 :                 v-&gt;algorithm_name);</span></span>
+<span id="L392"><span class="lineNum">     392</span> <span class="tlaUNC">           0 :             goto end;</span></span>
+<span id="L393"><span class="lineNum">     393</span>              :         }</span>
+<span id="L394"><span class="lineNum">     394</span> <span class="tlaUNC">           0 :         pos += ML_KEM_SEED_BYTES;</span></span>
+<span id="L395"><span class="lineNum">     395</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L396"><span class="lineNum">     396</span> <span class="tlaUNC">           0 :     if (p8fmt-&gt;priv_length != 0) {</span></span>
+<span id="L397"><span class="lineNum">     397</span> <span class="tlaUNC">           0 :         if (pos + sizeof(uint32_t) == buf + p8fmt-&gt;priv_offset)</span></span>
+<span id="L398"><span class="lineNum">     398</span> <span class="tlaUNC">           0 :             pos = OPENSSL_store_u32_be(pos, p8fmt-&gt;priv_magic);</span></span>
+<span id="L399"><span class="lineNum">     399</span> <span class="tlaUNC">           0 :         if (pos != buf + p8fmt-&gt;priv_offset</span></span>
+<span id="L400"><span class="lineNum">     400</span> <span class="tlaUNC">           0 :             || !ossl_ml_kem_encode_private_key(pos, v-&gt;prvkey_bytes, key)) {</span></span>
+<span id="L401"><span class="lineNum">     401</span> <span class="tlaUNC">           0 :             ERR_raise_data(ERR_LIB_PROV, ERR_R_INTERNAL_ERROR,</span></span>
+<span id="L402"><span class="lineNum">     402</span>              :                 &quot;error encoding %s private key&quot;,</span>
+<span id="L403"><span class="lineNum">     403</span> <span class="tlaUNC">           0 :                 v-&gt;algorithm_name);</span></span>
+<span id="L404"><span class="lineNum">     404</span> <span class="tlaUNC">           0 :             goto end;</span></span>
+<span id="L405"><span class="lineNum">     405</span>              :         }</span>
+<span id="L406"><span class="lineNum">     406</span> <span class="tlaUNC">           0 :         pos += v-&gt;prvkey_bytes;</span></span>
+<span id="L407"><span class="lineNum">     407</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L408"><span class="lineNum">     408</span>              :     /* OQS form output with tacked-on public key */</span>
+<span id="L409"><span class="lineNum">     409</span> <span class="tlaUNC">           0 :     if (p8fmt-&gt;pub_length != 0) {</span></span>
+<span id="L410"><span class="lineNum">     410</span>              :         /* The OQS pubkey is never separately DER-wrapped */</span>
+<span id="L411"><span class="lineNum">     411</span> <span class="tlaUNC">           0 :         if (pos != buf + p8fmt-&gt;pub_offset</span></span>
+<span id="L412"><span class="lineNum">     412</span> <span class="tlaUNC">           0 :             || !ossl_ml_kem_encode_public_key(pos, v-&gt;pubkey_bytes, key)) {</span></span>
+<span id="L413"><span class="lineNum">     413</span> <span class="tlaUNC">           0 :             ERR_raise_data(ERR_LIB_PROV, ERR_R_INTERNAL_ERROR,</span></span>
+<span id="L414"><span class="lineNum">     414</span>              :                 &quot;error encoding %s private key&quot;,</span>
+<span id="L415"><span class="lineNum">     415</span> <span class="tlaUNC">           0 :                 v-&gt;algorithm_name);</span></span>
+<span id="L416"><span class="lineNum">     416</span> <span class="tlaUNC">           0 :             goto end;</span></span>
+<span id="L417"><span class="lineNum">     417</span>              :         }</span>
+<span id="L418"><span class="lineNum">     418</span> <span class="tlaUNC">           0 :         pos += v-&gt;pubkey_bytes;</span></span>
+<span id="L419"><span class="lineNum">     419</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L420"><span class="lineNum">     420</span>              : </span>
+<span id="L421"><span class="lineNum">     421</span> <span class="tlaUNC">           0 :     if (pos == buf + len) {</span></span>
+<span id="L422"><span class="lineNum">     422</span> <span class="tlaUNC">           0 :         *out = buf;</span></span>
+<span id="L423"><span class="lineNum">     423</span> <span class="tlaUNC">           0 :         ret = len;</span></span>
+<span id="L424"><span class="lineNum">     424</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L425"><span class="lineNum">     425</span>              : </span>
+<span id="L426"><span class="lineNum">     426</span>              : end:</span>
+<span id="L427"><span class="lineNum">     427</span> <span class="tlaUNC">           0 :     OPENSSL_free(fmt_slots);</span></span>
+<span id="L428"><span class="lineNum">     428</span> <span class="tlaUNC">           0 :     if (ret == 0)</span></span>
+<span id="L429"><span class="lineNum">     429</span> <span class="tlaUNC">           0 :         OPENSSL_free(buf);</span></span>
+<span id="L430"><span class="lineNum">     430</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L431"><span class="lineNum">     431</span> <span class="tlaUNC">           0 : }</span></span>
+<span id="L432"><span class="lineNum">     432</span>              : </span>
+<span id="L433"><span class="lineNum">     433</span> <span class="tlaUNC">           0 : int ossl_ml_kem_key_to_text(BIO *out, const ML_KEM_KEY *key, int selection)</span></span>
+<span id="L434"><span class="lineNum">     434</span>              : {</span>
+<span id="L435"><span class="lineNum">     435</span> <span class="tlaUNC">           0 :     uint8_t seed[ML_KEM_SEED_BYTES], *prvenc = NULL, *pubenc = NULL;</span></span>
+<span id="L436"><span class="lineNum">     436</span>              :     size_t publen, prvlen;</span>
+<span id="L437"><span class="lineNum">     437</span> <span class="tlaUNC">           0 :     const char *type_label = NULL;</span></span>
+<span id="L438"><span class="lineNum">     438</span> <span class="tlaUNC">           0 :     int ret = 0;</span></span>
+<span id="L439"><span class="lineNum">     439</span>              : </span>
+<span id="L440"><span class="lineNum">     440</span> <span class="tlaUNC">           0 :     if (out == NULL || key == NULL) {</span></span>
+<span id="L441"><span class="lineNum">     441</span> <span class="tlaUNC">           0 :         ERR_raise(ERR_LIB_OSSL_ENCODER, ERR_R_PASSED_NULL_PARAMETER);</span></span>
+<span id="L442"><span class="lineNum">     442</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L443"><span class="lineNum">     443</span>              :     }</span>
+<span id="L444"><span class="lineNum">     444</span> <span class="tlaUNC">           0 :     type_label = key-&gt;vinfo-&gt;algorithm_name;</span></span>
+<span id="L445"><span class="lineNum">     445</span> <span class="tlaUNC">           0 :     publen = key-&gt;vinfo-&gt;pubkey_bytes;</span></span>
+<span id="L446"><span class="lineNum">     446</span> <span class="tlaUNC">           0 :     prvlen = key-&gt;vinfo-&gt;prvkey_bytes;</span></span>
+<span id="L447"><span class="lineNum">     447</span>              : </span>
+<span id="L448"><span class="lineNum">     448</span> <span class="tlaUNC">           0 :     if ((selection &amp; OSSL_KEYMGMT_SELECT_PRIVATE_KEY) != 0</span></span>
+<span id="L449"><span class="lineNum">     449</span> <span class="tlaUNC">           0 :         &amp;&amp; (ossl_ml_kem_have_prvkey(key)</span></span>
+<span id="L450"><span class="lineNum">     450</span> <span class="tlaUNC">           0 :             || ossl_ml_kem_have_seed(key))) {</span></span>
+<span id="L451"><span class="lineNum">     451</span> <span class="tlaUNC">           0 :         if (BIO_printf(out, &quot;%s Private-Key:\n&quot;, type_label) &lt;= 0)</span></span>
+<span id="L452"><span class="lineNum">     452</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L453"><span class="lineNum">     453</span>              : </span>
+<span id="L454"><span class="lineNum">     454</span> <span class="tlaUNC">           0 :         if (ossl_ml_kem_have_seed(key)) {</span></span>
+<span id="L455"><span class="lineNum">     455</span> <span class="tlaUNC">           0 :             if (!ossl_ml_kem_encode_seed(seed, sizeof(seed), key))</span></span>
+<span id="L456"><span class="lineNum">     456</span> <span class="tlaUNC">           0 :                 goto end;</span></span>
+<span id="L457"><span class="lineNum">     457</span> <span class="tlaUNC">           0 :             if (!ossl_bio_print_labeled_buf(out, &quot;seed:&quot;, seed, sizeof(seed)))</span></span>
+<span id="L458"><span class="lineNum">     458</span> <span class="tlaUNC">           0 :                 goto end;</span></span>
+<span id="L459"><span class="lineNum">     459</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L460"><span class="lineNum">     460</span> <span class="tlaUNC">           0 :         if (ossl_ml_kem_have_prvkey(key)) {</span></span>
+<span id="L461"><span class="lineNum">     461</span> <span class="tlaUNC">           0 :             if ((prvenc = OPENSSL_malloc(prvlen)) == NULL)</span></span>
+<span id="L462"><span class="lineNum">     462</span> <span class="tlaUNC">           0 :                 return 0;</span></span>
+<span id="L463"><span class="lineNum">     463</span> <span class="tlaUNC">           0 :             if (!ossl_ml_kem_encode_private_key(prvenc, prvlen, key))</span></span>
+<span id="L464"><span class="lineNum">     464</span> <span class="tlaUNC">           0 :                 goto end;</span></span>
+<span id="L465"><span class="lineNum">     465</span> <span class="tlaUNC">           0 :             if (!ossl_bio_print_labeled_buf(out, &quot;dk:&quot;, prvenc, prvlen))</span></span>
+<span id="L466"><span class="lineNum">     466</span> <span class="tlaUNC">           0 :                 goto end;</span></span>
+<span id="L467"><span class="lineNum">     467</span> <span class="tlaUNC">           0 :         }</span></span>
+<span id="L468"><span class="lineNum">     468</span> <span class="tlaUNC">           0 :         ret = 1;</span></span>
+<span id="L469"><span class="lineNum">     469</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L470"><span class="lineNum">     470</span>              : </span>
+<span id="L471"><span class="lineNum">     471</span>              :     /* The public key is output regardless of the selection */</span>
+<span id="L472"><span class="lineNum">     472</span> <span class="tlaUNC">           0 :     if (ossl_ml_kem_have_pubkey(key)) {</span></span>
+<span id="L473"><span class="lineNum">     473</span>              :         /* If we did not output private key bits, this is a public key */</span>
+<span id="L474"><span class="lineNum">     474</span> <span class="tlaUNC">           0 :         if (ret == 0 &amp;&amp; BIO_printf(out, &quot;%s Public-Key:\n&quot;, type_label) &lt;= 0)</span></span>
+<span id="L475"><span class="lineNum">     475</span> <span class="tlaUNC">           0 :             goto end;</span></span>
+<span id="L476"><span class="lineNum">     476</span>              : </span>
+<span id="L477"><span class="lineNum">     477</span> <span class="tlaUNC">           0 :         if ((pubenc = OPENSSL_malloc(key-&gt;vinfo-&gt;pubkey_bytes)) == NULL</span></span>
+<span id="L478"><span class="lineNum">     478</span> <span class="tlaUNC">           0 :             || !ossl_ml_kem_encode_public_key(pubenc, publen, key)</span></span>
+<span id="L479"><span class="lineNum">     479</span> <span class="tlaUNC">           0 :             || !ossl_bio_print_labeled_buf(out, &quot;ek:&quot;, pubenc, publen))</span></span>
+<span id="L480"><span class="lineNum">     480</span> <span class="tlaUNC">           0 :             goto end;</span></span>
+<span id="L481"><span class="lineNum">     481</span> <span class="tlaUNC">           0 :         ret = 1;</span></span>
+<span id="L482"><span class="lineNum">     482</span> <span class="tlaUNC">           0 :     }</span></span>
+<span id="L483"><span class="lineNum">     483</span>              : </span>
+<span id="L484"><span class="lineNum">     484</span>              :     /* If we got here, and ret == 0, there was no key material */</span>
+<span id="L485"><span class="lineNum">     485</span> <span class="tlaUNC">           0 :     if (ret == 0)</span></span>
+<span id="L486"><span class="lineNum">     486</span> <span class="tlaUNC">           0 :         ERR_raise_data(ERR_LIB_PROV, PROV_R_MISSING_KEY,</span></span>
+<span id="L487"><span class="lineNum">     487</span>              :             &quot;no %s key material available&quot;,</span>
+<span id="L488"><span class="lineNum">     488</span> <span class="tlaUNC">           0 :             type_label);</span></span>
+<span id="L489"><span class="lineNum">     489</span>              : </span>
+<span id="L490"><span class="lineNum">     490</span>              : end:</span>
+<span id="L491"><span class="lineNum">     491</span> <span class="tlaUNC">           0 :     OPENSSL_free(pubenc);</span></span>
+<span id="L492"><span class="lineNum">     492</span> <span class="tlaUNC">           0 :     OPENSSL_free(prvenc);</span></span>
+<span id="L493"><span class="lineNum">     493</span> <span class="tlaUNC">           0 :     return ret;</span></span>
+<span id="L494"><span class="lineNum">     494</span> <span class="tlaUNC">           0 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

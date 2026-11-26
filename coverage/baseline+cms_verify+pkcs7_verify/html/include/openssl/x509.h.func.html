@@ -1,0 +1,636 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+cms_verify+pkcs7_verify) - include/openssl/x509.h - functions</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory include">include</a>/<a href="index.html" title="Click to go to directory openssl">openssl</a> - x509.h<span style="font-size: 80%;"> (<a href="x509.h.gcov.html" title="Click to go to source detail">source</a> / functions)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+cms_verify+pkcs7_verify)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryMed">87.5&nbsp;%</td>
+            <td class="headerCovTableEntry">8</td>
+            <td class="headerCovTableEntry">7</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:15:05</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryLo">48.4&nbsp;%</td>
+            <td class="headerCovTableEntry">62</td>
+            <td class="headerCovTableEntry">30</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <center>
+          <table cellpadding=1 cellspacing=1 border=0>
+            <tr><td><br></td></tr>
+            <tr>
+              <td class="tableHead">Function Name <span  title="Click to sort table by function name" class="tableHeadSort"><img src="../../glass.png" width=10 height=14 alt="Sort by function name" title="Click to sort table by function name" border=0></span></td>
+              
+              <td class="tableHead">Hit count <span  title="Click to sort table by function hit count" class="tableHeadSort"><a href="x509.h.func-c.html"><img src="../../updown.png" width=10 height=14 alt="Sort by function hit count" title="Click to sort table by function hit count" border=0></a></span></td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="x509.h.gcov.html#L498">ossl_check_X509_ATTRIBUTE_type</a></td>
+              
+              <td class="coverFnHi">135829</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L498">ossl_check_X509_ATTRIBUTE_copyfunc_type</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L498">ossl_check_X509_ATTRIBUTE_freefunc_type</a></td>
+              
+              <td class="coverFnAliasHi">51209</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L498">ossl_check_X509_ATTRIBUTE_sk_type</a></td>
+              
+              <td class="coverFnAliasHi">51209</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L498">ossl_check_X509_ATTRIBUTE_type</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L498">ossl_check_const_X509_ATTRIBUTE_sk_type</a></td>
+              
+              <td class="coverFnAliasHi">33411</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L498">sk_X509_ATTRIBUTE_cmpfunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L498">sk_X509_ATTRIBUTE_copyfunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L498">sk_X509_ATTRIBUTE_freefunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="x509.h.gcov.html#L245">ossl_check_X509_CRL_type</a></td>
+              
+              <td class="coverFnHi">3992</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L245">ossl_check_X509_CRL_compfunc_type</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L245">ossl_check_X509_CRL_freefunc_type</a></td>
+              
+              <td class="coverFnAliasHi">1221</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L245">ossl_check_X509_CRL_sk_type</a></td>
+              
+              <td class="coverFnAliasHi">2211</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L245">ossl_check_X509_CRL_type</a></td>
+              
+              <td class="coverFnAliasHi">140</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L245">ossl_check_const_X509_CRL_sk_type</a></td>
+              
+              <td class="coverFnAliasHi">420</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L245">sk_X509_CRL_cmpfunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L245">sk_X509_CRL_copyfunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L245">sk_X509_CRL_freefunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="x509.h.gcov.html#L429">ossl_check_X509_EXTENSION_type</a></td>
+              
+              <td class="coverFnHi">266326</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L429">ossl_check_X509_EXTENSION_compfunc_type</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L429">ossl_check_X509_EXTENSION_freefunc_type</a></td>
+              
+              <td class="coverFnAliasHi">6221</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L429">ossl_check_X509_EXTENSION_sk_type</a></td>
+              
+              <td class="coverFnAliasHi">6221</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L429">ossl_check_X509_EXTENSION_type</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L429">ossl_check_const_X509_EXTENSION_sk_type</a></td>
+              
+              <td class="coverFnAliasHi">253884</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L429">sk_X509_EXTENSION_cmpfunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L429">sk_X509_EXTENSION_copyfunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L429">sk_X509_EXTENSION_freefunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="x509.h.gcov.html#L660">ossl_check_X509_INFO_type</a></td>
+              
+              <td class="coverFnLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L660">ossl_check_X509_INFO_freefunc_type</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L660">ossl_check_X509_INFO_sk_type</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L660">ossl_check_X509_INFO_type</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L660">ossl_check_const_X509_INFO_sk_type</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L660">sk_X509_INFO_cmpfunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L660">sk_X509_INFO_copyfunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L660">sk_X509_INFO_freefunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="x509.h.gcov.html#L358">ossl_check_X509_NAME_ENTRY_type</a></td>
+              
+              <td class="coverFnHi">2211965</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L358">ossl_check_X509_NAME_ENTRY_freefunc_type</a></td>
+              
+              <td class="coverFnAliasHi">218444</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L358">ossl_check_X509_NAME_ENTRY_sk_type</a></td>
+              
+              <td class="coverFnAliasHi">661461</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L358">ossl_check_X509_NAME_ENTRY_type</a></td>
+              
+              <td class="coverFnAliasHi">338055</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L358">ossl_check_const_X509_NAME_ENTRY_sk_type</a></td>
+              
+              <td class="coverFnAliasHi">768942</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L358">sk_X509_NAME_ENTRY_cmpfunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L358">sk_X509_NAME_ENTRY_copyfunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L358">sk_X509_NAME_ENTRY_freefunc_thunk</a></td>
+              
+              <td class="coverFnAliasHi">225063</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="x509.h.gcov.html#L53">ossl_check_X509_NAME_type</a></td>
+              
+              <td class="coverFnHi">70197</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L53">ossl_check_X509_NAME_compfunc_type</a></td>
+              
+              <td class="coverFnAliasHi">27</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L53">ossl_check_X509_NAME_freefunc_type</a></td>
+              
+              <td class="coverFnAliasHi">34066</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L53">ossl_check_X509_NAME_sk_type</a></td>
+              
+              <td class="coverFnAliasHi">34101</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L53">ossl_check_X509_NAME_type</a></td>
+              
+              <td class="coverFnAliasHi">35</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L53">ossl_check_const_X509_NAME_sk_type</a></td>
+              
+              <td class="coverFnAliasHi">1907</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L53">sk_X509_NAME_cmpfunc_thunk</a></td>
+              
+              <td class="coverFnAliasHi">26</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L53">sk_X509_NAME_copyfunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L53">sk_X509_NAME_freefunc_thunk</a></td>
+              
+              <td class="coverFnAliasHi">35</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="x509.h.gcov.html#L181">ossl_check_X509_REVOKED_type</a></td>
+              
+              <td class="coverFnHi">2862</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L181">ossl_check_X509_REVOKED_compfunc_type</a></td>
+              
+              <td class="coverFnAliasHi">125</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L181">ossl_check_X509_REVOKED_sk_type</a></td>
+              
+              <td class="coverFnAliasHi">125</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L181">ossl_check_X509_REVOKED_type</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L181">ossl_check_const_X509_REVOKED_sk_type</a></td>
+              
+              <td class="coverFnAliasHi">2612</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L181">sk_X509_REVOKED_cmpfunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L181">sk_X509_REVOKED_copyfunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L181">sk_X509_REVOKED_freefunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFn"><a href="x509.h.gcov.html#L117">ossl_check_X509_type</a></td>
+              
+              <td class="coverFnHi">584746</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L117">ossl_check_X509_compfunc_type</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L117">ossl_check_X509_copyfunc_type</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L117">ossl_check_X509_freefunc_type</a></td>
+              
+              <td class="coverFnAliasHi">241079</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L117">ossl_check_X509_sk_type</a></td>
+              
+              <td class="coverFnAliasHi">250365</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L117">ossl_check_X509_type</a></td>
+              
+              <td class="coverFnAliasHi">5890</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L117">ossl_check_const_X509_sk_type</a></td>
+              
+              <td class="coverFnAliasHi">82687</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L117">sk_X509_cmpfunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L117">sk_X509_copyfunc_thunk</a></td>
+              
+              <td class="coverFnAliasLo">0</td>
+              
+              
+              
+            </tr>
+            <tr>
+              <td class="coverFnAlias"><a href="x509.h.gcov.html#L117">sk_X509_freefunc_thunk</a></td>
+              
+              <td class="coverFnAliasHi">4725</td>
+              
+              
+              
+            </tr>
+          </table>
+          <br>
+          </center>
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

@@ -1,0 +1,658 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - OpenSSL fuzz coverage: openssl (baseline+x509v3) - ssl/quic/quic_srtm.c</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="../index.html" title="Click to go to directory ssl">ssl</a>/<a href="index.html" title="Click to go to directory quic">quic</a> - quic_srtm.c<span style="font-size: 80%;"> (source / <a href="quic_srtm.c.func-c.html" title="Click to go to function table">functions</a>)</span></td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">OpenSSL fuzz coverage: openssl (baseline+x509v3)</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryMed">87.0&nbsp;%</td>
+            <td class="headerCovTableEntry">276</td>
+            <td class="headerCovTableEntry">240</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-26 21:24:59</td>
+            <td></td>
+            <td class="headerItem">Functions:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">32</td>
+            <td class="headerCovTableEntry">32</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">            Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>              : /*</span>
+<span id="L2"><span class="lineNum">       2</span>              :  * Copyright 2023-2026 The OpenSSL Project Authors. All Rights Reserved.</span>
+<span id="L3"><span class="lineNum">       3</span>              :  *</span>
+<span id="L4"><span class="lineNum">       4</span>              :  * Licensed under the Apache License 2.0 (the &quot;License&quot;).  You may not use</span>
+<span id="L5"><span class="lineNum">       5</span>              :  * this file except in compliance with the License.  You can obtain a copy</span>
+<span id="L6"><span class="lineNum">       6</span>              :  * in the file LICENSE in the source distribution or at</span>
+<span id="L7"><span class="lineNum">       7</span>              :  * https://www.openssl.org/source/license.html</span>
+<span id="L8"><span class="lineNum">       8</span>              :  */</span>
+<span id="L9"><span class="lineNum">       9</span>              : </span>
+<span id="L10"><span class="lineNum">      10</span>              : #include &quot;internal/quic_srtm.h&quot;</span>
+<span id="L11"><span class="lineNum">      11</span>              : #include &quot;internal/common.h&quot;</span>
+<span id="L12"><span class="lineNum">      12</span>              : #include &quot;internal/hashfunc.h&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>              : #include &lt;openssl/lhash.h&gt;</span>
+<span id="L14"><span class="lineNum">      14</span>              : #include &lt;openssl/core_names.h&gt;</span>
+<span id="L15"><span class="lineNum">      15</span>              : #include &lt;openssl/rand.h&gt;</span>
+<span id="L16"><span class="lineNum">      16</span>              : </span>
+<span id="L17"><span class="lineNum">      17</span>              : /*</span>
+<span id="L18"><span class="lineNum">      18</span>              :  * QUIC Stateless Reset Token Manager</span>
+<span id="L19"><span class="lineNum">      19</span>              :  * ==================================</span>
+<span id="L20"><span class="lineNum">      20</span>              :  */</span>
+<span id="L21"><span class="lineNum">      21</span>              : typedef struct srtm_item_st SRTM_ITEM;</span>
+<span id="L22"><span class="lineNum">      22</span>              : </span>
+<span id="L23"><span class="lineNum">      23</span>              : #define BLINDED_SRT_LEN 16</span>
+<span id="L24"><span class="lineNum">      24</span>              : </span>
+<span id="L25"><span class="lineNum">      25</span> <span class="tlaGNC">      668981 : DEFINE_LHASH_OF_EX(SRTM_ITEM);</span></span>
+<span id="L26"><span class="lineNum">      26</span>              : </span>
+<span id="L27"><span class="lineNum">      27</span>              : /*</span>
+<span id="L28"><span class="lineNum">      28</span>              :  * The SRTM is implemented using two LHASH instances, one matching opaque pointers to</span>
+<span id="L29"><span class="lineNum">      29</span>              :  * an item structure, and another matching a SRT-derived value to an item</span>
+<span id="L30"><span class="lineNum">      30</span>              :  * structure. Multiple items with different seq_num values under a given opaque,</span>
+<span id="L31"><span class="lineNum">      31</span>              :  * and duplicate SRTs, are handled using sorted singly-linked lists.</span>
+<span id="L32"><span class="lineNum">      32</span>              :  *</span>
+<span id="L33"><span class="lineNum">      33</span>              :  * The O(n) insert and lookup performance is tolerated on the basis that the</span>
+<span id="L34"><span class="lineNum">      34</span>              :  * total number of entries for a given opaque (total number of extant CIDs for a</span>
+<span id="L35"><span class="lineNum">      35</span>              :  * connection) should be quite small, and the QUIC protocol allows us to place a</span>
+<span id="L36"><span class="lineNum">      36</span>              :  * hard limit on this via the active_connection_id_limit TPARAM. Thus there is</span>
+<span id="L37"><span class="lineNum">      37</span>              :  * no risk of a large number of SRTs needing to be registered under a given</span>
+<span id="L38"><span class="lineNum">      38</span>              :  * opaque.</span>
+<span id="L39"><span class="lineNum">      39</span>              :  *</span>
+<span id="L40"><span class="lineNum">      40</span>              :  * It is expected one SRTM will exist per QUIC_PORT and track all SRTs across</span>
+<span id="L41"><span class="lineNum">      41</span>              :  * all connections for that QUIC_PORT.</span>
+<span id="L42"><span class="lineNum">      42</span>              :  */</span>
+<span id="L43"><span class="lineNum">      43</span>              : struct srtm_item_st {</span>
+<span id="L44"><span class="lineNum">      44</span>              :     SRTM_ITEM *next_by_srt_blinded; /* SORT BY opaque  DESC */</span>
+<span id="L45"><span class="lineNum">      45</span>              :     SRTM_ITEM *next_by_seq_num; /* SORT BY seq_num DESC */</span>
+<span id="L46"><span class="lineNum">      46</span>              :     void *opaque; /* \__ unique identity for item */</span>
+<span id="L47"><span class="lineNum">      47</span>              :     uint64_t seq_num; /* /                            */</span>
+<span id="L48"><span class="lineNum">      48</span>              :     QUIC_STATELESS_RESET_TOKEN srt;</span>
+<span id="L49"><span class="lineNum">      49</span>              :     unsigned char srt_blinded[BLINDED_SRT_LEN]; /* H(srt) */</span>
+<span id="L50"><span class="lineNum">      50</span>              : </span>
+<span id="L51"><span class="lineNum">      51</span>              : #ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION</span>
+<span id="L52"><span class="lineNum">      52</span>              :     uint32_t debug_token;</span>
+<span id="L53"><span class="lineNum">      53</span>              : #endif</span>
+<span id="L54"><span class="lineNum">      54</span>              : };</span>
+<span id="L55"><span class="lineNum">      55</span>              : </span>
+<span id="L56"><span class="lineNum">      56</span>              : struct quic_srtm_st {</span>
+<span id="L57"><span class="lineNum">      57</span>              :     /* Crypto context used to calculate blinded SRTs H(srt). */</span>
+<span id="L58"><span class="lineNum">      58</span>              :     EVP_CIPHER_CTX *blind_ctx; /* kept with key */</span>
+<span id="L59"><span class="lineNum">      59</span>              : </span>
+<span id="L60"><span class="lineNum">      60</span>              :     LHASH_OF(SRTM_ITEM) *items_fwd; /* (opaque)  -&gt; SRTM_ITEM */</span>
+<span id="L61"><span class="lineNum">      61</span>              :     LHASH_OF(SRTM_ITEM) *items_rev; /* (H(srt))  -&gt; SRTM_ITEM */</span>
+<span id="L62"><span class="lineNum">      62</span>              : </span>
+<span id="L63"><span class="lineNum">      63</span>              :     /*</span>
+<span id="L64"><span class="lineNum">      64</span>              :      * Monotonically transitions to 1 in event of allocation failure. The only</span>
+<span id="L65"><span class="lineNum">      65</span>              :      * valid operation on such an object is to free it.</span>
+<span id="L66"><span class="lineNum">      66</span>              :      */</span>
+<span id="L67"><span class="lineNum">      67</span>              :     unsigned int alloc_failed : 1;</span>
+<span id="L68"><span class="lineNum">      68</span>              : };</span>
+<span id="L69"><span class="lineNum">      69</span>              : </span>
+<span id="L70"><span class="lineNum">      70</span> <span class="tlaGNC">       18470 : static unsigned long items_fwd_hash(const SRTM_ITEM *item)</span></span>
+<span id="L71"><span class="lineNum">      71</span>              : {</span>
+<span id="L72"><span class="lineNum">      72</span> <span class="tlaGNC">       18470 :     return ossl_lh_hash_ptr(item-&gt;opaque);</span></span>
+<span id="L73"><span class="lineNum">      73</span>              : }</span>
+<span id="L74"><span class="lineNum">      74</span>              : </span>
+<span id="L75"><span class="lineNum">      75</span> <span class="tlaGNC">        5237 : static int items_fwd_cmp(const SRTM_ITEM *a, const SRTM_ITEM *b)</span></span>
+<span id="L76"><span class="lineNum">      76</span>              : {</span>
+<span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">        5237 :     return a-&gt;opaque != b-&gt;opaque;</span></span>
+<span id="L78"><span class="lineNum">      78</span>              : }</span>
+<span id="L79"><span class="lineNum">      79</span>              : </span>
+<span id="L80"><span class="lineNum">      80</span> <span class="tlaGNC">       22642 : static unsigned long items_rev_hash(const SRTM_ITEM *item)</span></span>
+<span id="L81"><span class="lineNum">      81</span>              : {</span>
+<span id="L82"><span class="lineNum">      82</span>              :     /*</span>
+<span id="L83"><span class="lineNum">      83</span>              :      * srt_blinded has already been through a crypto-grade hash function, so we</span>
+<span id="L84"><span class="lineNum">      84</span>              :      * can just use bits from that.</span>
+<span id="L85"><span class="lineNum">      85</span>              :      */</span>
+<span id="L86"><span class="lineNum">      86</span>              :     unsigned long l;</span>
+<span id="L87"><span class="lineNum">      87</span>              : </span>
+<span id="L88"><span class="lineNum">      88</span> <span class="tlaGNC">       22642 :     memcpy(&amp;l, item-&gt;srt_blinded, sizeof(l));</span></span>
+<span id="L89"><span class="lineNum">      89</span> <span class="tlaGNC">       22642 :     return l;</span></span>
+<span id="L90"><span class="lineNum">      90</span>              : }</span>
+<span id="L91"><span class="lineNum">      91</span>              : </span>
+<span id="L92"><span class="lineNum">      92</span> <span class="tlaGNC">        3998 : static int items_rev_cmp(const SRTM_ITEM *a, const SRTM_ITEM *b)</span></span>
+<span id="L93"><span class="lineNum">      93</span>              : {</span>
+<span id="L94"><span class="lineNum">      94</span>              :     /*</span>
+<span id="L95"><span class="lineNum">      95</span>              :      * We don't need to use CRYPTO_memcmp here as the relationship of</span>
+<span id="L96"><span class="lineNum">      96</span>              :      * srt_blinded to srt is already cryptographically obfuscated.</span>
+<span id="L97"><span class="lineNum">      97</span>              :      */</span>
+<span id="L98"><span class="lineNum">      98</span> <span class="tlaGNC">        3998 :     return memcmp(a-&gt;srt_blinded, b-&gt;srt_blinded, sizeof(a-&gt;srt_blinded));</span></span>
+<span id="L99"><span class="lineNum">      99</span>              : }</span>
+<span id="L100"><span class="lineNum">     100</span>              : </span>
+<span id="L101"><span class="lineNum">     101</span> <span class="tlaGNC">       13940 : static int srtm_check_lh(QUIC_SRTM *srtm, LHASH_OF(SRTM_ITEM) *lh)</span></span>
+<span id="L102"><span class="lineNum">     102</span>              : {</span>
+<span id="L103"><span class="lineNum">     103</span> <span class="tlaGNC">       13940 :     if (lh_SRTM_ITEM_error(lh)) {</span></span>
+<span id="L104"><span class="lineNum">     104</span> <span class="tlaUNC">           0 :         srtm-&gt;alloc_failed = 1;</span></span>
+<span id="L105"><span class="lineNum">     105</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L106"><span class="lineNum">     106</span>              :     }</span>
+<span id="L107"><span class="lineNum">     107</span>              : </span>
+<span id="L108"><span class="lineNum">     108</span> <span class="tlaGNC">       13940 :     return 1;</span></span>
+<span id="L109"><span class="lineNum">     109</span> <span class="tlaGNC">       13940 : }</span></span>
+<span id="L110"><span class="lineNum">     110</span>              : </span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">        1204 : QUIC_SRTM *ossl_quic_srtm_new(OSSL_LIB_CTX *libctx, const char *propq)</span></span>
+<span id="L112"><span class="lineNum">     112</span>              : {</span>
+<span id="L113"><span class="lineNum">     113</span> <span class="tlaGNC">        1204 :     QUIC_SRTM *srtm = NULL;</span></span>
+<span id="L114"><span class="lineNum">     114</span>              :     unsigned char key[16];</span>
+<span id="L115"><span class="lineNum">     115</span> <span class="tlaGNC">        1204 :     EVP_CIPHER *ecb = NULL;</span></span>
+<span id="L116"><span class="lineNum">     116</span>              : </span>
+<span id="L117"><span class="lineNum">     117</span> <span class="tlaGNC">        1204 :     if (RAND_priv_bytes_ex(libctx, key, sizeof(key), sizeof(key) * 8) != 1)</span></span>
+<span id="L118"><span class="lineNum">     118</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L119"><span class="lineNum">     119</span>              : </span>
+<span id="L120"><span class="lineNum">     120</span> <span class="tlaGNC">        1204 :     if ((srtm = OPENSSL_zalloc(sizeof(*srtm))) == NULL)</span></span>
+<span id="L121"><span class="lineNum">     121</span> <span class="tlaUNC">           0 :         return NULL;</span></span>
+<span id="L122"><span class="lineNum">     122</span>              : </span>
+<span id="L123"><span class="lineNum">     123</span>              :     /* Use AES-128-ECB as a permutation over 128-bit SRTs. */</span>
+<span id="L124"><span class="lineNum">     124</span> <span class="tlaGNC">        1204 :     if ((ecb = EVP_CIPHER_fetch(libctx, &quot;AES-128-ECB&quot;, propq)) == NULL)</span></span>
+<span id="L125"><span class="lineNum">     125</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L126"><span class="lineNum">     126</span>              : </span>
+<span id="L127"><span class="lineNum">     127</span> <span class="tlaGNC">        1204 :     if ((srtm-&gt;blind_ctx = EVP_CIPHER_CTX_new()) == NULL)</span></span>
+<span id="L128"><span class="lineNum">     128</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L129"><span class="lineNum">     129</span>              : </span>
+<span id="L130"><span class="lineNum">     130</span> <span class="tlaGNC">        1204 :     if (!EVP_EncryptInit_ex2(srtm-&gt;blind_ctx, ecb, key, NULL, NULL))</span></span>
+<span id="L131"><span class="lineNum">     131</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L132"><span class="lineNum">     132</span>              : </span>
+<span id="L133"><span class="lineNum">     133</span> <span class="tlaGNC">        1204 :     EVP_CIPHER_free(ecb);</span></span>
+<span id="L134"><span class="lineNum">     134</span> <span class="tlaGNC">        1204 :     ecb = NULL;</span></span>
+<span id="L135"><span class="lineNum">     135</span>              : </span>
+<span id="L136"><span class="lineNum">     136</span>              :     /* Create mappings. */</span>
+<span id="L137"><span class="lineNum">     137</span> <span class="tlaGNC">        1204 :     if ((srtm-&gt;items_fwd = lh_SRTM_ITEM_new(items_fwd_hash, items_fwd_cmp)) == NULL</span></span>
+<span id="L138"><span class="lineNum">     138</span> <span class="tlaGNC">        1204 :         || (srtm-&gt;items_rev = lh_SRTM_ITEM_new(items_rev_hash, items_rev_cmp)) == NULL)</span></span>
+<span id="L139"><span class="lineNum">     139</span> <span class="tlaUNC">           0 :         goto err;</span></span>
+<span id="L140"><span class="lineNum">     140</span>              : </span>
+<span id="L141"><span class="lineNum">     141</span> <span class="tlaGNC">        1204 :     return srtm;</span></span>
+<span id="L142"><span class="lineNum">     142</span>              : </span>
+<span id="L143"><span class="lineNum">     143</span>              : err:</span>
+<span id="L144"><span class="lineNum">     144</span>              :     /*</span>
+<span id="L145"><span class="lineNum">     145</span>              :      * No cleansing of key needed as blinding exists only for side channel</span>
+<span id="L146"><span class="lineNum">     146</span>              :      * mitigation.</span>
+<span id="L147"><span class="lineNum">     147</span>              :      */</span>
+<span id="L148"><span class="lineNum">     148</span> <span class="tlaUNC">           0 :     ossl_quic_srtm_free(srtm);</span></span>
+<span id="L149"><span class="lineNum">     149</span> <span class="tlaUNC">           0 :     EVP_CIPHER_free(ecb);</span></span>
+<span id="L150"><span class="lineNum">     150</span> <span class="tlaUNC">           0 :     return NULL;</span></span>
+<span id="L151"><span class="lineNum">     151</span> <span class="tlaGNC">        1204 : }</span></span>
+<span id="L152"><span class="lineNum">     152</span>              : </span>
+<span id="L153"><span class="lineNum">     153</span> <span class="tlaGNC">        5430 : static void srtm_free_each(SRTM_ITEM *ihead)</span></span>
+<span id="L154"><span class="lineNum">     154</span>              : {</span>
+<span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">        5430 :     SRTM_ITEM *inext, *item = ihead;</span></span>
+<span id="L156"><span class="lineNum">     156</span>              : </span>
+<span id="L157"><span class="lineNum">     157</span> <span class="tlaGNC">        7322 :     for (item = item-&gt;next_by_seq_num; item != NULL; item = inext) {</span></span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">        1892 :         inext = item-&gt;next_by_seq_num;</span></span>
+<span id="L159"><span class="lineNum">     159</span> <span class="tlaGNC">        1892 :         OPENSSL_free(item);</span></span>
+<span id="L160"><span class="lineNum">     160</span> <span class="tlaGNC">        1892 :     }</span></span>
+<span id="L161"><span class="lineNum">     161</span>              : </span>
+<span id="L162"><span class="lineNum">     162</span> <span class="tlaGNC">        5430 :     OPENSSL_free(ihead);</span></span>
+<span id="L163"><span class="lineNum">     163</span> <span class="tlaGNC">        5430 : }</span></span>
+<span id="L164"><span class="lineNum">     164</span>              : </span>
+<span id="L165"><span class="lineNum">     165</span> <span class="tlaGNC">        1204 : void ossl_quic_srtm_free(QUIC_SRTM *srtm)</span></span>
+<span id="L166"><span class="lineNum">     166</span>              : {</span>
+<span id="L167"><span class="lineNum">     167</span> <span class="tlaGNC">        1204 :     if (srtm == NULL)</span></span>
+<span id="L168"><span class="lineNum">     168</span> <span class="tlaUNC">           0 :         return;</span></span>
+<span id="L169"><span class="lineNum">     169</span>              : </span>
+<span id="L170"><span class="lineNum">     170</span> <span class="tlaGNC">        1204 :     lh_SRTM_ITEM_free(srtm-&gt;items_rev);</span></span>
+<span id="L171"><span class="lineNum">     171</span> <span class="tlaGNC">        1204 :     if (srtm-&gt;items_fwd != NULL) {</span></span>
+<span id="L172"><span class="lineNum">     172</span>              :         /*</span>
+<span id="L173"><span class="lineNum">     173</span>              :          * We don't need to call lh_SRTM_ITEM_set_down_load(..., 0)</span>
+<span id="L174"><span class="lineNum">     174</span>              :          * here because srtm_free_each() callback for _doall() does</span>
+<span id="L175"><span class="lineNum">     175</span>              :          * not call to lh_SRTIM_ITEM_delete().</span>
+<span id="L176"><span class="lineNum">     176</span>              :          */</span>
+<span id="L177"><span class="lineNum">     177</span> <span class="tlaGNC">        1204 :         lh_SRTM_ITEM_doall(srtm-&gt;items_fwd, srtm_free_each);</span></span>
+<span id="L178"><span class="lineNum">     178</span> <span class="tlaGNC">        1204 :         lh_SRTM_ITEM_free(srtm-&gt;items_fwd);</span></span>
+<span id="L179"><span class="lineNum">     179</span> <span class="tlaGNC">        1204 :     }</span></span>
+<span id="L180"><span class="lineNum">     180</span>              : </span>
+<span id="L181"><span class="lineNum">     181</span> <span class="tlaGNC">        1204 :     EVP_CIPHER_CTX_free(srtm-&gt;blind_ctx);</span></span>
+<span id="L182"><span class="lineNum">     182</span> <span class="tlaGNC">        1204 :     OPENSSL_free(srtm);</span></span>
+<span id="L183"><span class="lineNum">     183</span> <span class="tlaGNC">        1204 : }</span></span>
+<span id="L184"><span class="lineNum">     184</span>              : </span>
+<span id="L185"><span class="lineNum">     185</span>              : /*</span>
+<span id="L186"><span class="lineNum">     186</span>              :  * Find a SRTM_ITEM by (opaque, seq_num). Returns NULL if no match.</span>
+<span id="L187"><span class="lineNum">     187</span>              :  * If head is non-NULL, writes the head of the relevant opaque list to *head if</span>
+<span id="L188"><span class="lineNum">     188</span>              :  * there is one.</span>
+<span id="L189"><span class="lineNum">     189</span>              :  * If prev is non-NULL, writes the previous node to *prev or NULL if it is</span>
+<span id="L190"><span class="lineNum">     190</span>              :  * the first item.</span>
+<span id="L191"><span class="lineNum">     191</span>              :  */</span>
+<span id="L192"><span class="lineNum">     192</span> <span class="tlaGNC">       10471 : static SRTM_ITEM *srtm_find(QUIC_SRTM *srtm, void *opaque, uint64_t seq_num,</span></span>
+<span id="L193"><span class="lineNum">     193</span>              :     SRTM_ITEM **head_p, SRTM_ITEM **prev_p)</span>
+<span id="L194"><span class="lineNum">     194</span>              : {</span>
+<span id="L195"><span class="lineNum">     195</span> <span class="tlaGNC">       10471 :     SRTM_ITEM key, *item = NULL, *prev = NULL;</span></span>
+<span id="L196"><span class="lineNum">     196</span>              : </span>
+<span id="L197"><span class="lineNum">     197</span> <span class="tlaGNC">       10471 :     key.opaque = opaque;</span></span>
+<span id="L198"><span class="lineNum">     198</span>              : </span>
+<span id="L199"><span class="lineNum">     199</span> <span class="tlaGNC">       10471 :     item = lh_SRTM_ITEM_retrieve(srtm-&gt;items_fwd, &amp;key);</span></span>
+<span id="L200"><span class="lineNum">     200</span> <span class="tlaGNC">       10471 :     if (head_p != NULL)</span></span>
+<span id="L201"><span class="lineNum">     201</span> <span class="tlaGNC">        9567 :         *head_p = item;</span></span>
+<span id="L202"><span class="lineNum">     202</span>              : </span>
+<span id="L203"><span class="lineNum">     203</span> <span class="tlaGNC">       24021 :     for (; item != NULL; prev = item, item = item-&gt;next_by_seq_num)</span></span>
+<span id="L204"><span class="lineNum">     204</span> <span class="tlaGNC">       30637 :         if (item-&gt;seq_num == seq_num) {</span></span>
+<span id="L205"><span class="lineNum">     205</span> <span class="tlaGNC">        1421 :             break;</span></span>
+<span id="L206"><span class="lineNum">     206</span> <span class="tlaGNC">       15666 :         } else if (item-&gt;seq_num &lt; seq_num) {</span></span>
+<span id="L207"><span class="lineNum">     207</span>              :             /*</span>
+<span id="L208"><span class="lineNum">     208</span>              :              * List is sorted in descending order so there can't be any match</span>
+<span id="L209"><span class="lineNum">     209</span>              :              * after this.</span>
+<span id="L210"><span class="lineNum">     210</span>              :              */</span>
+<span id="L211"><span class="lineNum">     211</span> <span class="tlaGNC">        2116 :             item = NULL;</span></span>
+<span id="L212"><span class="lineNum">     212</span> <span class="tlaGNC">        2116 :             break;</span></span>
+<span id="L213"><span class="lineNum">     213</span>              :         }</span>
+<span id="L214"><span class="lineNum">     214</span>              : </span>
+<span id="L215"><span class="lineNum">     215</span> <span class="tlaGNC">       10471 :     if (prev_p != NULL)</span></span>
+<span id="L216"><span class="lineNum">     216</span> <span class="tlaGNC">         904 :         *prev_p = prev;</span></span>
+<span id="L217"><span class="lineNum">     217</span>              : </span>
+<span id="L218"><span class="lineNum">     218</span> <span class="tlaGNC">       10471 :     return item;</span></span>
+<span id="L219"><span class="lineNum">     219</span>              : }</span>
+<span id="L220"><span class="lineNum">     220</span>              : </span>
+<span id="L221"><span class="lineNum">     221</span>              : /*</span>
+<span id="L222"><span class="lineNum">     222</span>              :  * Inserts a SRTM_ITEM into the singly-linked by-sequence-number linked list.</span>
+<span id="L223"><span class="lineNum">     223</span>              :  * The new head pointer is written to *new_head (which may or may not be</span>
+<span id="L224"><span class="lineNum">     224</span>              :  * unchanged).</span>
+<span id="L225"><span class="lineNum">     225</span>              :  */</span>
+<span id="L226"><span class="lineNum">     226</span> <span class="tlaGNC">        2558 : static void sorted_insert_seq_num(SRTM_ITEM *head, SRTM_ITEM *item, SRTM_ITEM **new_head)</span></span>
+<span id="L227"><span class="lineNum">     227</span>              : {</span>
+<span id="L228"><span class="lineNum">     228</span> <span class="tlaGNC">        2558 :     uint64_t seq_num = item-&gt;seq_num;</span></span>
+<span id="L229"><span class="lineNum">     229</span> <span class="tlaGNC">        2558 :     SRTM_ITEM *cur = head, **fixup = new_head;</span></span>
+<span id="L230"><span class="lineNum">     230</span>              : </span>
+<span id="L231"><span class="lineNum">     231</span> <span class="tlaGNC">        2558 :     *new_head = head;</span></span>
+<span id="L232"><span class="lineNum">     232</span>              : </span>
+<span id="L233"><span class="lineNum">     233</span> <span class="tlaGNC">        9497 :     while (cur != NULL &amp;&amp; cur-&gt;seq_num &gt; seq_num) {</span></span>
+<span id="L234"><span class="lineNum">     234</span> <span class="tlaGNC">        6939 :         fixup = &amp;cur-&gt;next_by_seq_num;</span></span>
+<span id="L235"><span class="lineNum">     235</span> <span class="tlaGNC">        6939 :         cur = cur-&gt;next_by_seq_num;</span></span>
+<span id="L236"><span class="lineNum">     236</span>              :     }</span>
+<span id="L237"><span class="lineNum">     237</span>              : </span>
+<span id="L238"><span class="lineNum">     238</span> <span class="tlaGNC">        2558 :     item-&gt;next_by_seq_num = *fixup;</span></span>
+<span id="L239"><span class="lineNum">     239</span> <span class="tlaGNC">        2558 :     *fixup = item;</span></span>
+<span id="L240"><span class="lineNum">     240</span> <span class="tlaGNC">        2558 : }</span></span>
+<span id="L241"><span class="lineNum">     241</span>              : </span>
+<span id="L242"><span class="lineNum">     242</span>              : /*</span>
+<span id="L243"><span class="lineNum">     243</span>              :  * Inserts a SRTM_ITEM into the singly-linked by-SRT list.</span>
+<span id="L244"><span class="lineNum">     244</span>              :  * The new head pointer is written to *new_head (which may or may not be</span>
+<span id="L245"><span class="lineNum">     245</span>              :  * unchanged).</span>
+<span id="L246"><span class="lineNum">     246</span>              :  */</span>
+<span id="L247"><span class="lineNum">     247</span> <span class="tlaGNC">         991 : static void sorted_insert_srt(SRTM_ITEM *head, SRTM_ITEM *item, SRTM_ITEM **new_head)</span></span>
+<span id="L248"><span class="lineNum">     248</span>              : {</span>
+<span id="L249"><span class="lineNum">     249</span> <span class="tlaGNC">         991 :     uintptr_t opaque = (uintptr_t)item-&gt;opaque;</span></span>
+<span id="L250"><span class="lineNum">     250</span> <span class="tlaGNC">         991 :     SRTM_ITEM *cur = head, **fixup = new_head;</span></span>
+<span id="L251"><span class="lineNum">     251</span>              : </span>
+<span id="L252"><span class="lineNum">     252</span> <span class="tlaGNC">         991 :     *new_head = head;</span></span>
+<span id="L253"><span class="lineNum">     253</span>              : </span>
+<span id="L254"><span class="lineNum">     254</span> <span class="tlaGNC">        2495 :     while (cur != NULL &amp;&amp; (uintptr_t)cur-&gt;opaque &gt; opaque) {</span></span>
+<span id="L255"><span class="lineNum">     255</span> <span class="tlaGNC">        1504 :         fixup = &amp;cur-&gt;next_by_srt_blinded;</span></span>
+<span id="L256"><span class="lineNum">     256</span> <span class="tlaGNC">        1504 :         cur = cur-&gt;next_by_srt_blinded;</span></span>
+<span id="L257"><span class="lineNum">     257</span>              :     }</span>
+<span id="L258"><span class="lineNum">     258</span>              : </span>
+<span id="L259"><span class="lineNum">     259</span> <span class="tlaGNC">         991 :     item-&gt;next_by_srt_blinded = *fixup;</span></span>
+<span id="L260"><span class="lineNum">     260</span> <span class="tlaGNC">         991 :     *fixup = item;</span></span>
+<span id="L261"><span class="lineNum">     261</span> <span class="tlaGNC">         991 : }</span></span>
+<span id="L262"><span class="lineNum">     262</span>              : </span>
+<span id="L263"><span class="lineNum">     263</span>              : /*</span>
+<span id="L264"><span class="lineNum">     264</span>              :  * Computes the blinded SRT value used for internal lookup for side channel</span>
+<span id="L265"><span class="lineNum">     265</span>              :  * mitigation purposes. We compute this once as a cached value when an SRTM_ITEM</span>
+<span id="L266"><span class="lineNum">     266</span>              :  * is formed.</span>
+<span id="L267"><span class="lineNum">     267</span>              :  */</span>
+<span id="L268"><span class="lineNum">     268</span> <span class="tlaGNC">       13435 : static int srtm_compute_blinded(QUIC_SRTM *srtm, SRTM_ITEM *item,</span></span>
+<span id="L269"><span class="lineNum">     269</span>              :     const QUIC_STATELESS_RESET_TOKEN *token)</span>
+<span id="L270"><span class="lineNum">     270</span>              : {</span>
+<span id="L271"><span class="lineNum">     271</span> <span class="tlaGNC">       13435 :     int outl = 0;</span></span>
+<span id="L272"><span class="lineNum">     272</span>              : </span>
+<span id="L273"><span class="lineNum">     273</span>              :     /*</span>
+<span id="L274"><span class="lineNum">     274</span>              :      * We use AES-128-ECB as a permutation using a random key to facilitate</span>
+<span id="L275"><span class="lineNum">     275</span>              :      * blinding for side-channel purposes. Encrypt the token as a single AES</span>
+<span id="L276"><span class="lineNum">     276</span>              :      * block.</span>
+<span id="L277"><span class="lineNum">     277</span>              :      */</span>
+<span id="L278"><span class="lineNum">     278</span> <span class="tlaGNC">       26870 :     if (!EVP_EncryptUpdate(srtm-&gt;blind_ctx, item-&gt;srt_blinded, &amp;outl,</span></span>
+<span id="L279"><span class="lineNum">     279</span> <span class="tlaGNC">       13435 :             (const unsigned char *)token, sizeof(*token)))</span></span>
+<span id="L280"><span class="lineNum">     280</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L281"><span class="lineNum">     281</span>              : </span>
+<span id="L282"><span class="lineNum">     282</span> <span class="tlaGNC">       13435 :     if (!ossl_assert(outl == sizeof(*token)))</span></span>
+<span id="L283"><span class="lineNum">     283</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L284"><span class="lineNum">     284</span>              : </span>
+<span id="L285"><span class="lineNum">     285</span> <span class="tlaGNC">       13435 :     return 1;</span></span>
+<span id="L286"><span class="lineNum">     286</span> <span class="tlaGNC">       13435 : }</span></span>
+<span id="L287"><span class="lineNum">     287</span>              : </span>
+<span id="L288"><span class="lineNum">     288</span> <span class="tlaGNC">        9567 : int ossl_quic_srtm_add(QUIC_SRTM *srtm, void *opaque, uint64_t seq_num,</span></span>
+<span id="L289"><span class="lineNum">     289</span>              :     const QUIC_STATELESS_RESET_TOKEN *token)</span>
+<span id="L290"><span class="lineNum">     290</span>              : {</span>
+<span id="L291"><span class="lineNum">     291</span> <span class="tlaGNC">        9567 :     SRTM_ITEM *item = NULL, *head = NULL, *new_head, *r_item;</span></span>
+<span id="L292"><span class="lineNum">     292</span>              : </span>
+<span id="L293"><span class="lineNum">     293</span> <span class="tlaGNC">        9567 :     if (srtm-&gt;alloc_failed)</span></span>
+<span id="L294"><span class="lineNum">     294</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L295"><span class="lineNum">     295</span>              : </span>
+<span id="L296"><span class="lineNum">     296</span>              :     /* (opaque, seq_num) duplicates not allowed */</span>
+<span id="L297"><span class="lineNum">     297</span> <span class="tlaGNC">        9567 :     if ((item = srtm_find(srtm, opaque, seq_num, &amp;head, NULL)) != NULL)</span></span>
+<span id="L298"><span class="lineNum">     298</span> <span class="tlaGNC">        1383 :         return 0;</span></span>
+<span id="L299"><span class="lineNum">     299</span>              : </span>
+<span id="L300"><span class="lineNum">     300</span> <span class="tlaGNC">        8184 :     if ((item = OPENSSL_zalloc(sizeof(*item))) == NULL)</span></span>
+<span id="L301"><span class="lineNum">     301</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L302"><span class="lineNum">     302</span>              : </span>
+<span id="L303"><span class="lineNum">     303</span> <span class="tlaGNC">        8184 :     item-&gt;opaque = opaque;</span></span>
+<span id="L304"><span class="lineNum">     304</span> <span class="tlaGNC">        8184 :     item-&gt;seq_num = seq_num;</span></span>
+<span id="L305"><span class="lineNum">     305</span> <span class="tlaGNC">        8184 :     item-&gt;srt = *token;</span></span>
+<span id="L306"><span class="lineNum">     306</span> <span class="tlaGNC">        8184 :     if (!srtm_compute_blinded(srtm, item, &amp;item-&gt;srt)) {</span></span>
+<span id="L307"><span class="lineNum">     307</span> <span class="tlaUNC">           0 :         OPENSSL_free(item);</span></span>
+<span id="L308"><span class="lineNum">     308</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L309"><span class="lineNum">     309</span>              :     }</span>
+<span id="L310"><span class="lineNum">     310</span>              : </span>
+<span id="L311"><span class="lineNum">     311</span>              :     /* Add to forward mapping. */</span>
+<span id="L312"><span class="lineNum">     312</span> <span class="tlaGNC">        8184 :     if (head == NULL) {</span></span>
+<span id="L313"><span class="lineNum">     313</span>              :         /* First item under this opaque */</span>
+<span id="L314"><span class="lineNum">     314</span> <span class="tlaGNC">        5626 :         lh_SRTM_ITEM_insert(srtm-&gt;items_fwd, item);</span></span>
+<span id="L315"><span class="lineNum">     315</span> <span class="tlaGNC">        5626 :         if (!srtm_check_lh(srtm, srtm-&gt;items_fwd)) {</span></span>
+<span id="L316"><span class="lineNum">     316</span> <span class="tlaUNC">           0 :             OPENSSL_free(item);</span></span>
+<span id="L317"><span class="lineNum">     317</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L318"><span class="lineNum">     318</span>              :         }</span>
+<span id="L319"><span class="lineNum">     319</span> <span class="tlaGNC">        5626 :     } else {</span></span>
+<span id="L320"><span class="lineNum">     320</span> <span class="tlaGNC">        2558 :         sorted_insert_seq_num(head, item, &amp;new_head);</span></span>
+<span id="L321"><span class="lineNum">     321</span> <span class="tlaGNC">        2558 :         if (new_head != head) { /* head changed, update in lhash */</span></span>
+<span id="L322"><span class="lineNum">     322</span> <span class="tlaGNC">         756 :             lh_SRTM_ITEM_insert(srtm-&gt;items_fwd, new_head);</span></span>
+<span id="L323"><span class="lineNum">     323</span> <span class="tlaGNC">         756 :             if (!srtm_check_lh(srtm, srtm-&gt;items_fwd)) {</span></span>
+<span id="L324"><span class="lineNum">     324</span> <span class="tlaUNC">           0 :                 OPENSSL_free(item);</span></span>
+<span id="L325"><span class="lineNum">     325</span> <span class="tlaUNC">           0 :                 return 0;</span></span>
+<span id="L326"><span class="lineNum">     326</span>              :             }</span>
+<span id="L327"><span class="lineNum">     327</span> <span class="tlaGNC">         756 :         }</span></span>
+<span id="L328"><span class="lineNum">     328</span>              :     }</span>
+<span id="L329"><span class="lineNum">     329</span>              : </span>
+<span id="L330"><span class="lineNum">     330</span>              :     /* Add to reverse mapping. */</span>
+<span id="L331"><span class="lineNum">     331</span> <span class="tlaGNC">        8184 :     r_item = lh_SRTM_ITEM_retrieve(srtm-&gt;items_rev, item);</span></span>
+<span id="L332"><span class="lineNum">     332</span> <span class="tlaGNC">        8184 :     if (r_item == NULL) {</span></span>
+<span id="L333"><span class="lineNum">     333</span>              :         /* First item under this blinded SRT */</span>
+<span id="L334"><span class="lineNum">     334</span> <span class="tlaGNC">        7193 :         lh_SRTM_ITEM_insert(srtm-&gt;items_rev, item);</span></span>
+<span id="L335"><span class="lineNum">     335</span> <span class="tlaGNC">        7193 :         if (!srtm_check_lh(srtm, srtm-&gt;items_rev))</span></span>
+<span id="L336"><span class="lineNum">     336</span>              :             /*</span>
+<span id="L337"><span class="lineNum">     337</span>              :              * Can't free the item now as we would have to undo the insertion</span>
+<span id="L338"><span class="lineNum">     338</span>              :              * into the forward mapping which would require an insert operation</span>
+<span id="L339"><span class="lineNum">     339</span>              :              * to restore the previous value. which might also fail. However,</span>
+<span id="L340"><span class="lineNum">     340</span>              :              * the item will be freed OK when we free the entire SRTM.</span>
+<span id="L341"><span class="lineNum">     341</span>              :              */</span>
+<span id="L342"><span class="lineNum">     342</span> <span class="tlaUNC">           0 :             return 0;</span></span>
+<span id="L343"><span class="lineNum">     343</span> <span class="tlaGNC">        7193 :     } else {</span></span>
+<span id="L344"><span class="lineNum">     344</span> <span class="tlaGNC">         991 :         sorted_insert_srt(r_item, item, &amp;new_head);</span></span>
+<span id="L345"><span class="lineNum">     345</span> <span class="tlaGNC">         991 :         if (new_head != r_item) { /* head changed, update in lhash */</span></span>
+<span id="L346"><span class="lineNum">     346</span> <span class="tlaGNC">         360 :             lh_SRTM_ITEM_insert(srtm-&gt;items_rev, new_head);</span></span>
+<span id="L347"><span class="lineNum">     347</span> <span class="tlaGNC">         360 :             if (!srtm_check_lh(srtm, srtm-&gt;items_rev))</span></span>
+<span id="L348"><span class="lineNum">     348</span>              :                 /* As above. */</span>
+<span id="L349"><span class="lineNum">     349</span> <span class="tlaUNC">           0 :                 return 0;</span></span>
+<span id="L350"><span class="lineNum">     350</span> <span class="tlaGNC">         360 :         }</span></span>
+<span id="L351"><span class="lineNum">     351</span>              :     }</span>
+<span id="L352"><span class="lineNum">     352</span>              : </span>
+<span id="L353"><span class="lineNum">     353</span> <span class="tlaGNC">        8184 :     return 1;</span></span>
+<span id="L354"><span class="lineNum">     354</span> <span class="tlaGNC">        9567 : }</span></span>
+<span id="L355"><span class="lineNum">     355</span>              : </span>
+<span id="L356"><span class="lineNum">     356</span>              : /* Remove item from reverse mapping. */</span>
+<span id="L357"><span class="lineNum">     357</span> <span class="tlaGNC">         862 : static int srtm_remove_from_rev(QUIC_SRTM *srtm, SRTM_ITEM *item)</span></span>
+<span id="L358"><span class="lineNum">     358</span>              : {</span>
+<span id="L359"><span class="lineNum">     359</span>              :     SRTM_ITEM *rh_item;</span>
+<span id="L360"><span class="lineNum">     360</span>              : </span>
+<span id="L361"><span class="lineNum">     361</span> <span class="tlaGNC">         862 :     rh_item = lh_SRTM_ITEM_retrieve(srtm-&gt;items_rev, item);</span></span>
+<span id="L362"><span class="lineNum">     362</span> <span class="tlaGNC">         862 :     assert(rh_item != NULL);</span></span>
+<span id="L363"><span class="lineNum">     363</span> <span class="tlaGNC">         862 :     if (rh_item == item) {</span></span>
+<span id="L364"><span class="lineNum">     364</span>              :         /*</span>
+<span id="L365"><span class="lineNum">     365</span>              :          * Change lhash to point to item after this one, or remove the entry if</span>
+<span id="L366"><span class="lineNum">     366</span>              :          * this is the last one.</span>
+<span id="L367"><span class="lineNum">     367</span>              :          */</span>
+<span id="L368"><span class="lineNum">     368</span> <span class="tlaGNC">         792 :         if (item-&gt;next_by_srt_blinded != NULL) {</span></span>
+<span id="L369"><span class="lineNum">     369</span> <span class="tlaGNC">           5 :             lh_SRTM_ITEM_insert(srtm-&gt;items_rev, item-&gt;next_by_srt_blinded);</span></span>
+<span id="L370"><span class="lineNum">     370</span> <span class="tlaGNC">           5 :             if (!srtm_check_lh(srtm, srtm-&gt;items_rev))</span></span>
+<span id="L371"><span class="lineNum">     371</span> <span class="tlaUNC">           0 :                 return 0;</span></span>
+<span id="L372"><span class="lineNum">     372</span> <span class="tlaGNC">           5 :         } else {</span></span>
+<span id="L373"><span class="lineNum">     373</span> <span class="tlaGNC">         787 :             lh_SRTM_ITEM_delete(srtm-&gt;items_rev, item);</span></span>
+<span id="L374"><span class="lineNum">     374</span>              :         }</span>
+<span id="L375"><span class="lineNum">     375</span> <span class="tlaGNC">         792 :     } else {</span></span>
+<span id="L376"><span class="lineNum">     376</span>              :         /* Find our entry in the SRT list */</span>
+<span id="L377"><span class="lineNum">     377</span> <span class="tlaGNC">         240 :         for (; rh_item-&gt;next_by_srt_blinded != item;</span></span>
+<span id="L378"><span class="lineNum">     378</span> <span class="tlaGNC">         170 :             rh_item = rh_item-&gt;next_by_srt_blinded)</span></span>
+<span id="L379"><span class="lineNum">     379</span>              :             ;</span>
+<span id="L380"><span class="lineNum">     380</span> <span class="tlaGNC">          70 :         rh_item-&gt;next_by_srt_blinded = item-&gt;next_by_srt_blinded;</span></span>
+<span id="L381"><span class="lineNum">     381</span>              :     }</span>
+<span id="L382"><span class="lineNum">     382</span>              : </span>
+<span id="L383"><span class="lineNum">     383</span> <span class="tlaGNC">         862 :     return 1;</span></span>
+<span id="L384"><span class="lineNum">     384</span> <span class="tlaGNC">         862 : }</span></span>
+<span id="L385"><span class="lineNum">     385</span>              : </span>
+<span id="L386"><span class="lineNum">     386</span> <span class="tlaGNC">         904 : int ossl_quic_srtm_remove(QUIC_SRTM *srtm, void *opaque, uint64_t seq_num,</span></span>
+<span id="L387"><span class="lineNum">     387</span>              :     uint8_t *match)</span>
+<span id="L388"><span class="lineNum">     388</span>              : {</span>
+<span id="L389"><span class="lineNum">     389</span> <span class="tlaGNC">         904 :     SRTM_ITEM *item, *prev = NULL;</span></span>
+<span id="L390"><span class="lineNum">     390</span>              :     uint8_t match_sink;</span>
+<span id="L391"><span class="lineNum">     391</span>              : </span>
+<span id="L392"><span class="lineNum">     392</span> <span class="tlaGNC">         904 :     if (match == NULL)</span></span>
+<span id="L393"><span class="lineNum">     393</span> <span class="tlaGNC">         904 :         match = &amp;match_sink;</span></span>
+<span id="L394"><span class="lineNum">     394</span> <span class="tlaGNC">         904 :     *match = 0;</span></span>
+<span id="L395"><span class="lineNum">     395</span>              : </span>
+<span id="L396"><span class="lineNum">     396</span> <span class="tlaGNC">         904 :     if (srtm-&gt;alloc_failed)</span></span>
+<span id="L397"><span class="lineNum">     397</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L398"><span class="lineNum">     398</span>              : </span>
+<span id="L399"><span class="lineNum">     399</span> <span class="tlaGNC">         904 :     if ((item = srtm_find(srtm, opaque, seq_num, NULL, &amp;prev)) == NULL)</span></span>
+<span id="L400"><span class="lineNum">     400</span>              :         /* No match */</span>
+<span id="L401"><span class="lineNum">     401</span> <span class="tlaGNC">         866 :         return 1;</span></span>
+<span id="L402"><span class="lineNum">     402</span>              : </span>
+<span id="L403"><span class="lineNum">     403</span> <span class="tlaGNC">          38 :     *match = 1;</span></span>
+<span id="L404"><span class="lineNum">     404</span>              : </span>
+<span id="L405"><span class="lineNum">     405</span>              :     /* Remove from forward mapping. */</span>
+<span id="L406"><span class="lineNum">     406</span> <span class="tlaGNC">          38 :     if (prev == NULL) {</span></span>
+<span id="L407"><span class="lineNum">     407</span>              :         /*</span>
+<span id="L408"><span class="lineNum">     408</span>              :          * Change lhash to point to item after this one, or remove the entry if</span>
+<span id="L409"><span class="lineNum">     409</span>              :          * this is the last one.</span>
+<span id="L410"><span class="lineNum">     410</span>              :          */</span>
+<span id="L411"><span class="lineNum">     411</span> <span class="tlaGNC">           7 :         if (item-&gt;next_by_seq_num != NULL) {</span></span>
+<span id="L412"><span class="lineNum">     412</span> <span class="tlaUNC">           0 :             lh_SRTM_ITEM_insert(srtm-&gt;items_fwd, item-&gt;next_by_seq_num);</span></span>
+<span id="L413"><span class="lineNum">     413</span> <span class="tlaUNC">           0 :             if (!srtm_check_lh(srtm, srtm-&gt;items_fwd))</span></span>
+<span id="L414"><span class="lineNum">     414</span> <span class="tlaUNC">           0 :                 return 0;</span></span>
+<span id="L415"><span class="lineNum">     415</span> <span class="tlaUNC">           0 :         } else {</span></span>
+<span id="L416"><span class="lineNum">     416</span> <span class="tlaGNC">           7 :             lh_SRTM_ITEM_delete(srtm-&gt;items_fwd, item);</span></span>
+<span id="L417"><span class="lineNum">     417</span>              :         }</span>
+<span id="L418"><span class="lineNum">     418</span> <span class="tlaGNC">           7 :     } else {</span></span>
+<span id="L419"><span class="lineNum">     419</span> <span class="tlaGNC">          31 :         prev-&gt;next_by_seq_num = item-&gt;next_by_seq_num;</span></span>
+<span id="L420"><span class="lineNum">     420</span>              :     }</span>
+<span id="L421"><span class="lineNum">     421</span>              : </span>
+<span id="L422"><span class="lineNum">     422</span>              :     /* Remove from reverse mapping. */</span>
+<span id="L423"><span class="lineNum">     423</span> <span class="tlaGNC">          38 :     if (!srtm_remove_from_rev(srtm, item))</span></span>
+<span id="L424"><span class="lineNum">     424</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L425"><span class="lineNum">     425</span>              : </span>
+<span id="L426"><span class="lineNum">     426</span> <span class="tlaGNC">          38 :     OPENSSL_free(item);</span></span>
+<span id="L427"><span class="lineNum">     427</span> <span class="tlaGNC">          38 :     return 1;</span></span>
+<span id="L428"><span class="lineNum">     428</span> <span class="tlaGNC">         904 : }</span></span>
+<span id="L429"><span class="lineNum">     429</span>              : </span>
+<span id="L430"><span class="lineNum">     430</span> <span class="tlaGNC">        1421 : int ossl_quic_srtm_cull(QUIC_SRTM *srtm, void *opaque)</span></span>
+<span id="L431"><span class="lineNum">     431</span>              : {</span>
+<span id="L432"><span class="lineNum">     432</span> <span class="tlaGNC">        1421 :     SRTM_ITEM key, *item = NULL, *inext, *ihead;</span></span>
+<span id="L433"><span class="lineNum">     433</span>              : </span>
+<span id="L434"><span class="lineNum">     434</span> <span class="tlaGNC">        1421 :     key.opaque = opaque;</span></span>
+<span id="L435"><span class="lineNum">     435</span>              : </span>
+<span id="L436"><span class="lineNum">     436</span> <span class="tlaGNC">        1421 :     if (srtm-&gt;alloc_failed)</span></span>
+<span id="L437"><span class="lineNum">     437</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L438"><span class="lineNum">     438</span>              : </span>
+<span id="L439"><span class="lineNum">     439</span> <span class="tlaGNC">        1421 :     if ((ihead = lh_SRTM_ITEM_retrieve(srtm-&gt;items_fwd, &amp;key)) == NULL)</span></span>
+<span id="L440"><span class="lineNum">     440</span> <span class="tlaGNC">        1232 :         return 1; /* nothing removed is a success condition */</span></span>
+<span id="L441"><span class="lineNum">     441</span>              : </span>
+<span id="L442"><span class="lineNum">     442</span> <span class="tlaGNC">        1013 :     for (item = ihead; item != NULL; item = inext) {</span></span>
+<span id="L443"><span class="lineNum">     443</span> <span class="tlaGNC">         824 :         inext = item-&gt;next_by_seq_num;</span></span>
+<span id="L444"><span class="lineNum">     444</span> <span class="tlaGNC">         824 :         if (item != ihead) {</span></span>
+<span id="L445"><span class="lineNum">     445</span> <span class="tlaGNC">         635 :             srtm_remove_from_rev(srtm, item);</span></span>
+<span id="L446"><span class="lineNum">     446</span> <span class="tlaGNC">         635 :             OPENSSL_free(item);</span></span>
+<span id="L447"><span class="lineNum">     447</span> <span class="tlaGNC">         635 :         }</span></span>
+<span id="L448"><span class="lineNum">     448</span> <span class="tlaGNC">         824 :     }</span></span>
+<span id="L449"><span class="lineNum">     449</span>              : </span>
+<span id="L450"><span class="lineNum">     450</span> <span class="tlaGNC">         189 :     lh_SRTM_ITEM_delete(srtm-&gt;items_fwd, ihead);</span></span>
+<span id="L451"><span class="lineNum">     451</span> <span class="tlaGNC">         189 :     srtm_remove_from_rev(srtm, ihead);</span></span>
+<span id="L452"><span class="lineNum">     452</span> <span class="tlaGNC">         189 :     OPENSSL_free(ihead);</span></span>
+<span id="L453"><span class="lineNum">     453</span> <span class="tlaGNC">         189 :     return 1;</span></span>
+<span id="L454"><span class="lineNum">     454</span> <span class="tlaGNC">        1421 : }</span></span>
+<span id="L455"><span class="lineNum">     455</span>              : </span>
+<span id="L456"><span class="lineNum">     456</span> <span class="tlaGNC">        5251 : int ossl_quic_srtm_lookup(QUIC_SRTM *srtm,</span></span>
+<span id="L457"><span class="lineNum">     457</span>              :     const QUIC_STATELESS_RESET_TOKEN *token,</span>
+<span id="L458"><span class="lineNum">     458</span>              :     size_t idx,</span>
+<span id="L459"><span class="lineNum">     459</span>              :     void **opaque, uint64_t *seq_num)</span>
+<span id="L460"><span class="lineNum">     460</span>              : {</span>
+<span id="L461"><span class="lineNum">     461</span>              :     SRTM_ITEM key, *item;</span>
+<span id="L462"><span class="lineNum">     462</span>              : </span>
+<span id="L463"><span class="lineNum">     463</span> <span class="tlaGNC">        5251 :     if (srtm-&gt;alloc_failed)</span></span>
+<span id="L464"><span class="lineNum">     464</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L465"><span class="lineNum">     465</span>              : </span>
+<span id="L466"><span class="lineNum">     466</span> <span class="tlaGNC">        5251 :     if (!srtm_compute_blinded(srtm, &amp;key, token))</span></span>
+<span id="L467"><span class="lineNum">     467</span> <span class="tlaUNC">           0 :         return 0;</span></span>
+<span id="L468"><span class="lineNum">     468</span>              : </span>
+<span id="L469"><span class="lineNum">     469</span> <span class="tlaGNC">        5251 :     item = lh_SRTM_ITEM_retrieve(srtm-&gt;items_rev, &amp;key);</span></span>
+<span id="L470"><span class="lineNum">     470</span> <span class="tlaGNC">        6876 :     for (; idx &gt; 0 &amp;&amp; item != NULL; --idx, item = item-&gt;next_by_srt_blinded)</span></span>
+<span id="L471"><span class="lineNum">     471</span>              :         ;</span>
+<span id="L472"><span class="lineNum">     472</span> <span class="tlaGNC">        5251 :     if (item == NULL)</span></span>
+<span id="L473"><span class="lineNum">     473</span> <span class="tlaGNC">        5209 :         return 0;</span></span>
+<span id="L474"><span class="lineNum">     474</span>              : </span>
+<span id="L475"><span class="lineNum">     475</span> <span class="tlaGNC">          42 :     if (opaque != NULL)</span></span>
+<span id="L476"><span class="lineNum">     476</span> <span class="tlaUNC">           0 :         *opaque = item-&gt;opaque;</span></span>
+<span id="L477"><span class="lineNum">     477</span> <span class="tlaGNC">          42 :     if (seq_num != NULL)</span></span>
+<span id="L478"><span class="lineNum">     478</span> <span class="tlaUNC">           0 :         *seq_num = item-&gt;seq_num;</span></span>
+<span id="L479"><span class="lineNum">     479</span>              : </span>
+<span id="L480"><span class="lineNum">     480</span> <span class="tlaGNC">          42 :     return 1;</span></span>
+<span id="L481"><span class="lineNum">     481</span> <span class="tlaGNC">        5251 : }</span></span>
+<span id="L482"><span class="lineNum">     482</span>              : </span>
+<span id="L483"><span class="lineNum">     483</span>              : #ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION</span>
+<span id="L484"><span class="lineNum">     484</span>              : </span>
+<span id="L485"><span class="lineNum">     485</span>              : static uint32_t token_next = 0x5eadbeef;</span>
+<span id="L486"><span class="lineNum">     486</span>              : static size_t tokens_seen;</span>
+<span id="L487"><span class="lineNum">     487</span>              : </span>
+<span id="L488"><span class="lineNum">     488</span>              : struct check_args {</span>
+<span id="L489"><span class="lineNum">     489</span>              :     uint32_t token;</span>
+<span id="L490"><span class="lineNum">     490</span>              :     int mode;</span>
+<span id="L491"><span class="lineNum">     491</span>              : };</span>
+<span id="L492"><span class="lineNum">     492</span>              : </span>
+<span id="L493"><span class="lineNum">     493</span> <span class="tlaGNC">      256364 : static void check_mark(SRTM_ITEM *item, void *arg)</span></span>
+<span id="L494"><span class="lineNum">     494</span>              : {</span>
+<span id="L495"><span class="lineNum">     495</span> <span class="tlaGNC">      256364 :     struct check_args *arg_ = arg;</span></span>
+<span id="L496"><span class="lineNum">     496</span> <span class="tlaGNC">      256364 :     uint32_t token = arg_-&gt;token;</span></span>
+<span id="L497"><span class="lineNum">     497</span> <span class="tlaGNC">      256364 :     ossl_unused uint64_t prev_seq_num = 0;</span></span>
+<span id="L498"><span class="lineNum">     498</span> <span class="tlaGNC">      256364 :     ossl_unused void *prev_opaque = NULL;</span></span>
+<span id="L499"><span class="lineNum">     499</span> <span class="tlaGNC">      256364 :     int have_prev = 0;</span></span>
+<span id="L500"><span class="lineNum">     500</span>              : </span>
+<span id="L501"><span class="lineNum">     501</span> <span class="tlaGNC">      256364 :     assert(item != NULL);</span></span>
+<span id="L502"><span class="lineNum">     502</span>              : </span>
+<span id="L503"><span class="lineNum">     503</span> <span class="tlaGNC">      572940 :     while (item != NULL) {</span></span>
+<span id="L504"><span class="lineNum">     504</span> <span class="tlaGNC">      316576 :         if (have_prev) {</span></span>
+<span id="L505"><span class="lineNum">     505</span> <span class="tlaGNC">       60212 :             assert(!(item-&gt;opaque == prev_opaque &amp;&amp; item-&gt;seq_num == prev_seq_num));</span></span>
+<span id="L506"><span class="lineNum">     506</span> <span class="tlaGNC">       60212 :             if (!arg_-&gt;mode)</span></span>
+<span id="L507"><span class="lineNum">     507</span> <span class="tlaGNC">       43143 :                 assert(item-&gt;opaque != prev_opaque || item-&gt;seq_num &lt; prev_seq_num);</span></span>
+<span id="L508"><span class="lineNum">     508</span> <span class="tlaGNC">       60212 :         }</span></span>
+<span id="L509"><span class="lineNum">     509</span>              : </span>
+<span id="L510"><span class="lineNum">     510</span> <span class="tlaGNC">      316576 :         ++tokens_seen;</span></span>
+<span id="L511"><span class="lineNum">     511</span> <span class="tlaGNC">      316576 :         item-&gt;debug_token = token;</span></span>
+<span id="L512"><span class="lineNum">     512</span> <span class="tlaGNC">      316576 :         prev_opaque = item-&gt;opaque;</span></span>
+<span id="L513"><span class="lineNum">     513</span> <span class="tlaGNC">      316576 :         prev_seq_num = item-&gt;seq_num;</span></span>
+<span id="L514"><span class="lineNum">     514</span> <span class="tlaGNC">      316576 :         have_prev = 1;</span></span>
+<span id="L515"><span class="lineNum">     515</span>              : </span>
+<span id="L516"><span class="lineNum">     516</span> <span class="tlaGNC">      316576 :         if (arg_-&gt;mode)</span></span>
+<span id="L517"><span class="lineNum">     517</span> <span class="tlaGNC">      158288 :             item = item-&gt;next_by_srt_blinded;</span></span>
+<span id="L518"><span class="lineNum">     518</span>              :         else</span>
+<span id="L519"><span class="lineNum">     519</span> <span class="tlaGNC">      158288 :             item = item-&gt;next_by_seq_num;</span></span>
+<span id="L520"><span class="lineNum">     520</span>              :     }</span>
+<span id="L521"><span class="lineNum">     521</span> <span class="tlaGNC">      256364 : }</span></span>
+<span id="L522"><span class="lineNum">     522</span>              : </span>
+<span id="L523"><span class="lineNum">     523</span> <span class="tlaGNC">      256364 : static void check_count(SRTM_ITEM *item, void *arg)</span></span>
+<span id="L524"><span class="lineNum">     524</span>              : {</span>
+<span id="L525"><span class="lineNum">     525</span> <span class="tlaGNC">      256364 :     struct check_args *arg_ = arg;</span></span>
+<span id="L526"><span class="lineNum">     526</span> <span class="tlaGNC">      256364 :     ossl_unused uint32_t token = arg_-&gt;token;</span></span>
+<span id="L527"><span class="lineNum">     527</span>              : </span>
+<span id="L528"><span class="lineNum">     528</span> <span class="tlaGNC">      256364 :     assert(item != NULL);</span></span>
+<span id="L529"><span class="lineNum">     529</span>              : </span>
+<span id="L530"><span class="lineNum">     530</span> <span class="tlaGNC">      572940 :     while (item != NULL) {</span></span>
+<span id="L531"><span class="lineNum">     531</span> <span class="tlaGNC">      316576 :         ++tokens_seen;</span></span>
+<span id="L532"><span class="lineNum">     532</span> <span class="tlaGNC">      316576 :         assert(item-&gt;debug_token == token);</span></span>
+<span id="L533"><span class="lineNum">     533</span>              : </span>
+<span id="L534"><span class="lineNum">     534</span> <span class="tlaGNC">      316576 :         if (arg_-&gt;mode)</span></span>
+<span id="L535"><span class="lineNum">     535</span> <span class="tlaGNC">      158288 :             item = item-&gt;next_by_seq_num;</span></span>
+<span id="L536"><span class="lineNum">     536</span>              :         else</span>
+<span id="L537"><span class="lineNum">     537</span> <span class="tlaGNC">      158288 :             item = item-&gt;next_by_srt_blinded;</span></span>
+<span id="L538"><span class="lineNum">     538</span>              :     }</span>
+<span id="L539"><span class="lineNum">     539</span> <span class="tlaGNC">      256364 : }</span></span>
+<span id="L540"><span class="lineNum">     540</span>              : </span>
+<span id="L541"><span class="lineNum">     541</span>              : #endif</span>
+<span id="L542"><span class="lineNum">     542</span>              : </span>
+<span id="L543"><span class="lineNum">     543</span> <span class="tlaGNC">        9851 : void ossl_quic_srtm_check(const QUIC_SRTM *srtm)</span></span>
+<span id="L544"><span class="lineNum">     544</span>              : {</span>
+<span id="L545"><span class="lineNum">     545</span>              : #ifdef FUZZING_BUILD_MODE_UNSAFE_FOR_PRODUCTION</span>
+<span id="L546"><span class="lineNum">     546</span> <span class="tlaGNC">        9851 :     struct check_args args = { 0 };</span></span>
+<span id="L547"><span class="lineNum">     547</span>              :     size_t tokens_expected;</span>
+<span id="L548"><span class="lineNum">     548</span>              :     ossl_unused size_t tokens_expected_old;</span>
+<span id="L549"><span class="lineNum">     549</span>              : </span>
+<span id="L550"><span class="lineNum">     550</span> <span class="tlaGNC">        9851 :     args.token = token_next;</span></span>
+<span id="L551"><span class="lineNum">     551</span> <span class="tlaGNC">        9851 :     ++token_next;</span></span>
+<span id="L552"><span class="lineNum">     552</span>              : </span>
+<span id="L553"><span class="lineNum">     553</span> <span class="tlaGNC">        9851 :     assert(srtm != NULL);</span></span>
+<span id="L554"><span class="lineNum">     554</span> <span class="tlaGNC">        9851 :     assert(srtm-&gt;blind_ctx != NULL);</span></span>
+<span id="L555"><span class="lineNum">     555</span> <span class="tlaGNC">        9851 :     assert(srtm-&gt;items_fwd != NULL);</span></span>
+<span id="L556"><span class="lineNum">     556</span> <span class="tlaGNC">        9851 :     assert(srtm-&gt;items_rev != NULL);</span></span>
+<span id="L557"><span class="lineNum">     557</span>              : </span>
+<span id="L558"><span class="lineNum">     558</span> <span class="tlaGNC">        9851 :     tokens_seen = 0;</span></span>
+<span id="L559"><span class="lineNum">     559</span> <span class="tlaGNC">        9851 :     lh_SRTM_ITEM_doall_arg(srtm-&gt;items_fwd, check_mark, &amp;args);</span></span>
+<span id="L560"><span class="lineNum">     560</span>              : </span>
+<span id="L561"><span class="lineNum">     561</span> <span class="tlaGNC">        9851 :     tokens_expected = tokens_seen;</span></span>
+<span id="L562"><span class="lineNum">     562</span> <span class="tlaGNC">        9851 :     tokens_seen = 0;</span></span>
+<span id="L563"><span class="lineNum">     563</span> <span class="tlaGNC">        9851 :     lh_SRTM_ITEM_doall_arg(srtm-&gt;items_rev, check_count, &amp;args);</span></span>
+<span id="L564"><span class="lineNum">     564</span>              : </span>
+<span id="L565"><span class="lineNum">     565</span> <span class="tlaGNC">        9851 :     assert(tokens_seen == tokens_expected);</span></span>
+<span id="L566"><span class="lineNum">     566</span> <span class="tlaGNC">        9851 :     tokens_expected_old = tokens_expected;</span></span>
+<span id="L567"><span class="lineNum">     567</span>              : </span>
+<span id="L568"><span class="lineNum">     568</span> <span class="tlaGNC">        9851 :     args.token = token_next;</span></span>
+<span id="L569"><span class="lineNum">     569</span> <span class="tlaGNC">        9851 :     ++token_next;</span></span>
+<span id="L570"><span class="lineNum">     570</span>              : </span>
+<span id="L571"><span class="lineNum">     571</span> <span class="tlaGNC">        9851 :     args.mode = 1;</span></span>
+<span id="L572"><span class="lineNum">     572</span> <span class="tlaGNC">        9851 :     tokens_seen = 0;</span></span>
+<span id="L573"><span class="lineNum">     573</span> <span class="tlaGNC">        9851 :     lh_SRTM_ITEM_doall_arg(srtm-&gt;items_rev, check_mark, &amp;args);</span></span>
+<span id="L574"><span class="lineNum">     574</span>              : </span>
+<span id="L575"><span class="lineNum">     575</span> <span class="tlaGNC">        9851 :     tokens_expected = tokens_seen;</span></span>
+<span id="L576"><span class="lineNum">     576</span> <span class="tlaGNC">        9851 :     tokens_seen = 0;</span></span>
+<span id="L577"><span class="lineNum">     577</span> <span class="tlaGNC">        9851 :     lh_SRTM_ITEM_doall_arg(srtm-&gt;items_fwd, check_count, &amp;args);</span></span>
+<span id="L578"><span class="lineNum">     578</span>              : </span>
+<span id="L579"><span class="lineNum">     579</span> <span class="tlaGNC">        9851 :     assert(tokens_seen == tokens_expected);</span></span>
+<span id="L580"><span class="lineNum">     580</span> <span class="tlaGNC">        9851 :     assert(tokens_seen == tokens_expected_old);</span></span>
+<span id="L581"><span class="lineNum">     581</span>              : #endif</span>
+<span id="L582"><span class="lineNum">     582</span> <span class="tlaGNC">        9851 : }</span></span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com/linux-test-project/lcov" target="_parent">LCOV version 2.6-0</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>
