@@ -91,12 +91,12 @@ fuzzers=(
 )
 ```
 
-### base and 2026
+### baseline and 2026
 
 OpenSSL commit `ecd8514e7ff9521bfe2bc6d19d59d192daff1833` · 31 fuzzers
 
 ```bash
-report_name=base_2026
+report_name=baseline_2026
 fuzzers=(
     acert asn1 asn1parse bignum bndiv client cmp cms conf crl ct decoder
     dtlsclient dtlsserver hashtable ml-dsa ml-kem pem pkcs12 provider punycode

@@ -1,1 +1,0 @@
-genhtml /Users/adamtabak/Documents/fuzzing/coverage_collection/coverage/coverage.info --output-directory /Users/adamtabak/Documents/fuzzing/coverage_collection/coverage/html --hierarchical --title 'OpenSSL fuzz coverage: openssl (baseline)'
